@@ -1,0 +1,203 @@
+{
+  "approval_pending": [
+    "formal20 stack values",
+    "MTT/ring profiles",
+    "formal size profiles",
+    "ante type/amount",
+    "rake/cap",
+    "unequal-stack profile matrix",
+    "A7 numerical quality values (thresholds unchanged; pending, not formally accepted)"
+  ],
+  "base": "ca4b6075b4ef5b7ec1fef9cc679004793ba88224",
+  "evidence": "br-adaptive-20261128/summary.json; artifact-manifest.json; independent-final phase files and same-digest EV/reader receipts",
+  "formal_pass": 0,
+  "items": [
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "HU50 active CFR+ generated2 warm13/99 policies; no formal native upper/certificate; formalRFI0",
+      "dependencies": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "formal_pass": false,
+      "id": 1,
+      "missing_next": "Same-game native joint continuation with legal-size support; independent native BR upper and quality certificate",
+      "requirement": "RFI"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Generic87 omitted-size development ranking,4.5BB support/downstream joint learning; paired native4.5 gain reductions significant both seeds; other sizes not certified",
+      "dependencies": [
+        1,
+        4,
+        5,
+        11
+      ],
+      "formal_pass": false,
+      "id": 2,
+      "missing_next": "Qualify all required vs-open/3bet contexts, generic size responses and omitted-size error",
+      "requirement": "vs-open/3bet"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Original3 contexts169/169 positive; reachable [8,23,102] all-in Call adds7hand precision +169exactFold per digest; full4bet strategy not qualified",
+      "dependencies": [
+        2,
+        4,
+        5,
+        11
+      ],
+      "formal_pass": false,
+      "id": 3,
+      "missing_next": "Same-digest deeper raise responses and independent action EV/BR evidence",
+      "requirement": "vs3bet/4bet"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "169 frequencies in5 HU histories per warm digest incl [11] and[11,23]; lazy extraction338rows/seed exact vs native, not qualified full profile/position matrix",
+      "dependencies": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "formal_pass": false,
+      "id": 4,
+      "missing_next": "Qualified full profile/position mixed frequencies with prior/learned distinction",
+      "requirement": "169 frequencies"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Same-digest old policy Fold676/Jam141,148/Call7each; new warm Fold676/Jam90,88/Call7each; all formal precision0; nonterminal Call/Raise/allroot action coverage incomplete",
+      "dependencies": [
+        1,
+        2,
+        3,
+        11
+      ],
+      "formal_pass": false,
+      "id": 5,
+      "missing_next": "All169/native action precision plus uniform continuation/chance/info/size error envelopes",
+      "requirement": "Verified EV"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Existing unapproved MTT/ring/ICM mode proposals unchanged",
+      "dependencies": [
+        8,
+        10
+      ],
+      "formal_pass": false,
+      "id": 6,
+      "missing_next": "Approve modes/units/profile and qualify condition-matched engine/strategies",
+      "requirement": "MTT/ring"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "3exact .023738946/K4 retained; new unbiased committed-chip baseline raw oracle/rollback PASS but variance*time mixed, no N scale-up;9max20k cap unresolved;6/9 old2seeds preserved",
+      "dependencies": [
+        1,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11
+      ],
+      "formal_pass": false,
+      "id": 7,
+      "missing_next": "Multiway reach/chance/variance improvements and independent unilateral BR evidence",
+      "requirement": "2–9 players"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "20 concrete values pendingA1; no formal profile adopted; HU50 research only",
+      "dependencies": [
+        6,
+        10
+      ],
+      "formal_pass": false,
+      "id": 8,
+      "missing_next": "Approve existing20stack list; shared cache/local solve without enumerating all unequal vectors",
+      "requirement": "Formal stacks"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "All seats/positions remain required; no full qualified position matrix",
+      "dependencies": [
+        1,
+        2,
+        3,
+        7,
+        8
+      ],
+      "formal_pass": false,
+      "id": 9,
+      "missing_next": "Generate/certify every required position and distinct history",
+      "requirement": "Positions"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Existing native ledgers/independentN oracles retained; no full strategy quality across ante/rake/unequal inputs",
+      "dependencies": [
+        6,
+        7,
+        8
+      ],
+      "formal_pass": false,
+      "id": 10,
+      "missing_next": "Approved exact cashflow profile plus condition-matched multiway training/BR",
+      "requirement": "BB ante/rake/unequal stacks"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Real root13/99,86raises omitted;4436public nodes; all1707old public decisions/actions/key prefixes retained; full chance/info/continuation/omitted-size native bounds UNKNOWN",
+      "dependencies": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "formal_pass": false,
+      "id": 11,
+      "missing_next": "Adaptive legal support/downstream learning and proved omitted-size/abstraction transfer bounds",
+      "requirement": "Formal sizing"
+    },
+    {
+      "compute_evidence_or_limit": "2CPU/8GiB. Warm94.19/95.23CPU seconds10updates each. Final measured maxRSS5.34GB. Whole-release quality compute/storage/fresh cachemiss UNKNOWN. Read-only checkpoint extraction is not app latency or solving.",
+      "current": "Existing registry/search boundary retained; zero unverified additions; full application accepted strategy count0",
+      "dependencies": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "formal_pass": false,
+      "id": 12,
+      "missing_next": "Only complete accepted evidence/digest enters existing registry/search",
+      "requirement": "Poker ID search"
+    }
+  ],
+  "previous_formal_pass": 0,
+  "scope": "2..9 players; HU50 is not initial release",
+  "verified_3bet": 0,
+  "verified_RFI": 0
+}

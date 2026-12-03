@@ -1,0 +1,125 @@
+{
+  "allow90": true,
+  "array_hashes": {
+    "A": "2ecf4d2b3c1b0ba75573a8f83d05a00711350af6efaa15e33491156b45f37dc8",
+    "R": "0cddb025ee2718c8b2e18bc9edef4743f20403c40d5581a16615a692b99cdf51",
+    "prior": "9cabc602eae80efbf5df3192d40696c5b208e4044652cee88aa5a2175e832fd3",
+    "visits": "e355c341ae6ec6bc5afa3a2b85cfb713d73292647a2940fc3e905cad247b2cf0"
+  },
+  "curve": [
+    {
+      "CPU": 0,
+      "cells": 8032152,
+      "coarse": {
+        "BR_BB_bb": 1.274716145073829,
+        "BR_SB_bb": 7.263677689913575,
+        "EV_bb": 0.1166424523333418,
+        "NashConv_bb": 8.538393834987403,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.675995105222837,
+        "BR_SB_bb": 8.23523832198332,
+        "EV_bb": 0.1166424523333418,
+        "NashConv_bb": 9.911233427206158,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "updates": 0
+    },
+    {
+      "CPU": 43.245633626,
+      "cells": 8122955,
+      "coarse": {
+        "BR_BB_bb": 1.3380470654793963,
+        "BR_SB_bb": 4.4947570344047,
+        "EV_bb": 0.13057968067847442,
+        "NashConv_bb": 5.832804099884097,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.7489836346962706,
+        "BR_SB_bb": 5.4835658868553665,
+        "EV_bb": 0.13057968067847442,
+        "NashConv_bb": 7.232549521551637,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "updates": 4
+    },
+    {
+      "CPU": 54.316964911,
+      "cells": 8133132,
+      "coarse": {
+        "BR_BB_bb": 1.3430145345428621,
+        "BR_SB_bb": 3.891303899214212,
+        "EV_bb": 0.12559043816412002,
+        "NashConv_bb": 5.234318433757075,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.755921683420314,
+        "BR_SB_bb": 4.828706587408157,
+        "EV_bb": 0.12559043816412002,
+        "NashConv_bb": 6.584628270828471,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "CPU",
+      "updates": 5
+    },
+    {
+      "CPU": 95.234908873,
+      "cells": 8201937,
+      "coarse": {
+        "BR_BB_bb": 1.3333061009540876,
+        "BR_SB_bb": 2.474719096774602,
+        "EV_bb": 0.11414807560079204,
+        "NashConv_bb": 3.8080251977286896,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.747173428781473,
+        "BR_SB_bb": 3.172647431436763,
+        "EV_bb": 0.11414807560079204,
+        "NashConv_bb": 4.919820860218236,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "CPU",
+      "updates": 10
+    }
+  ],
+  "draw_seeds": [
+    11104897175296606835,
+    1811181645052347737,
+    3385181724278813866,
+    2483815397341803347,
+    7194118150415720690,
+    1176653539594733172,
+    2919273322506778942,
+    5232155510351480995,
+    17075080536732644419,
+    14055273891831043064
+  ],
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "mode": "warm",
+  "peak_RSS_bytes": 6054608896,
+  "seed": 17120102,
+  "training_CPU": 95.234908873
+}

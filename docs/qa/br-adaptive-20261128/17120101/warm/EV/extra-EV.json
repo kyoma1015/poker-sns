@@ -1,0 +1,3305 @@
+{
+  "combined_with_reused_cells_at_least": 0.999,
+  "compiler_flags": [
+    "-O3",
+    "-fno-fast-math",
+    "-ffp-contract=off"
+  ],
+  "contexts": {
+    "call_vs_4bet_jam": {
+      "CPU": 118.25148334699998,
+      "all169_fold": {
+        "22": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010955526241438035
+        },
+        "32o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010864627297348222
+        },
+        "32s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010865062633288803
+        },
+        "33": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010808366415149496
+        },
+        "42o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010809345538490648
+        },
+        "42s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010809707909472008
+        },
+        "43o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010725975788893758
+        },
+        "43s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010726929754250934
+        },
+        "44": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010713586637888734
+        },
+        "52o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010899906119668479
+        },
+        "52s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01090057952713507
+        },
+        "53o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010816516823198398
+        },
+        "53s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010816606400706448
+        },
+        "54o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010761088819612326
+        },
+        "54s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010761739207861252
+        },
+        "55": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01086789953473051
+        },
+        "62o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01079693403816413
+        },
+        "62s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010797498866099854
+        },
+        "63o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01071393852164254
+        },
+        "63s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010714063268986702
+        },
+        "64o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01065882577854745
+        },
+        "64s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010658551420786087
+        },
+        "65o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010749311003796806
+        },
+        "65s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010750867497621228
+        },
+        "66": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010687549901350337
+        },
+        "72o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010674032558783953
+        },
+        "72s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010674452561876605
+        },
+        "73o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010590967089755958
+        },
+        "73s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010591651781553354
+        },
+        "74o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010536384863528314
+        },
+        "74s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010536803290507893
+        },
+        "75o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01062626706047665
+        },
+        "75s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010627065720107796
+        },
+        "76o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010523500516389336
+        },
+        "76s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010524979903833848
+        },
+        "77": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01046235322708378
+        },
+        "82o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.0107492542312156
+        },
+        "82s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010749252289287525
+        },
+        "83o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010666394769281391
+        },
+        "83s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010666935122550264
+        },
+        "84o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010610665130704714
+        },
+        "84s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010610849363276394
+        },
+        "85o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01070183464929355
+        },
+        "85s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010702384060063491
+        },
+        "86o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010598507669644156
+        },
+        "86s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010600753940325265
+        },
+        "87o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010476358854136053
+        },
+        "87s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010479375541544758
+        },
+        "88": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010604296827305336
+        },
+        "92o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010584787012491716
+        },
+        "92s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010585561320456186
+        },
+        "93o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010502270217420277
+        },
+        "93s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010503496104414978
+        },
+        "94o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01044635945525863
+        },
+        "94s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010447905617837806
+        },
+        "95o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010536817542525143
+        },
+        "95s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010538318603508227
+        },
+        "96o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010437141337285112
+        },
+        "96s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01043663841240082
+        },
+        "97o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010312993857193503
+        },
+        "97s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010319099273715503
+        },
+        "98o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010387598177494
+        },
+        "98s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010386257774203723
+        },
+        "99": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010271104539008648
+        },
+        "A2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009668001976240305
+        },
+        "A2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009669327913863655
+        },
+        "A3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009586476829304965
+        },
+        "A3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009591189975372323
+        },
+        "A4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009531192642326675
+        },
+        "A4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009541749400297764
+        },
+        "A5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009620603838183429
+        },
+        "A5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009629329168950797
+        },
+        "A6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009518676970677634
+        },
+        "A6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009521407333635858
+        },
+        "A7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009406632006063299
+        },
+        "A7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009410483274382217
+        },
+        "A8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009473668896983712
+        },
+        "A8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009480175901768079
+        },
+        "A9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009313748312761806
+        },
+        "A9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009337053442245148
+        },
+        "AA": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008389559820261572
+        },
+        "AJo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009202767892699068
+        },
+        "AJs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009185666411170112
+        },
+        "AKo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009100051969277776
+        },
+        "AKs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00908942131176254
+        },
+        "AQo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009090974284635721
+        },
+        "AQs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00908635640954209
+        },
+        "ATo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00922756476729191
+        },
+        "ATs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009225969187220268
+        },
+        "J2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01042544279448178
+        },
+        "J2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010425984388204478
+        },
+        "J3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01034220154880347
+        },
+        "J3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010343288134593493
+        },
+        "J4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010287002812797303
+        },
+        "J4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010286894948782987
+        },
+        "J5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010377926692424702
+        },
+        "J5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010378220663411496
+        },
+        "J6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010275045115253595
+        },
+        "J6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01027738898873787
+        },
+        "J7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01015291050511071
+        },
+        "J7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010153587276034744
+        },
+        "J8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010226742409802444
+        },
+        "J8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010230592371761429
+        },
+        "J9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010063784847176032
+        },
+        "J9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010074212508636196
+        },
+        "JJ": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009937509621971832
+        },
+        "JTo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009969003788268304
+        },
+        "JTs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009963382012686676
+        },
+        "K2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010271025741714538
+        },
+        "K2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010270733518128353
+        },
+        "K3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010187506874759918
+        },
+        "K3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010188559160149428
+        },
+        "K4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010132563053966093
+        },
+        "K4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010132571664372416
+        },
+        "K5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010222531089203256
+        },
+        "K5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010223017496229362
+        },
+        "K6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010120791848516879
+        },
+        "K6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01012252581498872
+        },
+        "K7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009996395235723116
+        },
+        "K7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010004811513365894
+        },
+        "K8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010071923545777546
+        },
+        "K8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010074926353550274
+        },
+        "K9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009909070715696123
+        },
+        "K9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009922808013079217
+        },
+        "KJo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009763725752714322
+        },
+        "KJs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009765506685496675
+        },
+        "KK": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009596932306390098
+        },
+        "KQo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009649149574514416
+        },
+        "KQs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009656409316772531
+        },
+        "KTo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009808456819712152
+        },
+        "KTs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009809487123388532
+        },
+        "Q2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01030087771835633
+        },
+        "Q2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010301900984485635
+        },
+        "Q3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010217648832296727
+        },
+        "Q3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010218438569979116
+        },
+        "Q4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010162191764133403
+        },
+        "Q4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010162352938409223
+        },
+        "Q5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010252823488150873
+        },
+        "Q5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01025262065708256
+        },
+        "Q6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010150245945325886
+        },
+        "Q6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01015234170925108
+        },
+        "Q7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01002707208846259
+        },
+        "Q7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010028865160505837
+        },
+        "Q8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010104059598680703
+        },
+        "Q8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010102743285151688
+        },
+        "Q9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009944390994364578
+        },
+        "Q9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00994480533802101
+        },
+        "QJo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00980012928893762
+        },
+        "QJs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009802001607526799
+        },
+        "QQ": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00967244285292575
+        },
+        "QTo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00986047795857058
+        },
+        "QTs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009855000283425036
+        },
+        "T2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.01048274448451403
+        },
+        "T2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010483057742049696
+        },
+        "T3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010399310118973538
+        },
+        "T3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010400319068629425
+        },
+        "T4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010344418026022172
+        },
+        "T4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010344348577809618
+        },
+        "T5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010434556923588039
+        },
+        "T5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010434639622733595
+        },
+        "T6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010331861796309237
+        },
+        "T6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010334921079368998
+        },
+        "T7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010209230556054655
+        },
+        "T7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010217368959170458
+        },
+        "T8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010283948130221841
+        },
+        "T8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010287963455609114
+        },
+        "T9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010136199681545149
+        },
+        "T9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010136994615800405
+        },
+        "TT": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.010072335461960893
+        }
+      },
+      "prefix": [
+        8,
+        23,
+        102
+      ],
+      "rows": {
+        "AA": {
+          "CDF_bias_upper": 1.4058854652817223e-11,
+          "CPU": 9.673571068000001,
+          "EV": 35.33920496702194,
+          "action": 1,
+          "call_mass": 1.0000000000000002,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04116702536679939,
+          "interval": [
+            35.298037941655146,
+            35.38037199238874
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.44374203817314495,
+              "Hoeffding_halfwidth": 0.5904122529692543,
+              "halfwidth": 0.44374203817314495,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.31861235025921975,
+              "Hoeffding_halfwidth": 0.4298493893129784,
+              "halfwidth": 0.31861235025921975,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.22740064952231964,
+              "Hoeffding_halfwidth": 0.30933870124162427,
+              "halfwidth": 0.22740064952231964,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.1616444960383893,
+              "Hoeffding_halfwidth": 0.22150196218553622,
+              "halfwidth": 0.1616444960383893,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.11486238228782164,
+              "Hoeffding_halfwidth": 0.15816103095133288,
+              "halfwidth": 0.11486238228782164,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.08162668760591675,
+              "Hoeffding_halfwidth": 0.1127298050423051,
+              "halfwidth": 0.08162668760591675,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.05796919466870826,
+              "Hoeffding_halfwidth": 0.08024799322456543,
+              "halfwidth": 0.05796919466870826,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.04116702536679939,
+              "Hoeffding_halfwidth": 0.0570729268586502,
+              "halfwidth": 0.04116702536679939,
+              "n": 33554432
+            }
+          ]
+        },
+        "AKs": {
+          "CDF_bias_upper": 1.4267865453563085e-11,
+          "CPU": 21.28151426500017,
+          "EV": 12.173424661159508,
+          "action": 1,
+          "call_mass": 1.0000000000000002,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04003341161258787,
+          "interval": [
+            12.13339124954692,
+            12.213458072772097
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.6004201785628622,
+              "Hoeffding_halfwidth": 0.5904122529694632,
+              "halfwidth": 0.5904122529694632,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.43341373734097677,
+              "Hoeffding_halfwidth": 0.42984938931318734,
+              "halfwidth": 0.42984938931318734,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.3099240028917056,
+              "Hoeffding_halfwidth": 0.30933870124183327,
+              "halfwidth": 0.30933870124183327,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.22083360838474916,
+              "Hoeffding_halfwidth": 0.22150196218574525,
+              "halfwidth": 0.22083360838474916,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.1571242189605724,
+              "Hoeffding_halfwidth": 0.15816103095154188,
+              "halfwidth": 0.1571242189605724,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.11171355011396969,
+              "Hoeffding_halfwidth": 0.11272980504251412,
+              "halfwidth": 0.11171355011396969,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07938049402282131,
+              "Hoeffding_halfwidth": 0.08024799322477444,
+              "halfwidth": 0.07938049402282131,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05638358351657083,
+              "Hoeffding_halfwidth": 0.057072926858859216,
+              "halfwidth": 0.05638358351657083,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.04003341161258787,
+              "Hoeffding_halfwidth": 0.04056211265459605,
+              "halfwidth": 0.04003341161258787,
+              "n": 67108864
+            }
+          ]
+        },
+        "AQs": {
+          "CDF_bias_upper": 1.4129837707863024e-11,
+          "CPU": 21.013007947000006,
+          "EV": 6.629805266857147,
+          "action": 1,
+          "call_mass": 1.0,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.040562112654458006,
+          "interval": [
+            6.5892431542026895,
+            6.670367379511605
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.6130667096911486,
+              "Hoeffding_halfwidth": 0.590412252969325,
+              "halfwidth": 0.590412252969325,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.4424477019183083,
+              "Hoeffding_halfwidth": 0.4298493893130492,
+              "halfwidth": 0.4298493893130492,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.3164529536795377,
+              "Hoeffding_halfwidth": 0.30933870124169516,
+              "halfwidth": 0.30933870124169516,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.2255523956131007,
+              "Hoeffding_halfwidth": 0.22150196218560714,
+              "halfwidth": 0.22150196218560714,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.16052686181056824,
+              "Hoeffding_halfwidth": 0.15816103095140382,
+              "halfwidth": 0.15816103095140382,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.11414680966761691,
+              "Hoeffding_halfwidth": 0.11272980504237608,
+              "halfwidth": 0.11272980504237608,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.08111599631551325,
+              "Hoeffding_halfwidth": 0.08024799322463638,
+              "halfwidth": 0.08024799322463638,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05761640562444344,
+              "Hoeffding_halfwidth": 0.05707292685872118,
+              "halfwidth": 0.05707292685872118,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.040909247111033255,
+              "Hoeffding_halfwidth": 0.040562112654458006,
+              "halfwidth": 0.040562112654458006,
+              "n": 67108864
+            }
+          ]
+        },
+        "JJ": {
+          "CDF_bias_upper": 1.4100886968758823e-11,
+          "CPU": 18.705537067000023,
+          "EV": 18.076323717832558,
+          "action": 1,
+          "call_mass": 1.0000000000000002,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.038486709860730536,
+          "interval": [
+            18.037837007971827,
+            18.11481042769329
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5781229480665205,
+              "Hoeffding_halfwidth": 0.5904122529692962,
+              "halfwidth": 0.5781229480665205,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.4168454343943761,
+              "Hoeffding_halfwidth": 0.4298493893130204,
+              "halfwidth": 0.4168454343943761,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.2980286598524122,
+              "Hoeffding_halfwidth": 0.3093387012416663,
+              "halfwidth": 0.2980286598524122,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.2124010217858112,
+              "Hoeffding_halfwidth": 0.22150196218557824,
+              "halfwidth": 0.2124010217858112,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.15110443574628776,
+              "Hoeffding_halfwidth": 0.1581610309513749,
+              "halfwidth": 0.15110443574628776,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.10743332890000536,
+              "Hoeffding_halfwidth": 0.11272980504234716,
+              "halfwidth": 0.10743332890000536,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07633128595491372,
+              "Hoeffding_halfwidth": 0.08024799322460746,
+              "halfwidth": 0.07633128595491372,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.054208170635073605,
+              "Hoeffding_halfwidth": 0.05707292685869224,
+              "halfwidth": 0.054208170635073605,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.038486709860730536,
+              "Hoeffding_halfwidth": 0.04056211265442907,
+              "halfwidth": 0.038486709860730536,
+              "n": 67108864
+            }
+          ]
+        },
+        "KK": {
+          "CDF_bias_upper": 1.4159881288875775e-11,
+          "CPU": 9.353533297000013,
+          "EV": 26.91563665866852,
+          "action": 1,
+          "call_mass": 0.9999999999999999,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.049011384110492405,
+          "interval": [
+            26.86662527455803,
+            26.964648042779015
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5224521276881362,
+              "Hoeffding_halfwidth": 0.590412252969355,
+              "halfwidth": 0.5224521276881362,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.377032407575595,
+              "Hoeffding_halfwidth": 0.4298493893130792,
+              "halfwidth": 0.377032407575595,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.26966384937796084,
+              "Hoeffding_halfwidth": 0.3093387012417252,
+              "halfwidth": 0.26966384937796084,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.19212629431237582,
+              "Hoeffding_halfwidth": 0.22150196218563717,
+              "halfwidth": 0.19212629431237582,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.13663642249043076,
+              "Hoeffding_halfwidth": 0.15816103095143383,
+              "halfwidth": 0.13663642249043076,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.09714213213631918,
+              "Hoeffding_halfwidth": 0.11272980504240608,
+              "halfwidth": 0.09714213213631918,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.06901427727471085,
+              "Hoeffding_halfwidth": 0.08024799322466643,
+              "halfwidth": 0.06901427727471085,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.049011384110492405,
+              "Hoeffding_halfwidth": 0.05707292685875122,
+              "halfwidth": 0.049011384110492405,
+              "n": 33554432
+            }
+          ]
+        },
+        "QQ": {
+          "CDF_bias_upper": 1.4175780605515508e-11,
+          "CPU": 19.529667723000102,
+          "EV": 22.347872704267502,
+          "action": 1,
+          "call_mass": 1.0,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.036929311486126604,
+          "interval": [
+            22.310943392781375,
+            22.38480201575363
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5555395665333616,
+              "Hoeffding_halfwidth": 0.5904122529693709,
+              "halfwidth": 0.5555395665333616,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.400468497752678,
+              "Hoeffding_halfwidth": 0.4298493893130952,
+              "halfwidth": 0.400468497752678,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.28597927080369456,
+              "Hoeffding_halfwidth": 0.30933870124174107,
+              "halfwidth": 0.28597927080369456,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.20377098469193233,
+              "Hoeffding_halfwidth": 0.22150196218565307,
+              "halfwidth": 0.20377098469193233,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.14499600262246673,
+              "Hoeffding_halfwidth": 0.15816103095144973,
+              "halfwidth": 0.14499600262246673,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.10307885486603188,
+              "Hoeffding_halfwidth": 0.112729805042422,
+              "halfwidth": 0.10307885486603188,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07323506560055987,
+              "Hoeffding_halfwidth": 0.08024799322468233,
+              "halfwidth": 0.07323506560055987,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05201617918306287,
+              "Hoeffding_halfwidth": 0.057072926858767116,
+              "halfwidth": 0.05201617918306287,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.036929311486126604,
+              "Hoeffding_halfwidth": 0.04056211265450395,
+              "halfwidth": 0.036929311486126604,
+              "n": 67108864
+            }
+          ]
+        },
+        "TT": {
+          "CDF_bias_upper": 1.408552992261192e-11,
+          "CPU": 18.6153837249999,
+          "EV": 13.955757766962051,
+          "action": 1,
+          "call_mass": 1.0,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.039635843361065314,
+          "interval": [
+            13.916121923600986,
+            13.995393610323116
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5942440584115956,
+              "Hoeffding_halfwidth": 0.5904122529692807,
+              "halfwidth": 0.5904122529692807,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.42901776952762416,
+              "Hoeffding_halfwidth": 0.4298493893130049,
+              "halfwidth": 0.42901776952762416,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.3067052087547664,
+              "Hoeffding_halfwidth": 0.30933870124165086,
+              "halfwidth": 0.3067052087547664,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.21855948168627778,
+              "Hoeffding_halfwidth": 0.2215019621855628,
+              "halfwidth": 0.21855948168627778,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.15553988004523783,
+              "Hoeffding_halfwidth": 0.1581610309513595,
+              "halfwidth": 0.15553988004523783,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.11059035165872282,
+              "Hoeffding_halfwidth": 0.11272980504233175,
+              "halfwidth": 0.11059035165872282,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07858826310290148,
+              "Hoeffding_halfwidth": 0.08024799322459208,
+              "halfwidth": 0.07858826310290148,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05582272540158287,
+              "Hoeffding_halfwidth": 0.05707292685867687,
+              "halfwidth": 0.05582272540158287,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.039635843361065314,
+              "Hoeffding_halfwidth": 0.0405621126544137,
+              "halfwidth": 0.039635843361065314,
+              "n": 67108864
+            }
+          ]
+        }
+      }
+    },
+    "rfi": {
+      "CPU": 3.8923904900000252,
+      "all169_fold": {},
+      "prefix": [],
+      "rows": {
+        "AA": {
+          "CDF_bias_upper": 2.72532621944897e-12,
+          "CPU": 0.2848755979998714,
+          "EV": 7.494183864162666,
+          "action": 102,
+          "call_mass": 0.19393282009604737,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.045076871471956624,
+          "interval": [
+            7.44910699269071,
+            7.539260735634623
+          ],
+          "n": 1048576,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.08789435894148027,
+              "Hoeffding_halfwidth": 0.11450031331819391,
+              "halfwidth": 0.08789435894148027,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.06315945775930272,
+              "Hoeffding_halfwidth": 0.0833619043666352,
+              "halfwidth": 0.06315945775930272,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.045076871471956624,
+              "Hoeffding_halfwidth": 0.059990926777242416,
+              "halfwidth": 0.045076871471956624,
+              "n": 1048576
+            }
+          ]
+        },
+        "AKs": {
+          "CDF_bias_upper": 2.7950057118398075e-12,
+          "CPU": 0.6032501909999155,
+          "EV": 3.492532054234243,
+          "action": 102,
+          "call_mass": 0.19786131658468217,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04334763723800861,
+          "interval": [
+            3.4491844169962347,
+            3.5358796914722515
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.11792517638526638,
+              "Hoeffding_halfwidth": 0.1168197457804522,
+              "halfwidth": 0.1168197457804522,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.08508750247609538,
+              "Hoeffding_halfwidth": 0.08505056618281466,
+              "halfwidth": 0.08505056618281466,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.060838028404968776,
+              "Hoeffding_halfwidth": 0.061206162778490586,
+              "halfwidth": 0.060838028404968776,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.04334763723800861,
+              "Hoeffding_halfwidth": 0.043826669944347835,
+              "halfwidth": 0.04334763723800861,
+              "n": 2097152
+            }
+          ]
+        },
+        "AQs": {
+          "CDF_bias_upper": 2.7927480763621054e-12,
+          "CPU": 0.6046026269998492,
+          "EV": 2.8944697206008936,
+          "action": 102,
+          "call_mass": 0.1990551429341228,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04409110482311931,
+          "interval": [
+            2.850378615777774,
+            2.938560825424013
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.1204102642759417,
+              "Hoeffding_halfwidth": 0.11752459548494107,
+              "halfwidth": 0.11752459548494107,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.08689763813006879,
+              "Hoeffding_halfwidth": 0.08556373170992902,
+              "halfwidth": 0.08556373170992902,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.06215430157122082,
+              "Hoeffding_halfwidth": 0.06157545947079616,
+              "halfwidth": 0.06157545947079616,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.044295707945610066,
+              "Hoeffding_halfwidth": 0.04409110482311931,
+              "halfwidth": 0.04409110482311931,
+              "n": 2097152
+            }
+          ]
+        },
+        "JJ": {
+          "CDF_bias_upper": 2.8193568823847482e-12,
+          "CPU": 0.5872155540000676,
+          "EV": 4.2054096429857175,
+          "action": 102,
+          "call_mass": 0.20000302414897753,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.042822308508016806,
+          "interval": [
+            4.162587334477701,
+            4.248231951493734
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.11661150935539433,
+              "Hoeffding_halfwidth": 0.11808423616846918,
+              "halfwidth": 0.11661150935539433,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.08405575321543934,
+              "Hoeffding_halfwidth": 0.08597117787119406,
+              "halfwidth": 0.08405575321543934,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.0600744741277224,
+              "Hoeffding_halfwidth": 0.061868675814649145,
+              "halfwidth": 0.0600744741277224,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.042822308508016806,
+              "Hoeffding_halfwidth": 0.04430106237204694,
+              "halfwidth": 0.042822308508016806,
+              "n": 2097152
+            }
+          ]
+        },
+        "KK": {
+          "CDF_bias_upper": 2.846658992078918e-12,
+          "CPU": 0.5951065450001352,
+          "EV": 6.384805284160416,
+          "action": 102,
+          "call_mass": 0.20184774446811304,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.038334518221260834,
+          "interval": [
+            6.346470765939156,
+            6.423139802381677
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.10420358579606251,
+              "Hoeffding_halfwidth": 0.11917338164800503,
+              "halfwidth": 0.10420358579606251,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.07524895428867244,
+              "Hoeffding_halfwidth": 0.08676412977364462,
+              "halfwidth": 0.07524895428867244,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.05381086082552526,
+              "Hoeffding_halfwidth": 0.06243931920214145,
+              "halfwidth": 0.05381086082552526,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.038334518221260834,
+              "Hoeffding_halfwidth": 0.044709671542235874,
+              "halfwidth": 0.038334518221260834,
+              "n": 2097152
+            }
+          ]
+        },
+        "QQ": {
+          "CDF_bias_upper": 2.876266911801333e-12,
+          "CPU": 0.5755634949998694,
+          "EV": 5.362045042526306,
+          "action": 102,
+          "call_mass": 0.20423368638240325,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.041622602813628035,
+          "interval": [
+            5.3204224397126785,
+            5.403667645339934
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.11325351380923315,
+              "Hoeffding_halfwidth": 0.12058207098883236,
+              "halfwidth": 0.11325351380923315,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.0817224300733802,
+              "Hoeffding_halfwidth": 0.08778972544819595,
+              "halfwidth": 0.0817224300733802,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.05841178344092404,
+              "Hoeffding_halfwidth": 0.06317738337490342,
+              "halfwidth": 0.05841178344092404,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.041622602813628035,
+              "Hoeffding_halfwidth": 0.045238162357669344,
+              "halfwidth": 0.041622602813628035,
+              "n": 2097152
+            }
+          ]
+        },
+        "TT": {
+          "CDF_bias_upper": 2.919391778924758e-12,
+          "CPU": 0.6276704489998792,
+          "EV": 3.24955906324355,
+          "action": 102,
+          "call_mass": 0.20745891991148635,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.045881503131095396,
+          "interval": [
+            3.2036775601124545,
+            3.2954405663746456
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.12483507544826532,
+              "Hoeffding_halfwidth": 0.12248628838276555,
+              "halfwidth": 0.12248628838276555,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.09007674322377053,
+              "Hoeffding_halfwidth": 0.08917609011073933,
+              "halfwidth": 0.08917609011073933,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.06436876185324736,
+              "Hoeffding_halfwidth": 0.06417507292566618,
+              "halfwidth": 0.06417507292566618,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.045881503131095396,
+              "Hoeffding_halfwidth": 0.045952557912543095,
+              "halfwidth": 0.045881503131095396,
+              "n": 2097152
+            }
+          ]
+        }
+      }
+    },
+    "vs_3bet10p5": {
+      "CPU": 44.7209334879999,
+      "all169_fold": {},
+      "prefix": [
+        8,
+        23
+      ],
+      "rows": {
+        "AA": {
+          "CDF_bias_upper": 8.386503278124073e-12,
+          "CPU": 6.223655726000061,
+          "EV": 24.289329741663938,
+          "action": 102,
+          "call_mass": 0.5912218904152379,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03568079136662177,
+          "interval": [
+            24.253648950297315,
+            24.32501053303056
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.27233547732186414,
+              "Hoeffding_halfwidth": 0.3490646483657544,
+              "halfwidth": 0.27233547732186414,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.19593586340033697,
+              "Hoeffding_halfwidth": 0.25413636858440697,
+              "halfwidth": 0.19593586340033697,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1399869894930212,
+              "Hoeffding_halfwidth": 0.18288781176761998,
+              "halfwidth": 0.1399869894930212,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.0994886980480036,
+              "Hoeffding_halfwidth": 0.13095680885496966,
+              "halfwidth": 0.0994886980480036,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.07075066820545992,
+              "Hoeffding_halfwidth": 0.09350826375002234,
+              "halfwidth": 0.07075066820545992,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.05024236990863519,
+              "Hoeffding_halfwidth": 0.06664832848420524,
+              "halfwidth": 0.05024236990863519,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.03568079136662177,
+              "Hoeffding_halfwidth": 0.04744437029720918,
+              "halfwidth": 0.03568079136662177,
+              "n": 16777216
+            }
+          ]
+        },
+        "AKs": {
+          "CDF_bias_upper": 8.520864657561893e-12,
+          "CPU": 5.490616175000014,
+          "EV": 8.493049109658045,
+          "action": 102,
+          "call_mass": 0.602644389755187,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04836100294568054,
+          "interval": [
+            8.444688106712364,
+            8.541410112603726
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.3688934833431774,
+              "Hoeffding_halfwidth": 0.35580863193442513,
+              "halfwidth": 0.35580863193442513,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.26632873496140885,
+              "Hoeffding_halfwidth": 0.25904632294894353,
+              "halfwidth": 0.25904632294894353,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.19044710752462687,
+              "Hoeffding_halfwidth": 0.18642123287720463,
+              "halfwidth": 0.18642123287720463,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.13574427537294317,
+              "Hoeffding_halfwidth": 0.1334869148706629,
+              "halfwidth": 0.1334869148706629,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.09660168119531172,
+              "Hoeffding_halfwidth": 0.09531485802050114,
+              "halfwidth": 0.09531485802050114,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.06868683494331186,
+              "Hoeffding_halfwidth": 0.06793598460672508,
+              "halfwidth": 0.06793598460672508,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.04880972166093115,
+              "Hoeffding_halfwidth": 0.04836100294568054,
+              "halfwidth": 0.04836100294568054,
+              "n": 16777216
+            }
+          ]
+        },
+        "AQs": {
+          "CDF_bias_upper": 8.555513594986902e-12,
+          "CPU": 5.031448174999923,
+          "EV": 5.69214714131894,
+          "action": 102,
+          "call_mass": 0.6044011111113663,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.048501976309002943,
+          "interval": [
+            5.643645165009937,
+            5.740649117627943
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.37329282699787164,
+              "Hoeffding_halfwidth": 0.35684582174800045,
+              "halfwidth": 0.35684582174800045,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.26946025810805363,
+              "Hoeffding_halfwidth": 0.2598014485509245,
+              "halfwidth": 0.2598014485509245,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.19271933946704,
+              "Hoeffding_halfwidth": 0.18696465477980284,
+              "halfwidth": 0.18696465477980284,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.13736540993584823,
+              "Hoeffding_halfwidth": 0.1338760320979041,
+              "halfwidth": 0.1338760320979041,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.09776081638441346,
+              "Hoeffding_halfwidth": 0.09559270288112297,
+              "halfwidth": 0.09559270288112297,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.0695131555913394,
+              "Hoeffding_halfwidth": 0.06813401946255511,
+              "halfwidth": 0.06813401946255511,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.049397338253778136,
+              "Hoeffding_halfwidth": 0.048501976309002943,
+              "halfwidth": 0.048501976309002943,
+              "n": 16777216
+            }
+          ]
+        },
+        "JJ": {
+          "CDF_bias_upper": 8.677378270750485e-12,
+          "CPU": 4.831746128000077,
+          "EV": 12.480312114917563,
+          "action": 102,
+          "call_mass": 0.6147204667807732,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04838164934739671,
+          "interval": [
+            12.431930465570167,
+            12.52869376426496
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.3661864851169458,
+              "Hoeffding_halfwidth": 0.36293849577691084,
+              "halfwidth": 0.36293849577691084,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.26408429107452946,
+              "Hoeffding_halfwidth": 0.26423721728246735,
+              "halfwidth": 0.26408429107452946,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.18877785441570435,
+              "Hoeffding_halfwidth": 0.19015683085917243,
+              "halfwidth": 0.18877785441570435,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.13458262792168166,
+              "Hoeffding_halfwidth": 0.13616178962611303,
+              "halfwidth": 0.13458262792168166,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.09575828367859995,
+              "Hoeffding_halfwidth": 0.09722482281149468,
+              "halfwidth": 0.09575828367859995,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.06808648609837417,
+              "Hoeffding_halfwidth": 0.0692973184142744,
+              "halfwidth": 0.06808648609837417,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.04838164934739671,
+              "Hoeffding_halfwidth": 0.049330083891788244,
+              "halfwidth": 0.04838164934739671,
+              "n": 16777216
+            }
+          ]
+        },
+        "KK": {
+          "CDF_bias_upper": 8.699358353605077e-12,
+          "CPU": 5.750023861000045,
+          "EV": 19.589370031792686,
+          "action": 102,
+          "call_mass": 0.6128761229225309,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04326830360784112,
+          "interval": [
+            19.546101728184844,
+            19.63263833540053
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.3272214702331327,
+              "Hoeffding_halfwidth": 0.36184957256454836,
+              "halfwidth": 0.3272214702331327,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.23611967001815526,
+              "Hoeffding_halfwidth": 0.2634444272015511,
+              "halfwidth": 0.23611967001815526,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1688848285245718,
+              "Hoeffding_halfwidth": 0.18958630392565315,
+              "halfwidth": 0.1688848285245718,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.12035867075866526,
+              "Hoeffding_halfwidth": 0.13575326384279987,
+              "halfwidth": 0.12035867075866526,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.08563384665435586,
+              "Hoeffding_halfwidth": 0.09693311948567868,
+              "halfwidth": 0.08563384665435586,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.060894298745380306,
+              "Hoeffding_halfwidth": 0.06908940589093612,
+              "halfwidth": 0.060894298745380306,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.04326830360784112,
+              "Hoeffding_halfwidth": 0.0491820789985806,
+              "halfwidth": 0.04326830360784112,
+              "n": 16777216
+            }
+          ]
+        },
+        "QQ": {
+          "CDF_bias_upper": 8.852401274852812e-12,
+          "CPU": 4.82926426999984,
+          "EV": 15.899520003215628,
+          "action": 102,
+          "call_mass": 0.6168798169434293,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.046604569940125615,
+          "interval": [
+            15.852915433275502,
+            15.946124573155753
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.3529609900172692,
+              "Hoeffding_halfwidth": 0.36421340257132295,
+              "halfwidth": 0.3529609900172692,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2544207582165888,
+              "Hoeffding_halfwidth": 0.26516541263112675,
+              "halfwidth": 0.2544207582165888,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1818819271838113,
+              "Hoeffding_halfwidth": 0.1908248014339431,
+              "halfwidth": 0.1818819271838113,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.12963601136248878,
+              "Hoeffding_halfwidth": 0.13664008992411575,
+              "halfwidth": 0.12963601136248878,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.09226292061816861,
+              "Hoeffding_halfwidth": 0.09756634785933403,
+              "halfwidth": 0.09226292061816861,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.06558872614017117,
+              "Hoeffding_halfwidth": 0.06954074153705743,
+              "halfwidth": 0.06558872614017117,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.046604569940125615,
+              "Hoeffding_halfwidth": 0.049503367408939264,
+              "halfwidth": 0.046604569940125615,
+              "n": 16777216
+            }
+          ]
+        },
+        "TT": {
+          "CDF_bias_upper": 8.822557897709454e-12,
+          "CPU": 12.54154807000009,
+          "EV": 9.476671598840769,
+          "action": 102,
+          "call_mass": 0.6272484688678421,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.035798906023173996,
+          "interval": [
+            9.440872692817594,
+            9.512470504863943
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.38179900063658345,
+              "Hoeffding_halfwidth": 0.370335181713057,
+              "halfwidth": 0.370335181713057,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.27569376360152353,
+              "Hoeffding_halfwidth": 0.2696223713276219,
+              "halfwidth": 0.2696223713276219,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.19708371545503411,
+              "Hoeffding_halfwidth": 0.19403222675265494,
+              "halfwidth": 0.19403222675265494,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.14048247240375766,
+              "Hoeffding_halfwidth": 0.13893676666937954,
+              "halfwidth": 0.13893676666937954,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.09997923780485249,
+              "Hoeffding_halfwidth": 0.09920626453606221,
+              "halfwidth": 0.09920626453606221,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.07109257099911157,
+              "Hoeffding_halfwidth": 0.07070959764583552,
+              "halfwidth": 0.07070959764583552,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.05052247425264838,
+              "Hoeffding_halfwidth": 0.05033543091710495,
+              "halfwidth": 0.05033543091710495,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.03588387100946494,
+              "Hoeffding_halfwidth": 0.035798906023173996,
+              "halfwidth": 0.035798906023173996,
+              "n": 33554432
+            }
+          ]
+        }
+      }
+    },
+    "vs_open3p5": {
+      "CPU": 7.412877596000044,
+      "all169_fold": {},
+      "prefix": [
+        9
+      ],
+      "rows": {
+        "AA": {
+          "CDF_bias_upper": 3.3939092463671984e-12,
+          "CPU": 0.5950764910000998,
+          "EV": 10.941735032027895,
+          "action": 102,
+          "call_mass": 0.23765279603553321,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.0389779100214654,
+          "interval": [
+            10.90275712200643,
+            10.98071294204936
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.10681842135987506,
+              "Hoeffding_halfwidth": 0.14031312280806926,
+              "halfwidth": 0.10681842135987506,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.0766698340711407,
+              "Hoeffding_halfwidth": 0.10215490932068322,
+              "halfwidth": 0.0766698340711407,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.054804159775203184,
+              "Hoeffding_halfwidth": 0.07351520734835995,
+              "halfwidth": 0.054804159775203184,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.0389779100214654,
+              "Hoeffding_halfwidth": 0.05264056071703711,
+              "halfwidth": 0.0389779100214654,
+              "n": 2097152
+            }
+          ]
+        },
+        "AKs": {
+          "CDF_bias_upper": 3.440400013565517e-12,
+          "CPU": 1.2041544429998794,
+          "EV": 5.699864989429252,
+          "action": 102,
+          "call_mass": 0.24221383432889781,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03797545301674426,
+          "interval": [
+            5.661889536412508,
+            5.737840442445997
+          ],
+          "n": 4194304,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.1450747579409592,
+              "Hoeffding_halfwidth": 0.14300601570226,
+              "halfwidth": 0.14300601570226,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.10472833912958124,
+              "Hoeffding_halfwidth": 0.10411546884524538,
+              "halfwidth": 0.10411546884524538,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.07488212937470269,
+              "Hoeffding_halfwidth": 0.07492611300986893,
+              "halfwidth": 0.07488212937470269,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.05336229852665128,
+              "Hoeffding_halfwidth": 0.053650839648147,
+              "halfwidth": 0.05336229852665128,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.03797545301674426,
+              "Hoeffding_halfwidth": 0.03830878982394757,
+              "halfwidth": 0.03797545301674426,
+              "n": 4194304
+            }
+          ]
+        },
+        "AQs": {
+          "CDF_bias_upper": 3.4622614877402114e-12,
+          "CPU": 1.222061593000035,
+          "EV": 4.685770791636802,
+          "action": 102,
+          "call_mass": 0.24198525081625755,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03827263681997785,
+          "interval": [
+            4.647498154816824,
+            4.72404342845678
+          ],
+          "n": 4194304,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.1475375732169866,
+              "Hoeffding_halfwidth": 0.14287105719561832,
+              "halfwidth": 0.14287105719561832,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.10651051106965646,
+              "Hoeffding_halfwidth": 0.10401721236197786,
+              "halfwidth": 0.10401721236197786,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.07617295179420477,
+              "Hoeffding_halfwidth": 0.07485540328299148,
+              "halfwidth": 0.07485540328299148,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.05429795435645388,
+              "Hoeffding_halfwidth": 0.05360020795162186,
+              "halfwidth": 0.05360020795162186,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.038638530872053885,
+              "Hoeffding_halfwidth": 0.03827263681997785,
+              "halfwidth": 0.03827263681997785,
+              "n": 4194304
+            }
+          ]
+        },
+        "JJ": {
+          "CDF_bias_upper": 3.6092527453231436e-12,
+          "CPU": 1.270528441000124,
+          "EV": 7.013598870389758,
+          "action": 102,
+          "call_mass": 0.2542519720647254,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03864783961699261,
+          "interval": [
+            6.974951030772765,
+            7.0522467100067505
+          ],
+          "n": 4194304,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.1479242929023989,
+              "Hoeffding_halfwidth": 0.15011347972321992,
+              "halfwidth": 0.1479242929023989,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.10661181375003222,
+              "Hoeffding_halfwidth": 0.10929005499825217,
+              "halfwidth": 0.10661181375003222,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.07620306800972591,
+              "Hoeffding_halfwidth": 0.07864997490123342,
+              "halfwidth": 0.07620306800972591,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.054309931681475736,
+              "Hoeffding_halfwidth": 0.05631731077648837,
+              "halfwidth": 0.054309931681475736,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.03864783961699261,
+              "Hoeffding_halfwidth": 0.040212754097776006,
+              "halfwidth": 0.03864783961699261,
+              "n": 4194304
+            }
+          ]
+        },
+        "KK": {
+          "CDF_bias_upper": 3.515300611976474e-12,
+          "CPU": 0.5903163909999876,
+          "EV": 9.560678365719628,
+          "action": 102,
+          "call_mass": 0.24638131869851648,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04647812776089289,
+          "interval": [
+            9.514200237958736,
+            9.60715649348052
+          ],
+          "n": 2097152,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.12657130510318365,
+              "Hoeffding_halfwidth": 0.14546654953774024,
+              "halfwidth": 0.12657130510318365,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.09122416418211075,
+              "Hoeffding_halfwidth": 0.1059068594560969,
+              "halfwidth": 0.09122416418211075,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.0652769985584987,
+              "Hoeffding_halfwidth": 0.0762152772118111,
+              "halfwidth": 0.0652769985584987,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.04647812776089289,
+              "Hoeffding_halfwidth": 0.054573945612994654,
+              "halfwidth": 0.04647812776089289,
+              "n": 2097152
+            }
+          ]
+        },
+        "QQ": {
+          "CDF_bias_upper": 3.540831984150527e-12,
+          "CPU": 1.219531685999982,
+          "EV": 8.286791263996477,
+          "action": 102,
+          "call_mass": 0.24769388377229357,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.035724901715219574,
+          "interval": [
+            8.251066362281257,
+            8.322516165711697
+          ],
+          "n": 4194304,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.1366559926247335,
+              "Hoeffding_halfwidth": 0.14624150403999356,
+              "halfwidth": 0.1366559926247335,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.09856516600331383,
+              "Hoeffding_halfwidth": 0.10647106475136935,
+              "halfwidth": 0.09856516600331383,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.07044131732983872,
+              "Hoeffding_halfwidth": 0.07662130438690426,
+              "halfwidth": 0.07044131732983872,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.05019461424176085,
+              "Hoeffding_halfwidth": 0.05486468135220832,
+              "halfwidth": 0.05019461424176085,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.035724901715219574,
+              "Hoeffding_halfwidth": 0.03917552009305471,
+              "halfwidth": 0.035724901715219574,
+              "n": 4194304
+            }
+          ]
+        },
+        "TT": {
+          "CDF_bias_upper": 3.6791185692147e-12,
+          "CPU": 1.295290702000102,
+          "EV": 5.845563200130154,
+          "action": 102,
+          "call_mass": 0.26061261024661875,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.040877933518158736,
+          "interval": [
+            5.804685266611995,
+            5.8864411336483125
+          ],
+          "n": 4194304,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.15622169243372694,
+              "Hoeffding_halfwidth": 0.1538688784418582,
+              "halfwidth": 0.1538688784418582,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.11276604734105233,
+              "Hoeffding_halfwidth": 0.11202417143572421,
+              "halfwidth": 0.11202417143572421,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.08058044468406095,
+              "Hoeffding_halfwidth": 0.08061756645483258,
+              "halfwidth": 0.08058044468406095,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.0574458255298583,
+              "Hoeffding_halfwidth": 0.05772620461387436,
+              "halfwidth": 0.0574458255298583,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.040877933518158736,
+              "Hoeffding_halfwidth": 0.04121875918947705,
+              "halfwidth": 0.040877933518158736,
+              "n": 4194304
+            }
+          ]
+        }
+      }
+    }
+  },
+  "delta_per_cell": 9.245562130177515e-08,
+  "formal_precision_cells": 0,
+  "kernel_binary_sha": "ba05f4979473d1638b56e54892d5182bbd3d2a270bcdbe2b5eab3d43c220abb2",
+  "kernel_sha": "be455cecb743b4ebedd39b5a9eb578a1a5b0c3b60270350db4e05504795c8883",
+  "new_estimates_confidence_family_at_least": 0.9995,
+  "policy_digest": "906e838eee7b8d8343cfa658d195348b4e6ea330a22aa3efa1932edad224a0bc",
+  "range_source_sha": "6d13134484167e7cb4f63f5a5a9300afa7412ce4fda2236a757c324d5ac2ef01",
+  "rank_source_sha": "35cea018c44cc578fd02ea5d4cb6f0d4b127d447ff2ec0ea81ed5d31cc7e9af8",
+  "source_sha": "f30037beee18ebae6782422ffe073e039a504c4d50d9f7d3c9e24368bf38f355"
+}

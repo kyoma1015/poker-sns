@@ -1,0 +1,126 @@
+{
+  "array_hashes": {
+    "A": "8bab167046f643dd71052596476a032a878daa396785d339bbbfb8904b4b7f7b",
+    "R": "5b984071e2a01ac015e68ddefa87226b7a59fe0c76cff3051fd5d05b3710099d",
+    "prior": "cb1e0535ae91f1f3b0f79f3949e7790aa3b9b8e50a2510cc4a991b0e7eec9856",
+    "visits": "d5c1d6be794390270a1107f575edca6ddc3d4be663892183f13a5fdfb03066f0"
+  },
+  "checkpoint_saved": false,
+  "curve": [
+    {
+      "CPU": 0,
+      "cells": 7181139,
+      "coarse": {
+        "BR_BB_bb": 1.2747161450738287,
+        "BR_SB_bb": 1.7454027079811878,
+        "EV_bb": 0.11664245233334178,
+        "NashConv_bb": 3.0201188530550165,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.675995105222837,
+        "BR_SB_bb": 2.2788966072431727,
+        "EV_bb": 0.11664245233334178,
+        "NashConv_bb": 3.9548917124660097,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "t": 64,
+      "updates": 0
+    },
+    {
+      "CPU": 19.712880110999997,
+      "cells": 7246533,
+      "coarse": {
+        "BR_BB_bb": 1.287358894738142,
+        "BR_SB_bb": 1.753934272523868,
+        "EV_bb": 0.11560704598825923,
+        "NashConv_bb": 3.04129316726201,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.6875675718726457,
+        "BR_SB_bb": 2.2858829041078943,
+        "EV_bb": 0.11560704598825923,
+        "NashConv_bb": 3.97345047598054,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "t": 66,
+      "updates": 2
+    },
+    {
+      "CPU": 45.81297381199999,
+      "cells": 7262702,
+      "coarse": {
+        "BR_BB_bb": 1.2888136555132608,
+        "BR_SB_bb": 1.748329642372184,
+        "EV_bb": 0.11320828169822897,
+        "NashConv_bb": 3.0371432978854447,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.6877652862016301,
+        "BR_SB_bb": 2.2775069330458733,
+        "EV_bb": 0.11320828169822897,
+        "NashConv_bb": 3.9652722192475034,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "t": 68,
+      "updates": 4
+    },
+    {
+      "CPU": 45.81297381199999,
+      "cells": 7262702,
+      "coarse": {
+        "BR_BB_bb": 1.2888136555132608,
+        "BR_SB_bb": 1.748329642372184,
+        "EV_bb": 0.11320828169822897,
+        "NashConv_bb": 3.0371432978854447,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.6877652862016301,
+        "BR_SB_bb": 2.2775069330458733,
+        "EV_bb": 0.11320828169822897,
+        "NashConv_bb": 3.9652722192475034,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "CPU",
+      "t": 68,
+      "updates": 4
+    }
+  ],
+  "draw_seeds": [
+    11104897175296606835,
+    1811181645052347737,
+    3385181724278813866,
+    2483815397341803347
+  ],
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "mode": "reset",
+  "peak_RSS_bytes": 3626577920,
+  "reset_rows": 8,
+  "seed": 17120102,
+  "setup_CPU": 12.016441468999998,
+  "source_sha": "51819f3be780626295e6322f412dc8addedd142993d83cee89a70724578e1824",
+  "training_CPU": 45.81297381199999
+}
