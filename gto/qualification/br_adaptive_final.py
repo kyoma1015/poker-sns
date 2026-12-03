@@ -1,0 +1,101 @@
+"""Independent final diagnostic; never selects candidate or updates optimizer."""
+import argparse,gc,json,time,random,itertools,hashlib,resource
+from pathlib import Path
+import numpy as np
+from gto.abstract import model
+from gto.qualification import br_adaptive_study as study,cf_refine_study as previous,cf_refine as cf,br_refine as br,refine_checkpoint as cp,stream_chance as sc,public_stream_batch as chance,stream_measure as sm,integrated_study as old,integrated_precision as precision,range_ev,terminal_call,native_tree_bound,fullstreet_solver as fs
+from gto.qualification.sparse_study import samples,rb_value,Force
+from gto.qualification.action_native import interval
+from gto.qualification.evaluate import atomic
+from gto.qualification.policy import sha,act
+from gto.qualification.native_mccfr import betting
+from gto.qualification.public_response import observe
+from gto.qualification.variance_study import compressed
+from gto.native.training import NativeGame
+ROOT=study.ROOT
+
+def replay(seed,mode):
+ original,parent,meta,rules,native,m=previous.make(seed)
+ if mode=='previous':q,identity,_=cp.restore(Path(f'docs/qa/cf-refinement-20261128/{seed}/refined/last'),original);parent.slim();p=cf.Policy(q,parent,identity);expected=json.load(open(f'docs/qa/cf-refinement-20261128/{seed}/independent-final/result.json'))['reports'][2]['digest'];assert p.policy_digest==expected;return q,parent,identity,rules,native,m
+ if mode in ('refined','support'):
+  del original,parent;gc.collect();q,parent,identity,rng,rules,native,m=study.restore(seed,mode);return q,parent,identity,rules,native,m
+ selected=[(r['node'],r['coarse']) for r in json.load(open(ROOT/str(seed)/'ranking.json'))['rows']]
+ q=br.reset_only(original,selected,parent) if mode=='reset' else cf.change(original,[],parent);parent.slim();del original;gc.collect();result=json.load(open(ROOT/str(seed)/mode/'result.json'))
+ for draw in result['draw_seeds']:
+  new=cf.next_bank(q,chance.catalog(q.lib,draw),parent);new.step();q=new;del new;gc.collect()
+ for f,h in result['array_hashes'].items():assert hashlib.sha256(getattr(q,f).tobytes()).hexdigest()==h
+ identity=dict(seed=seed,mode=mode,recipe_array_hashes=result['array_hashes'],recipe_source_sha=result['source_sha'],formal_pass=False)
+ return q,parent,identity,rules,native,m
+
+def feature_query(p,o):
+ b=p.base;k=b.known.get((o.round,tuple(tuple(h[:3]) for h in o.history)))
+ if k is None:return dict(new_feature=False,indexed=False,A=False,R=False,new_public=False)
+ q=b.q;r=o.round
+ def code(rr):
+  z=(o.own,o.board[:(0,3,4,5)[rr]])
+  if z not in b.cache:b.cache[z]=fs.signal(q.lib,*z)
+  return (fs.public_code(z[1])>>(3-rr))*(169<<rr)+(b.cache[z]>>(3-rr))
+ from gto.qualification import active_chance as ac
+ old_splits=p.parent.splits;new_feature=False;memory=[]
+ for a in b.ancestors[k]+[k]:
+  ra=q.nodes[a]['round']
+  if q.nodes[a]['actor']==o.actor and ra and (a,code(ra)) in q.splits:
+   memory.append((a,ac.feature(q.lib,o.own,o.board[:(0,3,4,5)[ra]])));new_feature|=(a,code(ra)) not in old_splits
+ at=b.lookup[k].get((code(r),tuple(memory)));n=len(q.nodes[k]['children'])
+ return dict(new_feature=new_feature,indexed=at is not None,A=at is not None and bool(np.any(q.A[at:at+n]>0)),R=at is not None and bool(np.any(q.R[at:at+n]!=0)),new_public=hasattr(p.parent,'to_old') and k not in p.parent.to_old)
+
+class Observe:
+ def __init__(self,p):self.p=p;self.native=p.native;self.rules=p.rules;self.counts={r:dict(queries=0,new_feature_queries=0,new_feature_indexed=0,new_feature_A=0,new_feature_R=0,new_public_queries=0,new_public_A=0,child_A=0,child_R=0,child_indexed=0,parent_A=0,parent_R=0,parent_uniform=0) for r in range(4)}
+ @property
+ def policy_digest(self):return self.p.policy_digest
+ def row(self,o,average=False):
+  c=self.counts[o.round];c['queries']+=1;v=feature_query(self.p,o)
+  c['child_A']+=v['A'];c['child_R']+=v['R'];c['child_indexed']+=v['indexed']
+  if v['new_feature']:
+   c['new_feature_queries']+=1;c['new_feature_indexed']+=v['indexed'];c['new_feature_A']+=v['A'];c['new_feature_R']+=v['R']
+  if v['new_public']:c['new_public_queries']+=1;c['new_public_A']+=v['A']
+  before=dict(self.p.parent.p.stats[o.round]);row=self.p.row(o,True);after=self.p.parent.p.stats[o.round]
+  for key,dst in [('average_updated_row','parent_A'),('regret_changed_row','parent_R'),('new_uniform_prior','parent_uniform')]:c[dst]+=after[key]-before.get(key,0)
+  return row
+
+def extra_EV(p,rules,out,seed):
+ classes=model.classes();cid={tuple(sorted(h)):i for i,g in enumerate(classes) for h in g};rows={};delta=.0005/(2*2*169*4*2);labels=('AA','KK','QQ','JJ','TT','AKs','AQs')
+ for name,prefix in [('rfi',[]),('vs_open3p5',[9]),('vs_3bet10p5',[8,23]),('call_vs_jam',[8,102])]:
+  if name!='call_vs_jam':b,hero,L,C=precision.tables(p,rules,prefix)
+  else:
+   b,hero,L,C=terminal_call.tables(p,rules,prefix)
+  rr={};start=time.process_time()
+  for label in labels:
+   own=list(classes[model.CLASSES.index(label)][0]);pairs=list(itertools.combinations([c for c in range(52) if c not in own],2));ids=np.array([cid[x] for x in pairs]);Z=float(L[ids].sum())
+   if Z<=0:rr[label]=dict(status='UNKNOWN_ZERO_RANGE');continue
+   tick=time.process_time();rr[label]=range_ev.cell(own,pairs,L[ids]/Z,C[ids],b.live[1-hero]/2,delta=delta,seed=17170501+seed+model.CLASSES.index(label),max_power=26 if name=='call_vs_jam' else 25);rr[label].update(action=1 if name=='call_vs_jam' else 102,CPU=time.process_time()-tick)
+  rows[name]=dict(prefix=prefix,rows=rr,CPU=time.process_time()-start);atomic(out/'extra-EV.json',dict(policy_digest=p.policy_digest,contexts=rows,delta_per_cell=delta,confidence_family_at_least=.9995,combined_with_old_method_at_least=.999,source_sha=sha(Path(__file__)),kernel_sha=sha(Path(range_ev.__file__).with_name('range_ev_core.cc')),range_source_sha=sha(Path(terminal_call.__file__)),formal_precision_cells=0))
+  print(json.dumps(dict(seed=seed,mode=out.parent.name,EV_context=name,proposal=sum(x.get('proposal_precision_pass',False) for x in rr.values()),CPU=rows[name]['CPU'])),flush=True)
+
+def run(seed,n):
+ out=ROOT/str(seed)/'independent-final'
+ if out.exists():raise FileExistsError('preserve final diagnostic')
+ out.mkdir();atomic(out/'freeze.json',dict(native_seed=17170401,catalog_seed=17170301+seed,n=n,models=['previous','control','reset','refined','support'],selection=False,ordinary_registry_admission=False))
+ names=['previous','control','reset','refined','support'];reports=[];values=[];finite={};timer=time.monotonic();delta=.001/250
+ for mode in names:
+  q,parent,identity,rules,native,m=replay(seed,mode);p=cf.Policy(q,parent,identity);pid=p.policy_digest;snap=cf.next_bank(q,sc.catalog(q.lib,17170301+seed),parent);finite[mode]=sm.refinement_envelope(snap);del snap;gc.collect();cov={};arms=[p,*old.probes(p),Force(p,16),Force(p,11),Force(p,21)];rows=[[] for _ in arms];wrapped=Observe(p);parentstart={r:dict(v) for r,v in parent.p.stats.items()}
+  for j,(deck,tape) in enumerate(samples(17170401,n)):
+   if time.monotonic()-timer>3600:raise RuntimeError('3600s final wall cap')
+   if len(p.base.cache)>16384:p.base.cache.clear()
+   rows[0].append(rb_value(wrapped,native,NativeGame([100,100]),deck,tape,m))
+   for a,arm in enumerate(arms[1:],1):rows[a].append(rb_value(arm,native,NativeGame([100,100]),deck,tape,m))
+   if (j+1)%8192==0:print(json.dumps(dict(seed=seed,mode=mode,n=j+1,wall=time.monotonic()-timer)),flush=True)
+  assert p.policy_digest==pid
+  # Baseline-only detailed feature counts; base.stats includes probes, so no reuse
+  # percentage is inferred from its pooled totals.
+  kinds=old.KINDS+['open7','open4p5','open9p5'];signs=old.SIGNS+[1,1,1]
+  reports.append(dict(mode=mode,digest=pid,EV=interval(rows[0],-50,50,delta),deviations={k:interval([s*(a-b) for a,b in zip(v,rows[0])],-100,100,delta) for k,s,v in zip(kinds,signs,rows[1:])},baseline_features=wrapped.counts,root_support=len(q.nodes[0]['native_actions']),full_native_BR_upper=None));values.append(rows)
+  if mode in ('refined','support'):
+   folder=ROOT/str(seed)/mode/'EV';folder.mkdir();atomic(folder/'native-tree-proof.json',native_tree_bound.verify(q.nodes,rules));precision.certificate(p,rules,m,folder,seed,context_seconds=20);extra_EV(p,rules,folder,seed)
+  del arms,wrapped,p,q,parent;gc.collect()
+ paired=[]
+ for a,b in ((3,1),(3,2),(4,0),(4,1)):
+  paired.append(dict(candidate=names[a],control=names[b],EV=interval([x-y for x,y in zip(values[a][0],values[b][0])],-100,100,delta),gains={k:interval([s*((x-y)-(z-w)) for x,y,z,w in zip(v,values[a][0],vv,values[b][0])],-200,200,delta) for k,s,v,vv in zip(kinds,signs,values[a][1:],values[b][1:])}))
+ compressed(out/'values.json.gz',dict(native_seed=17170401,values=values,digests=[r['digest'] for r in reports]));atomic(out/'result.json',dict(seed=seed,n=n,finite=finite,reports=reports,paired=paired,native_seed=17170401,catalog_seed=17170301+seed,family_confidence=.999,events=250,wall=time.monotonic()-timer,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,source_sha=sha(Path(__file__)),formal_pass=0,full_native_BR_upper=None,selection=False))
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--seed',type=int,required=True);p.add_argument('--n',type=int,default=32768);a=p.parse_args();run(a.seed,a.n)
