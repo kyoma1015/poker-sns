@@ -1,0 +1,160 @@
+{
+  "rows": [
+    {
+      "CPU": 0.0,
+      "metrics": [
+        {
+          "digest": "bea89acf830f6400ea5913ea97150daff838203e5f97dd377e2ea1fdcdb6be07",
+          "fine": {
+            "BR_BB_bb": 2.093511739980687,
+            "BR_SB_bb": 7.0420627423431394,
+            "EV_bb": 0.021392801611110738,
+            "NashConv_bb": 9.135574482323825,
+            "full_native_BR_upper": null,
+            "physical_infosets": true,
+            "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+          },
+          "mode": "historical",
+          "pilot_gains": [
+            0.48861170296717177,
+            -0.21371429135101006,
+            -1.0283696338383836,
+            -0.08984375,
+            -0.2265625
+          ],
+          "pilot_max": 0.48861170296717177,
+          "score": 9.624186185290997
+        },
+        {
+          "digest": "5b7197d2f9c683ace27d3a27c9d0187cfcddbe5264711ff5603bee068ddcb037",
+          "fine": {
+            "BR_BB_bb": 2.9507779893848145,
+            "BR_SB_bb": 7.079472616023077,
+            "EV_bb": 1.3737901164612532,
+            "NashConv_bb": 10.030250605407891,
+            "full_native_BR_upper": null,
+            "physical_infosets": true,
+            "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+          },
+          "mode": "current",
+          "pilot_gains": [
+            -1.4881579466540402,
+            -2.1857342960858586,
+            -1.84524443655303,
+            -0.326171875,
+            -0.09375
+          ],
+          "pilot_max": 0,
+          "score": 10.030250605407891
+        }
+      ],
+      "target": 0,
+      "updates": 0
+    },
+    {
+      "CPU": 32.663343697000016,
+      "allow_next": true,
+      "metrics": [
+        {
+          "digest": "503748bcc0be235087f7f8fcf9768428d362d3675c3a105187a31a60bdbfbddf",
+          "fine": {
+            "BR_BB_bb": 2.133324686381651,
+            "BR_SB_bb": 4.148597432943879,
+            "EV_bb": 0.10284966988854308,
+            "NashConv_bb": 6.28192211932553,
+            "full_native_BR_upper": null,
+            "physical_infosets": true,
+            "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+          },
+          "mode": "historical",
+          "pilot_gains": [
+            -0.25209615688131315,
+            -0.22904336332070688,
+            -1.411645754419192,
+            -0.087890625,
+            0.4140625
+          ],
+          "pilot_max": 0.4140625,
+          "score": 6.69598461932553
+        },
+        {
+          "digest": "39f5ebfdca435de01a38e7b079b0fbc3c6b29ebf53dec2e2df411ce56cc13137",
+          "fine": {
+            "BR_BB_bb": 2.5600968844021543,
+            "BR_SB_bb": 4.4885463978029385,
+            "EV_bb": -0.10905170083826665,
+            "NashConv_bb": 7.048643282205093,
+            "full_native_BR_upper": null,
+            "physical_infosets": true,
+            "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+          },
+          "mode": "current",
+          "pilot_gains": [
+            0.4831715593434344,
+            -0.4006372316919193,
+            -0.6744890309343434,
+            0.12908380681818182,
+            -0.943359375
+          ],
+          "pilot_max": 0.4831715593434344,
+          "score": 7.5318148415485275
+        }
+      ],
+      "target": 30,
+      "updates": 5
+    },
+    {
+      "CPU": 95.07744980800004,
+      "allow_next": true,
+      "metrics": [
+        {
+          "digest": "95b21546f078d5e25530e763e52ea8d3c8527b294efb222ed8426d87b337b86c",
+          "fine": {
+            "BR_BB_bb": 2.0486401547480435,
+            "BR_SB_bb": 2.5667783831779056,
+            "EV_bb": 0.03779871795816105,
+            "NashConv_bb": 4.615418537925949,
+            "full_native_BR_upper": null,
+            "physical_infosets": true,
+            "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+          },
+          "mode": "historical",
+          "pilot_gains": [
+            -0.5935773753156566,
+            -1.4975388652146462,
+            -2.1622770675505047,
+            -0.05450994318181818,
+            -0.220703125
+          ],
+          "pilot_max": 0,
+          "score": 4.615418537925949
+        },
+        {
+          "digest": "cc2028870c1e07dd49efc51676f8724c198f292fa0ae7fd2f924dc8c43568987",
+          "fine": {
+            "BR_BB_bb": 1.943548213072885,
+            "BR_SB_bb": 2.638434622342702,
+            "EV_bb": -0.1320263121210295,
+            "NashConv_bb": 4.581982835415587,
+            "full_native_BR_upper": null,
+            "physical_infosets": true,
+            "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+          },
+          "mode": "current",
+          "pilot_gains": [
+            -0.7681255918560607,
+            -1.410141453598485,
+            -0.9977904040404042,
+            0.068359375,
+            -1.537109375
+          ],
+          "pilot_max": 0.068359375,
+          "score": 4.650342210415587
+        }
+      ],
+      "target": 90,
+      "updates": 15
+    }
+  ],
+  "selection_only": true
+}

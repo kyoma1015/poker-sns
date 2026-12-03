@@ -74,3 +74,15 @@ CPU2core/RAM8GiB。初回時disk空き約281MB。今回raw数値snapshotが約13
 `passive_envelope.py`は、matched/equal残stack、postflop fresh street、HU/rake0/ante0、両者always-check/callという**指定したprofile**のみを対象とする。相手はbet/foldしないためbluffで既存potを奪えず、ownerが増やせる純利得は各dealで残stack×勝利indicator以下。勝者は排他的なので、条件付きsubgameの一方逸脱gain各rBB、合計rBBが全将来card/全合法actionに一様な上界となる。native全合法木を27deal/両ownerで列挙し、short all-in/royal-board tieも照合した。pot99BB/残0.5BBなら局所上界0.5BB。これはactive方策の上界でも全root上界でもなく、A7到達証拠ではない。frontierにこのprofileを実際に束縛する証拠なしにtransferしない。
 
 setup-inclusive45CPU秒が2〜3更新で停止する問題を実測。seed1では同15support/current方策のfineNCが9.486935→7.413065BBへ低下した一方、historical平均だけのゲートは見逃した。別average reset案は悪化のため不採用。`warm_response.py`は旧R/Aを全保持し、純学習30→改善時90CPU秒へ分離する。current/average双方を選択用データだけで比較し、best/lastを分離保存する。seed1は追加14更新94.52CPU秒でスコア7.862→5.604。次の独立finalを選択へ流用しない。
+
+## 全chance BRの統計的上界経路
+
+固定sigmaの有限catalog BRをF(C)=sup_pi sum_i w_i f(pi,C_i)とする。正しいprivate積分の下ではJensenによりE F>=sup_pi E f=target BR。各独立stratum boardの差し替え感度はutility幅×w_i以下なので、one-sided McDiarmidでtarget BR<=F+幅 sqrt(log(1/delta) sum(w_i²)/2)。有限catalog点推定の無条件流用ではなく、固定policy/独立正しいchance law/同じaction game/数値誤差上界が必要。`interval_br.chance_br_upper()`を実装し、非線形なempirical BRの全二項分布をexact列挙して失敗確率を照合した。
+
+現HU浮動小数BRには証明された有限算術誤差envelopeがないため、この関数はradiusだけを計算してcertificateを発行しない。さらに84省略raiseは別問題で、full native上界はUNKNOWN。最悪range幅100BB・delta=.0005・radius.05BBにはiidで15,201,805boardが必要となる保守的方法であり、実行計画や完成予測ではない。標本maxの上方biasも別に残る。少数catalogを厳密化するだけで全chanceを証明できない原因を定量化した。局所・条件付き上界/分散低減によるtight化が必要。
+
+## 完了した同kernel延長と局所劣後除去
+
+純学習90CPUゲートを両seed完了。独立fine catalog NC6.819031→4.614111、9.151507→4.799424BB。native EV差は有意でない。詳細と同digest証拠はREADME.md/summary.json。平均の慣性は実測されたが全品質不良の唯一原因とは扱わない。
+
+call_dominance.pyは全private pairのrank/suit事象を数えたuniform52 showdown equity下界1127/95128を用いる。HU/preflop/zero ante,rake/chipEV/相手all-inで、下界×matched final pot>callcostの時だけcallを強制する。全8281 rank対、最悪20286 winning boardを独立nativeで検証。この局所変換はzero-sum完全NCを増やさないが、絶対NC上界を与えず、activeの全frontierを閉じない。有限catalog/ICM/多人数へ流用禁止。

@@ -7,3 +7,5 @@ Full raw numeric15support snapshots for BOTH seeds remain LOCAL in final/batch-n
 Completed results are immutable. average seed1 failed and was not extended; seed2 average not run after that failure. Nearjam batch/seq support15/99, finite quality gate failed. Learning current sigma did improve9.486935->7.413065BB on the SAME development catalog, unlike the inherited-average score. Remaining authorized step is bounded30->90pureCPU training of that same kernel; no new method or formal adoption. Independent native/complete bounds still pending/UNKNOWN, formal0/12.
 
 No successfulCI manual reruns. No registry/public/prod/SQL/merge/deploy/fees/force/destruction.
+
+Final update: bounded pure-learning completed BOTH seeds14/15extra updates. Both selected computational checkpoints actually restored; all4arrays/nextfreshRNG exact. Independent final evidence saved, not used for selection. Source driver versions are archived per receipt. New selected numeric shards not saved; no automatic restart. See README/summary/replay.json.
