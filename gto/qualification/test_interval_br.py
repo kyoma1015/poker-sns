@@ -47,6 +47,31 @@ class IntervalOracle(unittest.TestCase):
 
 
 class Completion(unittest.TestCase):
+    def test_BR_Jensen_McDiarmid_against_exact_sampling_distribution(self):
+        import math
+        from fractions import Fraction
+        from gto.qualification.interval_br import chance_br_upper
+        # Hidden fair bit; actions A=(3,-1),B=(0,0). True BR=1. Catalog BR
+        # adapts to empirical chance and is max(0,4*k/n-1), not a sample mean.
+        for n in range(1,13):
+            expectation=sum(Fraction(math.comb(n,k),2**n)*max(0,Fraction(4*k,n)-1) for k in range(n+1))
+            self.assertGreaterEqual(expectation,1)
+            for delta in (.1,.25,.5):
+                failure=Fraction(0)
+                for k in range(n+1):
+                    exact=max(0,Fraction(4*k,n)-1);upper=math.nextafter(float(exact),math.inf)
+                    r=chance_br_upper(upper,[1/n]*n,4.,delta,numeric_error_upper=0.)
+                    if r['restricted_action_target_BR_upper']<1:failure+=Fraction(math.comb(n,k),2**n)
+                    self.assertIsNone(r['full_native_BR_upper'])
+                self.assertLessEqual(float(failure),delta)
+        r=chance_br_upper(1.,[.5,.5],100.,.0005)
+        self.assertIsNone(r['restricted_action_target_BR_upper'])
+
+    def test_chance_radius_requires_millions_not_a_small_catalog(self):
+        from gto.qualification.interval_br import iid_board_requirement
+        self.assertEqual(iid_board_requirement(100.,.05,.0005),15201805)
+        with self.assertRaises(ValueError):iid_board_requirement(100.,0.,.001)
+
     def test_missing_chance_mass_cannot_be_certified_zero(self):
         lo,hi=chance_completion(.25,[1,2],[-4,8]);self.assertLessEqual(lo,-2.75);self.assertGreaterEqual(hi,6.5)
         with self.assertRaises(ValueError):chance_completion(1.1,[1,2],[0,1])

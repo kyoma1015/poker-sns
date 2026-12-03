@@ -92,3 +92,41 @@ def chance_completion(covered_mass, covered_interval, missing_interval):
     mass=f(covered_mass)
     out=[mass*f(covered_interval[i])+(1-mass)*f(missing_interval[i]) for i in (0,1)]
     return [math.nextafter(float(out[0]),-math.inf),math.nextafter(float(out[1]),math.inf)]
+
+
+def chance_br_upper(finite_upper, weights, utility_width, delta, *, numeric_error_upper=None):
+    """Jensen + one-sided McDiarmid, conditional on a FROZEN causal policy.
+
+    For independent board draws from declared strata, F(C)=sup_pi sum w*f(pi,C).
+    E F >= sup_pi E f = target BR. Replacing board i changes F by at most
+    utility_width*w_i. Thus target BR <= F + width*sqrt(log(1/delta)*sum(w²)/2).
+    This covers the SAME action game only. A finite floating point BR estimate
+    is not automatically a proved finite upper: an arithmetic envelope is needed.
+    Policy/strata must be fixed before draws, with private laws/card removal exact.
+    Future-inference/empirical maximization bias can keep this bound VERY loose.
+    """
+    from decimal import Decimal,localcontext
+    if (not weights or any(not math.isfinite(w) or w<=0 for w in weights)
+        or abs(math.fsum(weights)-1)>1e-12 or not math.isfinite(utility_width)
+        or utility_width<=0 or not 0<delta<1):raise ValueError('fixed normalized strata/range/confidence')
+    with localcontext() as ctx:
+        ctx.prec=70
+        w=[Fraction.from_float(float(x)) for x in weights];total=sum(w);w=[x/total for x in w];s=sum(x*x for x in w)
+        d=lambda x:Decimal(x.numerator)/Decimal(x.denominator)
+        log=(Decimal(1)/Decimal.from_float(float(delta))).ln()
+        r=Decimal.from_float(float(utility_width))*(log*d(s)/2).sqrt()+Decimal('1e-50')
+        radius=math.nextafter(float(r),math.inf)
+    upper=None
+    if numeric_error_upper is not None:
+        if finite_upper is None or not math.isfinite(finite_upper) or not math.isfinite(numeric_error_upper) or numeric_error_upper<0:raise ValueError('proved finite arithmetic upper required')
+        upper=math.nextafter(math.fsum([finite_upper,numeric_error_upper,radius]),math.inf)
+    return dict(statistical_radius=radius,restricted_action_target_BR_upper=upper,
+                arithmetic_error_upper=numeric_error_upper,
+                assumptions='frozen policy; independent declared strata; exact conditional private law; all BR actions in this restricted game; proved finite arithmetic envelope',
+                full_native_BR_upper=None,formal_pass=False)
+
+
+def iid_board_requirement(utility_width,error,delta):
+    """Worst-range radius requirement only; does NOT remove optimistic BR bias."""
+    if not all(math.isfinite(x) and x>0 for x in (utility_width,error,delta)) or delta>=1:raise ValueError('positive width/error/confidence')
+    return math.ceil(utility_width**2*math.log(1/delta)/(2*error**2))
