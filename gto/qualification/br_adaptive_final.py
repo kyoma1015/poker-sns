@@ -3,7 +3,7 @@ import argparse,gc,json,time,random,itertools,hashlib,resource
 from pathlib import Path
 import numpy as np
 from gto.abstract import model
-from gto.qualification import br_adaptive_study as study,cf_refine_study as previous,cf_refine as cf,br_refine as br,refine_checkpoint as cp,stream_chance as sc,public_stream_batch as chance,stream_measure as sm,integrated_study as old,integrated_precision as precision,range_ev,terminal_call,native_tree_bound,fullstreet_solver as fs
+from gto.qualification import br_adaptive_study as study,cf_refine_study as previous,cf_refine as cf,br_refine as br,refine_checkpoint as cp,stream_chance as sc,public_stream_batch as chance,stream_measure as sm,integrated_study as old,integrated_precision as precision,range_ev,terminal_call,support_warm_study,native_tree_bound,fullstreet_solver as fs
 from gto.qualification.sparse_study import samples,rb_value,Force
 from gto.qualification.action_native import interval
 from gto.qualification.evaluate import atomic
@@ -15,16 +15,28 @@ from gto.native.training import NativeGame
 ROOT=study.ROOT
 
 def replay(seed,mode):
+ if mode=='warm':
+  q,parent,identity,rng,rules,native,m=support_warm_study.restore(seed);return q,parent,identity,rules,native,m
  original,parent,meta,rules,native,m=previous.make(seed)
  if mode=='previous':q,identity,_=cp.restore(Path(f'docs/qa/cf-refinement-20261128/{seed}/refined/last'),original);parent.slim();p=cf.Policy(q,parent,identity);expected=json.load(open(f'docs/qa/cf-refinement-20261128/{seed}/independent-final/result.json'))['reports'][2]['digest'];assert p.policy_digest==expected;return q,parent,identity,rules,native,m
  if mode in ('refined','support'):
-  del original,parent;gc.collect();q,parent,identity,rng,rules,native,m=study.restore(seed,mode);return q,parent,identity,rules,native,m
+  del original,parent;gc.collect();q,parent,identity,rng,rules,native,m=study.restore(seed,mode);return match(seed,mode,q,parent,identity,rules,native,m)
  selected=[(r['node'],r['coarse']) for r in json.load(open(ROOT/str(seed)/'ranking.json'))['rows']]
  q=br.reset_only(original,selected,parent) if mode=='reset' else cf.change(original,[],parent);parent.slim();del original;gc.collect();result=json.load(open(ROOT/str(seed)/mode/'result.json'))
  for draw in result['draw_seeds']:
   new=cf.next_bank(q,chance.catalog(q.lib,draw),parent);new.step();q=new;del new;gc.collect()
  for f,h in result['array_hashes'].items():assert hashlib.sha256(getattr(q,f).tobytes()).hexdigest()==h
  identity=dict(seed=seed,mode=mode,recipe_array_hashes=result['array_hashes'],recipe_source_sha=result['source_sha'],formal_pass=False)
+ return match(seed,mode,q,parent,identity,rules,native,m)
+
+def match(seed,mode,q,parent,identity,rules,native,m):
+ target=len(json.load(open(ROOT/str(seed)/'warm'/'result.json'))['draw_seeds']) if mode=='support' else max(len(json.load(open(ROOT/str(seed)/x/'result.json'))['draw_seeds']) for x in ('control','reset','refined'))
+ result=json.load(open(ROOT/str(seed)/mode/'result.json'));count=len(result['draw_seeds']);rng=random.Random(17170201+seed);draws=[rng.getrandbits(64) for _ in range(target)];assert draws[:count]==result['draw_seeds'];tick=time.process_time()
+ for draw in draws[count:]:
+  n=cf.next_bank(q,chance.catalog(q.lib,draw),parent);n.step();q=n;del n;gc.collect()
+ if target>count:
+  hashes={f:hashlib.sha256(getattr(q,f).tobytes()).hexdigest() for f in ('R','A','prior','visits')};identity=dict(parent_checkpoint=identity,matched_updates=target,extra_draws=draws[count:],target_array_sha=hashes,source_sha=sha(Path(__file__)))
+  atomic(ROOT/str(seed)/mode/'matched-replay.json',dict(updates=target,extra_CPU=time.process_time()-tick,array_hashes=hashes,extra_draws=draws[count:]))
  return q,parent,identity,rules,native,m
 
 def feature_query(p,o):
@@ -59,6 +71,15 @@ class Observe:
   return row
 
 def extra_EV(p,rules,out,seed):
+ existing={}
+ if out.parent.name=='previous':
+  oldfolder=Path(f'docs/qa/cf-refinement-20261128/{seed}/independent-final');oldcert=json.load(open(oldfolder/'169-context-EV.json'));assert oldcert['policy_digest']==p.policy_digest
+  for ctx,data in oldcert['contexts'].items():
+   for h,row in data['rows'].items():
+    if row.get('jam') and row['jam'].get('proposal_precision_pass'):existing[(ctx,h)]=dict(row['jam'],reused_from=str(oldfolder/'169-context-EV.json'))
+  extra=json.load(open(oldfolder/'conditional-range-EV.json'));assert extra['policy_digest']==p.policy_digest
+  for h,row in extra['rows'].items():
+   if row.get('proposal_precision_pass'):existing[('vs_3bet10p5',h)]=dict(row,reused_from=str(oldfolder/'conditional-range-EV.json'))
  classes=model.classes();cid={tuple(sorted(h)):i for i,g in enumerate(classes) for h in g};rows={};delta=.0005/(2*2*169*4*2);labels=('AA','KK','QQ','JJ','TT','AKs','AQs')
  for name,prefix in [('rfi',[]),('vs_open3p5',[9]),('vs_3bet10p5',[8,23]),('call_vs_jam',[8,102])]:
   if name!='call_vs_jam':b,hero,L,C=precision.tables(p,rules,prefix)
@@ -66,6 +87,7 @@ def extra_EV(p,rules,out,seed):
    b,hero,L,C=terminal_call.tables(p,rules,prefix)
   rr={};start=time.process_time()
   for label in labels:
+   if (name,label) in existing:rr[label]=existing[(name,label)];continue
    own=list(classes[model.CLASSES.index(label)][0]);pairs=list(itertools.combinations([c for c in range(52) if c not in own],2));ids=np.array([cid[x] for x in pairs]);Z=float(L[ids].sum())
    if Z<=0:rr[label]=dict(status='UNKNOWN_ZERO_RANGE');continue
    tick=time.process_time();rr[label]=range_ev.cell(own,pairs,L[ids]/Z,C[ids],b.live[1-hero]/2,delta=delta,seed=17170501+seed+model.CLASSES.index(label),max_power=26 if name=='call_vs_jam' else 25);rr[label].update(action=1 if name=='call_vs_jam' else 102,CPU=time.process_time()-tick)
@@ -75,8 +97,8 @@ def extra_EV(p,rules,out,seed):
 def run(seed,n):
  out=ROOT/str(seed)/'independent-final'
  if out.exists():raise FileExistsError('preserve final diagnostic')
- out.mkdir();atomic(out/'freeze.json',dict(native_seed=17170401,catalog_seed=17170301+seed,n=n,models=['previous','control','reset','refined','support'],selection=False,ordinary_registry_admission=False))
- names=['previous','control','reset','refined','support'];reports=[];values=[];finite={};timer=time.monotonic();delta=.001/250
+ out.mkdir();atomic(out/'freeze.json',dict(native_seed=17170401,catalog_seed=17170301+seed,n=n,models=['previous','control','reset','refined','support','warm'],selection=False,ordinary_registry_admission=False))
+ names=['previous','control','reset','refined','support','warm'];reports=[];values=[];finite={};timer=time.monotonic();delta=.001/300
  for mode in names:
   q,parent,identity,rules,native,m=replay(seed,mode);p=cf.Policy(q,parent,identity);pid=p.policy_digest;snap=cf.next_bank(q,sc.catalog(q.lib,17170301+seed),parent);finite[mode]=sm.refinement_envelope(snap);del snap;gc.collect();cov={};arms=[p,*old.probes(p),Force(p,16),Force(p,11),Force(p,21)];rows=[[] for _ in arms];wrapped=Observe(p);parentstart={r:dict(v) for r,v in parent.p.stats.items()}
   for j,(deck,tape) in enumerate(samples(17170401,n)):
@@ -90,12 +112,14 @@ def run(seed,n):
   # percentage is inferred from its pooled totals.
   kinds=old.KINDS+['open7','open4p5','open9p5'];signs=old.SIGNS+[1,1,1]
   reports.append(dict(mode=mode,digest=pid,EV=interval(rows[0],-50,50,delta),deviations={k:interval([s*(a-b) for a,b in zip(v,rows[0])],-100,100,delta) for k,s,v in zip(kinds,signs,rows[1:])},baseline_features=wrapped.counts,root_support=len(q.nodes[0]['native_actions']),full_native_BR_upper=None));values.append(rows)
-  if mode in ('refined','support'):
-   folder=ROOT/str(seed)/mode/'EV';folder.mkdir();atomic(folder/'native-tree-proof.json',native_tree_bound.verify(q.nodes,rules));precision.certificate(p,rules,m,folder,seed,context_seconds=20);extra_EV(p,rules,folder,seed)
+  if mode in ('previous','warm'):
+   folder=ROOT/str(seed)/mode/'EV';folder.mkdir(parents=True);atomic(folder/'native-tree-proof.json',native_tree_bound.verify(q.nodes,rules))
+   if mode=='warm':precision.certificate(p,rules,m,folder,seed,context_seconds=20)
+   extra_EV(p,rules,folder,seed)
   del arms,wrapped,p,q,parent;gc.collect()
  paired=[]
- for a,b in ((3,1),(3,2),(4,0),(4,1)):
+ for a,b in ((3,1),(3,2),(5,4),(5,0),(5,1)):
   paired.append(dict(candidate=names[a],control=names[b],EV=interval([x-y for x,y in zip(values[a][0],values[b][0])],-100,100,delta),gains={k:interval([s*((x-y)-(z-w)) for x,y,z,w in zip(v,values[a][0],vv,values[b][0])],-200,200,delta) for k,s,v,vv in zip(kinds,signs,values[a][1:],values[b][1:])}))
- compressed(out/'values.json.gz',dict(native_seed=17170401,values=values,digests=[r['digest'] for r in reports]));atomic(out/'result.json',dict(seed=seed,n=n,finite=finite,reports=reports,paired=paired,native_seed=17170401,catalog_seed=17170301+seed,family_confidence=.999,events=250,wall=time.monotonic()-timer,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,source_sha=sha(Path(__file__)),formal_pass=0,full_native_BR_upper=None,selection=False))
+ compressed(out/'values.json.gz',dict(native_seed=17170401,values=values,digests=[r['digest'] for r in reports]));atomic(out/'result.json',dict(seed=seed,n=n,finite=finite,reports=reports,paired=paired,native_seed=17170401,catalog_seed=17170301+seed,family_confidence=.999,events=300,wall=time.monotonic()-timer,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,source_sha=sha(Path(__file__)),formal_pass=0,full_native_BR_upper=None,selection=False))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--seed',type=int,required=True);p.add_argument('--n',type=int,default=32768);a=p.parse_args();run(a.seed,a.n)
