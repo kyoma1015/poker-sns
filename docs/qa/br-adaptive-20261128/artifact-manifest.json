@@ -1099,8 +1099,8 @@
     },
     {
       "path": "docs/qa/br-adaptive-20261128/README.md",
-      "bytes": 13319,
-      "sha256": "36f8defbf434983e3071266738a391f312f53624b5fa49d759e314b870180f99"
+      "bytes": 13725,
+      "sha256": "7a8bf6bd6e9c538ca309aa6ace7dd645be675d251133358d8f78f35c81129225"
     },
     {
       "path": "docs/qa/br-adaptive-20261128/acceptance.json",
@@ -1221,6 +1221,11 @@
       "path": "docs/qa/br-adaptive-20261128/warm-regressions.txt",
       "bytes": 616,
       "sha256": "3514cd73ad5ece5053977ef55d4fa7aceb0bd9482aad626bb8ff7aadf4cf72df"
+    },
+    {
+      "path": "docs/qa/br-adaptive-20261128/ci-time-budget-20261203.json",
+      "bytes": 694,
+      "sha256": "af4af44ced344e45e072efe8d91d8b443229cb4c3265d68aac9d425c6e1236a7"
     }
   ],
   "source_sha256": {
@@ -1580,10 +1585,15 @@
     "support": false
   },
   "failed_shards_scope": "new unadopted numeric shards LOCAL; actual arrays/RNG exact reconstruction verified without reading shards; old checkpoints untouched",
-  "Git_payload_bytes": 142200260,
+  "Git_payload_bytes": 142201360,
   "max_file": {
     "path": "docs/qa/br-adaptive-20261128/17120102/warm/last/R-40000000.xor.zst",
     "bytes": 2289502,
     "sha256": "3f1ecb826e10631eea4828e2a6409d3bb9a2c3fc732cf31d1261c434a4176082"
+  },
+  "CI_time_budget_correction": {
+    "workflow": ".github/workflows/gto-native-qualification.yml",
+    "minutes": 8,
+    "tests_unchanged": true
   }
 }

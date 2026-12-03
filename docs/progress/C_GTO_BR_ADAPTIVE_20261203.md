@@ -28,3 +28,6 @@ Checkpoint reader cold/cached 0.550836/0.007249s, bytesread8285269,RSS133574656;
 Native n32768/seed, common newworlds17170401, family99.9%. Formal0/12, verified RFI0/3bet0. New prior,86 omitted raises,full nativeBR/chance/info/continuation bounds remainUNKNOWN. New warm is retained as a research continuation point; no old policy overwritten or ordinary registry admission.
 
 Evidence: docs/qa/br-adaptive-20261128/README.md,summary.json,acceptance.json,artifact-manifest.json. Manualresume only; no production/SQL/merge/deploy/SSO/fees/force/data deletion.
+
+## CI execution budget correction
+HEAD ca2ad8f qualification job144007590549 reported213testsOK216.999s, thencancelled at5minute whole-job boundary (checkout61s plus setup/build). Numerical tests were not failed. Increase only bounded job allowance5->8minutes; same213tests/acceptance criteria. New automatic CI is required; no manual successful-run replay. Detailed record: ci-time-budget-20261203.json.
