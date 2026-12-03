@@ -1,0 +1,73 @@
+{
+  "CPU": 46.016131956,
+  "curve": [
+    {
+      "CPU": 46.016131956,
+      "cells": 8388559,
+      "coarse": {
+        "BR_BB_bb": 2.030042171358116,
+        "BR_SB_bb": 5.5775016475701245,
+        "EV_bb": -0.019174661567066487,
+        "NashConv_bb": 7.6075438189282405,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.772751972648547,
+        "BR_SB_bb": 6.767235564521938,
+        "EV_bb": -0.019174661567066487,
+        "NashConv_bb": 9.539987537170486,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "nodes": 4466,
+      "root_support": 14,
+      "updates": 2
+    }
+  ],
+  "digest": "d1bcb5bbba6e88367ca1fba60faac3d13e7ae2fe2608020a237afccbf4d2bd8a",
+  "final_catalog_seed": 34301702,
+  "final_coarse": {
+    "BR_BB_bb": 1.9503531398242897,
+    "BR_SB_bb": 6.241914957947534,
+    "EV_bb": -0.012774279193758266,
+    "NashConv_bb": 8.192268097771823,
+    "full_native_BR_upper": null,
+    "physical_infosets": false,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "final_fine": {
+    "BR_BB_bb": 2.3717874881623993,
+    "BR_SB_bb": 6.590061922840434,
+    "EV_bb": -0.012774279193758266,
+    "NashConv_bb": 8.961849411002833,
+    "full_native_BR_upper": null,
+    "physical_infosets": true,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "mode": "sequential",
+  "peak_RSS_bytes": 5958557696,
+  "root_support": [
+    0,
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    18,
+    19,
+    101,
+    102
+  ],
+  "seed": 17120101,
+  "updates": 2,
+  "wall": 111.124823677
+}
