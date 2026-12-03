@@ -22,3 +22,9 @@ class Call(unittest.TestCase):
    def row(self,o,average):return [1/len(o.actions)]*len(o.actions)
   p=P();b,hero,L,C=terminal_call.tables(p,rules,[8,102]);st=betting(rules);act(st,8);expected=1/len(observe(st,(0,1),[]).actions);np.testing.assert_allclose(L,expected);self.assertTrue(np.all(L>0));np.testing.assert_array_equal(C,1)
   with self.assertRaises(ValueError):terminal_call.tables(p,rules,[8,23])
+ def test_vs_fourbet_jam_counts_only_opponent_actions(self):
+  rules,_=load(os.environ['QUALIFICATION_BUILD'])
+  class P:
+   def row(self,o,average):return [1/len(o.actions)]*len(o.actions)
+  p=P();b,hero,L,C=terminal_call.tables(p,rules,[8,23,102]);self.assertEqual(hero,1);self.assertEqual(b.live[hero]/2,10.5)
+  st=betting(rules);a=1/len(observe(st,(0,1),[]).actions);act(st,8);act(st,23);a*=1/len(observe(st,(0,1),[]).actions);np.testing.assert_allclose(L,a);np.testing.assert_array_equal(C,1)

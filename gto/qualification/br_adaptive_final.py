@@ -1,9 +1,9 @@
 """Independent final diagnostic; never selects candidate or updates optimizer."""
-import argparse,gc,json,time,random,itertools,hashlib,resource
+import argparse,gc,json,time,random,itertools,hashlib,resource,subprocess
 from pathlib import Path
 import numpy as np
 from gto.abstract import model
-from gto.qualification import br_adaptive_study as study,cf_refine_study as previous,cf_refine as cf,br_refine as br,refine_checkpoint as cp,stream_chance as sc,public_stream_batch as chance,stream_measure as sm,integrated_study as old,integrated_precision as precision,range_ev,terminal_call,support_warm_study,native_tree_bound,fullstreet_solver as fs
+from gto.qualification import br_adaptive_study as study,cf_refine_study as previous,cf_refine as cf,br_refine as br,br_support,refine_checkpoint as cp,stream_chance as sc,public_stream_batch as chance,stream_measure as sm,integrated_study as old,integrated_precision as precision,range_ev,terminal_call,support_warm_study,native_tree_bound,fullstreet_solver as fs
 from gto.qualification.sparse_study import samples,rb_value,Force
 from gto.qualification.action_native import interval
 from gto.qualification.evaluate import atomic
@@ -17,10 +17,11 @@ ROOT=study.ROOT
 def replay(seed,mode):
  if mode=='warm':
   q,parent,identity,rng,rules,native,m=support_warm_study.restore(seed);return match(seed,mode,q,parent,identity,rules,native,m)
+ if mode in ('refined','support'):
+  q,parent,identity,rules,native,m=recipe(seed,mode);return match(seed,mode,q,parent,identity,rules,native,m)
  original,parent,meta,rules,native,m=previous.make(seed)
  if mode=='previous':q,identity,_=cp.restore(Path(f'docs/qa/cf-refinement-20261128/{seed}/refined/last'),original);parent.slim();p=cf.Policy(q,parent,identity);expected=json.load(open(f'docs/qa/cf-refinement-20261128/{seed}/independent-final/result.json'))['reports'][2]['digest'];assert p.policy_digest==expected;return q,parent,identity,rules,native,m
- if mode in ('refined','support'):
-  del original,parent;gc.collect();q,parent,identity,rng,rules,native,m=study.restore(seed,mode);return match(seed,mode,q,parent,identity,rules,native,m)
+
  selected=[(r['node'],r['coarse']) for r in json.load(open(ROOT/str(seed)/'ranking.json'))['rows']]
  q=br.reset_only(original,selected,parent) if mode=='reset' else cf.change(original,[],parent);parent.slim();del original;gc.collect();result=json.load(open(ROOT/str(seed)/mode/'result.json'))
  for draw in result['draw_seeds']:
@@ -28,6 +29,29 @@ def replay(seed,mode):
  for f,h in result['array_hashes'].items():assert hashlib.sha256(getattr(q,f).tobytes()).hexdigest()==h
  identity=dict(seed=seed,mode=mode,recipe_array_hashes=result['array_hashes'],recipe_source_sha=result['source_sha'],formal_pass=False)
  return match(seed,mode,q,parent,identity,rules,native,m)
+
+def recipe(seed,mode):
+ """Lossless computational CP encoding; test WITHOUT reading numeric shards.
+ Raw failed-candidate shards remain local. Git keeps source/identity/SHA/draw
+ recipe; warm candidates retain actual XOR shards as well.
+ """
+ tick=time.process_time();wall=time.monotonic();folder=ROOT/str(seed)/mode;result=json.load(open(folder/'result.json'));receipt=json.load(open(folder/'last'/'receipt.json'));blob=folder/'last'/'identity.json.zst'
+ if sha(blob)!=receipt['identity_sha256']:raise ValueError('recipe identity SHA')
+ meta=json.loads(subprocess.check_output(['zstd','-q','-d','-c',str(blob)]))
+ for path,h in meta['sources'].items():
+  if sha(Path(path))!=h:raise ValueError('recipe source identity')
+ original,parent,oldmeta,rules,native,m=previous.make(seed)
+ if sha(Path(original.lib._name))!=meta['binary_sha256']:raise ValueError('recipe build identity')
+ if mode=='support':q,parent=br_support.expand(original,meta['nodes'],parent);parent.old.slim()
+ else:q=cf.change(original,[(r['node'],r['coarse']) for r in json.load(open(ROOT/str(seed)/'ranking.json'))['rows']],parent);parent.slim()
+ del original;gc.collect();rng=random.Random(17170201+seed)
+ for draw in result['draw_seeds']:
+  assert rng.getrandbits(64)==draw
+  n=cf.next_bank(q,chance.catalog(q.lib,draw),parent);n.step();q=n;del n;gc.collect()
+ hashes={f:hashlib.sha256(getattr(q,f).tobytes()).hexdigest() for f in ('R','A','prior','visits')}
+ assert hashes==result['array_hashes'];assert hashes=={r['field']:r['sha256'] for r in meta['records']};assert json.loads(json.dumps(rng.getstate()))==meta['rng'];assert q.S==meta['S'] and q.t==meta['t']
+ atomic(folder/'recipe-recovery.json',dict(numeric_shards_read=False,all_R_A_prior_visits_SHA_exact=True,next_RNG_state_exact=True,CPU=time.process_time()-tick,wall=time.monotonic()-wall,array_hashes=hashes,scope='research checkpoint reconstruction, not application cache miss latency'))
+ return q,parent,meta,rules,native,m
 
 def match(seed,mode,q,parent,identity,rules,native,m):
  target=max(len(json.load(open(ROOT/str(seed)/x/'result.json'))['draw_seeds']) for x in ('warm','support')) if mode in ('warm','support') else max(len(json.load(open(ROOT/str(seed)/x/'result.json'))['draw_seeds']) for x in ('control','reset','refined'))
@@ -39,9 +63,19 @@ def match(seed,mode,q,parent,identity,rules,native,m):
   atomic(ROOT/str(seed)/mode/'matched-replay.json',dict(updates=target,extra_CPU=time.process_time()-tick,array_hashes=hashes,extra_draws=draws[count:]))
  return q,parent,identity,rules,native,m
 
+def alignment(q,parent):
+ if not hasattr(parent,'to_old'):return dict(scope='unchanged public tree')
+ old=parent.old.p.q;expected_nodes={k for k,n in enumerate(old.nodes) if n['actor']>=0}
+ if set(parent.to_new)!=expected_nodes:raise ValueError('old public histories omitted during expansion')
+ for k,j in parent.to_old.items():
+  expected=[(c,tuple((parent.to_new[a],f) for a,f in memory)) for c,memory in old.keys[j]]
+  if q.keys[k][:len(expected)]!=expected:raise ValueError('common information row prefix changed')
+  if not set(old.nodes[j]['native_actions'])<=set(q.nodes[k]['native_actions']):raise ValueError('old legal support omitted')
+ return dict(shared_public_nodes=len(expected_nodes),old_history_action_and_key_prefix_exact=True)
+
 def feature_query(p,o):
  b=p.base;k=b.known.get((o.round,tuple(tuple(h[:3]) for h in o.history)))
- if k is None:return dict(new_feature=False,indexed=False,A=False,R=False,new_public=False)
+ if k is None:return dict(new_feature=False,indexed=False,A=False,R=False,CF=False,new_public=False)
  q=b.q;r=o.round
  def code(rr):
   z=(o.own,o.board[:(0,3,4,5)[rr]])
@@ -54,10 +88,10 @@ def feature_query(p,o):
   if q.nodes[a]['actor']==o.actor and ra and (a,code(ra)) in q.splits:
    memory.append((a,ac.feature(q.lib,o.own,o.board[:(0,3,4,5)[ra]])));new_feature|=(a,code(ra)) not in old_splits
  at=b.lookup[k].get((code(r),tuple(memory)));n=len(q.nodes[k]['children'])
- return dict(new_feature=new_feature,indexed=at is not None,A=at is not None and bool(np.any(q.A[at:at+n]>0)),R=at is not None and bool(np.any(q.R[at:at+n]!=0)),new_public=hasattr(p.parent,'to_old') and k not in p.parent.to_old)
+ return dict(new_feature=new_feature,indexed=at is not None,A=at is not None and bool(np.any(q.A[at:at+n]>0)),R=at is not None and bool(np.any(q.R[at:at+n]!=0)),CF=at is not None and bool(np.any(q.visits[at:at+n]>0)),new_public=hasattr(p.parent,'to_old') and k not in p.parent.to_old)
 
 class Observe:
- def __init__(self,p):self.p=p;self.native=p.native;self.rules=p.rules;self.counts={r:dict(queries=0,new_feature_queries=0,new_feature_indexed=0,new_feature_A=0,new_feature_R=0,new_public_queries=0,new_public_A=0,child_A=0,child_R=0,child_indexed=0,parent_A=0,parent_R=0,parent_uniform=0) for r in range(4)}
+ def __init__(self,p):self.p=p;self.native=p.native;self.rules=p.rules;self.counts={r:dict(queries=0,new_feature_queries=0,new_feature_indexed=0,new_feature_A=0,new_feature_R=0,new_public_queries=0,new_public_A=0,new_public_R=0,new_public_CF=0,child_A=0,child_R=0,child_indexed=0,parent_A=0,parent_R=0,parent_uniform=0) for r in range(4)}
  @property
  def policy_digest(self):return self.p.policy_digest
  def row(self,o,average=False):
@@ -65,7 +99,7 @@ class Observe:
   c['child_A']+=v['A'];c['child_R']+=v['R'];c['child_indexed']+=v['indexed']
   if v['new_feature']:
    c['new_feature_queries']+=1;c['new_feature_indexed']+=v['indexed'];c['new_feature_A']+=v['A'];c['new_feature_R']+=v['R']
-  if v['new_public']:c['new_public_queries']+=1;c['new_public_A']+=v['A']
+  if v['new_public']:c['new_public_queries']+=1;c['new_public_A']+=v['A'];c['new_public_R']+=v['R'];c['new_public_CF']+=v['CF']
   before=dict(self.p.parent.p.stats[o.round]);row=self.p.row(o,True);after=self.p.parent.p.stats[o.round]
   for key,dst in [('average_updated_row','parent_A'),('regret_changed_row','parent_R'),('new_uniform_prior','parent_uniform')]:c[dst]+=after[key]-before.get(key,0)
   return row
@@ -81,17 +115,21 @@ def extra_EV(p,rules,out,seed):
   for h,row in extra['rows'].items():
    if row.get('proposal_precision_pass'):existing[('vs_3bet10p5',h)]=dict(row,reused_from=str(oldfolder/'conditional-range-EV.json'))
  classes=model.classes();cid={tuple(sorted(h)):i for i,g in enumerate(classes) for h in g};rows={};delta=.0005/(2*2*169*4*2);labels=('AA','KK','QQ','JJ','TT','AKs','AQs')
- for name,prefix in [('rfi',[]),('vs_open3p5',[9]),('vs_3bet10p5',[8,23]),('call_vs_jam',[8,102])]:
-  if name!='call_vs_jam':b,hero,L,C=precision.tables(p,rules,prefix)
+ for name,prefix in [('rfi',[]),('vs_open3p5',[9]),('vs_3bet10p5',[8,23]),('call_vs_4bet_jam',[8,23,102])]:
+  if name!='call_vs_4bet_jam':b,hero,L,C=precision.tables(p,rules,prefix)
   else:
    b,hero,L,C=terminal_call.tables(p,rules,prefix)
-  rr={};start=time.process_time()
+  rr={};folds={};start=time.process_time()
+  if name=='call_vs_4bet_jam':
+   for label,g in zip(model.CLASSES,classes):
+    own=g[0];pairs=list(itertools.combinations([c for c in range(52) if c not in own],2));ids=np.asarray([cid[x] for x in pairs]);Z=float(L[ids].sum())
+    folds[label]=dict(EV=-b.live[hero]/2,interval=[-b.live[hero]/2]*2,exact=True,action=0,opponent_history_mass=Z/1225) if Z>0 else dict(status='UNKNOWN_ZERO_RANGE',exact=False)
   for label in labels:
    if (name,label) in existing:rr[label]=existing[(name,label)];continue
    own=list(classes[model.CLASSES.index(label)][0]);pairs=list(itertools.combinations([c for c in range(52) if c not in own],2));ids=np.array([cid[x] for x in pairs]);Z=float(L[ids].sum())
    if Z<=0:rr[label]=dict(status='UNKNOWN_ZERO_RANGE');continue
-   tick=time.process_time();rr[label]=range_ev.cell(own,pairs,L[ids]/Z,C[ids],b.live[1-hero]/2,delta=delta,seed=17170501+seed+model.CLASSES.index(label),max_power=26 if name=='call_vs_jam' else 25);rr[label].update(action=1 if name=='call_vs_jam' else 102,CPU=time.process_time()-tick)
-  rows[name]=dict(prefix=prefix,rows=rr,CPU=time.process_time()-start);atomic(out/'extra-EV.json',dict(policy_digest=p.policy_digest,contexts=rows,delta_per_cell=delta,confidence_family_at_least=.9995,combined_with_old_method_at_least=.999,source_sha=sha(Path(__file__)),kernel_sha=sha(Path(range_ev.__file__).with_name('range_ev_core.cc')),range_source_sha=sha(Path(terminal_call.__file__)),formal_precision_cells=0))
+   tick=time.process_time();rr[label]=range_ev.cell(own,pairs,L[ids]/Z,C[ids],b.live[1-hero]/2,delta=delta,seed=17170501+seed+model.CLASSES.index(label),max_power=26 if name=='call_vs_4bet_jam' else 25);rr[label].update(action=1 if name=='call_vs_4bet_jam' else 102,CPU=time.process_time()-tick)
+  rows[name]=dict(prefix=prefix,rows=rr,all169_fold=folds,CPU=time.process_time()-start);atomic(out/'extra-EV.json',dict(policy_digest=p.policy_digest,contexts=rows,delta_per_cell=delta,new_estimates_confidence_family_at_least=.9995,combined_with_reused_cells_at_least=.999,source_sha=sha(Path(__file__)),kernel_sha=sha(Path(range_ev.__file__).with_name('range_ev_core.cc')),range_source_sha=sha(Path(terminal_call.__file__)),kernel_binary_sha=sha(Path(range_ev.build()._name)),rank_source_sha=sha(Path(range_ev.__file__).with_name('public_chance_core.cc')),compiler_flags=['-O3','-fno-fast-math','-ffp-contract=off'],formal_precision_cells=0))
   print(json.dumps(dict(seed=seed,mode=out.parent.name,EV_context=name,proposal=sum(x.get('proposal_precision_pass',False) for x in rr.values()),CPU=rows[name]['CPU'])),flush=True)
 
 def run(seed,n):
@@ -100,7 +138,7 @@ def run(seed,n):
  out.mkdir();atomic(out/'freeze.json',dict(native_seed=17170401,catalog_seed=17170301+seed,n=n,models=['previous','control','reset','refined','support','warm'],selection=False,ordinary_registry_admission=False))
  names=['previous','control','reset','refined','support','warm'];reports=[];values=[];finite={};timer=time.monotonic();delta=.001/300
  for mode in names:
-  q,parent,identity,rules,native,m=replay(seed,mode);p=cf.Policy(q,parent,identity);pid=p.policy_digest;snap=cf.next_bank(q,sc.catalog(q.lib,17170301+seed),parent);finite[mode]=sm.refinement_envelope(snap);del snap;gc.collect();cov={};arms=[p,*old.probes(p),Force(p,16),Force(p,11),Force(p,21)];rows=[[] for _ in arms];wrapped=Observe(p);parentstart={r:dict(v) for r,v in parent.p.stats.items()}
+  q,parent,identity,rules,native,m=replay(seed,mode);mapping=alignment(q,parent);p=cf.Policy(q,parent,identity);pid=p.policy_digest;snap=cf.next_bank(q,sc.catalog(q.lib,17170301+seed),parent);finite[mode]=sm.refinement_envelope(snap);del snap;gc.collect();cov={};arms=[p,*old.probes(p),Force(p,16),Force(p,11),Force(p,21)];rows=[[] for _ in arms];wrapped=Observe(p);parentstart={r:dict(v) for r,v in parent.p.stats.items()}
   for j,(deck,tape) in enumerate(samples(17170401,n)):
    if time.monotonic()-timer>3600:raise RuntimeError('3600s final wall cap')
    if len(p.base.cache)>16384:p.base.cache.clear()
@@ -111,7 +149,7 @@ def run(seed,n):
   # Baseline-only detailed feature counts; base.stats includes probes, so no reuse
   # percentage is inferred from its pooled totals.
   kinds=old.KINDS+['open7','open4p5','open9p5'];signs=old.SIGNS+[1,1,1]
-  reports.append(dict(mode=mode,digest=pid,EV=interval(rows[0],-50,50,delta),deviations={k:interval([s*(a-b) for a,b in zip(v,rows[0])],-100,100,delta) for k,s,v in zip(kinds,signs,rows[1:])},baseline_features=wrapped.counts,root_support=len(q.nodes[0]['native_actions']),full_native_BR_upper=None));values.append(rows)
+  reports.append(dict(mode=mode,digest=pid,EV=interval(rows[0],-50,50,delta),deviations={k:interval([s*(a-b) for a,b in zip(v,rows[0])],-100,100,delta) for k,s,v in zip(kinds,signs,rows[1:])},baseline_features=wrapped.counts,alignment=mapping,root_support=len(q.nodes[0]['native_actions']),full_native_BR_upper=None));values.append(rows)
   if mode in ('previous','warm'):
    folder=ROOT/str(seed)/mode/'EV';folder.mkdir(parents=True);atomic(folder/'native-tree-proof.json',native_tree_bound.verify(q.nodes,rules))
    if mode=='warm':precision.certificate(p,rules,m,folder,seed,context_seconds=20)
