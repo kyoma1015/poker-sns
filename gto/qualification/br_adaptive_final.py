@@ -16,7 +16,7 @@ ROOT=study.ROOT
 
 def replay(seed,mode):
  if mode=='warm':
-  q,parent,identity,rng,rules,native,m=support_warm_study.restore(seed);return q,parent,identity,rules,native,m
+  q,parent,identity,rng,rules,native,m=support_warm_study.restore(seed);return match(seed,mode,q,parent,identity,rules,native,m)
  original,parent,meta,rules,native,m=previous.make(seed)
  if mode=='previous':q,identity,_=cp.restore(Path(f'docs/qa/cf-refinement-20261128/{seed}/refined/last'),original);parent.slim();p=cf.Policy(q,parent,identity);expected=json.load(open(f'docs/qa/cf-refinement-20261128/{seed}/independent-final/result.json'))['reports'][2]['digest'];assert p.policy_digest==expected;return q,parent,identity,rules,native,m
  if mode in ('refined','support'):
@@ -30,7 +30,7 @@ def replay(seed,mode):
  return match(seed,mode,q,parent,identity,rules,native,m)
 
 def match(seed,mode,q,parent,identity,rules,native,m):
- target=len(json.load(open(ROOT/str(seed)/'warm'/'result.json'))['draw_seeds']) if mode=='support' else max(len(json.load(open(ROOT/str(seed)/x/'result.json'))['draw_seeds']) for x in ('control','reset','refined'))
+ target=max(len(json.load(open(ROOT/str(seed)/x/'result.json'))['draw_seeds']) for x in ('warm','support')) if mode in ('warm','support') else max(len(json.load(open(ROOT/str(seed)/x/'result.json'))['draw_seeds']) for x in ('control','reset','refined'))
  result=json.load(open(ROOT/str(seed)/mode/'result.json'));count=len(result['draw_seeds']);rng=random.Random(17170201+seed);draws=[rng.getrandbits(64) for _ in range(target)];assert draws[:count]==result['draw_seeds'];tick=time.process_time()
  for draw in draws[count:]:
   n=cf.next_bank(q,chance.catalog(q.lib,draw),parent);n.step();q=n;del n;gc.collect()
