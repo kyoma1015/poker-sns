@@ -68,3 +68,9 @@ CPU2core/RAM8GiB。初回時disk空き約281MB。今回raw数値snapshotが約13
 - A7:既存の各player完全逸脱gain≤.05BB、HU NC≤.1BB、全169表示action EV half-width≤.05BB/family≥99.9%という提案値を保持。未承認。厳しい代替値は計算量/上界tightnessをさらに要求する。
 
 承認前でもP1〜P4の研究条件での実装/oracleは進める。承認だけで技術的な未証明項目がPASSになることはない。
+
+## Native局所上界と学習ゲートの追加実装
+
+`passive_envelope.py`は、matched/equal残stack、postflop fresh street、HU/rake0/ante0、両者always-check/callという**指定したprofile**のみを対象とする。相手はbet/foldしないためbluffで既存potを奪えず、ownerが増やせる純利得は各dealで残stack×勝利indicator以下。勝者は排他的なので、条件付きsubgameの一方逸脱gain各rBB、合計rBBが全将来card/全合法actionに一様な上界となる。native全合法木を27deal/両ownerで列挙し、short all-in/royal-board tieも照合した。pot99BB/残0.5BBなら局所上界0.5BB。これはactive方策の上界でも全root上界でもなく、A7到達証拠ではない。frontierにこのprofileを実際に束縛する証拠なしにtransferしない。
+
+setup-inclusive45CPU秒が2〜3更新で停止する問題を実測。seed1では同15support/current方策のfineNCが9.486935→7.413065BBへ低下した一方、historical平均だけのゲートは見逃した。別average reset案は悪化のため不採用。`warm_response.py`は旧R/Aを全保持し、純学習30→改善時90CPU秒へ分離する。current/average双方を選択用データだけで比較し、best/lastを分離保存する。seed1は追加14更新94.52CPU秒でスコア7.862→5.604。次の独立finalを選択へ流用しない。
