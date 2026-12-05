@@ -94,3 +94,9 @@ Failed or unverified reads keep the maximum debit. Client disconnects cannot
 earn delivery credit. Finalize and recovery inspection retain fixed accounting.
 After inflight requests have drained, abandoned ticket rows from past months may
 be removed without refunding counters. Continue monitoring official provider Usage.
+
+Poll-only run 47478438792 failed at the production dependency audit. Upgrade
+react-router-dom and react-router to 7.18.5 for GHSA-2rq8-3rm6-2w8f and
+GHSA-qhgm-jj2j-75wj. Local `npm audit --omit=dev --audit-level=high` exits 0.
+The moderate Satori advisory GHSA-wx4j-mvgx-mqwp requires a separate review
+of the @vercel/og major upgrade. The audit command and threshold are unchanged.
