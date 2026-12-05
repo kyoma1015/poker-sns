@@ -1,0 +1,41 @@
+{
+  "after": "8e5fe4d48c0fe61eff35e8ca1e5658224553ad754c243569fecbe01d52ebf3ef",
+  "before": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+  "exact_counterfactual_fold_cells": 676,
+  "formal_precision_cells": 0,
+  "not_arbitrary_cross_digest_reuse": true,
+  "old_evidence_sha": "5e03cc9e17c048c2fd2f102ed3b8808a2e4b614c56f5fef69a6a780aa9cb5d32",
+  "prefixes": [
+    {
+      "context": "rfi",
+      "prefix": [],
+      "prior_observational_policy_unchanged_for_every_hole": true
+    },
+    {
+      "context": "vs_open3p5",
+      "prefix": [
+        9
+      ],
+      "prior_observational_policy_unchanged_for_every_hole": true
+    },
+    {
+      "context": "vs_3bet10p5",
+      "prefix": [
+        8,
+        23
+      ],
+      "prior_observational_policy_unchanged_for_every_hole": true
+    },
+    {
+      "context": "vs_4bet_jam",
+      "prefix": [
+        8,
+        23,
+        102
+      ],
+      "prior_observational_policy_unchanged_for_every_hole": true
+    }
+  ],
+  "reason": "guard inactive at every preceding public decision; same Bayes ranges, own reach and terminal fold ledger",
+  "source_sha": "413a5c025cf76a4336614c82cb4be2ffa670d979a15f5c11d8c9ad1023630a84"
+}

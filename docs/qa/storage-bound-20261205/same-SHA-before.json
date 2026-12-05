@@ -1,0 +1,127 @@
+{
+  "free": 83632128,
+  "groups": [
+    {
+      "sha256": "27ff3f3cc4e4734792e17e1011bfb9e591ba77a0bb500c9113708cbe1dbb7fc8",
+      "bytes": 2208519,
+      "paths": [
+        "docs/qa/coverage-release-20261118/rawOS-checkpoint.json.gz",
+        "docs/qa/coverage-release-20261118/checkpoint-benchmark-legacy.gz"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "7478de02fa8d3416cd82095398369c81710eb61fc8d629b02ef2a5e08a0d363f",
+      "bytes": 114495,
+      "paths": [
+        "docs/qa/action-report-consumer-20261026/g12_p1_cache-proof.json",
+        "docs/qa/action-report-consumer-20261026/g12_p1_packed-proof.json",
+        "docs/qa/action-report-consumer-20261026/g12_next-proof.json"
+      ],
+      "unique_inodes": 3
+    },
+    {
+      "sha256": "d7daf3ba3f4d781eb7a2931aedc3173f023a52a2cccc30525945ec5acd678425",
+      "bytes": 65642,
+      "paths": [
+        "docs/qa/infoset-export-20261025/g12_p1_cache-proof.json",
+        "docs/qa/infoset-export-20261025/g12_p1_packed-proof.json",
+        "docs/qa/infoset-export-20261025/g12_next-proof.json"
+      ],
+      "unique_inodes": 3
+    },
+    {
+      "sha256": "4adea106b8ed1c6d1a53923e7be74c5d70b735e4093ee8252e602ce17574eda4",
+      "bytes": 3304537,
+      "paths": [
+        "docs/qa/stream-subgame-20261127/multiplayer9/9max-17124101-iid.json.gz",
+        "docs/qa/stream-subgame-20261127/multiplayer/9max-17124101-iid.json.gz"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "96634e3e982983dcc436ac81da547dd74e50f75c5c6255c7907b61dc541f5985",
+      "bytes": 80775,
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/identity.json.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/identity.json.zst"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "1255e974a4ab5da3859bf05ee23180cba5ee5f98e275c3a9f0cc6828b2e75268",
+      "bytes": 320019,
+      "paths": [
+        "docs/qa/joint-release-20261119/17119201/policy-final.json.gz",
+        "docs/qa/joint-release-20261119/17119201/policy-128.json.gz"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "e3585d394f40a8d59ed3ba36549561ec1235cc54f41a5e7ea38efcb326f15383",
+      "bytes": 313867,
+      "paths": [
+        "docs/qa/joint-release-20261119/17119202/policy-final.json.gz",
+        "docs/qa/joint-release-20261119/17119202/policy-128.json.gz"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "6e828e2e5ebbe077ee8cf1ed97802eb3713bc4b8bf0544994fd364984da2fb0b",
+      "bytes": 320021,
+      "paths": [
+        "docs/qa/joint-release-20261119/initial-pilot/17119201/policy-final.json.gz",
+        "docs/qa/joint-release-20261119/initial-pilot/17119201/policy-128.json.gz"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "3c91f920ef4235e4c0535ea887d4c8cb542e46dab19551662c8f397bf6ee7fa4",
+      "bytes": 313866,
+      "paths": [
+        "docs/qa/joint-release-20261119/initial-pilot/17119202/policy-final.json.gz",
+        "docs/qa/joint-release-20261119/initial-pilot/17119202/policy-128.json.gz"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "92779b9e9118c80c25617d68f9f234f7e515ffd60028d722d931b7809ab4f2ed",
+      "bytes": 299848,
+      "paths": [
+        "docs/qa/release-path-20261203/17120102/final/batch-local-recovery/identity.json.zst",
+        "docs/qa/release-path-20261203/17120102/final/batch-numeric/identity.json.zst"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "f297305d7cc960448733884bdd51b7f9318bfdcd99bd5d2b8d33ef8d69f61dc4",
+      "bytes": 737850,
+      "paths": [
+        "docs/qa/br-adaptive-20261128/17120102/previous/EV/native-tree-proof.json",
+        "docs/qa/br-adaptive-20261128/17120101/previous/EV/native-tree-proof.json",
+        "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/native-tree-proof.json",
+        "docs/qa/cf-refinement-20261128/17120102/independent-final/native-tree-proof.json",
+        "docs/qa/cf-refinement-20261128/17120101/independent-final/native-tree-proof.json"
+      ],
+      "unique_inodes": 5
+    },
+    {
+      "sha256": "bf854f362053b641fc2557a074b5083cfe73c97ee279e724957413f4855f8930",
+      "bytes": 825542,
+      "paths": [
+        "docs/qa/br-adaptive-20261128/17120102/warm/EV/native-tree-proof.json",
+        "docs/qa/br-adaptive-20261128/17120101/warm/EV/native-tree-proof.json"
+      ],
+      "unique_inodes": 2
+    },
+    {
+      "sha256": "f897b99df4ad3c79cc5e8f2bcb1ba6a25e40d0ec09a9c0ca4b6c98e97ca52ab7",
+      "bytes": 81006,
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120101/t0/identity.json.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/identity.json.zst"
+      ],
+      "unique_inodes": 2
+    }
+  ]
+}

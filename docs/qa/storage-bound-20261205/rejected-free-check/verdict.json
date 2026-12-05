@@ -1,0 +1,7 @@
+{
+  "adopted": false,
+  "reason": "same complete game NashConv unchanged36.85BB; weak free-fold/checkfold transformation does not guarantee strict BR improvement",
+  "no_large_training": true,
+  "source_and_initial_failing_test_preserved": true,
+  "not_in_active_solver": true
+}
