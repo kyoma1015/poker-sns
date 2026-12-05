@@ -75,3 +75,20 @@ free-fold→check/fold案は小規模完全gameでNC36.85BBのままで、短い
 再開: source81f43e6、old best追加14/current・15/historicalを保持。seed1新state t92はLOCAL numeric deltaとGit receipt/identity/recipe、未採用。seed2 LOCAL actual t76とbest recipe t91を混同しない。新保存先への上書きやUNPUBLISHEDからの自動再開なし。原本ZIP/DB回収の主張なし。
 
 新CI結果はPR Conversationへ追記（新commitで自動起動したもののみ）。本番/SQL/merge/deploy/SSO/課金/force/成果削除/通常registry変更なし。アプリ変更なしのためnpm/browser QA未実施。
+
+## 6 最大寄与の局所継続方策を解析的に改善
+
+`nut_completion.Policy`は既存preflop Call補完を維持し、riverのterminal Fold/Callだけを追加改善する。公開boardと自分のholeを除く**全990相手hole**の最大native rankを求め、自分がそれ以上なら勝率下界1/2（全てにstrict winなら1）。final matched pot×下界−callcostが正の場合のみCallへ置換。他のrowは元方策へ委譲。相手の実holeや未来card、推定rangeを参照せず、未学習履歴をFoldへ埋めない。任意nativeサイズ/short all-in/返金はpublic ledgerの実cost/potで処理。cacheはinstance内4boardに制限。
+
+同じ局所gameで32response rowsを修正し、原方策への旧TV包絡を保守的に再利用（修正rowはpureCallで量子化と可換、誤差0、非修正rowは同じ）。
+
+|seed|quantized局所NC・前→後|元policy局所NCの新上界|元policyの改善下界|
+|---|---|---:|---:|
+|17120101|1.4283688324→.3488055396|.4674767847|.8422208025BB|
+|17120102|23.3571491978→22.2632126071|22.2632126226|1.0939365596BB|
+
+全private/native actionを積分し、量子化誤差も包んだ決定的なcounterfactual gameの改善で、統計的有意差とは別の証明。全rootの絶対BR/NC上界ではない。標準HU zero-ante/rake chipEVの**全game相対ΔNC≤0**は、全相手strategyに対する終局の一様dominanceから従う。これを未知の絶対NCや正式合格へ置換しない。ante/rake/多人/ICMへの一般化なし。
+
+前回のFold676、terminalCall169/強手3セルは、preflop lawとterminal utilityが変わらず、Call後にplayer decisionがないことを確認して新recipeへrebindする。一般の非終局EVには流用しない。RFI等のCFR頻度再最適化を行ったとは呼ばない。
+
+局所cacheを全policyと混同しない。`nut-completion-study.py --instantiate-full SEED`は元bestをsource/build/全配列SHAで実復元し、同じguardを全履歴の元providerへ接続してID/根row委譲/nut Callを確認する。この小さい確認receiptは追加commitで既存成功CIを再起動する代わりにPR Conversationへ完全JSONとして保存する。checkpoint配列は元bestと同じで、新しいnumeric学習状態の保存という主張ではない。

@@ -57,7 +57,16 @@
       },
       "strong_CPU": 34.851319775,
       "exact_counterfactual_Fold_cells": 676,
-      "unchanged_frequency_rows": 507
+      "unchanged_frequency_rows": 507,
+      "nut_completion": {
+        "full_source_recipe_digest": "93aad4292e80b4a61e582be982b48677d45f189bcb16a4784dfa80e404c89234",
+        "changed_rows": 32,
+        "quantized_NC_before": 1.4283688323755468,
+        "quantized_NC_after": 0.34880553955870025,
+        "original_counterfactual_NC_after_upper": 0.467476784741719,
+        "guaranteed_original_local_NC_decrease_lower": 0.8422208024508079,
+        "CPU": 0.9010844709999999
+      }
     },
     "17120102": {
       "original_policy_digest": "95b21546f078d5e25530e763e52ea8d3c8527b294efb222ed8426d87b337b86c",
@@ -86,7 +95,16 @@
       },
       "strong_CPU": 31.586306469999997,
       "exact_counterfactual_Fold_cells": 676,
-      "unchanged_frequency_rows": 507
+      "unchanged_frequency_rows": 507,
+      "nut_completion": {
+        "full_source_recipe_digest": "b15fedb8f553dad41192d2e45bbfac7b15fc901d1f8e7c8b7e6392e4280efed2",
+        "changed_rows": 32,
+        "quantized_NC_before": 23.357149197806006,
+        "quantized_NC_after": 22.263212607107157,
+        "original_counterfactual_NC_after_upper": 22.263212622633894,
+        "guaranteed_original_local_NC_decrease_lower": 1.0939365596453567,
+        "CPU": 0.8543676309999999
+      }
     }
   },
   "storage": {
@@ -292,5 +310,7 @@
       }
     ],
     "source_sha": "4ba5a887b229b589ae6fc54cb901f82fbea5f7f1497dc9d56e41513d7de2cbab"
-  }
+  },
+  "full_game_relative_delta_NashConv_upper": 0,
+  "relative_bound_scope": "terminal dominance ONLY for declared HU zero-ante/rake chipEV; NOT an absolute native bound"
 }

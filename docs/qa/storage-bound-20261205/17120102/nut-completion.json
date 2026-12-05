@@ -1,0 +1,148 @@
+{
+  "CPU": 0.8543676309999999,
+  "after": [
+    {
+      "BR_interval": [
+        11.889391136153392,
+        11.889391136153396
+      ],
+      "EV_interval": [
+        4.626026920453376,
+        4.626026920453378
+      ],
+      "all_legal_actions": true,
+      "arithmetic_error_upper": 0,
+      "conditional_continuation_error_upper": 0,
+      "exact_rational": [
+        "565507/47564",
+        "565507/47564",
+        "19802911/4280760",
+        "19802911/4280760"
+      ],
+      "formal_pass": false,
+      "full_root_native_BR_upper": null,
+      "gain_interval": [
+        7.263364215700015,
+        7.263364215700017
+      ],
+      "information_abstraction_error_upper": 0,
+      "omitted_size_error_upper": 0,
+      "private_pairs": 1070190,
+      "root_chance_error_upper": null,
+      "scope": "conditional fixed-board quantized-policy/range native subgame only"
+    },
+    {
+      "BR_interval": [
+        10.373821470953754,
+        10.373821470953757
+      ],
+      "EV_interval": [
+        -4.626026920453378,
+        -4.626026920453376
+      ],
+      "all_legal_actions": true,
+      "arithmetic_error_upper": 0,
+      "conditional_continuation_error_upper": 0,
+      "exact_rational": [
+        "1110196/107019",
+        "1110196/107019",
+        "-19802911/4280760",
+        "-19802911/4280760"
+      ],
+      "formal_pass": false,
+      "full_root_native_BR_upper": null,
+      "gain_interval": [
+        14.99984839140713,
+        14.999848391407134
+      ],
+      "information_abstraction_error_upper": 0,
+      "omitted_size_error_upper": 0,
+      "private_pairs": 1070190,
+      "root_chance_error_upper": null,
+      "scope": "conditional fixed-board quantized-policy/range native subgame only"
+    }
+  ],
+  "before": [
+    {
+      "BR_interval": [
+        12.254036666386341,
+        12.254036666386344
+      ],
+      "EV_interval": [
+        4.554527467085283,
+        4.554527467085284
+      ],
+      "all_legal_actions": true,
+      "arithmetic_error_upper": 0,
+      "conditional_continuation_error_upper": 0,
+      "exact_rational": [
+        "582851/47564",
+        "582851/47564",
+        "19496839/4280760",
+        "19496839/4280760"
+      ],
+      "formal_pass": false,
+      "full_root_native_BR_upper": null,
+      "gain_interval": [
+        7.699509199301057,
+        7.699509199301059
+      ],
+      "information_abstraction_error_upper": 0,
+      "omitted_size_error_upper": 0,
+      "private_pairs": 1070190,
+      "root_chance_error_upper": null,
+      "scope": "conditional fixed-board quantized-policy/range native subgame only"
+    },
+    {
+      "BR_interval": [
+        11.103112531419653,
+        11.103112531419656
+      ],
+      "EV_interval": [
+        -4.554527467085284,
+        -4.554527467085283
+      ],
+      "all_legal_actions": true,
+      "arithmetic_error_upper": 0,
+      "conditional_continuation_error_upper": 0,
+      "exact_rational": [
+        "1188244/107019",
+        "1188244/107019",
+        "-19496839/4280760",
+        "-19496839/4280760"
+      ],
+      "formal_pass": false,
+      "full_root_native_BR_upper": null,
+      "gain_interval": [
+        15.657639998504937,
+        15.65763999850494
+      ],
+      "information_abstraction_error_upper": 0,
+      "omitted_size_error_upper": 0,
+      "private_pairs": 1070190,
+      "root_chance_error_upper": null,
+      "scope": "conditional fixed-board quantized-policy/range native subgame only"
+    }
+  ],
+  "changed_rows": 32,
+  "formal_pass": 0,
+  "full_model_instantiation": "separate explicit --instantiate-full; not inferred from partial cache",
+  "full_root_native_BR_upper": null,
+  "full_source_recipe_digest": "b15fedb8f553dad41192d2e45bbfac7b15fc901d1f8e7c8b7e6392e4280efed2",
+  "global_relative_theorem": "terminal dominance for every legal opponent strategy; ideal full HU zero-ante/rake chipEV NashConv nonincrease",
+  "guaranteed_original_local_NC_decrease_lower": 1.0939365596453567,
+  "module_sha": "b0a934563ade118ddf1a0524dd14ae6db94f6f6ac205ff8add66f13baba8572e",
+  "native_sha": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+  "original_counterfactual_NC_after_upper": 22.263212622633894,
+  "original_counterfactual_NC_before_lower": 23.35714918227925,
+  "projection_equivalence": "eligible rows become exact pure-call before/after quantization; other rows unchanged, so previous uniform TV bounds remain conservative",
+  "quantized_NC_after": 22.263212607107157,
+  "quantized_NC_before": 23.357149197806006,
+  "seed": 17120102,
+  "source_cached_game_sha": "5381141dc74d0ce2be33b195f0712131aefe809f61aa05b1700cc03c6385e18f",
+  "source_sha": "c44121863f94340a1168ac2d641dbdcb20cb2246e7d2a2ec4ecee42e1f2b2999",
+  "transfer_error_reused_upper": [
+    1.7732036728396278e-13,
+    1.5526559321421077e-08
+  ]
+}

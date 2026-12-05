@@ -80,3 +80,8 @@ free-fold→check/fold案は小規模完全gameでNC36.85BBのままで、短い
 
 HEAD6f70bddのstatic-demo run47485012469はcheckout中05:40:24→05:48:23 UTCでCANCELLED、後続checkはSKIPPED。8分job枠の中でcheckoutが完了しなかった。transport停止の詳細原因はUNKNOWN。
 static-demo workflowだけ、必要な9pathのnon-cone sparse checkoutへ変更。既存build/cmp/Node/npm/Chromium/browser/artifactチェック、timeout8分、依存版は保持。研究CPの取得を避ける。共有alternatesを使う隔離sparse worktree2.7MBで、HTML907832bytesのcmp一致とNode3PASSを実測。これはアプリ全体/browser QAの代用ではない。成功CIの手動再実行なし。新commitの自動結果を確認する。
+
+## 証明に基づくnative終局応答改善
+
+nut_completionを追加。riverの全合法opponent hole990個のrank最大値とmatched pot/costから、CallがFoldに一様に優越する場合だけ置換する。未知history一律foldやrange依存overcallではない。小規模完全private oracleと全990 opponent payoff照合2PASS/.270秒。
+同counterfactual完全gameの元policy NC新上界.4674767847/22.2632126226、改善下界.8422208025/1.0939365596BB。全game相対ΔNC≤0の終局dominance定理はあるが、絶対full-native上界UNKNOWN/正式0/12は維持。全sourceの実生成/ID確認receiptはPRコメントへJSONで保存し、局所cacheだけで全policy生成済みとしない。
