@@ -42,6 +42,21 @@ sql(`update video_private.usage_budget set enabled=true, reads_enabled=true,
  reader_id='${reader.id}', meter_key_sha256=sha256(convert_to('${key}','UTF8')),
  shared_total=100000, monthly_operations=2;`, '-c')
 sql("update public.video_reserved_object_keys set created_at=now()-interval '2 days'; notify pgrst, 'reload schema';", '-c')
+async function waitForMeterRpc(account, name, args, expected) {
+  for (let i = 0; i < 50; i++) {
+    const result = await account.client.rpc(name, args)
+    if (result.error?.code !== 'PGRST202') {
+      assert.ifError(result.error)
+      assert.equal(result.data, expected)
+      return
+    }
+    await new Promise(resolve => setTimeout(resolve, 100))
+  }
+  assert.fail(name + ' missing after PostgREST schema reload')
+}
+await waitForMeterRpc(owner, 'video_meter_operation', {
+  p_operation: 'media', p_key: '0'.repeat(64),
+}, false)
 const reservations = await Promise.all([owner, other].flatMap(account =>
   Array.from({ length: 4 }, async () => {
     const path = account.id + '/' + randomUUID() + '.webm'
@@ -61,9 +76,6 @@ assert.ok((await other.client.storage.from('post-videos').download(path)).error)
 assert.ok((await reader.client.rpc('video_reserve_object_key', {
   p_owner: reader.id, p_path: reader.id + '/' + randomUUID() + '.webm',
 })).error)
-const missingKey = await uploader.client.rpc('video_meter_operation', { p_operation: 'media', p_key: '0'.repeat(64) })
-assert.ifError(missingKey.error)
-assert.equal(missingKey.data, false)
 Object.assign(process.env, { VIDEO_USAGE_BUDGET_ENABLED: 'true', VIDEO_USAGE_METER_KEY: key,
   VIDEO_STORAGE_READER_EMAIL: reader.email, VIDEO_STORAGE_READER_PASSWORD: password })
 const attempts = await Promise.allSettled(Array.from({ length: 5 }, () =>
@@ -98,17 +110,7 @@ sql(`update video_private.usage_budget set reads_enabled=true, monthly_operation
  notify pgrst, 'reload schema';`, '-c')
 const auth = 'Bearer ' + uploader.token
 const reserve = account => account.client.rpc('video_reserve_media_budget', { p_key: key })
-// PostgREST reload is asynchronous.
-for (let i = 0; i < 50; i++) {
-  const result = await uploader.client.rpc('video_reserve_media_budget', { p_key: '0'.repeat(64) })
-  if (result.error?.code !== 'PGRST202') {
-    assert.ifError(result.error)
-    assert.equal(result.data, null)
-    break
-  }
-  assert.ok(i < 49, 'actual-byte RPC missing after schema reload')
-  await new Promise(resolve => setTimeout(resolve, 100))
-}
+await waitForMeterRpc(uploader, 'video_reserve_media_budget', { p_key: '0'.repeat(64) }, null)
 const contenders = await Promise.all(Array.from({ length: 8 }, () => reserve(uploader)))
 contenders.forEach(result => assert.ifError(result.error))
 const tickets = contenders.flatMap(result => result.data ? [result.data] : [])
