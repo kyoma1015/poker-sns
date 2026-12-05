@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
-import { videoBudgetCredential } from '../../server/video-budget.mjs'
+import { videoBudgetCredential, videoMediaBudget } from '../../server/video-budget.mjs'
 
 const env = Object.fromEntries(readFileSync(process.env.VIDEO_QA_ENV, 'utf8').split('\n')
   .filter(line => line.includes('=')).map(line => {
@@ -91,3 +91,49 @@ assert.ifError(post.error)
 assert.ok(post.data.id)
 assert.equal(sql('select operations||\':\'||read_bytes||\':\'||delivery_bytes from video_private.usage_budget_month', '-Atc'), '2:41943040:41943040')
 console.log('PASS: concurrent reservation and transfer limits, scoped Storage reader, signer denial and emergency stop')
+
+sql('sql/video_media_actual_bytes_review_only.sql', '-f')
+sql(`update video_private.usage_budget set reads_enabled=true, monthly_operations=10,
+ monthly_read_bytes=${3 * 20971520 + bytes.length}, monthly_delivery_bytes=${3 * 20971520 + bytes.length};
+ notify pgrst, 'reload schema';`, '-c')
+const auth = 'Bearer ' + uploader.token
+const reserve = account => account.client.rpc('video_reserve_media_budget', { p_key: key })
+// PostgREST reload is asynchronous.
+for (let i = 0; i < 50; i++) {
+  const result = await uploader.client.rpc('video_reserve_media_budget', { p_key: '0'.repeat(64) })
+  if (result.error?.code !== 'PGRST202') {
+    assert.ifError(result.error)
+    assert.equal(result.data, null)
+    break
+  }
+  assert.ok(i < 49, 'actual-byte RPC missing after schema reload')
+  await new Promise(resolve => setTimeout(resolve, 100))
+}
+const contenders = await Promise.all(Array.from({ length: 8 }, () => reserve(uploader)))
+contenders.forEach(result => assert.ifError(result.error))
+const tickets = contenders.flatMap(result => result.data ? [result.data] : [])
+assert.equal(tickets.length, 1)
+const settle = (account, size) => account.client.rpc('video_settle_media_budget', {
+  p_ticket: tickets[0], p_bytes: size, p_key: key,
+})
+for (const denial of [await settle(reader, bytes.length), await settle(uploader, 0), await settle(uploader, 20971521)]) {
+  assert.ifError(denial.error)
+  assert.equal(denial.data, false)
+}
+const settlements = await Promise.all(Array.from({ length: 8 }, () => settle(uploader, bytes.length)))
+settlements.forEach(result => assert.ifError(result.error))
+assert.equal(settlements.filter(result => result.data === true).length, 1)
+process.env.VIDEO_MEDIA_ACTUAL_BYTES_ENABLED = 'true'
+const metered = await videoMediaBudget(uploader.client, url, anon, auth)
+const full = await fetch(url + '/storage/v1/object/authenticated/post-videos/' + path, {
+  headers: { apikey: anon, Authorization: metered.authorization, 'Accept-Encoding': 'identity' },
+})
+assert.equal(full.status, 200)
+const fullBody = Buffer.from(await full.arrayBuffer())
+assert.deepEqual(fullBody, bytes)
+await assert.rejects(() => videoMediaBudget(uploader.client, url, anon, auth), /budget exhausted/)
+await metered.settle(fullBody.length)
+const total = 2 * 20971520 + 2 * bytes.length
+assert.equal(sql("select operations||':'||read_bytes||':'||delivery_bytes from video_private.usage_budget_month", '-Atc'),
+  `4:${total}:${total}`)
+console.log('PASS: parallel byte admission, bound settlement, replay rejection, and measured Storage bytes')
