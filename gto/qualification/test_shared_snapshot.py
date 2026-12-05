@@ -14,3 +14,11 @@ class SharedSnapshot(unittest.TestCase):
             self.assertEqual(raw,shared);self.assertEqual(digest(raw),digest(shared))
             k=next(iter(shared['R']));self.assertIs(k,next(iter(shared['A'])))
             self.assertIs(k,shared['lazy'][k]['parent'][0]);self.assertLess(s.size(shared),s.size(raw))
+
+    def test_stream_boundaries_scalars_and_malformed(self):
+        import io
+        raw={'日本語\\\"':['x'*300,1.234e-50,-123,True,False,None,[],{}], 'n':1e100}
+        text=json.dumps(raw,ensure_ascii=False)
+        for chunk in (1,2,7,64):self.assertEqual(raw,s._Reader(io.StringIO(text),{},chunk).read())
+        for text in ('[1,]','{"a":}','{"a" 1}','[1e','{} true','{"a":1,}','[', '1eX'):
+            with self.assertRaises(ValueError):s._Reader(io.StringIO(text),{},2).read()

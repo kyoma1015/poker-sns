@@ -1,0 +1,52 @@
+{
+  "base": "7d5e55f48108328b89b1b3894297b100b9c10fcd",
+  "initial_free_bytes": 49553408,
+  "repository_allocated_bytes": 7656685568,
+  "git_allocated_bytes": 3325992960,
+  "research_docs_allocated_bytes": 4220264448,
+  "tmp_allocated_bytes": 264339456,
+  "alternate_persistent_mount_verified": false,
+  "tmpfs_is_RAM_not_persistent": true,
+  "deletion_performed": false,
+  "services": {
+    "Dropbox": {
+      "listing_authenticated": true,
+      "capacity_API_available": false,
+      "actual_free_bytes": null,
+      "write_test": false,
+      "quota_generic_not_account": 2147483648,
+      "upload_local_path_tool": true,
+      "exact_destination_approved": false,
+      "download_restore_test": false
+    },
+    "GoogleDrive": {
+      "listing_authenticated": true,
+      "capacity_API_available": false,
+      "actual_free_bytes": null,
+      "write_test": false,
+      "quota_generic_not_account": 16106127360,
+      "upload_local_path_tool": true,
+      "download_restore_test": false
+    },
+    "GitHub": {
+      "repo_private": false,
+      "authenticated_CLI_read": true,
+      "repository_push_permission": true,
+      "existing_releases": 0,
+      "draft_asset_write_test": false,
+      "no_total_release_asset_quota_documented": true,
+      "asset_limit_bytes_exclusive": 2147483648,
+      "draft_only_proposal": true,
+      "public_release_forbidden": true,
+      "existing_demo_artifact_expires": "2026-12-08T06:22:20Z",
+      "durable_snapshot_saved": false
+    }
+  },
+  "sources": [
+    "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+    "https://docs.github.com/en/rest/releases/releases",
+    "https://help.dropbox.com/storage-space/over-quota",
+    "https://support.google.com/drive/answer/6374270"
+  ],
+  "not_included": "No private folder names, personal file metadata, credentials or account content"
+}
