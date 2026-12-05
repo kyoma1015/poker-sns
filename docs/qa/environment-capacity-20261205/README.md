@@ -59,6 +59,10 @@ seed1 qはS8663453、top-level numpy824,914,538bytes、chunk mappings49,240,976�
 
 `measure-memory.py` はselected seed1の同一stateでbounded inventory→allocator release→4配列/RNG/tの再照合を行う。結果は後続GitHub receiptへ保存する。これは旧7.10GiBの次step検証とは処理が異なるため、peak改善率を比較しない。
 
+実測 `selected-memory.json`: setup216.713CPU秒、barrier現在RSS4,156,874,752→3,405,770,752bytes、trim .139515CPU秒。R/A/prior/visits/RNG/t一致。peak5,186,674,688bytesは下がっていない。inventoryは500000 object上限でtruncated、到達分numpy参照1,430,504,686bytes、tuple18,542,208、list6,897,176bytes。全RSS最大寄与の完全同定は未達。
+
+`trim-nextstep.py` は両seedを別process・450CPU秒上限・実測2GiB headroom gateで旧best-nextstep SHAへ照合する。fresh chance drawまで同じことを確認する検証用1更新であり、候補へ採用しない。結果は新CI確認時のGitHub receiptに保存し、成功する前に成功と扱わない。
+
 ## 数学・品質・正式受入
 
 `test_frontier_composition.py`: hidden chanceと相手reachを積分してから同一infosetでmaxする小規模有理数oracle。frontierの誤差幅は到達率で重み付けされる。各worldで独立maxした局所値の単純合計は元ゲームのBRではない。既存interval_BRの数学がこのgateを満たすことを検証した。新しい全native上界を取得したという意味ではない。

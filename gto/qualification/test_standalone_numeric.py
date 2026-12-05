@@ -19,7 +19,9 @@ class StandaloneNumeric(unittest.TestCase):
                 r,_,rr=s.restore(folder,lib)
                 for field in stream.FIELDS:np.testing.assert_array_equal(getattr(q,field),getattr(r,field))
                 self.assertEqual(rng.getstate(),rr.getstate());self.assertEqual(rng.getrandbits(128),rr.getrandbits(128))
-                q.step();r.step()
+                q.step()
+                from gto.qualification.compact_memory import trim
+                trim();r.step()
                 for field in stream.FIELDS:np.testing.assert_array_equal(getattr(q,field),getattr(r,field))
                 import io,tarfile,hashlib
                 buf=io.BytesIO();receipt=s.archive(q,buf,identity,rng)
