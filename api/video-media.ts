@@ -121,7 +121,8 @@ return async function handler(req: VercelRequest, res: VercelResponse) {
     // Only a complete, uncompressed, length-verified 200 can release unused bytes.
     // The charge still covers the entire outgoing body, including client disconnects.
     const encoding = media.headers.get('content-encoding')
-    if (media.status === 200 && declared && (!encoding || encoding === 'identity')) {
+    if (media.status === 200 && declared && !media.headers.has('content-range') &&
+      (!encoding || encoding === 'identity')) {
       await budget.settle?.(received)
     }
     // A second authorization check closes the gap between async byte materialization and response.
