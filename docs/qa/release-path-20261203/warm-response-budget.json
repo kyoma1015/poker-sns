@@ -1,0 +1,19 @@
+{
+  "motivation": "setup-inclusive45CPU pilot had only2..3 updates; inherited A masked current-policy progress. SAME15support current fineNC seed1 initial9.486935->7.413065 on development catalog",
+  "implementation": "existing active/private-vector CFR+ unchanged; no R/A resets or abstraction changes; separate setup/evaluation/checkpoint IO from pure chance-bank+step CPU",
+  "predeclared_stages": [
+    30,
+    90
+  ],
+  "stage_continuation": "development fineNC plus max(0,native pilot gains), >=.05 score decrease and pilot max<2; fixed upper90 pureCPU, complete-update overshoot recorded",
+  "choice": "current and historical-average are distinct frozen sigma candidates; best and last draw prefixes separate",
+  "dev_catalog": 17182601,
+  "native_pilot": 17183101,
+  "training_rng": 17183201,
+  "independent_final_catalog": 17183301,
+  "independent_native_final": 17183401,
+  "never_final_data_selection": true,
+  "numeric_storage": "computational checkpoint with protected actual numeric parent, frozen source/build/RNG and all4 array hashes; no extra raw snapshot in low disk environment",
+  "automatic_restart": false,
+  "formal_pass": 0
+}

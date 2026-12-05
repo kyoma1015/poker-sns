@@ -1,0 +1,113 @@
+{
+  "CPU": 9.500276937999999,
+  "catalog": 34290203,
+  "rows": [
+    {
+      "BR_continuation_gap": 0.004184022365417081,
+      "CF_gap": 0.004184022365417081,
+      "additional_scalars": 24,
+      "coarse": 655,
+      "node": 160,
+      "on_policy_reach": 2.6194868954893633e-05,
+      "owner": 1,
+      "priority": 0.004159649419599117,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 2,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.0031247140973034494,
+      "CF_gap": 0.0031247140973034494,
+      "additional_scalars": 18,
+      "coarse": 387,
+      "node": 160,
+      "on_policy_reach": 3.965035999737257e-05,
+      "owner": 1,
+      "priority": 0.0031110425237129142,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 2,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.002939029877687427,
+      "CF_gap": 0.002939029877687427,
+      "additional_scalars": 22,
+      "coarse": 647,
+      "node": 160,
+      "on_policy_reach": 5.519883358319141e-05,
+      "owner": 1,
+      "priority": 0.0029233284067527203,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 2,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.0025181753252641655,
+      "CF_gap": 0.0025181753252641655,
+      "additional_scalars": 20,
+      "coarse": 1310,
+      "node": 171,
+      "on_policy_reach": 3.2062406272628563e-07,
+      "owner": 1,
+      "priority": 0.0025059392935573425,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 3,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.0025186130946372,
+      "CF_gap": 0.0025186130946372,
+      "additional_scalars": 22,
+      "coarse": 1294,
+      "node": 171,
+      "on_policy_reach": 8.80042204345237e-08,
+      "owner": 1,
+      "priority": 0.0025051576579975645,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 3,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.002446991403540646,
+      "CF_gap": 0.002446991403540646,
+      "additional_scalars": 24,
+      "coarse": 671,
+      "node": 160,
+      "on_policy_reach": 6.313580421199448e-05,
+      "owner": 1,
+      "priority": 0.0024327370846850696,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 2,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.0024249482688341794,
+      "CF_gap": 0.0024249482688341794,
+      "additional_scalars": 24,
+      "coarse": 639,
+      "node": 160,
+      "on_policy_reach": 8.337175352491067e-06,
+      "owner": 1,
+      "priority": 0.0024108223565885434,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 2,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    },
+    {
+      "BR_continuation_gap": 0.0024003018975695786,
+      "CF_gap": 0.0024003018975695786,
+      "additional_scalars": 24,
+      "coarse": 655,
+      "node": 59,
+      "on_policy_reach": 1.1921350346476264e-06,
+      "owner": 0,
+      "priority": 0.002386319556418688,
+      "root_fine_BR_sum": 3.9548917124660097,
+      "round": 2,
+      "scope": "finite-catalog BR continuation; local gaps not additive global native bound"
+    }
+  ],
+  "selection_only": true,
+  "source_sha": "1a06147574d2da5926fdedd13b4d21fd58e9e0bc25ef352fb973e0cd7f864667",
+  "total_candidates": 668747
+}

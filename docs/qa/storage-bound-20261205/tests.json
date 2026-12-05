@@ -1,0 +1,9 @@
+{
+  "command": "QUALIFICATION_BUILD=/tmp/native-qualification python -B -m unittest gto.qualification.test_stream_numeric gto.qualification.test_river_frontier gto.qualification.test_shared_snapshot gto.qualification.test_interval_br -v",
+  "result": "PASS",
+  "tests": 12,
+  "seconds": 12.476,
+  "old_success_CI_manual_rerun": false,
+  "full_new_CI": "pending push",
+  "app_tests": "not run; no app change"
+}

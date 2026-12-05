@@ -1,0 +1,5426 @@
+{
+  "seed": 17120102,
+  "contexts": {
+    "vs_open4p5": {
+      "32s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8530381295453001,
+          0.048987290151566644,
+          0.048987290151566644,
+          0.048987290151566644
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "32o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8536529859971681,
+          0.048782338000944024,
+          0.048782338000944024,
+          0.048782338000944024
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J2s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.806765700453954,
+          0.09794289465365182,
+          0.04764570244619703,
+          0.04764570244619703
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J2o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8389910784311024,
+          0.06691575186295963,
+          0.047046584852969,
+          0.047046584852969
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J3s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7639660858740126,
+          0.13199737465416325,
+          0.049152977058098554,
+          0.054883562413725606
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J3o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8102308572332142,
+          0.09340705219939739,
+          0.04818104528369429,
+          0.04818104528369429
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q2s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3396114120370635,
+          0.29445107412789523,
+          0.18327053095812312,
+          0.18266698287691802
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q2o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.648847116330811,
+          0.192375647219071,
+          0.07833612693127939,
+          0.08044110951883851
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q3s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3052210279796644,
+          0.13665138473102897,
+          0.27704737034982596,
+          0.2810802169394807
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q3o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.44864641998030846,
+          0.10336268592877068,
+          0.2259605320532357,
+          0.22203036203768522
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QJs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.09938310644487502,
+          0.4938218531001811,
+          0.18672103978624346,
+          0.2200740006687005
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QJo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.208298585940354,
+          0.36178902990656736,
+          0.20907109590398715,
+          0.22084128824909152
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K2s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7016681362743518,
+          0.2065876738020047,
+          0.045872094961821895,
+          0.045872094961821895
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K2o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7178480290535931,
+          0.1644684004483109,
+          0.059041757507888655,
+          0.05864181299020723
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K3s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.74292586680673,
+          0.1440805053360372,
+          0.05663074314290477,
+          0.05636288471432812
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K3o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7526066017314513,
+          0.14364151698430444,
+          0.0520260651222234,
+          0.05172581616202078
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KJs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.06221553611753254,
+          0.25721589702514625,
+          0.3280068948753232,
+          0.35256167198199806
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KJo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.18843461350931606,
+          0.20934312157230298,
+          0.29684027123752194,
+          0.305381993680859
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KQs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.06085506773893944,
+          0.21699351062542832,
+          0.3438848556096197,
+          0.3782665660260127
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KQo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.061106024092373507,
+          0.23634967058274986,
+          0.336290366396091,
+          0.36625393892878566
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A2s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.2429117233359684,
+          0.20175474811011757,
+          0.2550491591581067,
+          0.3002843693958074
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A2o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.2953213851094424,
+          0.20461189660917947,
+          0.22692859292329037,
+          0.27313812535808774
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A3s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.12712272041535802,
+          0.25999807053418994,
+          0.2990108979075632,
+          0.3138683111428889
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A3o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.2133336507804359,
+          0.258051845461052,
+          0.26109063672081795,
+          0.26752386703769404
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AJs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.044300693387451386,
+          0.14190421336059073,
+          0.3851342203298948,
+          0.4286608729220632
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AJo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04437869822485206,
+          0.1421114382726126,
+          0.39315912197841213,
+          0.4203507415241232
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AQs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04501061940740225,
+          0.13621858097875011,
+          0.39576212231259267,
+          0.423008677301255
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AQo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.0459426518328539,
+          0.13523399540313116,
+          0.39861169257230145,
+          0.4202116601917135
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AKs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04338955386289445,
+          0.13066519991325543,
+          0.3929399557108342,
+          0.43300529051301595
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AKo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04413516763889357,
+          0.12910870795377094,
+          0.3944922581116433,
+          0.4322638662956923
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "22": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.4791491198367444,
+          0.050113529110057405,
+          0.23112393974478504,
+          0.23961341130841324
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "33": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.41189207073600115,
+          0.13533497060811825,
+          0.2190303117034939,
+          0.23374264695238683
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "42s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7694551257284726,
+          0.14143456404610166,
+          0.04455515511271288,
+          0.04455515511271288
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "42o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6682339993108327,
+          0.24147021629147167,
+          0.045147892198847836,
+          0.045147892198847836
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "43s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.763380420067894,
+          0.10309626037794092,
+          0.06669639906247833,
+          0.06682692049168688
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "43o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8612118119104605,
+          0.046262729363179884,
+          0.046262729363179884,
+          0.046262729363179884
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J4s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5151580543725761,
+          0.39561176776112056,
+          0.044615088933151616,
+          0.044615088933151616
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J4o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7228711135010862,
+          0.1894730203699561,
+          0.04382793306447874,
+          0.04382793306447874
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q4s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.30950898002220434,
+          0.37934987067095216,
+          0.14423030518791063,
+          0.16691084411893278
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q4o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6104731028917882,
+          0.3003119976652886,
+          0.04460744972146163,
+          0.04460744972146163
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K4s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.19813513770375057,
+          0.26745073425843857,
+          0.26637218136850077,
+          0.26804194666931
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K4o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5540171596039383,
+          0.18322802744518593,
+          0.1288202921059057,
+          0.13393452084497007
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A4s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.14128856596019482,
+          0.24813735342676985,
+          0.2903196237190834,
+          0.320254456893952
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A4o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.17824403117252707,
+          0.27403541011432925,
+          0.25711966410091924,
+          0.29060089461222444
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "62s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6022391805919391,
+          0.29992876671870844,
+          0.04891602634467617,
+          0.04891602634467617
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "62o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7339359041742701,
+          0.16724481156327753,
+          0.04940964213122616,
+          0.04940964213122616
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "63s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6267660512926904,
+          0.274450535410531,
+          0.04939170664838931,
+          0.04939170664838931
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "63o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.764667006675716,
+          0.1360904396481064,
+          0.04962127683808873,
+          0.04962127683808873
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J6s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.58413445242091,
+          0.20716058521955188,
+          0.10273053672011147,
+          0.10597442563942673
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J6o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6553415443564569,
+          0.18514447939439146,
+          0.0781268167733821,
+          0.08138715947576937
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q6s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3478118559626744,
+          0.31554104007924993,
+          0.16203945168806874,
+          0.17460765227000682
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q6o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.41750016524544353,
+          0.2258436018207699,
+          0.17559881376311604,
+          0.1810574191706706
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K6s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3825955992727732,
+          0.20150150148004609,
+          0.20745982632113388,
+          0.20844307292604694
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K6o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6278308955753513,
+          0.15308253839225616,
+          0.10747580250507842,
+          0.11161076352731399
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A6s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.1616415921461577,
+          0.20075234659732544,
+          0.2970908950259386,
+          0.3405151662305782
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A6o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3482644617853013,
+          0.15069863791382074,
+          0.23157264292152951,
+          0.26946425737934837
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "72s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8566376131411331,
+          0.04778746228628898,
+          0.04778746228628898,
+          0.04778746228628898
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "72o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8587752897816477,
+          0.04707490340611743,
+          0.04707490340611743,
+          0.04707490340611743
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "73s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7010663276546463,
+          0.20092542601962388,
+          0.04900412316286494,
+          0.04900412316286494
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "73o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8549668102299973,
+          0.04834439659000087,
+          0.04834439659000087,
+          0.04834439659000087
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J7s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.4609953272334935,
+          0.4458118040468954,
+          0.0465964343598055,
+          0.0465964343598055
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J7o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8171041857956324,
+          0.09006190207162952,
+          0.046416956066369,
+          0.046416956066369
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q7s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3129150089637959,
+          0.26877668100327184,
+          0.20486462222102378,
+          0.21344368781190856
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q7o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3810782802299674,
+          0.3511419295054616,
+          0.1333808547002023,
+          0.1343989355643686
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K7s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6250658118252629,
+          0.18501771921874438,
+          0.09465150961918099,
+          0.09526495933681176
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K7o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6897327491814063,
+          0.16314529749565818,
+          0.07362704572167764,
+          0.07349490760125789
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A7s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.11394380052257451,
+          0.17295216906985417,
+          0.33933032670759644,
+          0.3737737036999749
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A7o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.1235898344835233,
+          0.17682710942257765,
+          0.3344855886759214,
+          0.36509746741797766
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "82s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6346657660206908,
+          0.27138717614757735,
+          0.04697352891586578,
+          0.04697352891586578
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "82o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8579591905300528,
+          0.047346936489982415,
+          0.047346936489982415,
+          0.047346936489982415
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "83s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7893159597165509,
+          0.11446004676818294,
+          0.04811199675763308,
+          0.04811199675763308
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "83o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8133424427803974,
+          0.09005135739751247,
+          0.04830309991104505,
+          0.04830309991104505
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J8s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5142058553993173,
+          0.3720658329213965,
+          0.057169020147019516,
+          0.05655929153226683
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J8o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.696270140044898,
+          0.20198405246572412,
+          0.055212181223053,
+          0.046533626266324915
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q8s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.29825225963028024,
+          0.3248782243823557,
+          0.18709497852768,
+          0.18977453745968406
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q8o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.46038592241085513,
+          0.4441364341600032,
+          0.0477388217145709,
+          0.0477388217145709
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K8s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6859162805719977,
+          0.21674649437103388,
+          0.04819823407706919,
+          0.049138990979899114
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K8o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7538913971187998,
+          0.15509120687665542,
+          0.045508698002272405,
+          0.045508698002272405
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A8s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.09797630153526993,
+          0.1629211751992424,
+          0.3652529471865232,
+          0.3738495760789647
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A8o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.12826856592266056,
+          0.3051618129365674,
+          0.28012962742071135,
+          0.2864399937200606
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "92s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7900523817171655,
+          0.11094926031895923,
+          0.0494991789819376,
+          0.0494991789819376
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "92o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8176547186886636,
+          0.08334800706146503,
+          0.04949863712493569,
+          0.04949863712493569
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "93s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8481896211523284,
+          0.05060345961589055,
+          0.05060345961589055,
+          0.05060345961589055
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "93o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8475571100666739,
+          0.05081429664444201,
+          0.05081429664444201,
+          0.05081429664444201
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J9s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5546094485513448,
+          0.347870268800134,
+          0.04876014132426067,
+          0.04876014132426067
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J9o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8014370555627506,
+          0.101206197471513,
+          0.048678373482868215,
+          0.048678373482868215
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q9s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.30786547169887346,
+          0.2714620266435851,
+          0.20719795545586409,
+          0.2134745462016774
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q9o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3873582627743115,
+          0.17481390198291427,
+          0.24460995708636762,
+          0.1932178781564066
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K9s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.32589099399725296,
+          0.33754874620153874,
+          0.16602526315290403,
+          0.17053499664830432
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K9o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6521137275938867,
+          0.15142373782712557,
+          0.09761890256555489,
+          0.09884363201343271
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A9s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.0792454778275593,
+          0.1768977701326149,
+          0.3626883071097952,
+          0.3811684449300306
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A9o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.07686797358757136,
+          0.2680968377673216,
+          0.3199787041247545,
+          0.3350564845203526
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "JJ": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04631019939496985,
+          0.1367778510667523,
+          0.3916765548633623,
+          0.42523539467491556
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QQ": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04814425770308124,
+          0.12914860374144033,
+          0.39511586639812735,
+          0.42759127215735104
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KK": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04420584358523726,
+          0.12405221804072912,
+          0.3938132900495707,
+          0.43792864832446293
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AA": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04297730153243461,
+          0.12323196513993027,
+          0.3941064314767668,
+          0.4396843018508682
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "64s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.4462745462170749,
+          0.4621808937206329,
+          0.04577228003114602,
+          0.04577228003114602
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "64o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7979676668051553,
+          0.11108151899462046,
+          0.045475407100112046,
+          0.045475407100112046
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "74s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5929832475365133,
+          0.3172233138243615,
+          0.04489671931956258,
+          0.04489671931956258
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "74o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.4871929061312027,
+          0.42448051598807934,
+          0.044163288940359,
+          0.044163288940359
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "76s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7538893873262734,
+          0.1504619395432538,
+          0.047824336565236346,
+          0.047824336565236346
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "76o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.43082534646448795,
+          0.47274587997730283,
+          0.04821438677910466,
+          0.04821438677910466
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "84s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7270349088747662,
+          0.18443439861224045,
+          0.04426534625649671,
+          0.04426534625649671
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "84o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8681368714757696,
+          0.04395437617474345,
+          0.04395437617474345,
+          0.04395437617474345
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "86s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8332872977307274,
+          0.07175139589079105,
+          0.04748065318924079,
+          0.04748065318924079
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "86o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7499421546715305,
+          0.15405679657272708,
+          0.04800052437787126,
+          0.04800052437787126
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "87s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7068293864741705,
+          0.19997270444093573,
+          0.04659895454244689,
+          0.04659895454244689
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "87o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7378386814079135,
+          0.16830199096739043,
+          0.046929663812347984,
+          0.046929663812347984
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "94s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8533516162715648,
+          0.05293672728671738,
+          0.04685582822085889,
+          0.04685582822085889
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "94o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8596845820997494,
+          0.046771805966750166,
+          0.046771805966750166,
+          0.046771805966750166
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "96s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8492748791465243,
+          0.05024170695115852,
+          0.05024170695115852,
+          0.05024170695115852
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "96o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8487062210316888,
+          0.05043125965610378,
+          0.05043125965610378,
+          0.05043125965610378
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "97s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5570869159863084,
+          0.2916700922562177,
+          0.07511659283649175,
+          0.0761263989209822
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "97o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8536794621369911,
+          0.04877351262100299,
+          0.04877351262100299,
+          0.04877351262100299
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "98s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.41180980480012985,
+          0.45452953256127515,
+          0.06463319276301971,
+          0.06902746987557525
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "98o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7926591487586138,
+          0.10959603828089307,
+          0.04887240648024661,
+          0.04887240648024661
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "44": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04201293824049622,
+          0.14319160846488482,
+          0.390613798589918,
+          0.42418165470470093
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "66": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.049540751075456343,
+          0.147439278402355,
+          0.3765225943319261,
+          0.4264973761902625
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "77": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.0464502334511498,
+          0.16084263286232103,
+          0.37422284134502626,
+          0.418484292341503
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "88": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04624258184970328,
+          0.1473890610931464,
+          0.37591413221185094,
+          0.4304542248452993
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "99": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.051237971557523625,
+          0.1562386440659668,
+          0.3808477175145146,
+          0.411675666861995
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "52s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8573524946867728,
+          0.04754916843774247,
+          0.04754916843774247,
+          0.04754916843774247
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "52o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8583277998491892,
+          0.047224066716936956,
+          0.047224066716936956,
+          0.047224066716936956
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "53s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8535017279934946,
+          0.0488327573355018,
+          0.0488327573355018,
+          0.0488327573355018
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "53o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8545642520592522,
+          0.04847858264691591,
+          0.04847858264691591,
+          0.04847858264691591
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "54s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7380079533708905,
+          0.1260276856085657,
+          0.07415356145640109,
+          0.061810799564142684
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "54o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8665595137717821,
+          0.04448016207607269,
+          0.04448016207607269,
+          0.04448016207607269
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "55": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.1468744661375446,
+          0.09828741187051977,
+          0.3724666009857471,
+          0.38237152100618865
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "65s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8044001670137779,
+          0.09611839193818725,
+          0.04974072052401747,
+          0.04974072052401747
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "65o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8019746041178667,
+          0.10187573679773512,
+          0.04807482954219905,
+          0.04807482954219905
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "75s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7741947026582375,
+          0.13188135640252302,
+          0.04696197046961972,
+          0.04696197046961972
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "75o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8587011033099297,
+          0.0470996322300234,
+          0.0470996322300234,
+          0.0470996322300234
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "85s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.573807986983354,
+          0.3318929507599684,
+          0.047149531128338806,
+          0.047149531128338806
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "85o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8337205851058613,
+          0.07260299377069433,
+          0.04683821056172217,
+          0.04683821056172217
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "95s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8526348746004021,
+          0.04912170846653265,
+          0.04912170846653265,
+          0.04912170846653265
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "95o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8526609831903345,
+          0.04911300560322185,
+          0.04911300560322185,
+          0.04911300560322185
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J5s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7786237955952713,
+          0.1286482580272825,
+          0.046363973188723095,
+          0.046363973188723095
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J5o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7803817368449654,
+          0.12659539870375902,
+          0.0465114322256378,
+          0.0465114322256378
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q5s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.2911135813833434,
+          0.27782181257997385,
+          0.21567159258692145,
+          0.2153930134497614
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q5o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5884248018677858,
+          0.30561055927109315,
+          0.050829259081305825,
+          0.055135379779815266
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K5s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5627355535544466,
+          0.22457140404123693,
+          0.10665345775012,
+          0.1060395846541966
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K5o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6465816002732154,
+          0.1790002617775137,
+          0.08718621538208023,
+          0.08723192256719067
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A5s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.13382861333090174,
+          0.20203758167579855,
+          0.31180138374395083,
+          0.35233242124934877
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A5o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5213038038844492,
+          0.18271005577745966,
+          0.1395112545365769,
+          0.15647488580151403
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T2s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7683490740023274,
+          0.13367539839747997,
+          0.048987763800096236,
+          0.048987763800096236
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T2o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7880439122275396,
+          0.11467502440673437,
+          0.04864053168286305,
+          0.04864053168286305
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T3s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7897803603761405,
+          0.11103555865164198,
+          0.04959204048610872,
+          0.04959204048610872
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T3o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8256580631108414,
+          0.07494227601202193,
+          0.049699830438568356,
+          0.049699830438568356
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T4s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3075196988980633,
+          0.26667282602473985,
+          0.21747568137107023,
+          0.20833179370612653
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T4o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.5149273080881046,
+          0.24938963808913076,
+          0.11889836798806784,
+          0.11678468583469657
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T5s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7775461285444758,
+          0.12640682237132564,
+          0.04802352454209928,
+          0.04802352454209928
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T5o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7426893399422001,
+          0.08091534241364283,
+          0.04852841541977193,
+          0.1278669022243851
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T6s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.700783529060644,
+          0.08677362209272284,
+          0.10508391799093425,
+          0.10735893085569892
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T6o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.8513835739127399,
+          0.04953880869575332,
+          0.04953880869575332,
+          0.04953880869575332
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T7s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.7355373348214931,
+          0.1686470502780137,
+          0.04790780745024665,
+          0.04790780745024665
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T7o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.6694438502115765,
+          0.23377519913283798,
+          0.04839047532779275,
+          0.04839047532779275
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T8s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.37885390501718785,
+          0.37348625580330835,
+          0.12362151295355421,
+          0.12403832622594946
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T8o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.71680080340914,
+          0.18635753765960775,
+          0.04842082946562609,
+          0.04842082946562609
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T9s": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3544672103294406,
+          0.43322782702459456,
+          0.10585577508368094,
+          0.10644918756228389
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T9o": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.68679510829369,
+          0.2128183410048538,
+          0.05019327535072811,
+          0.05019327535072811
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "TT": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04973794670810046,
+          0.12679416321535145,
+          0.39557683171347885,
+          0.4278910583630692
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QTs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.2143392381891141,
+          0.2578546096448206,
+          0.2556576107697057,
+          0.2721485413963595
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QTo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.23985467446300207,
+          0.24886646444260632,
+          0.2457419106801973,
+          0.2655369504141943
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KTs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.09165564830193963,
+          0.25248909281979404,
+          0.3251793448557617,
+          0.3306759140225045
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KTo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.2002586117281688,
+          0.33438735433931155,
+          0.23581498173103912,
+          0.2295390522014804
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "ATs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04638408788748164,
+          0.1453865659927654,
+          0.39401269610846323,
+          0.41421665001128993
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "ATo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.04673387331740574,
+          0.15181016668757694,
+          0.3936462982465424,
+          0.40780966174847494
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "JTs": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.1868242100783457,
+          0.6271686736130936,
+          0.09233019762321866,
+          0.09367691868534196
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "JTo": {
+        "actions": [
+          0,
+          1,
+          22,
+          23
+        ],
+        "frequency": [
+          0.3150420861255357,
+          0.5250905321127156,
+          0.08005692784250049,
+          0.07981045391924822
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      }
+    },
+    "vs_3bet10p5_after4p5": {
+      "32s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "32o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J2s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0371519350962928,
+          0.03333087910524757,
+          0.9295171857984595
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J2o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.029741990036923727,
+          0.03279737037644796,
+          0.9374606395866283
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J3s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.019927415174039127,
+          0.028329608145675752,
+          0.9517429766802851
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J3o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.020816976752402017,
+          0.030600617928787606,
+          0.9485824053188103
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q2s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.10782434252236887,
+          0.15123729198171304,
+          0.7409383654959181
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q2o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1191360416108716,
+          0.0293474796743052,
+          0.8515164787148233
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q3s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1784507351339105,
+          0.10407856973353567,
+          0.7174706951325539
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q3o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.27015345982343264,
+          0.015930231161496645,
+          0.7139163090150707
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QJs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.046161157480441084,
+          0.43520421178027213,
+          0.5186346307392867
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QJo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.13991951520426857,
+          0.38026647080204046,
+          0.47981401399369106
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K2s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.10635195834961661,
+          0.11765236701383243,
+          0.7759956746365508
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K2o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.022708636161836642,
+          0.01383476717414418,
+          0.9634565966640192
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K3s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.12391983245815516,
+          0.037081010712736284,
+          0.8389991568291085
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K3o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.05962898068142908,
+          0.017139558012208313,
+          0.9232314613063626
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KJs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.040968074596693306,
+          0.21031612703469496,
+          0.7487157983686118
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KJo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.22108781401423197,
+          0.1397957208977781,
+          0.6391164650879899
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KQs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.016595572548976173,
+          0.07489981522146962,
+          0.9085046122295543
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KQo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.023769314209223985,
+          0.019053339288641735,
+          0.9571773465021344
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A2s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.12529876302591114,
+          0.1104937378413379,
+          0.764207499132751
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A2o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.13155187775936503,
+          0.12201765397888042,
+          0.7464304682617545
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A3s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.12480524083722898,
+          0.055876196529046816,
+          0.8193185626337242
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A3o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.18910112841938875,
+          0.1350370801069747,
+          0.6758617914736367
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AJs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.000575598283816039,
+          0.10670832450098995,
+          0.892716077215194
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AJo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0007662706440786049,
+          0.23429018009026115,
+          0.7649435492656602
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AQs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.1101890276232758,
+          0.8898109723767242
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AQo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.11160994599237546,
+          0.8883900540076245
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AKs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.11016242198527712,
+          0.8898375780147229
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AKo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.1211021079479563,
+          0.8788978920520437
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "22": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.008154466418532463,
+          0.006677248390703228,
+          0.9851682851907643
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "33": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.08956047362925788,
+          0.06434726134522095,
+          0.8460922650255212
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "42s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.00594386714003586,
+          0.004001541679690732,
+          0.9900545911802734
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "42o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.013854569521567993,
+          0.010774023995303406,
+          0.9753714064831286
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "43s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0002458241247107776,
+          0.001497671242684672,
+          0.9982565046326046
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "43o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0006511302047746087,
+          0.00018851506472690016,
+          0.9991603547304985
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J4s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09255942667653921,
+          0.0764409240881695,
+          0.8309996492352913
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J4o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0826790812216679,
+          0.035179873890329665,
+          0.8821410448880025
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q4s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.15427635190844952,
+          0.2880952901916692,
+          0.5576283578998813
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q4o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.04438868821630637,
+          0.0389817836425676,
+          0.916629528141126
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K4s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1681560786148097,
+          0.21304286217642732,
+          0.6188010592087629
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K4o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.2117976280014021,
+          0.14660996143828733,
+          0.6415924105603105
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A4s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.07393893669160796,
+          0.19205569921358404,
+          0.734005364094808
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A4o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.08592052708728694,
+          0.21494122208318783,
+          0.6991382508295253
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "62s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.6475558115992901,
+          0.3218781953178444,
+          0.03056599308286552
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "62o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "63s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.23873088439184353,
+          0.22418360673501206,
+          0.5370855088731444
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "63o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.4448055720135372,
+          0.02667026946337724,
+          0.5285241585230857
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J6s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.06014959131070506,
+          0.11748166629020074,
+          0.8223687423990943
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J6o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.05811234632975229,
+          0.050638562667294676,
+          0.8912490910029529
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q6s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.22269926043720434,
+          0.07904920326316817,
+          0.6982515362996276
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q6o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.353121482730479,
+          0.009285632404777044,
+          0.637592884864744
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K6s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09968726508829259,
+          0.3115582706493774,
+          0.58875446426233
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K6o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.17157753944037696,
+          0.2981322668476042,
+          0.5302901937120189
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A6s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09198363545605838,
+          0.20477259998697805,
+          0.7032437645569636
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A6o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.13110507898191323,
+          0.1638283847684569,
+          0.7050665362496299
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "72s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "72o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "73s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.11409946897478788,
+          0.8859005310252122,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "73o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J7s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.04056997131181212,
+          0.037961238896018226,
+          0.9214687897921696
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J7o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.027393527459925505,
+          0.017335355074269736,
+          0.9552711174658048
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q7s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.10869012883059034,
+          0.198963119901887,
+          0.6923467512675227
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q7o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.056090962837418996,
+          0.1250677331290678,
+          0.8188413040335132
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K7s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.22331919943503573,
+          0.29375582671677486,
+          0.4829249738481894
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K7o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.2283953011489945,
+          0.3065535528463161,
+          0.4650511460046894
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A7s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.08952256532163068,
+          0.10340421400145103,
+          0.8070732206769183
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A7o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09882474925703892,
+          0.11556643646304231,
+          0.7856088142799188
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "82s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.516208682830222,
+          0.4427907767669115,
+          0.041000540402866555
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "82o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "83s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.5170226600516434,
+          0.4829773399483567,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "83o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J8s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.03476689333534988,
+          0.388582999992041,
+          0.5766501066726092
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J8o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.12711424385368422,
+          0.16513306559286883,
+          0.7077526905534469
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q8s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.060572716869850246,
+          0.24386819526255576,
+          0.695559087867594
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q8o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.07664077691339778,
+          0.07839632700043853,
+          0.8449628960861637
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K8s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.18730563203986875,
+          0.32951368998395525,
+          0.48318067797617603
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K8o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.05650499121941866,
+          0.03274332135935701,
+          0.9107516874212244
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A8s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.021028631120639754,
+          0.12408595145561423,
+          0.8548854174237459
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A8o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.021038277586669384,
+          0.31149851240209475,
+          0.6674632100112358
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "92s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.2876715260781058,
+          0.0835752397368359,
+          0.6287532341850581
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "92o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.18888492518724348,
+          0.009563541375126473,
+          0.8015515334376301
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "93s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "93o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J9s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.036447177674419774,
+          0.06542859947908469,
+          0.8981242228464955
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J9o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.10194377963093475,
+          0.05354942021432308,
+          0.8445068001547422
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q9s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.20969937987329618,
+          0.09522551807069177,
+          0.6950751020560122
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q9o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.32695134966304745,
+          0.022173608298306394,
+          0.6508750420386461
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K9s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1508295403860646,
+          0.1986530140449805,
+          0.6505174455689549
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K9o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.2649478636946659,
+          0.17625123305498838,
+          0.5588009032503458
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A9s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.02035386715373723,
+          0.12080392363662552,
+          0.8588422092096373
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A9o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.04833051195071428,
+          0.1310296273582931,
+          0.8206398606909926
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "JJ": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.11293055762758987,
+          0.88706944237241
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QQ": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.18668853063964883,
+          0.8133114693603511
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KK": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.18284838469332354,
+          0.8171516153066765
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "AA": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.16038425897039804,
+          0.8396157410296019
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "64s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.05927603895924185,
+          0.10541012311379115,
+          0.835313837926967
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "64o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.013689459767051963,
+          0.04038392961516295,
+          0.945926610617785
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "74s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.023707271395402334,
+          0.13373056390409094,
+          0.8425621647005067
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "74o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.024794332151608915,
+          0.024413848014673962,
+          0.9507918198337171
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "76s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.5048779328607965,
+          0.4951220671392034
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "76o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.4551984386964379,
+          0.5448015613035622,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "84s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.13688075795052315,
+          0.3038673584908327,
+          0.5592518835586442
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "84o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.06414998046376548,
+          0.1228948491657486,
+          0.8129551703704859
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "86s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.03498375701057179,
+          0.9650162429894281
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "86o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0698786406890948,
+          0.0,
+          0.9301213593109052
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "87s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.21000090860647186,
+          0.3015625738353998,
+          0.4884365175581284
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "87o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.5430121966352607,
+          0.4569878033647393,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "94s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.037667437504806306,
+          0.0689274794960638,
+          0.8934050829991299
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "94o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.04889480767847986,
+          0.012798225300596301,
+          0.9383069670209238
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "96s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.14779691282537893,
+          0.1270412146372621,
+          0.7251618725373589
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "96o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.8451614694896719,
+          0.1078167377804206,
+          0.04702179272990765
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "97s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.27567201752220466,
+          0.19087462577213762,
+          0.5334533567056577
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "97o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.08639657826760153,
+          0.0851158125433074,
+          0.8284876091890911
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "98s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0512643886521526,
+          0.36740790983851646,
+          0.581327701509331
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "98o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09392818421937095,
+          0.09844838855512947,
+          0.8076234272254996
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "44": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.03995221567457145,
+          0.9600477843254286
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "66": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0002300922966944306,
+          0.056557896489066194,
+          0.9432120112142394
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "77": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0006990055304086258,
+          0.05687852665179094,
+          0.9424224678178005
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "88": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0006304767074229018,
+          0.05205178668240635,
+          0.9473177366101707
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "99": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.058768576540809137,
+          0.9412314234591909
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "52s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.42746682023792637,
+          0.16139080922082444,
+          0.4111423705412492
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "52o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.6591593151293414,
+          0.024728724125772813,
+          0.3161119607448857
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "53s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "53o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "average_updated": false,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "54s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1450568849314453,
+          0.12503906704295856,
+          0.7299040480255963
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "54o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.08566873832694431,
+          0.056968260935598196,
+          0.8573630007374575
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "55": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.01792609266177326,
+          0.016821272090596223,
+          0.9652526352476305
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "65s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.35190280385211936,
+          0.23842363547838313,
+          0.40967356066949756
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "65o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.6336954674122749,
+          0.272336332956485,
+          0.09396819963124023
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "75s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.3295602693747559,
+          0.5660871959592693,
+          0.10435253466597476
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "75o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.30000913667102147,
+          0.0685715853071788,
+          0.6314192780217996
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "85s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.5766353841745838,
+          0.4233646158254161,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "85o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.8250866413719851,
+          0.17491335862801494,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "95s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.732232599897486,
+          0.26776740010251393,
+          0.0
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "95o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.8206370464265084,
+          0.12906141427815881,
+          0.05030153929533291
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J5s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.14447056555476526,
+          0.1093353541257562,
+          0.7461940803194784
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "J5o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1444066234071137,
+          0.08359785420333267,
+          0.7719955223895536
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q5s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1413688115517587,
+          0.35511867553694815,
+          0.5035125129112933
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "Q5o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.1904367776054387,
+          0.2131939332826645,
+          0.5963692891118968
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K5s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.10985187672315433,
+          0.014750373068609652,
+          0.875397750208236
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "K5o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.05279741307569609,
+          0.01666063279957143,
+          0.9305419541247324
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A5s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.029683594019583013,
+          0.28673996646190925,
+          0.6835764395185078
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "A5o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.15900460814495795,
+          0.2889832915235111,
+          0.552012100331531
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T2s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.03446231166660112,
+          0.030557475026626774,
+          0.9349802133067722
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T2o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.04111088356610267,
+          0.03858620918662117,
+          0.9203029072472761
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T3s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0442794613007509,
+          0.04096521414670405,
+          0.9147553245525449
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T3o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.2154566221030217,
+          0.08302579415400417,
+          0.7015175837429742
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T4s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.24852517155989293,
+          0.15522838315381715,
+          0.5962464452862899
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T4o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.35131978456485846,
+          0.14457371071213376,
+          0.5041065047230078
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T5s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.07829863179581202,
+          0.05063050060834644,
+          0.8710708675958416
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T5o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0841144919916623,
+          0.036795272850119805,
+          0.8790902351582179
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T6s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.06430437610605948,
+          0.041550076405950535,
+          0.8941455474879899
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T6o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.07211103960931968,
+          0.03388417837682894,
+          0.8940047820138513
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T7s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.08010227083017615,
+          0.11096067010853133,
+          0.8089370590612924
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T7o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.04607020248186338,
+          0.03000709848874745,
+          0.9239226990293892
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T8s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09378172559895477,
+          0.23699200660806122,
+          0.669226267792984
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T8o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.056440500002332174,
+          0.08024042819061623,
+          0.8633190718070516
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T9s": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.10548306954015375,
+          0.35307408994498574,
+          0.5414428405148605
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "T9o": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.09632594156614219,
+          0.10883723025145625,
+          0.7948368281824016
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "TT": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.0,
+          0.12908209808002188,
+          0.8709179019199781
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QTs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.23242848272868644,
+          0.08275386401561094,
+          0.6848176532557027
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "QTo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.2590498935292234,
+          0.11298209204883501,
+          0.6279680144219416
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KTs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.032999635849577984,
+          0.44972283815007064,
+          0.5172775260003514
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "KTo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.24301398252538184,
+          0.16976422574503813,
+          0.58722179172958
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "ATs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.000344044463541125,
+          0.02799714939122847,
+          0.9716588061452304
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "ATo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.00015301760100407184,
+          0.04705133136380983,
+          0.9527956510351862
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "JTs": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.13861959134569427,
+          0.3039465199142659,
+          0.5574338887400397
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      },
+      "JTo": {
+        "actions": [
+          0,
+          1,
+          102
+        ],
+        "frequency": [
+          0.29351634286807515,
+          0.1871547318382753,
+          0.5193289252936495
+        ],
+        "average_updated": true,
+        "regret_updated": true,
+        "CF_visited": true
+      }
+    }
+  },
+  "compressed_bytes_read": 8285269,
+  "cold_lookup_wall": 0.5508361719994355,
+  "cached_lookup_wall": 0.007248893999530992,
+  "peak_RSS_bytes": 133574656,
+  "scope": "research checkpoint row extraction only; not application response or fresh solve time",
+  "source_sha": "11594981a11629b9304929c192e8ff3804b67602f12dffd2acb9f63328177b56",
+  "formal_pass": 0,
+  "policy_digest": "e084de91d2d26aa827d8433b531815c282eb5afbf516e31cde962ea97a8a9bf8",
+  "full_native_row_oracle_max_error": 0.0
+}

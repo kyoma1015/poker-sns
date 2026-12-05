@@ -1,0 +1,16 @@
+[
+  {
+    "seed": 17120101,
+    "shared_nodes": 1707,
+    "all_old_history_action_and_key_prefix_exact": true,
+    "old_nodes": 3923,
+    "new_nodes": 4436
+  },
+  {
+    "seed": 17120102,
+    "shared_nodes": 1707,
+    "all_old_history_action_and_key_prefix_exact": true,
+    "old_nodes": 3923,
+    "new_nodes": 4436
+  }
+]

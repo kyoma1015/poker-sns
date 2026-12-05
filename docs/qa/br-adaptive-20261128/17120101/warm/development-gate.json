@@ -1,0 +1,12 @@
+{
+  "allow90": true,
+  "n": 256,
+  "no_precision_or_quality_claim": true,
+  "paired_means": {
+    "EV": 0.46736900252525254,
+    "open8_gain_delta": -0.46736900252525254,
+    "river_jam_gain_delta": 0.34765625
+  },
+  "seed": 17170271,
+  "selection_only": true
+}

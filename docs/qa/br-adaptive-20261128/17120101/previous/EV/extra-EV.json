@@ -1,0 +1,2979 @@
+{
+  "combined_with_reused_cells_at_least": 0.999,
+  "compiler_flags": [
+    "-O3",
+    "-fno-fast-math",
+    "-ffp-contract=off"
+  ],
+  "contexts": {
+    "call_vs_4bet_jam": {
+      "CPU": 119.91082514600001,
+      "all169_fold": {
+        "22": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009542478104639426
+        },
+        "32o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009478023598238646
+        },
+        "32s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00947815811631744
+        },
+        "33": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009439682645028822
+        },
+        "42o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009415641216681786
+        },
+        "42s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009415892991315105
+        },
+        "43o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00935694627574555
+        },
+        "43s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009357352162455326
+        },
+        "44": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009332201037661057
+        },
+        "52o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009499595865275016
+        },
+        "52s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009499977075199825
+        },
+        "53o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009441952834126917
+        },
+        "53s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009441773152879168
+        },
+        "54o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00937829805753567
+        },
+        "54s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009378627670771671
+        },
+        "55": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009473067130646993
+        },
+        "62o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00942936652817861
+        },
+        "62s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00942973903809848
+        },
+        "63o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009370812973711872
+        },
+        "63s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009370716064468154
+        },
+        "64o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009308876426512026
+        },
+        "64s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009309299597912159
+        },
+        "65o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009392376871377159
+        },
+        "65s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009392969686369958
+        },
+        "66": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00935155512911426
+        },
+        "72o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009301882222527985
+        },
+        "72s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009302170405243625
+        },
+        "73o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00924314753830458
+        },
+        "73s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00924331046403187
+        },
+        "74o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009181086363517775
+        },
+        "74s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009181782562831526
+        },
+        "75o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009264829359766866
+        },
+        "75s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009265319742506654
+        },
+        "76o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009195365125585496
+        },
+        "76s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009196220221941663
+        },
+        "77": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009121894389058057
+        },
+        "82o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009358986515898313
+        },
+        "82s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009359106457422686
+        },
+        "83o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009300615532653373
+        },
+        "83s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009300891049951692
+        },
+        "84o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009237970228794029
+        },
+        "84s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009238215536036225
+        },
+        "85o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009322512977144664
+        },
+        "85s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009323086863795564
+        },
+        "86o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.0092517882493165
+        },
+        "86s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009252852217335827
+        },
+        "87o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00912485991411202
+        },
+        "87s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009126729629292698
+        },
+        "88": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009229714548915562
+        },
+        "92o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009229827559382318
+        },
+        "92s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009230453080617313
+        },
+        "93o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009171023537885195
+        },
+        "93s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009171297865357553
+        },
+        "94o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009108558436610922
+        },
+        "94s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009109060456705323
+        },
+        "95o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009192591835996822
+        },
+        "95s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009192830809483245
+        },
+        "96o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009124381154769422
+        },
+        "96s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009124444333833357
+        },
+        "97o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008996216680857351
+        },
+        "97s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009000653119163989
+        },
+        "98o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009053150759069196
+        },
+        "98s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009052192465149163
+        },
+        "99": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008969096799627329
+        },
+        "A2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00834819224046747
+        },
+        "A2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008349634568854267
+        },
+        "A3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008290297261318873
+        },
+        "A3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008294759459299802
+        },
+        "A4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008228735216232925
+        },
+        "A4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008238208207307389
+        },
+        "A5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008311530971835346
+        },
+        "A5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008319945222479117
+        },
+        "A6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008241904760307514
+        },
+        "A6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008244112538355965
+        },
+        "A7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00812502318857821
+        },
+        "A7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008126327110582192
+        },
+        "A8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008173900565195067
+        },
+        "A8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008179086050455798
+        },
+        "A9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008049578380382508
+        },
+        "A9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008066845013460264
+        },
+        "AA": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007161715501600458
+        },
+        "AJo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007934712866731634
+        },
+        "AJs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007918654815247967
+        },
+        "AKo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007801607114926508
+        },
+        "AKs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007792163440587793
+        },
+        "AQo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007862332592497674
+        },
+        "AQs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007857310842755778
+        },
+        "ATo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00795741926221692
+        },
+        "ATs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.007956127583373362
+        },
+        "J2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009070702126624045
+        },
+        "J2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009070892504449594
+        },
+        "J3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009011946057050725
+        },
+        "J3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009012535549191205
+        },
+        "J4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008949635484636875
+        },
+        "J4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008949672525884312
+        },
+        "J5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00903391706608095
+        },
+        "J5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009034149979443523
+        },
+        "J6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008963662476602142
+        },
+        "J6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00896566886612591
+        },
+        "J7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008836578095144489
+        },
+        "J7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008837593465365055
+        },
+        "J8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008893004530589787
+        },
+        "J8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008896179927939831
+        },
+        "J9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008764573607754088
+        },
+        "J9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00877537074352762
+        },
+        "JJ": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008637609964586008
+        },
+        "JTo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008667876776090192
+        },
+        "JTs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00866405000153424
+        },
+        "K2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008874878300340215
+        },
+        "K2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008874905844609014
+        },
+        "K3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008816341070781789
+        },
+        "K3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008816693585819897
+        },
+        "K4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008754099827485125
+        },
+        "K4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008754230881573335
+        },
+        "K5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008837431518257074
+        },
+        "K5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008837658008720209
+        },
+        "K6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008767746332278096
+        },
+        "K6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008769165313294523
+        },
+        "K7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.0086397359904052
+        },
+        "K7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00864735274660849
+        },
+        "K8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008697292772569436
+        },
+        "K8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008699755111533976
+        },
+        "K9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008569843731837357
+        },
+        "K9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008580689215907425
+        },
+        "KJo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008424532265029682
+        },
+        "KJs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008426806864309378
+        },
+        "KK": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008216438382853549
+        },
+        "KQo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008345299900838208
+        },
+        "KQs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008356078814040603
+        },
+        "KTo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008468194470890112
+        },
+        "KTs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008470360423877962
+        },
+        "Q2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008986667862871861
+        },
+        "Q2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008987454406506286
+        },
+        "Q3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008927878141610661
+        },
+        "Q3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008928454170183635
+        },
+        "Q4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00886542133604105
+        },
+        "Q4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008865633938418419
+        },
+        "Q5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008949405375067776
+        },
+        "Q5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008949270270234544
+        },
+        "Q6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008879462722926083
+        },
+        "Q6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008880991224059054
+        },
+        "Q7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008751864074419094
+        },
+        "Q7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008753242194509115
+        },
+        "Q8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008810145080432739
+        },
+        "Q8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008809157875469572
+        },
+        "Q9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008684646018498266
+        },
+        "Q9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008684457674209034
+        },
+        "QJo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008536055251380289
+        },
+        "QJs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00853979994854218
+        },
+        "QQ": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008451431774664701
+        },
+        "QTo": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008598379212562218
+        },
+        "QTs": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008592976219972268
+        },
+        "T2o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009127741778454797
+        },
+        "T2s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009127903640333146
+        },
+        "T3o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00906884555331626
+        },
+        "T3s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009069497731144429
+        },
+        "T4o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009006607825213966
+        },
+        "T4s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00900660248103614
+        },
+        "T5o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009090381991239911
+        },
+        "T5s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.009090443182431303
+        },
+        "T6o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00902037538867295
+        },
+        "T6s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00902232914537791
+        },
+        "T7o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008893042079204052
+        },
+        "T7s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00889906119551713
+        },
+        "T8o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008949836590445948
+        },
+        "T8s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008952346721894636
+        },
+        "T9o": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008835409239633137
+        },
+        "T9s": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.008836987029521048
+        },
+        "TT": {
+          "EV": -10.5,
+          "action": 0,
+          "exact": true,
+          "interval": [
+            -10.5,
+            -10.5
+          ],
+          "opponent_history_mass": 0.00877479419214604
+        }
+      },
+      "prefix": [
+        8,
+        23,
+        102
+      ],
+      "rows": {
+        "AA": {
+          "CDF_bias_upper": 1.4091333622959916e-11,
+          "CPU": 9.503280834999998,
+          "EV": 35.48107594251633,
+          "action": 1,
+          "call_mass": 0.9999999999999999,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.041002026300087376,
+          "interval": [
+            35.44007391621624,
+            35.52207796881641
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.44320144159124136,
+              "Hoeffding_halfwidth": 0.5904122529692865,
+              "halfwidth": 0.44320144159124136,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.3181412336952335,
+              "Hoeffding_halfwidth": 0.42984938931301064,
+              "halfwidth": 0.3181412336952335,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.22688804758093992,
+              "Hoeffding_halfwidth": 0.30933870124165663,
+              "halfwidth": 0.22688804758093992,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.1611095687022705,
+              "Hoeffding_halfwidth": 0.2215019621855686,
+              "halfwidth": 0.1611095687022705,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.1144662366631539,
+              "Hoeffding_halfwidth": 0.15816103095136527,
+              "halfwidth": 0.1144662366631539,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.08133838546708583,
+              "Hoeffding_halfwidth": 0.11272980504233754,
+              "halfwidth": 0.08133838546708583,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.05774531451785078,
+              "Hoeffding_halfwidth": 0.08024799322459787,
+              "halfwidth": 0.05774531451785078,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.041002026300087376,
+              "Hoeffding_halfwidth": 0.05707292685868266,
+              "halfwidth": 0.041002026300087376,
+              "n": 33554432
+            }
+          ]
+        },
+        "AKs": {
+          "CDF_bias_upper": 1.409468516292561e-11,
+          "CPU": 21.751125143999985,
+          "EV": 11.666300892829902,
+          "action": 1,
+          "call_mass": 0.9999999999999998,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.040135974212133066,
+          "interval": [
+            11.62616491861777,
+            11.706436867042035
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.6015858058379349,
+              "Hoeffding_halfwidth": 0.5904122529692897,
+              "halfwidth": 0.5904122529692897,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.43422777343652225,
+              "Hoeffding_halfwidth": 0.429849389313014,
+              "halfwidth": 0.429849389313014,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.31058462699381456,
+              "Hoeffding_halfwidth": 0.3093387012416599,
+              "halfwidth": 0.3093387012416599,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.22132791730941642,
+              "Hoeffding_halfwidth": 0.22150196218557192,
+              "halfwidth": 0.22132791730941642,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.15751031771507826,
+              "Hoeffding_halfwidth": 0.15816103095136863,
+              "halfwidth": 0.15751031771507826,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.11199886170710875,
+              "Hoeffding_halfwidth": 0.11272980504234088,
+              "halfwidth": 0.11199886170710875,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07958248356471388,
+              "Hoeffding_halfwidth": 0.08024799322460122,
+              "halfwidth": 0.07958248356471388,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05652722159844069,
+              "Hoeffding_halfwidth": 0.057072926858686,
+              "halfwidth": 0.05652722159844069,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.040135974212133066,
+              "Hoeffding_halfwidth": 0.04056211265442285,
+              "halfwidth": 0.040135974212133066,
+              "n": 67108864
+            }
+          ]
+        },
+        "AQs": {
+          "CDF_bias_upper": 1.4048090219310333e-11,
+          "CPU": 19.255934379000024,
+          "EV": 5.24827241897583,
+          "action": 1,
+          "call_mass": 1.0,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04056211265437626,
+          "interval": [
+            5.207710306321454,
+            5.288834531630206
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.6151834392398057,
+              "Hoeffding_halfwidth": 0.5904122529692433,
+              "halfwidth": 0.5904122529692433,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.4440516612507145,
+              "Hoeffding_halfwidth": 0.42984938931296746,
+              "halfwidth": 0.42984938931296746,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.3175463178547661,
+              "Hoeffding_halfwidth": 0.3093387012416134,
+              "halfwidth": 0.3093387012416134,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.2263356615257983,
+              "Hoeffding_halfwidth": 0.2215019621855254,
+              "halfwidth": 0.2215019621855254,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.16107359482037362,
+              "Hoeffding_halfwidth": 0.15816103095132206,
+              "halfwidth": 0.15816103095132206,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.11453130234027019,
+              "Hoeffding_halfwidth": 0.11272980504229432,
+              "halfwidth": 0.11272980504229432,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.08138639804916462,
+              "Hoeffding_halfwidth": 0.08024799322455464,
+              "halfwidth": 0.08024799322455464,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05780786204077383,
+              "Hoeffding_halfwidth": 0.05707292685863943,
+              "halfwidth": 0.05707292685863943,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.04104542208719722,
+              "Hoeffding_halfwidth": 0.04056211265437626,
+              "halfwidth": 0.04056211265437626,
+              "n": 67108864
+            }
+          ]
+        },
+        "JJ": {
+          "CDF_bias_upper": 1.404231904502751e-11,
+          "CPU": 20.999661613,
+          "EV": 17.36929416656494,
+          "action": 1,
+          "call_mass": 1.0,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.038707525962635075,
+          "interval": [
+            17.330586640602306,
+            17.408001692527577
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5814528139665662,
+              "Hoeffding_halfwidth": 0.5904122529692375,
+              "halfwidth": 0.5814528139665662,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.41924898170301766,
+              "Hoeffding_halfwidth": 0.42984938931296174,
+              "halfwidth": 0.41924898170301766,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.299636755507375,
+              "Hoeffding_halfwidth": 0.30933870124160767,
+              "halfwidth": 0.299636755507375,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.21357345165352365,
+              "Hoeffding_halfwidth": 0.22150196218551962,
+              "halfwidth": 0.21357345165352365,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.15194848000772393,
+              "Hoeffding_halfwidth": 0.1581610309513163,
+              "halfwidth": 0.15194848000772393,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.10803309771188335,
+              "Hoeffding_halfwidth": 0.11272980504228855,
+              "halfwidth": 0.10803309771188335,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07676380926746118,
+              "Hoeffding_halfwidth": 0.08024799322454887,
+              "halfwidth": 0.07676380926746118,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05451896945720196,
+              "Hoeffding_halfwidth": 0.05707292685863365,
+              "halfwidth": 0.05451896945720196,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.038707525962635075,
+              "Hoeffding_halfwidth": 0.04056211265437049,
+              "halfwidth": 0.038707525962635075,
+              "n": 67108864
+            }
+          ]
+        },
+        "KK": {
+          "CDF_bias_upper": 1.4062129112784714e-11,
+          "CPU": 9.737707709999995,
+          "EV": 26.54034346342087,
+          "action": 1,
+          "call_mass": 0.9999999999999999,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04928660913960335,
+          "interval": [
+            26.49105685428127,
+            26.589630072560475
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5260998617256188,
+              "Hoeffding_halfwidth": 0.5904122529692571,
+              "halfwidth": 0.5260998617256188,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.3791698285846928,
+              "Hoeffding_halfwidth": 0.42984938931298144,
+              "halfwidth": 0.3791698285846928,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.27123839082929474,
+              "Hoeffding_halfwidth": 0.30933870124162743,
+              "halfwidth": 0.27123839082929474,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.19317300299983658,
+              "Hoeffding_halfwidth": 0.2215019621855394,
+              "halfwidth": 0.19317300299983658,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.1373929974701664,
+              "Hoeffding_halfwidth": 0.15816103095133607,
+              "halfwidth": 0.1373929974701664,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.097677784305834,
+              "Hoeffding_halfwidth": 0.11272980504230834,
+              "halfwidth": 0.097677784305834,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.06940082886271547,
+              "Hoeffding_halfwidth": 0.08024799322456867,
+              "halfwidth": 0.06940082886271547,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.04928660913960335,
+              "Hoeffding_halfwidth": 0.05707292685865345,
+              "halfwidth": 0.04928660913960335,
+              "n": 33554432
+            }
+          ]
+        },
+        "QQ": {
+          "CDF_bias_upper": 1.4074667572096331e-11,
+          "CPU": 19.587977103000014,
+          "EV": 21.522192656993866,
+          "action": 1,
+          "call_mass": 1.0,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03726142156163391,
+          "interval": [
+            21.48493123543223,
+            21.5594540785555
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.5606898421972834,
+              "Hoeffding_halfwidth": 0.5904122529692699,
+              "halfwidth": 0.5606898421972834,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.40413569384057113,
+              "Hoeffding_halfwidth": 0.4298493893129941,
+              "halfwidth": 0.40413569384057113,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.28871593603278406,
+              "Hoeffding_halfwidth": 0.30933870124164,
+              "halfwidth": 0.28871593603278406,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.20569712641935833,
+              "Hoeffding_halfwidth": 0.221501962185552,
+              "halfwidth": 0.20569712641935833,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.14631243427271812,
+              "Hoeffding_halfwidth": 0.15816103095134865,
+              "halfwidth": 0.14631243427271812,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.10401494114361633,
+              "Hoeffding_halfwidth": 0.11272980504232089,
+              "halfwidth": 0.10401494114361633,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07389942537204708,
+              "Hoeffding_halfwidth": 0.08024799322458122,
+              "halfwidth": 0.07389942537204708,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05248600027252865,
+              "Hoeffding_halfwidth": 0.057072926858666,
+              "halfwidth": 0.05248600027252865,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.03726142156163391,
+              "Hoeffding_halfwidth": 0.040562112654402835,
+              "halfwidth": 0.03726142156163391,
+              "n": 67108864
+            }
+          ]
+        },
+        "TT": {
+          "CDF_bias_upper": 1.4096172383374405e-11,
+          "CPU": 18.965240981999983,
+          "EV": 13.130909949541085,
+          "action": 1,
+          "call_mass": 1.0000000000000002,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03982707287151938,
+          "interval": [
+            13.091082876669565,
+            13.170737022412604
+          ],
+          "n": 67108864,
+          "proposal_precision_pass": true,
+          "trace": [
+            {
+              "EB_halfwidth": 0.596891437676936,
+              "Hoeffding_halfwidth": 0.5904122529692916,
+              "halfwidth": 0.5904122529692916,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.4308703436037965,
+              "Hoeffding_halfwidth": 0.4298493893130157,
+              "halfwidth": 0.4298493893130157,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.3080182531448394,
+              "Hoeffding_halfwidth": 0.3093387012416616,
+              "halfwidth": 0.3080182531448394,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.2195960655998899,
+              "Hoeffding_halfwidth": 0.22150196218557355,
+              "halfwidth": 0.2195960655998899,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.15629551570729225,
+              "Hoeffding_halfwidth": 0.15816103095137019,
+              "halfwidth": 0.15629551570729225,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.11112797620565548,
+              "Hoeffding_halfwidth": 0.11272980504234242,
+              "halfwidth": 0.11112797620565548,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.07897558846232726,
+              "Hoeffding_halfwidth": 0.08024799322460274,
+              "halfwidth": 0.07897558846232726,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.05609192401421932,
+              "Hoeffding_halfwidth": 0.05707292685868752,
+              "halfwidth": 0.05609192401421932,
+              "n": 33554432
+            },
+            {
+              "EB_halfwidth": 0.03982707287151938,
+              "Hoeffding_halfwidth": 0.04056211265442435,
+              "halfwidth": 0.03982707287151938,
+              "n": 67108864
+            }
+          ]
+        }
+      }
+    },
+    "rfi": {
+      "CPU": 1.218399998492714e-05,
+      "all169_fold": {},
+      "prefix": [],
+      "rows": {
+        "AA": {
+          "EV": 7.133156249917868,
+          "action": 102,
+          "boards": 1062253,
+          "halfwidth": 0.04998509398885624,
+          "interval": [
+            7.083171155929012,
+            7.183141343906724
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.00021077350378686312,
+            0.00021374831073850032
+          ],
+          "root_weight": 2.975694066215439e-05
+        },
+        "AKs": {
+          "EV": 3.3355725995933603,
+          "action": 102,
+          "boards": 1121920,
+          "halfwidth": 0.04998652315491626,
+          "interval": [
+            3.285586076438444,
+            3.3855591227482766
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0006188005933740365,
+            0.0006376293134071437
+          ],
+          "root_weight": 0.00018833796436245332
+        },
+        "AQs": {
+          "EV": 2.761092899040472,
+          "action": 102,
+          "boards": 1136737,
+          "halfwidth": 0.049986390028168126,
+          "interval": [
+            2.711106509012304,
+            2.81107928906864
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.00036250281627803443,
+            0.0003758702049073986
+          ],
+          "root_weight": 0.00013371028215711803
+        },
+        "JJ": {
+          "EV": 4.005274983687768,
+          "action": 102,
+          "boards": 1177918,
+          "halfwidth": 0.04998741549625282,
+          "interval": [
+            3.955287568191515,
+            4.055262399184021
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0014291686477453257,
+            0.0014652926694642967
+          ],
+          "root_weight": 0.0003613311606566163
+        },
+        "KK": {
+          "EV": 6.045641586010124,
+          "action": 102,
+          "boards": 1183843,
+          "halfwidth": 0.04998817736326622,
+          "interval": [
+            5.995653408646858,
+            6.09562976337339
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0010259833203555022,
+            0.0010430913927186303
+          ],
+          "root_weight": 0.00017112118570360347
+        },
+        "QQ": {
+          "EV": 5.0760651261781335,
+          "action": 102,
+          "boards": 1214544,
+          "halfwidth": 0.049988113396958356,
+          "interval": [
+            5.026077012781175,
+            5.126053239575092
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0020298230112472788,
+            0.0020701992420945007
+          ],
+          "root_weight": 0.00040385831854257203
+        },
+        "TT": {
+          "EV": 3.105474198922442,
+          "action": 102,
+          "boards": 1255729,
+          "halfwidth": 0.049988387144470015,
+          "interval": [
+            3.055485811777972,
+            3.1554625860669123
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0012267692654776832,
+            0.0012669096691694623
+          ],
+          "root_weight": 0.0004014972875177032
+        }
+      }
+    },
+    "vs_3bet10p5": {
+      "CPU": 1.4311000001043794e-05,
+      "all169_fold": {},
+      "prefix": [
+        8,
+        23
+      ],
+      "rows": {
+        "AA": {
+          "CDF_bias_upper": 8.640312578571875e-12,
+          "CPU_seconds": 5.361343432000012,
+          "EV": 24.61247523079756,
+          "call_mass": 0.610877265701364,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.035643090048153345,
+          "interval": [
+            24.576832140749406,
+            24.648118320845715
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.2690866324252391,
+              "Hoeffding_halfwidth": 0.34375516913295023,
+              "halfwidth": 0.2690866324252391,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.19443252348162818,
+              "Hoeffding_halfwidth": 0.2509852375503287,
+              "halfwidth": 0.19443252348162818,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.13903060986653723,
+              "Hoeffding_halfwidth": 0.18091487893933378,
+              "halfwidth": 0.13903060986653723,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.0991289502864625,
+              "Hoeffding_halfwidth": 0.12969033469463376,
+              "halfwidth": 0.0991289502864625,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.07053280795938413,
+              "Hoeffding_halfwidth": 0.09268314008519843,
+              "halfwidth": 0.07053280795938413,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.0501533819711382,
+              "Hoeffding_halfwidth": 0.06610539186050327,
+              "halfwidth": 0.0501533819711382,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.035643090048153345,
+              "Hoeffding_halfwidth": 0.04708455785533491,
+              "halfwidth": 0.035643090048153345,
+              "n": 16777216
+            }
+          ]
+        },
+        "AKs": {
+          "CDF_bias_upper": 8.753581275956965e-12,
+          "CPU": 4.839936293999983,
+          "EV": 7.470036821180276,
+          "action": 102,
+          "call_mass": 0.621717601035027,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.049891589873293105,
+          "interval": [
+            7.420145231306983,
+            7.519928411053569
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.38206016596387615,
+              "Hoeffding_halfwidth": 0.36706968957557135,
+              "halfwidth": 0.36706968957557135,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2758002946924465,
+              "Hoeffding_halfwidth": 0.26724493116787745,
+              "halfwidth": 0.26724493116787745,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1972515044452748,
+              "Hoeffding_halfwidth": 0.1923213152810747,
+              "halfwidth": 0.1923213152810747,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.14058906828504064,
+              "Hoeffding_halfwidth": 0.137711668592384,
+              "halfwidth": 0.137711668592384,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.10005428310482105,
+              "Hoeffding_halfwidth": 0.09833149677813048,
+              "halfwidth": 0.09833149677813048,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.07114272109791862,
+              "Hoeffding_halfwidth": 0.07008610399388938,
+              "halfwidth": 0.07008610399388938,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.05055638539386008,
+              "Hoeffding_halfwidth": 0.049891589873293105,
+              "halfwidth": 0.049891589873293105,
+              "n": 16777216
+            }
+          ]
+        },
+        "AQs": {
+          "CDF_bias_upper": 8.85984605246557e-12,
+          "CPU": 9.684447043000006,
+          "EV": 4.403329447386962,
+          "action": 102,
+          "call_mass": 0.6251947751586354,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.035681695712589896,
+          "interval": [
+            4.367647751674372,
+            4.4390111430995525
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.3865695899281427,
+              "Hoeffding_halfwidth": 0.36912265578356696,
+              "halfwidth": 0.36912265578356696,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2790574221214549,
+              "Hoeffding_halfwidth": 0.268739592341155,
+              "halfwidth": 0.268739592341155,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1995763230788158,
+              "Hoeffding_halfwidth": 0.19339693980817238,
+              "halfwidth": 0.19339693980817238,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.1422594202253975,
+              "Hoeffding_halfwidth": 0.13848186948333369,
+              "halfwidth": 0.13848186948333369,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.1012442029022646,
+              "Hoeffding_halfwidth": 0.09888145022202735,
+              "halfwidth": 0.09888145022202735,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.07198947091979833,
+              "Hoeffding_halfwidth": 0.07047808515465158,
+              "halfwidth": 0.07047808515465158,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.051157295645691145,
+              "Hoeffding_halfwidth": 0.05017062611851472,
+              "halfwidth": 0.05017062611851472,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.036336988766682336,
+              "Hoeffding_halfwidth": 0.035681695712589896,
+              "halfwidth": 0.035681695712589896,
+              "n": 33554432
+            }
+          ]
+        },
+        "JJ": {
+          "CDF_bias_upper": 9.049092387910505e-12,
+          "CPU": 9.529530606000009,
+          "EV": 11.870396566064302,
+          "action": 102,
+          "call_mass": 0.6367773360487984,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.035812948330854785,
+          "interval": [
+            11.834583617733447,
+            11.906209514395158
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.38154256176069734,
+              "Hoeffding_halfwidth": 0.37596114165274985,
+              "halfwidth": 0.37596114165274985,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2752780750236793,
+              "Hoeffding_halfwidth": 0.27371834906534015,
+              "halfwidth": 0.27371834906534015,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1967896967256389,
+              "Hoeffding_halfwidth": 0.19697987414985557,
+              "halfwidth": 0.1967896967256389,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.14026553612941284,
+              "Hoeffding_halfwidth": 0.1410474294465064,
+              "halfwidth": 0.14026553612941284,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.0998034584281876,
+              "Hoeffding_halfwidth": 0.10071335999234027,
+              "halfwidth": 0.0998034584281876,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.07095307562825028,
+              "Hoeffding_halfwidth": 0.07178378498455844,
+              "halfwidth": 0.07095307562825028,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.05042483824182728,
+              "Hoeffding_halfwidth": 0.05110010338521979,
+              "halfwidth": 0.05042483824182728,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.035812948330854785,
+              "Hoeffding_halfwidth": 0.036342746361978186,
+              "halfwidth": 0.035812948330854785,
+              "n": 33554432
+            }
+          ]
+        },
+        "KK": {
+          "CDF_bias_upper": 8.986437828662391e-12,
+          "CPU_seconds": 4.630390191000004,
+          "EV": 19.55333332697042,
+          "call_mass": 0.631316144539482,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04313906411355415,
+          "interval": [
+            19.510194262856867,
+            19.596472391083974
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.3240204551288249,
+              "Hoeffding_halfwidth": 0.35525661245775525,
+              "halfwidth": 0.3240204551288249,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2342514499506139,
+              "Hoeffding_halfwidth": 0.2593827621374463,
+              "halfwidth": 0.2342514499506139,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.1677792970263108,
+              "Hoeffding_halfwidth": 0.18696797257410727,
+              "halfwidth": 0.1677792970263108,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.11976182421822318,
+              "Hoeffding_halfwidth": 0.1340295451778495,
+              "halfwidth": 0.11976182421822318,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.08527722033333837,
+              "Hoeffding_halfwidth": 0.09578415492875084,
+              "halfwidth": 0.08527722033333837,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.06066865997564847,
+              "Hoeffding_halfwidth": 0.06831716199606859,
+              "halfwidth": 0.06066865997564847,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.04313906411355415,
+              "Hoeffding_halfwidth": 0.04865992434083932,
+              "halfwidth": 0.04313906411355415,
+              "n": 16777216
+            }
+          ]
+        },
+        "QQ": {
+          "CDF_bias_upper": 9.041644697907787e-12,
+          "CPU_seconds": 4.607629938000002,
+          "EV": 15.45465753419538,
+          "call_mass": 0.6393221651333687,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.046851526915530184,
+          "interval": [
+            15.40780600727985,
+            15.50150906111091
+          ],
+          "n": 16777216,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.35188143929588694,
+              "Hoeffding_halfwidth": 0.35976179069407016,
+              "halfwidth": 0.35188143929588694,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2546025892773161,
+              "Hoeffding_halfwidth": 0.2626721184330131,
+              "halfwidth": 0.2546025892773161,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.18244783612820267,
+              "Hoeffding_halfwidth": 0.18933900244707172,
+              "halfwidth": 0.18244783612820267,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.13007151430994274,
+              "Hoeffding_halfwidth": 0.13572923764940537,
+              "halfwidth": 0.13007151430994274,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.09263813564143537,
+              "Hoeffding_halfwidth": 0.09699883939820837,
+              "halfwidth": 0.09263813564143537,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.06590942795983888,
+              "Hoeffding_halfwidth": 0.06918352445131311,
+              "halfwidth": 0.06590942795983888,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.046851526915530184,
+              "Hoeffding_halfwidth": 0.04927700400671134,
+              "halfwidth": 0.046851526915530184,
+              "n": 16777216
+            }
+          ]
+        },
+        "TT": {
+          "CDF_bias_upper": 9.110701249896093e-12,
+          "CPU": 9.709735139999992,
+          "EV": 8.75648693668279,
+          "action": 102,
+          "call_mass": 0.6481065284434712,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.03698933652965634,
+          "interval": [
+            8.719497600153135,
+            8.793476273212447
+          ],
+          "n": 33554432,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.395868054317577,
+              "Hoeffding_halfwidth": 0.38265003565758016,
+              "halfwidth": 0.38265003565758016,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.2859007115276482,
+              "Hoeffding_halfwidth": 0.2785881954963689,
+              "halfwidth": 0.2785881954963689,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.20441734832339498,
+              "Hoeffding_halfwidth": 0.20048443181010955,
+              "halfwidth": 0.20048443181010955,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.14568436931808515,
+              "Hoeffding_halfwidth": 0.14355686779067328,
+              "halfwidth": 0.14355686779067328,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.10367974473261045,
+              "Hoeffding_halfwidth": 0.10250519674009712,
+              "halfwidth": 0.10250519674009712,
+              "n": 4194304
+            },
+            {
+              "EB_halfwidth": 0.07371935155058744,
+              "Hoeffding_halfwidth": 0.07306092263326608,
+              "halfwidth": 0.07306092263326608,
+              "n": 8388608
+            },
+            {
+              "EB_halfwidth": 0.052389270371941264,
+              "Hoeffding_halfwidth": 0.0520092483385167,
+              "halfwidth": 0.0520092483385167,
+              "n": 16777216
+            },
+            {
+              "EB_halfwidth": 0.03721170268804412,
+              "Hoeffding_halfwidth": 0.03698933652965634,
+              "halfwidth": 0.03698933652965634,
+              "n": 33554432
+            }
+          ]
+        }
+      }
+    },
+    "vs_open3p5": {
+      "CPU": 1.235599998494763e-05,
+      "all169_fold": {},
+      "prefix": [
+        9
+      ],
+      "rows": {
+        "AA": {
+          "EV": 11.015466480210215,
+          "action": 102,
+          "boards": 1837876,
+          "halfwidth": 0.04999157657630106,
+          "interval": [
+            10.965474903633913,
+            11.065458056786516
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0,
+            0.0
+          ],
+          "root_weight": 0.0
+        },
+        "AKs": {
+          "EV": 5.656671035982962,
+          "action": 102,
+          "boards": 1902067,
+          "halfwidth": 0.04999164599852639,
+          "interval": [
+            5.606679389984436,
+            5.706662681981488
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0,
+            0.0
+          ],
+          "root_weight": 0.0
+        },
+        "AQs": {
+          "EV": 4.573561754067588,
+          "action": 102,
+          "boards": 1899044,
+          "halfwidth": 0.04999274891642172,
+          "interval": [
+            4.523569005151166,
+            4.6235545029840095
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0,
+            0.0
+          ],
+          "root_weight": 0.0
+        },
+        "JJ": {
+          "EV": 6.829007328644413,
+          "action": 102,
+          "boards": 2108741,
+          "halfwidth": 0.049992771588856524,
+          "interval": [
+            6.7790145570555564,
+            6.879000100233269
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0,
+            0.0
+          ],
+          "root_weight": 0.0
+        },
+        "KK": {
+          "EV": 9.548079282733914,
+          "action": 102,
+          "boards": 1960430,
+          "halfwidth": 0.04999229897285635,
+          "interval": [
+            9.498086983761057,
+            9.59807158170677
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0,
+            0.0
+          ],
+          "root_weight": 0.0
+        },
+        "QQ": {
+          "EV": 8.184322175334861,
+          "action": 102,
+          "boards": 1985964,
+          "halfwidth": 0.04999198789803278,
+          "interval": [
+            8.134330187436829,
+            8.234314163232893
+          ],
+          "opponent_pairs": 1225,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "root_contribution_interval": [
+            0.0,
+            0.0
+          ],
+          "root_weight": 0.0
+        },
+        "TT": {
+          "CDF_bias_upper": 3.699666981377502e-12,
+          "CPU": 1.2869237600000076,
+          "EV": 5.563512015416544,
+          "action": 102,
+          "call_mass": 0.2621789896587138,
+          "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+          "exact": false,
+          "formal_precision_pass": false,
+          "halfwidth": 0.04135768934170959,
+          "interval": [
+            5.522154326074834,
+            5.604869704758253
+          ],
+          "n": 4194304,
+          "proposal_precision_pass": true,
+          "reused_from": "docs/qa/br-adaptive-20261128/17120101/previous/EV-interrupted-prephase/extra-EV.json",
+          "trace": [
+            {
+              "EB_halfwidth": 0.1581026774669143,
+              "Hoeffding_halfwidth": 0.15479368803939977,
+              "halfwidth": 0.15479368803939977,
+              "n": 262144
+            },
+            {
+              "EB_halfwidth": 0.11412251886793767,
+              "Hoeffding_halfwidth": 0.11269747866928757,
+              "halfwidth": 0.11269747866928757,
+              "n": 524288
+            },
+            {
+              "EB_halfwidth": 0.08155358204350091,
+              "Hoeffding_halfwidth": 0.08110210822766356,
+              "halfwidth": 0.08110210822766356,
+              "n": 1048576
+            },
+            {
+              "EB_halfwidth": 0.05811779775297703,
+              "Hoeffding_halfwidth": 0.05807316072702233,
+              "halfwidth": 0.05807316072702233,
+              "n": 2097152
+            },
+            {
+              "EB_halfwidth": 0.04135768934170959,
+              "Hoeffding_halfwidth": 0.041466499371996826,
+              "halfwidth": 0.04135768934170959,
+              "n": 4194304
+            }
+          ]
+        }
+      }
+    }
+  },
+  "delta_per_cell": 9.245562130177515e-08,
+  "formal_precision_cells": 0,
+  "kernel_binary_sha": "ba05f4979473d1638b56e54892d5182bbd3d2a270bcdbe2b5eab3d43c220abb2",
+  "kernel_sha": "be455cecb743b4ebedd39b5a9eb578a1a5b0c3b60270350db4e05504795c8883",
+  "new_estimates_confidence_family_at_least": 0.9995,
+  "policy_digest": "b9325e59a195a164c27ef8051c32b7c57464020d9cfa31e1c1a38ac8ce88239b",
+  "range_source_sha": "6d13134484167e7cb4f63f5a5a9300afa7412ce4fda2236a757c324d5ac2ef01",
+  "rank_source_sha": "35cea018c44cc578fd02ea5d4cb6f0d4b127d447ff2ec0ea81ed5d31cc7e9af8",
+  "source_sha": "f30037beee18ebae6782422ffe073e039a504c4d50d9f7d3c9e24368bf38f355"
+}

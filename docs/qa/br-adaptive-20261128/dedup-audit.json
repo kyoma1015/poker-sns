@@ -1,0 +1,284 @@
+{
+  "groups": [
+    {
+      "bytes": 5155240,
+      "sha256": "20bc291adfb4c3c9f36539129acc94f0a0408695f1beb77984ff60f96300ced1",
+      "paths": [
+        "docs/qa/integrated-audit-20261126/same-game/17120102/exact/initial.npz",
+        "docs/qa/integrated-audit-20261126/same-game/17120102/sample/initial.npz"
+      ]
+    },
+    {
+      "bytes": 3203090,
+      "sha256": "5477fc763ab989f7b901b977b1828d169cd05538dcd9fa879e5b1deedbf18b3e",
+      "paths": [
+        "docs/qa/integrated-audit-20261126/same-game/17120101/exact/initial.npz",
+        "docs/qa/integrated-audit-20261126/same-game/17120101/sample/initial.npz"
+      ]
+    },
+    {
+      "bytes": 14224858,
+      "sha256": "428c24a26678da37a43a224c65bc99e9a51619774d4972a0acad0dc9e0860df2",
+      "paths": [
+        "docs/qa/stream-subgame-20261127/17120101/initial.npz",
+        "docs/qa/stream-subgame-20261127/17120101/t0/checkpoint.npz"
+      ]
+    },
+    {
+      "bytes": 17649305,
+      "sha256": "c26e18b973c00bfa3e8a0e0a0e0069a856d674f604613d505b455013420f0f16",
+      "paths": [
+        "docs/qa/stream-subgame-20261127/17120102/fixed-fast/initial.npz",
+        "docs/qa/stream-subgame-20261127/17120102/fixed-fast/t0/checkpoint.npz"
+      ]
+    },
+    {
+      "bytes": 3629060,
+      "sha256": "b174919ba8cf75ff130586a997c9a6599dd7161bec1d79f641a29f280fb52b8e",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-0.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-0.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-0.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-0.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3382537,
+      "sha256": "ec62b36adad8f734d505c3d9bb023e848a1c117623b8b67eeccf8f71ae1a6fca",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-500000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3372642,
+      "sha256": "807ca74ce7e2036a83fafa970d9819773f18e0f202974ce52e540f0a9bf7f0a6",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-1000000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-1000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-1000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-1000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3266648,
+      "sha256": "cfd2ad6c8ca3af2027c83cc3511bfa0c9aa9dc7ee1209ddc799830a363d3bd81",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-3500000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-3500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-3500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-3500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3334641,
+      "sha256": "2bd9a5c1ec7155381b578bbe95d11dec7d0085486721dfcbc75b55520afb5961",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-1500000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-1500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-1500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-1500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3561103,
+      "sha256": "62a6f8d39204b1a4b0907fcf5de194e5d43a3aae33f2b5d2651676c1896b502c",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-4000000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-4000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-4000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-4000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3420854,
+      "sha256": "01c098b907f3691310587744cf1fb20e5941c98fe7bea822fae1a704620c3dc3",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-2500000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-2500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-2500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-2500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3407437,
+      "sha256": "a7ee9d825588856ea236165c3a22b7593876f17394f5d44564cc7d518e350368",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-2000000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-2000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-2000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-2000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3371226,
+      "sha256": "f5850ae4e80239e49fd951eee4d56402a23421ee2a71652e4710f8f818a3a818",
+      "paths": [
+        "docs/qa/public-stream-20261127/17120101/t0/prior-3000000.npy.zst",
+        "docs/qa/public-stream-20261127/17120101/initial/prior-3000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/t0/prior-3000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120101/initial/prior-3000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3634204,
+      "sha256": "527da949fa736b86f4fa057328f1947abd5cbd63e9f1b9acbe6b7b6fd611242c",
+      "paths": [
+        "docs/qa/fullstreet-generalization-20261121/17120101/best-checkpoint.npz",
+        "docs/qa/public-chance-20261125/17120101/best.npz",
+        "docs/qa/public-chance-20261125/early-eight/17120101/best.npz"
+      ]
+    },
+    {
+      "bytes": 16120808,
+      "sha256": "71f06b5c521fb2681b4c193dd1ad72d240b5102a00a5074fb2fb2b9e089d98ae",
+      "paths": [
+        "docs/qa/fullstreet-generalization-20261121/transfer/17120102/last-checkpoint.npz",
+        "docs/qa/fullstreet-generalization-20261121/transfer/17120102/best-checkpoint.npz"
+      ]
+    },
+    {
+      "bytes": 16040776,
+      "sha256": "22463dc4a4291fe16f61a0b217ddf4d1b3eeb6f5d6d1393886994296d0480ac5",
+      "paths": [
+        "docs/qa/fullstreet-generalization-20261121/transfer/17120101/last-checkpoint.npz",
+        "docs/qa/fullstreet-generalization-20261121/transfer/17120101/best-checkpoint.npz"
+      ]
+    },
+    {
+      "bytes": 16107636,
+      "sha256": "28d1201d7e915f8ad0a165ac0c229f42219a2887714c7b4f2538e1f9126c31f9",
+      "paths": [
+        "docs/qa/fullstreet-generalization-20261121/corrected/17120102/last-checkpoint.npz",
+        "docs/qa/fullstreet-generalization-20261121/corrected/17120102/best-checkpoint.npz"
+      ]
+    },
+    {
+      "bytes": 8005426,
+      "sha256": "3c5c9fffef4bd23855df44b12bbb0e5560d120c294ee26cc479eb6d635f4df6c",
+      "paths": [
+        "docs/qa/fullstreet-generalization-20261121/corrected/17120101/best-checkpoint.npz",
+        "docs/qa/fullstreet-joint-20261120/17120101/selected-checkpoint.npz"
+      ]
+    },
+    {
+      "bytes": 7957449,
+      "sha256": "9522992075e439896ddd78ea25919efe4e41ff21de5c9799a2ff493744376bcc",
+      "paths": [
+        "docs/qa/fullstreet-generalization-20261121/corrected/17120101/policy-best.npz",
+        "docs/qa/fullstreet-joint-20261120/17120101/policy-selected.npz"
+      ]
+    },
+    {
+      "bytes": 3476821,
+      "sha256": "e6587a41a2675742d9dfbec5fd90e0baf5982c56b81fc389be9172685178be07",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-0.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-0.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3207256,
+      "sha256": "c194053b949a21cf0e29986aa515743b20a1e82bfbdf7fbd32a9897dec78a1d3",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3318411,
+      "sha256": "6c1d230e0d277d6dac168bfa200b764313150adea2ed4a120927f61374bd31c0",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-1000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-1000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3139243,
+      "sha256": "8423b928eb2bb6b8b3eab37872d1fcc0d41435f39697dd052c16aa794345dbd0",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-3500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-3500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3305150,
+      "sha256": "a9fea40ece57cd7540a56535154dd3fcec39e4e5f36d2ac40cc9558e875d2ab9",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-1500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-1500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3338505,
+      "sha256": "3a8b9e59fa61782708cc053e853e6d2ee541721d486e22af06ca1b1fdfe6c145",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-4000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-4000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3283424,
+      "sha256": "83a25f95c5a8029138989fdf218af21b5bd52e33b87858e54584e3734ec2f658",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-2500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-2500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3255635,
+      "sha256": "55db0e20cad5b33b9c97ed9363415c56027c551697075da2fe3b000b429b5996",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-2000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-2000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 3238240,
+      "sha256": "2d75ba8d6ff25e2d1ac041d60bf2662fb9dcfeffd8b8d90bad45f10b3b415c88",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-3000000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-3000000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 408443,
+      "sha256": "e6afd07ca7bec0ab410b2f67f53ba136cfbb4e2a3d4fa6862cb2008872b04d11",
+      "paths": [
+        "docs/qa/public-stream-final-20261127/17120102/t0/prior-4500000.npy.zst",
+        "docs/qa/public-stream-final-20261127/17120102/initial/prior-4500000.npy.zst"
+      ]
+    },
+    {
+      "bytes": 7440871,
+      "sha256": "0ba501b1e3aab8cf129e9aa06f1d267fa4fa195300a259fabe1e0e0f91fd138d",
+      "paths": [
+        "docs/qa/public-chance-20261125/17120102/policy.npz",
+        "docs/qa/public-chance-20261125/early-eight/17120102/policy.npz"
+      ]
+    },
+    {
+      "bytes": 7906012,
+      "sha256": "378b7a992b7cadc62540de77d4ba3c184f0c714f0f4d278c6c864a24ce497cc8",
+      "paths": [
+        "docs/qa/public-chance-20261125/17120102/best.npz",
+        "docs/qa/public-chance-20261125/early-eight/17120102/best.npz"
+      ]
+    },
+    {
+      "bytes": 3478784,
+      "sha256": "fa59a5d8b36f597c13c26030f7bce14a97426e4af46b492c429b195bf91577fd",
+      "paths": [
+        "docs/qa/public-chance-20261125/17120101/policy.npz",
+        "docs/qa/public-chance-20261125/early-eight/17120101/policy.npz"
+      ]
+    }
+  ],
+  "recoverable_bytes": 252768235,
+  "linked_files": 44,
+  "physical_bytes_saved": 182039144,
+  "all_paths_SHA_unchanged": true,
+  "scope": "immutable checkpoint data only; reverse by copying any linked path to new inode; no unique bytes removed"
+}

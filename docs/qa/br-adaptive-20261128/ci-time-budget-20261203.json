@@ -1,0 +1,20 @@
+{
+  "head": "ca2ad8fb7576f654e9014c81baec327776ab89d2",
+  "run": 47034619828,
+  "job": 144007590549,
+  "conclusion": "cancelled",
+  "job_started": "2026-12-03T04:21:19Z",
+  "job_completed": "2026-12-03T04:26:24Z",
+  "checkout_seconds": 61,
+  "tests_started": "2026-12-03T04:22:44Z",
+  "tests_reported": "2026-12-03T04:26:22Z",
+  "tests": 213,
+  "test_seconds": 216.999,
+  "unittest_result": "OK",
+  "observed_cancel": "The operation was canceled",
+  "inference": "5minute job budget exhausted around completion; not a failed numerical assertion",
+  "old_job_budget_minutes": 5,
+  "new_job_budget_minutes": 8,
+  "suite_and_formal_acceptance_unchanged": true,
+  "successful_CI_manual_reruns": 0
+}

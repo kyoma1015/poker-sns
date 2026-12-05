@@ -1,0 +1,5 @@
+{
+  "numeric_shards": "LOCAL ONLY at ../batch-numeric; NOT uploaded",
+  "Git_recovery": "../.. / batch/checkpoint.json computational recipe and frozen source; all4 arrays verified against actual raw snapshot",
+  "automatic_resume": false
+}

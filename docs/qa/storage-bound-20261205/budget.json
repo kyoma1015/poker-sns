@@ -1,0 +1,24 @@
+{
+  "base": "86cab69d0ef1989a4e2a3aff984dc8ff7688a406",
+  "formal_acceptance": 0,
+  "scope": "full initial release unchanged; A1..A7 not approved",
+  "before_free": 83853312,
+  "reserve_bytes": 33554432,
+  "max_shard_raw_bytes": 1048576,
+  "acceptance": [
+    "stream numeric checkpoint; no whole raw temp; old source/arrays immutable",
+    "ENOSPC/fault leaves previous published checkpoint intact",
+    "SHA/build/source/RNG/all4 arrays/nextstep both seeds",
+    "small complete native oracle before local upper applied; full root staysUNKNOWN unless every error closed"
+  ],
+  "limits": {
+    "memory_bytes": 8589934592,
+    "cpu_cores": 2,
+    "no_large_learning_until_storage_safe": true
+  },
+  "not_allowed": [
+    "history or artifact deletion",
+    "manual successful CI rerun",
+    "prod/SQL/merge/fees/force"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "counts": {
+    "0": {
+      "indexed": 1867,
+      "nonzero_R_row": 1867,
+      "nonzero_historical_A_row": 1867,
+      "queries": 1867,
+      "selected_matrix_zero_uses_prior": 0
+    },
+    "1": {
+      "indexed": 753,
+      "nonzero_R_row": 753,
+      "nonzero_historical_A_row": 753,
+      "queries": 753,
+      "selected_matrix_zero_uses_prior": 0
+    },
+    "2": {
+      "aligned_unlearned_prior": 2,
+      "indexed": 619,
+      "nonzero_R_row": 619,
+      "nonzero_historical_A_row": 619,
+      "queries": 621,
+      "selected_matrix_zero_uses_prior": 0
+    },
+    "3": {
+      "indexed": 398,
+      "nonzero_R_row": 397,
+      "nonzero_historical_A_row": 398,
+      "queries": 398,
+      "selected_matrix_zero_uses_prior": 1
+    }
+  },
+  "digest": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+  "interpretation": "R and historicalA coverage measured separately; current mode does not serve historicalA; unlearned prior is never quality proof",
+  "mode": "current",
+  "n": 1024,
+  "selection": false,
+  "world_seed": 17183601
+}

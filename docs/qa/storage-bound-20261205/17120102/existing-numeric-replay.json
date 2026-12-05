@@ -1,0 +1,15 @@
+{
+  "actual_original_bytes_LOCAL_only": true,
+  "all4_existing_numeric_SHA_match": true,
+  "array_t": 76,
+  "formal_pass": 0,
+  "new_numeric_not_saved": "32MiB safety reserve would be violated; no large learning",
+  "nextstep_all4_and_RNG_exact": true,
+  "not_the_same_checkpoint": true,
+  "restore_wall": 3.7307873760000803,
+  "seed": 17120102,
+  "selected_checkpoint_t": 91,
+  "selected_recipe_SHA_match": true,
+  "setup_wall": 206.39684699800023,
+  "source_actual_numeric_shards": "docs/qa/release-path-20261203/17120102/final/batch-numeric"
+}

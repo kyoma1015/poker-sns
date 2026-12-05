@@ -1,0 +1,9 @@
+{
+  "command": "QUALIFICATION_BUILD=/tmp/native-qualification OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::ResourceWarning -m unittest gto.qualification.test_shared_snapshot gto.qualification.test_standalone_numeric gto.qualification.test_compact_memory gto.qualification.test_frontier_composition gto.qualification.test_interval_br gto.qualification.test_river_frontier gto.qualification.test_nut_completion -v",
+  "tests": 17,
+  "seconds": 13.642,
+  "result": "PASS",
+  "skipped": 0,
+  "npm_build_lint_browser": "not run: isolated solver/storage changes; no app modification",
+  "full_policy_standalone_recovery": "NOT tested / missing fallback archive"
+}

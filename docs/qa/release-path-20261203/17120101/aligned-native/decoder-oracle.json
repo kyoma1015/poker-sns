@@ -1,0 +1,20 @@
+{
+  "board": [
+    24,
+    9,
+    11,
+    37,
+    44
+  ],
+  "checked_rows": 2176,
+  "legacy_mismatch_rows": 0,
+  "max_aligned_probability_error": 0.0,
+  "max_legacy_probability_error": 0.0,
+  "mean_legacy_TV": 0.0,
+  "new_digest": "426f2fabb6fbc13ce051cc21599be188f5aea18aa0683e0f0097b2433b038487",
+  "old_digest": "7acf770a30267f665016b689e0570b4db24080c7a3acbc8afc780abac46f10b2",
+  "scope": "same support, causal private/public key, exact kernel snapshot; NOT full native quality",
+  "seed": 34303002,
+  "selection": false,
+  "unindexed_rows": 0
+}
