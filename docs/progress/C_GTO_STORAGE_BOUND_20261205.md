@@ -75,3 +75,8 @@ free-fold→check/fold案は小規模完全gameでNC36.85BBのままで、短い
 再開: source81f43e6、old best追加14/current・15/historicalを保持。seed1新state t92はLOCAL numeric deltaとGit receipt/identity/recipe、未採用。seed2 LOCAL actual t76とbest recipe t91を混同しない。新保存先への上書きやUNPUBLISHEDからの自動再開なし。原本ZIP/DB回収の主張なし。
 
 新CI結果はPR Conversationへ追記（新commitで自動起動したもののみ）。本番/SQL/merge/deploy/SSO/課金/force/成果削除/通常registry変更なし。アプリ変更なしのためnpm/browser QA未実施。
+
+## 自動CI checkout停止への追加修正
+
+HEAD6f70bddのstatic-demo run47485012469はcheckout中05:40:24→05:48:23 UTCでCANCELLED、後続checkはSKIPPED。8分job枠の中でcheckoutが完了しなかった。transport停止の詳細原因はUNKNOWN。
+static-demo workflowだけ、必要な9pathのnon-cone sparse checkoutへ変更。既存build/cmp/Node/npm/Chromium/browser/artifactチェック、timeout8分、依存版は保持。研究CPの取得を避ける。共有alternatesを使う隔離sparse worktree2.7MBで、HTML907832bytesのcmp一致とNode3PASSを実測。これはアプリ全体/browser QAの代用ではない。成功CIの手動再実行なし。新commitの自動結果を確認する。

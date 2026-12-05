@@ -15,6 +15,21 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Demo verification never reads research checkpoint/history blobs.
+          # checkout uses blob filtering with sparse-checkout; retain every input
+          # of the existing build/unit/browser checks and the pinned npm install.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /.npmrc
+            /scripts/gto-demo/
+            /public/gto-demo/
+            /src/gto/abstractResearchData.json
+            /src/gto/precisionResearchData.json
+            /tests/gto-demo.test.mjs
+            /tests/gto-demo-browser.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
