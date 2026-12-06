@@ -60,3 +60,35 @@ GitHub-hostedでの作成時に親recipeを一度materializeすることと、�
 4. 安全な保存・メモリ余力が無ければ学習停止。15/99 support、84省略raise、4496node。全native絶対BR/NC・全域chance/抽象化/継続/算術/reach誤差UNKNOWN。局所.467477/22.263213BB、旧Fold676/Call169/各3提案精度、3人exact.023738946BB、K4、6/9maxを保護。正式品質改善は未取得。
 
 本番/SQL/main/deploy/課金/SSO変更/force/削除/通常registry/一般公開なし。Draft releaseをpublishしない。保存先の安全性が閉じない場合はcheckpoint書込停止し、具体的な不足観測を報告する。
+
+## Access/price documentation checked 2026-12-06
+
+GitHub REST [List releases](https://docs.github.com/en/rest/releases/releases#list-releases)
+states: "Only users with push access will receive listings for draft releases."
+This permission rule is complemented by actual direct anonymous control200,
+core limit60, and release/asset API/browser404. A public repository remains
+public; only the approved unpublished release assets use this access boundary.
+No claim is made that Draft makes arbitrary Git repository files private.
+[Release quotas](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas)
+allow <2GiB/file,1000assets, no total release/bandwidth limit. The owner's stricter
+512MiB/seed/1GiB total applies. Standard hosted Actions for this public repository
+are free under the documented plan; no larger/custom-image paid runner, artifact
+storage, new contract or billing setting is used. Public official OCI image
+python:3.12.14-trixie is executed on the standard runner, not a paid runner image.
+
+## Full byte snapshot versus generation and recovery
+
+At creation, old protected recipes may materialize exact selected values once.
+Independent recovery is a fresh credential-free process loading actual downloaded
+archive bytes, with original repository/network/compiler access forbidden. These
+are different operations. The complete archive explicitly includes the frozen
+Sparse state and constructor inputs, Parent/Teacher/Frozen providers, priors,
+all selected arrays, row/action maps, source/binaries and RNG. Large compressed
+graph is split into <=1MiB members, not an unbounded raw temporary disk file.
+Whole archive SHA is checked before any bundled code is loaded.
+
+The full-state actual-seed gates and resumed-learning gates are independent:
+no quality, formal accuracy, BR certificate or free-environment completion claim
+follows from successful storage. The Cloud workspace free space stays unchanged.
+The separate free runner offers actual workspace/RAM headroom, with protected
+source/compiler/binary SHA reproduced rather than altered.

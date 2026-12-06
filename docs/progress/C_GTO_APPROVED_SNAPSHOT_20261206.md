@@ -53,3 +53,10 @@ total caps. If insufficient, save a precise zero-update STOP receipt instead.
 New selected numeric state, if any, references the immutable full fallback asset;
 all4/RNG/fresh-step are separately replayed before upload+SHA readback. It is not
 claimed as a new standalone full-fallback bundle or formal GTO qualification.
+
+Full-suite isolation correction: job145929139485 passed the existing numeric/
+frontier/storage tests but the new fixture's second differently located pybind
+Sparse library hit `type Sparse is already registered` in the same interpreter.
+The fixture now runs in its own fresh Python process after the unchanged original
+suite. No test is skipped or weakened. Local7PASS/26.944s includes the sharded
+>1MiB graph, isolated all4/RNG/nextstep, and zero-update stop with no capacity.
