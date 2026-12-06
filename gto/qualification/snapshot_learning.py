@@ -24,7 +24,7 @@ def main(folder,config_file):
     config=json.loads(Path(config_file).read_text());seed=config['seed'];remaining=config['remaining_bytes']
     manifest=json.loads((folder/'manifest.json').read_text());loader=bundle.Loader(folder,manifest)
     start=time.monotonic();tick=time.process_time();q,graph,rng=loader.restore();setup_CPU=time.process_time()-tick
-    parent=graph['parent'];baseline=graph['policy'];mode=graph['selection_mode'];native=baseline.native;rules=baseline.rules
+    parent=graph['parent'];baseline=graph['policy'];mode=graph['selection_mode'];native=baseline.native;rules=loader.module('pokerid_rules')
     # Zstd incompressible bound plus each 1MiB shard's tar header/padding and
     # maximum16MiB compressed metadata. 26.1 > 26*(1+1/256)+tar overhead.
     maxS=min(11000000,int((remaining-20*1024**2)/26.2));reserve_needed=int(q.S*26.2+20*1024**2)

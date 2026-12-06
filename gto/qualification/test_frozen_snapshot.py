@@ -29,7 +29,7 @@ class FrozenSnapshot(unittest.TestCase):
         warm=dict(pi=np.empty(0),support=np.zeros(0,dtype=np.uint8),classes=classes,equity=[.5]*169,nodes=[])
         with bundle.capture_sparse_constructors() as captured:
             frozen=sparse.Solver(module,warm,{'fixture':True},123,rows=1000,node_cap=100)
-        frozen.native=native;frozen.rules=rules
+        frozen.native=native;frozen.rules=None
         from gto.qualification.native_mccfr import digest
         freeze=os.memfd_create('fixture-freeze',os.MFD_CLOEXEC)
         try:frozen.core.save('/proc/self/fd/'+str(freeze),digest(frozen.identity));frozen.checkpoint_hash=bundle.fd_sha(freeze)

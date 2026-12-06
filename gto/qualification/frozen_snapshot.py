@@ -195,6 +195,9 @@ def export(q,graph,rng,constructors,output,*,root,pins,cap=512*1024**2):
     writer,graphfd=graph_dump(q,graph,constructors,root,pins);numericfd=os.memfd_create('selected-numeric-tar',os.MFD_CLOEXEC)
     source={('sources/'+p.relative_to(root).as_posix()):p for p in (root/'gto').rglob('*') if p.is_file() and p.suffix in ('.py','.cc','.h')}
     source.update(writer.extra_sources)
+    # Real frozen providers deliberately retain rules=None; still include the
+    # exact public rules source beside their actual pinned native module.
+    writer.runtime_paths.setdefault('rules',writer.runtime_paths['native'].parent/'pokerid_rules.py')
     source['sources/pokerid_rules.py']=writer.runtime_paths['rules']
     for name in ('g11_native_state.h','g11_rules_embed.h','replay.cc','build.json'):
         source['sources/native-build/'+name]=writer.runtime_paths['native'].parent/name
