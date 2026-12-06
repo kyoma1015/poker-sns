@@ -78,3 +78,25 @@ Direct authenticated Storage reads stay denied. Also turn off rollout_settings.e
 for an upload and finalize stop. Requests already in flight can finish. This limits
 application operations and does not bound provider-wide usage or rejected invocations.
 Retain official Usage monitoring and 70% warning / 80% stop thresholds.
+
+### Optional playback byte accounting
+
+Apply `sql/video_media_actual_bytes_review_only.sql` before enabling the server-only
+`VIDEO_MEDIA_ACTUAL_BYTES_ENABLED=true` flag. The default and the rollback (unset
+the flag and redeploy) use the original meter. The SQL is additive. Keep it in
+place while requests from an enabled deployment may still be in flight.
+
+Each playback still reserves 20 MiB in both byte budgets and one operation before
+Storage I/O. A complete identity-encoded Storage HTTP 200 with a matching
+Content-Length releases the difference once, against the original UTC month.
+Storage and application Range behavior intentionally remains full-body HTTP 200.
+Failed or unverified reads keep the maximum debit. Client disconnects cannot
+earn delivery credit. Finalize and recovery inspection retain fixed accounting.
+After inflight requests have drained, abandoned ticket rows from past months may
+be removed without refunding counters. Continue monitoring official provider Usage.
+
+Poll-only run 47478438792 failed at the production dependency audit. Upgrade
+react-router-dom and react-router to 7.18.5 for GHSA-2rq8-3rm6-2w8f and
+GHSA-qhgm-jj2j-75wj. Local `npm audit --omit=dev --audit-level=high` exits 0.
+The moderate Satori advisory GHSA-wx4j-mvgx-mqwp requires a separate review
+of the @vercel/og major upgrade. The audit command and threshold are unchanged.
