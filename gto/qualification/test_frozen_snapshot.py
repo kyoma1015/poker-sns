@@ -44,7 +44,7 @@ class FrozenSnapshot(unittest.TestCase):
         graph=dict(policy=policy,parent=parent,selected_aux={'initial_average':np.zeros(q.S),'initial_regret':np.zeros(q.S)},
             expected_rows=[(tuple(vars(observation).values()),before)],expected_policy=policy.policy_digest,
             next_draw=str(draw),next_SHA={f:bundle.streamed.array_sha(getattr(other,f)) for f in bundle.FIELDS},
-            original_array_SHA={f:bundle.streamed.array_sha(getattr(q,f)) for f in bundle.FIELDS},seed=17120101)
+            original_array_SHA={f:bundle.streamed.array_sha(getattr(q,f)) for f in bundle.FIELDS},seed=17120101,selection_mode='historical',fixture_blob=random.Random(7).randbytes(2*1048576+17))
         with tempfile.TemporaryDirectory() as tmp:
             fd=os.memfd_create('test-frozen-bundle',os.MFD_CLOEXEC)
             try:
@@ -56,6 +56,13 @@ class FrozenSnapshot(unittest.TestCase):
                 self.assertIn('independent_restore_PASS',result)
                 record=json.loads(report.read_text());self.assertTrue(record['parent_recompute_not_used']);self.assertEqual(record['denied_original_or_network_attempts'],[])
                 self.assertTrue(manifest['includes_frozen_graph']);self.assertFalse(manifest['independent_restore_verified'])
+                self.assertGreater(len(manifest['graph_parts']),1)
+                self.assertTrue(all(manifest['files'][p]['bytes']<=1048576 for p in manifest['graph_parts']))
+                config=target/'learning-config.json';config.write_text(json.dumps(dict(seed=17120101,remaining_bytes=0)))
+                learner=target/'sources/gto/qualification/snapshot_learning.py'
+                stopped=subprocess.check_output([__import__('sys').executable,'-I',str(learner),str(target),str(config)],env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1'},text=True)
+                self.assertIn('STOP_BEFORE_LEARNING_STORAGE_RESERVE',stopped)
+                self.assertEqual(json.loads((target/'learning-report.json').read_text())['learning_updates'],0)
             finally:os.close(fd)
 
     def test_restricted_reader_rejects_non_model_globals(self):

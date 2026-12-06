@@ -199,9 +199,44 @@ def run(seed):
     emit('independent_restore_PASS_asset_privacy_pending',asset_id=asset['id'],asset_bytes=asset['size'],actual_asset_SHA=digest,**result)
     result.update(asset_id=asset['id'],asset_bytes=asset['size'],actual_asset_SHA=digest,browser_url=asset['browser_download_url'])
     with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('receipt='+json.dumps(result,separators=(',',':'))+'\n')
+    return directory,result,asset
+
+def continue_learning(seed):
+    client=Transport();meta=client.metadata();prefix=f'seed-{seed}-learning-'
+    existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
+    if existing:
+        emit('STOP_IMMUTABLE_EXISTING_LEARNING_ASSET',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);return
+    directory,restored,baseline=run(seed)
+    meta=client.metadata();used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
+    remaining=min(gate.PER_SEED-used,gate.TOTAL-sum(a['size'] for a in meta['assets']))
+    config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'])
+    config_file=directory/'learning-config.json';config_file.write_text(json.dumps(config))
+    learner=directory/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
+    env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
+    subprocess.run([sys.executable,'-I',str(learner),str(directory),str(config_file)],env=env,check=True)
+    report=directory/'learning-report.json';result=json.loads(report.read_text())
+    if result.get('new_numeric_asset'):
+        subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(directory)],env=env,check=True)
+        path=directory/'selected-learning-numeric.tar';record=result['new_numeric_asset']
+        with path.open('rb') as data:asset=client.upload(seed,prefix+'selected-numeric-v1.tar',data.fileno(),record)
+        fd=os.memfd_create('learning-readback',os.MFD_CLOEXEC)
+        try:client.download(asset,fd)
+        finally:os.close(fd)
+        result['selected_numeric_asset']=dict(id=asset['id'],bytes=asset['size'],SHA=asset['digest'],all4_RNG_nextstep_readback=True,fallback_actual_asset=baseline['id'])
+    # Actual receipt/frequency bytes remain within the SAME approved owner cap.
+    report.write_text(json.dumps(result,indent=2)+'\n')
+    for kind,path in [('report',report),('frequencies',directory/'learning-frequencies.json')]:
+        if not path.exists():continue
+        with path.open('rb') as data:asset=client.upload(seed,prefix+kind+'-v1.json',data.fileno(),dict(bytes=path.stat().st_size,sha256=sha(path)))
+        fd=os.memfd_create('learning-receipt-readback',os.MFD_CLOEXEC)
+        try:client.download(asset,fd)
+        finally:os.close(fd)
+        emit('learning_evidence_uploaded_SHA_exact_privacy_pending',seed=seed,kind=kind,asset_id=asset['id'],bytes=asset['size'])
+
 
 def cli():
     if len(sys.argv)>1 and sys.argv[1]=='--verify':verify(*sys.argv[2:5])
+    elif len(sys.argv)>1 and sys.argv[1]=='--learn':continue_learning(int(sys.argv[2]))
     else:run(int(sys.argv[1]))
 
 if __name__=='__main__':

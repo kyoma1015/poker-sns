@@ -13,6 +13,7 @@ from gto.qualification import standalone_numeric as numeric,stream_numeric as st
 from gto.qualification.policy import sha
 
 MAX_MEMBER=32*1024**2
+MAX_GRAPH=256*1024**2
 FIELDS=streamed.FIELDS
 _LOADER=None
 
@@ -169,21 +170,23 @@ class RestrictedReader(pickle.Unpickler):
 
 def graph_dump(q,graph,constructors,root,pins):
     """Compress pickle directly into bounded RAM; no huge raw pickle file."""
-    fd=os.memfd_create('frozen-graph-zstd',os.MFD_CLOEXEC);p=subprocess.Popen(['zstd','-q','-1','-c'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+    fd=os.memfd_create('frozen-graph-zstd',os.MFD_CLOEXEC);p=subprocess.Popen(['zstd','-q','-6','-c'],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     errors=[]
     def drain():
         n=0
         try:
             while chunk:=p.stdout.read(65536):
                 n+=len(chunk)
-                if n>MAX_MEMBER:raise MemoryError('compressed graph member cap')
+                if n>MAX_GRAPH:raise MemoryError('compressed graph stream cap')
                 write_all(fd,chunk)
         except BaseException as error:errors.append(error);p.kill()
     thread=threading.Thread(target=drain);thread.start();writer=Writer(p.stdin,q,constructors,root,pins)
     try:writer.dump(graph);p.stdin.close();thread.join();status=p.wait()
     except BaseException:
         if p.poll() is None:p.kill()
-        p.wait();thread.join();raise
+        p.wait();thread.join()
+        if errors:raise errors[0]
+        raise
     finally:p.stdout.close()
     if status or errors:raise ValueError('frozen graph compression failed')
     os.lseek(fd,0,0);return writer,fd
@@ -222,7 +225,10 @@ def export(q,graph,rng,constructors,output,*,root,pins,cap=512*1024**2):
             def add_fd(name,fd):
                 digest=fd_sha(fd)
                 with os.fdopen(os.dup(fd),'rb') as f:add(name,f,os.fstat(fd).st_size,digest)
-            add_fd('numeric.tar',numericfd);add_fd('frozen.pkl.zst',graphfd)
+            add_fd('numeric.tar',numericfd)
+            manifest['graph_parts']=[];os.lseek(graphfd,0,0)
+            while block:=os.read(graphfd,1048576):
+                name='graph/part-'+str(len(manifest['graph_parts']))+'.zstpart';raw(name,block);manifest['graph_parts'].append(name)
             for name,path in sorted(source.items()):
                 with path.open('rb') as f:add(name,f,path.stat().st_size,sha(path))
             for role,path in binaries.items():
@@ -315,14 +321,24 @@ class Loader:
         global _LOADER
         self.library('features');self.q,meta,rng=numeric.restore(self.folder/'numeric',self.library('active'))
         if {f:streamed.array_sha(getattr(self.q,f)) for f in FIELDS}!=self.manifest['selected_SHA']:raise ValueError('selected arrays')
-        p=subprocess.Popen(['zstd','-d','-q','-c',str(self.folder/'frozen.pkl.zst')],stdout=subprocess.PIPE)
+        p=subprocess.Popen(['zstd','-d','-q','-c'],stdin=subprocess.PIPE,stdout=subprocess.PIPE);errors=[]
+        def feed():
+            try:
+                for name in self.manifest['graph_parts']:
+                    with (self.folder/name).open('rb') as inp:
+                        while block:=inp.read(65536):p.stdin.write(block)
+            except BaseException as error:errors.append(error)
+            finally:p.stdin.close()
+        feeder=threading.Thread(target=feed);feeder.start()
         _LOADER=self
         try:
             graph=RestrictedReader(p.stdout,self).load()
             if p.stdout.read(1) or p.wait():raise ValueError('frozen graph trailing/truncated')
+            feeder.join()
+            if errors:raise ValueError('frozen graph input failed')
         finally:
             _LOADER=None
             if p.poll() is None:p.kill();p.wait()
-            p.stdout.close()
+            p.stdout.close();feeder.join()
         for name,array in graph['selected_aux'].items():setattr(self.q,name,array)
         return self.q,graph,rng

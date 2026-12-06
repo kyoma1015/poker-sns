@@ -29,3 +29,27 @@ Sparse fallback, Parent/slim chain, fresh-bank nextstep and isolated verifier;
 passed; automatic CI will materialize them and preserve immutable assets.
 Formal acceptance remains 0/12, verified RFI/3bet 0/0; learning improvement and
 full native upper bounds remain unmeasured by this storage implementation.
+
+## Real materialization findings and conditional resumed learning
+The first actual seed1 materialization matched every protected array SHA at
+`t91/current` (200.846 CPU seconds). Packing then correctly stopped before upload:
+the complete frozen graph exceeded the prototype's32MiB single-member bound.
+Graph compression is now a bounded256MiB stream split into <=1MiB tar members;
+whole-owner512MiB cap remains unchanged. The default graph stream uses zstd6.
+Runner canonical sources are copied, leaving checkout/host cleanup paths intact.
+
+Anonymous observations remain mandatory in dedicated neutral jobs before writes
+and for ALL actual assets afterward. Removed only the redundant external query
+from the numeric unit-test job: its rate-limit failure had prevented tests from
+running despite the successful same-workflow neutral probe.403 remains failure,
+never privacy evidence. No successful CI was manually rerun.
+
+Conditional continuation reads actual full assets only, after BOTH baselines'
+independent restore and actual-asset neutral privacy gate.30->90 pureCPU budgets,
+separate setup/evaluation/save times, new selection/final catalogs/world seeds,
+current versus historical explicitly separated. Before any update reserve a
+conservative raw+zstd+tar+16MiB metadata bound inside the remaining per-seed and
+total caps. If insufficient, save a precise zero-update STOP receipt instead.
+New selected numeric state, if any, references the immutable full fallback asset;
+all4/RNG/fresh-step are separately replayed before upload+SHA readback. It is not
+claimed as a new standalone full-fallback bundle or formal GTO qualification.
