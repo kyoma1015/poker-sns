@@ -59,7 +59,8 @@ jobs:
         run: |
           mkdir -p /workspace
           test ! -e /workspace/poker-sns
-          ln -s "$GITHUB_WORKSPACE" /workspace/poker-sns
+          mv "$GITHUB_WORKSPACE" /workspace/poker-sns
+          ln -s /workspace/poker-sns "$GITHUB_WORKSPACE"
           cd /workspace/poker-sns
           PYTHONPATH=/workspace/poker-sns python /workspace/poker-sns/gto/qualification/snapshot_worker.py "$SNAPSHOT_SEED"
   approved-draft-access-probe:
