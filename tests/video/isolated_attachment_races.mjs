@@ -16,7 +16,7 @@ export async function verifyAttachmentRequestRaces({browser,origin,jwt,anon,byte
       try {
         await page.addInitScript(({jwt,anon})=>{window.__VIDEO_QA_JWT=jwt;window.__VIDEO_QA_ANON=anon},{jwt,anon})
         await page.goto(origin+'/tests/video/browser-real-timeline.html')
-        await page.locator('article video').first().waitFor({timeout:20000})
+        await page.locator('article').getByRole('button',{name:'動画を再生'}).first().waitFor({timeout:20000})
         await page.waitForFunction(()=>![...document.querySelectorAll('article')].some(a=>a.textContent?.includes('動画を読み込み中')))
         await page.evaluate(()=>window.dispatchEvent(new Event('poker-id-open-compose')))
         const composer=page.getByRole('dialog',{name:'新しい投稿'})

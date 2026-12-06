@@ -49,7 +49,7 @@ export async function verifyUploadReload({browser,origin,jwt,anon,bytes}) {
       })
       await page.goto(origin+'/tests/video/browser-real-timeline.html')
       if(scenario!=='tampered-ack') {
-        await page.locator('article video').first().waitFor({timeout:20000})
+        await page.locator('article').getByRole('button',{name:'動画を再生'}).first().waitFor({timeout:20000})
         await page.evaluate(()=>window.dispatchEvent(new Event('poker-id-open-compose')))
         const composer=page.getByRole('dialog',{name:'新しい投稿'})
         await composer.waitFor()

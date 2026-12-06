@@ -39,7 +39,7 @@ export async function verifyRecoveryTimeline({browser,origin,jwt,anon,bytes,lega
       const composer=page.getByRole('dialog',{name:'新しい投稿'})
       const text='isolated Timeline recovery '+scenario+' '+Date.now()
       if(!['legacy','foreign-path'].includes(scenario)) {
-        await page.locator('article video').first().waitFor({timeout:20000})
+        await page.locator('article').getByRole('button',{name:'動画を再生'}).first().waitFor({timeout:20000})
         await page.evaluate(()=>window.dispatchEvent(new Event('poker-id-open-compose')))
         await composer.waitFor()
         await composer.locator('textarea').fill(text)
