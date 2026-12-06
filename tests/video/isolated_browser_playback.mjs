@@ -186,7 +186,21 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
       window.__VIDEO_QA_JWT=jwt
       window.__VIDEO_QA_ANON=anon
     }, {postId,jwt,anon})
+    const mediaRequests = []
+    page.on('request', request => {
+      if (request.url().includes('/internal/video/media/')) mediaRequests.push(request.url())
+    })
     await page.goto(origin+'/tests/video/browser-post-video.html')
+    const playButton = page.getByRole('button', { name: '動画を再生' })
+    await playButton.waitFor()
+    assert.equal(mediaRequests.length, 0)
+    const mediaResponse = page.waitForResponse(response => response.url().includes('/internal/video/media/'))
+    await playButton.evaluate(button => { button.click(); button.click() })
+    const response = await mediaResponse
+    assert.equal(response.status(), 200)
+    assert.equal((await response.body()).length, bytes.length)
+    assert.equal(mediaRequests.length, 1, 'rapid double activation shares one request')
+    console.log('PASS: click-only transfer, one authorized request, body bytes:', bytes.length)
     const video = page.locator('[data-testid="timeline-post"][data-post-id="'+postId+'"] video')
     try { await video.waitFor({timeout:20000}) } catch(error) {
       throw new Error('Browser feed did not render owner video: '+JSON.stringify({html:(await page.locator('main').allTextContents()).slice(0,3),errors}),{cause:error})
@@ -269,6 +283,7 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
       URL.revokeObjectURL=value=>{window.__VIDEO_QA_REVOKED_URLS.push(value);revoke(value)}
     },{postId,jwt,anon})
     await pending.goto(origin+'/tests/video/browser-post-video.html')
+    await pending.getByRole('button',{name:'動画を再生'}).click()
     let requestTimeout
     try {
       await Promise.race([started, new Promise((_, reject) => { requestTimeout = setTimeout(() => reject(new Error('media request did not start')), 20000) })])
@@ -299,6 +314,20 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
         errors:timelineErrors
       }),{cause:error})
     }
+    const watchedTimelineMedia = []
+    timelinePage.on('request', request => {
+      if (request.url().includes('/internal/video/media/')) watchedTimelineMedia.push(request.url())
+    })
+    await timelinePage.reload()
+    await timelinePage.getByRole('button',{name:'おすすめ'}).click({timeout:20000})
+    const videoArticle = timelinePage.locator('article').filter({hasText:expectedContent})
+    await videoArticle.getByRole('button',{name:'動画を再生'}).waitFor({timeout:20000})
+    await timelinePage.mouse.wheel(0, 600)
+    await timelinePage.waitForLoadState('networkidle')
+    assert.equal(watchedTimelineMedia.length,0,'reload and scroll must transfer zero video bytes')
+    assert.equal(await timelinePage.locator('article video').count(),0)
+    console.log('PASS: Timeline reload and scroll, media requests=0, video bytes=0')
+    await videoArticle.getByRole('button',{name:'動画を再生'}).click()
     const actualVideo=timelinePage.locator('article video').first()
     await actualVideo.waitFor({timeout:20000})
     await timelinePage.waitForFunction(() => {
@@ -426,7 +455,7 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
     await selectionPage.evaluate(()=>window.dispatchEvent(new Event('poker-id-open-compose')))
     const selectionComposer=selectionPage.getByRole('dialog',{name:'新しい投稿'})
     await selectionComposer.waitFor()
-    await selectionPage.locator('article video').first().waitFor({timeout:20000})
+    await selectionPage.locator('article').getByRole('button',{name:'動画を再生'}).first().waitFor({timeout:20000})
     await selectionPage.waitForFunction(()=>![...document.querySelectorAll('article')].some(a=>a.textContent?.includes('動画を読み込み中')) )
     await selectionPage.evaluate(()=>{
       const create=document.createElement.bind(document)
@@ -638,6 +667,8 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
     console.log('PASS: pending pre-submit metadata cannot resurrect attachment after successful retry')
     console.log('PASS: REAL Timeline committed-but-lost finalize response recovers same draft without duplicate publication')
     const uploadedArticle=timelinePage.locator('article').filter({hasText:uploadText})
+    await uploadedArticle.getByRole('img',{name:'動画のサムネイル'}).waitFor({timeout:20000})
+    await uploadedArticle.getByRole('button',{name:'動画を再生'}).click()
     const uploadedVideo=uploadedArticle.locator('video')
     await uploadedVideo.waitFor({timeout:20000})
     await timelinePage.waitForFunction(text => {

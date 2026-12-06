@@ -100,3 +100,22 @@ react-router-dom and react-router to 7.18.5 for GHSA-2rq8-3rm6-2w8f and
 GHSA-qhgm-jj2j-75wj. Local `npm audit --omit=dev --audit-level=high` exits 0.
 The moderate Satori advisory GHSA-wx4j-mvgx-mqwp requires a separate review
 of the @vercel/og major upgrade. The audit command and threshold are unchanged.
+
+### On-demand timeline playback
+
+A timeline card does not mount a video element or fetch media until the viewer
+presses Play. A device-local poster for a visible post remains available to its
+owner. Other viewers and older posts without a saved poster receive a play
+placeholder; the existing frame decoder can make a poster after playback is
+requested. The current schema does not store a shared poster image.
+
+Rapid repeated activation is coalesced in the active card, and pause/resume
+uses its current Blob. The Blob is revoked at playback end, on page hide,
+on session/account invalidation, and when the card or its video identity is
+removed. There is no cross-card or persistent video cache. Server JWT/RLS,
+budget checks and delivery stops apply to each new request. A remote visibility
+change cannot recall bytes already delivered to an active player.
+
+Acceptance: zero media requests before interaction on initial load, reload
+and scroll; one complete authorized transfer for rapid activation; existing
+image selection and new video publication remain covered by isolated QA.
