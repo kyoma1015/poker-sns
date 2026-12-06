@@ -1,0 +1,9 @@
+{
+  "tag_name": "gto-pr120-checkpoints-20261205",
+  "target_commitish": "262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf",
+  "name": "PR120 PRIVATE research checkpoints \u2014 DO NOT PUBLISH",
+  "body": "Owner-approved checkpoint preservation only. MUST remain Draft; do not publish. Research only, not accepted GTO strategies. Cap 512MiB per seed, 1GiB total. No credentials, personal or production data. Access/roundtrip gate precedes checkpoint upload.",
+  "draft": true,
+  "prerelease": true,
+  "make_latest": "false"
+}

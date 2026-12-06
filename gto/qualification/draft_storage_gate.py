@@ -1,0 +1,100 @@
+"""Fail closed before owner-approved Draft checkpoint transfer.
+
+No credentials, networking or mutation are implemented here. In particular,
+removing client Authorization/Cookie headers does not prove a managed proxy's
+request is anonymous. A status without verified request context is insufficient.
+"""
+REPO='kyoma1015/poker-sns'
+TAG='gto-pr120-checkpoints-20261205'
+SEEDS=(17120101,17120102)
+PER_SEED=512*1024**2
+TOTAL=1024**3
+
+class Blocked(ValueError):pass
+
+def release(metadata,*,approved_id,target):
+    if (metadata.get('id')!=approved_id or metadata.get('tag_name')!=TAG
+        or metadata.get('target_commitish')!=target or metadata.get('draft') is not True
+        or metadata.get('published_at') is not None):
+        raise Blocked('exact new Draft release identity/state required; never modify an existing or published release')
+    prefix=f'https://api.github.com/repos/{REPO}/releases/{approved_id}'
+    if metadata.get('url')!=prefix or metadata.get('assets_url')!=prefix+'/assets':
+        raise Blocked('approved repository/release only')
+
+def anonymous(evidence,*,require_asset):
+    if evidence.get('independently_unauthenticated') is not True:
+        raise Blocked('headerless client is not independent anonymous evidence; proxy may inject credentials')
+    if evidence.get('public_control_http')!=200:
+        raise Blocked('anonymous positive network control must succeed')
+    required=['release_api_http']+(['asset_api_http','asset_browser_http'] if require_asset else [])
+    if any(evidence.get(k) not in (401,403,404) for k in required):
+        raise Blocked('unauthorized metadata/asset disclosure or missing denied-access evidence')
+
+def probe(evidence):
+    # Checkpoint bytes must not precede the actual probe's authenticated roundtrip
+    # and denied third-party retrieval. An empty Draft alone is not this proof.
+    anonymous(evidence,require_asset=True)
+    if (evidence.get('authenticated_upload_http')!=201
+        or evidence.get('authenticated_download_http')!=200
+        or evidence.get('readback_SHA_exact') is not True):
+        raise Blocked('actual harmless probe upload/download/SHA required before checkpoint transfer')
+
+def budget(*,existing_by_seed,incoming_seed,incoming_bytes,common_bytes=0):
+    if (set(existing_by_seed)!=set(SEEDS) or incoming_seed not in SEEDS
+        or type(incoming_bytes) is not int or incoming_bytes<=0
+        or type(common_bytes) is not int or common_bytes<0
+        or any(type(v) is not int or v<0 for v in existing_by_seed.values())):
+        raise Blocked('finite explicit seed/common byte accounting required')
+    totals=dict(existing_by_seed);totals[incoming_seed]+=incoming_bytes
+    if max(totals.values())>PER_SEED or sum(totals.values())+common_bytes>TOTAL:
+        raise Blocked('owner-approved 512MiB per seed / 1GiB total limit')
+    return totals
+
+def complete(receipt):
+    required=('readback_SHA_exact','all_arrays_exact','frozen_fallback_responses_exact',
+              'RNG_exact','nextstep_exact','source_build_exact','isolated_restore',
+              'parent_recompute_not_used','original_LOCAL_shards_not_used')
+    if any(receipt.get(k) is not True for k in required):
+        raise Blocked('upload success or numeric-only reconstruction is not complete independent recovery')
+
+def observe(target):
+    """Read-only neutral runner evidence; refuse credential-injecting proxies.
+
+    Intended for the existing GitHub-hosted qualification job, not Cloud. urllib
+    has no cookie jar, netrc, Git credential helper or Authorization header here.
+    A successful public control and anonymous core limit60 are both required.
+    """
+    import os,json,urllib.request,urllib.error
+    proxies=[k for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy') if os.environ.get(k)]
+    if proxies:raise Blocked('independent observation refuses a configured proxy; do not unset/bypass it')
+    rid=target['release_id']
+    if type(rid) is not int or rid!=470806129:raise Blocked('approved release ID')
+    opener=urllib.request.build_opener()
+    def get(url):
+        request=urllib.request.Request(url,headers={'User-Agent':'Poker-ID-PR120-anonymous-access-proof','Accept':'application/vnd.github+json'})
+        try:
+            with opener.open(request,timeout=20) as response:
+                return response.status,response.read(1048576)
+        except urllib.error.HTTPError as error:return error.code,b''
+    root=f'https://api.github.com/repos/{REPO}'
+    control,_=get(root);rate_status,rate=get('https://api.github.com/rate_limit')
+    limit=json.loads(rate).get('resources',{}).get('core',{}).get('limit') if rate_status==200 else None
+    status,_=get(root+f'/releases/{rid}')
+    evidence=dict(public_control_http=control,release_api_http=status,core_rate_limit=limit,
+        independently_unauthenticated=(limit==60 and not proxies),request_authorization=False,cookie_jar=False,
+        context='GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control')
+    if target.get('asset_id'):
+        aid=target['asset_id'];browser=target['browser_url']
+        if type(aid) is not int or not browser.startswith(f'https://github.com/{REPO}/releases/download/'):
+            raise Blocked('approved asset endpoint')
+        evidence['asset_api_http']=get(root+f'/releases/assets/{aid}')[0]
+        evidence['asset_browser_http']=get(browser)[0]
+    return evidence
+
+if __name__=='__main__':
+    import json
+    from pathlib import Path
+    target=json.loads(Path(__file__).with_name('draft_storage_target.json').read_text())
+    result=observe(target)
+    print('INDEPENDENT_DRAFT_ACCESS_EVIDENCE='+json.dumps(result,sort_keys=True),flush=True)
+    anonymous(result,require_asset=bool(target.get('asset_id')))

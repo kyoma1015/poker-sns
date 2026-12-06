@@ -1,0 +1,10 @@
+{
+  "id": 470806129,
+  "html_url": "https://github.com/kyoma1015/poker-sns/releases/tag/untagged-414a415de70845751720",
+  "tag_name": "gto-pr120-checkpoints-20261205",
+  "target_commitish": "262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf",
+  "draft": true,
+  "prerelease": true,
+  "assets_url": "https://api.github.com/repos/kyoma1015/poker-sns/releases/470806129/assets",
+  "upload_url": "https://uploads.github.com/repos/kyoma1015/poker-sns/releases/470806129/assets{?name,label}"
+}
