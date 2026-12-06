@@ -39,3 +39,10 @@ class DraftStorageGate(unittest.TestCase):
         from unittest.mock import patch
         with patch.dict('os.environ',{'HTTPS_PROXY':'http://configured-policy-proxy'},clear=True):
             with self.assertRaisesRegex(gate.Blocked,'do not unset/bypass'):gate.observe({'release_id':470806129})
+
+    def test_probe_writes_refuse_pull_request_or_other_repository(self):
+        from unittest.mock import patch
+        for values in ({}, {'GITHUB_REPOSITORY':gate.REPO,'GITHUB_EVENT_NAME':'pull_request'},
+                       {'GITHUB_REPOSITORY':'other/repo','GITHUB_EVENT_NAME':'push','GITHUB_REF':'refs/heads/codex/c-native-hand169-bridge-20261023'}):
+            with patch.dict('os.environ',values,clear=True):
+                with self.assertRaisesRegex(gate.Blocked,'dedicated-branch push'):gate.harmless_probe({'release_id':470806129})

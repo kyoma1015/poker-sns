@@ -16,6 +16,24 @@ on:
 permissions:
   contents: read
 jobs:
+  approved-draft-access-probe:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gto/qualification/draft_storage_gate.py
+            /gto/qualification/draft_storage_target.json
+      - name: Approved same-Draft harmless probe and anonymous readback gate
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        run: python3 -B -m gto.qualification.draft_storage_gate --probe
   independent-native-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 8

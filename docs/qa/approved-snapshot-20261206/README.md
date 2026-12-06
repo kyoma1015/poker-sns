@@ -34,6 +34,14 @@ Cloud runtime networkingの仕様はプロキシによるHTTPS認証注入があ
 
 4 focused unit tests PASS。新自動CIで独立観測を取得し、結果はGitHub receiptへ保存する。元のSUCCESS済みCIは手動再実行しない。
 
+### Supported runner credential versus failed Cloud upload
+
+独立metadata stepはGitHub-hosted job145909532426でPASS。Cloudからの `gh api` uploadと標準 `gh release upload` はどちらもuploads.github.comで401 Bad credentials、asset0を読取確認。APIのDraft作成・repo admin表示をupload認証の証明にしない。secret取得/SSO解除/credential転送はしない。
+
+保存操作は承認された同repoのtrusted専用branch pushのみ、既存qualification workflowの別jobで正規GITHUB_TOKENを利用する。既存テストjobのcontents:readは不変。保存jobのみ必要なcontents:write、checkout persist-credentials:false、2つのguard sourceだけをsparse checkout。PR/fork/他repoからは実行しない。tokenはGitHub runnerから持ち出さず、archiveやログへ含めない。新規PAT/契約/SSO変更/他repo権限grantではない。
+
+このjobは固定の無害probeだけを最大数百byte送る。旧assetは上書きせず、正確なrelease/tag/Draft/target、public200/rate60/Draft拒否を再確認してからupload。認証downloadの生bytes/SHAと匿名asset API/browser拒否も同runnerで測る。証明前のcheckpoint転送は依然禁止。公開repoのstandard ubuntu-latestは[無料枠](https://docs.github.com/en/billing/concepts/product-billing/github-actions)で、large/self-hosted/Actions artifact/cache保管を導入しない。
+
 ## Remaining hard gates
 
 1. 独立匿名metadata拒否 → harmless probe roundtrip/匿名asset拒否。

@@ -1,0 +1,10 @@
+{
+  "id": 470806129,
+  "draft": true,
+  "assets": [],
+  "probe_upload_http": 401,
+  "error": "Bad credentials on uploads.github.com",
+  "data_strategy_sent": false,
+  "billable_setting_changed": false,
+  "credentials_recorded": false
+}

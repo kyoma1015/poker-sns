@@ -91,10 +91,61 @@ def observe(target):
         evidence['asset_browser_http']=get(browser)[0]
     return evidence
 
+def harmless_probe(target):
+    """Official same-repo ephemeral Actions credential; no Cloud credential export.
+
+    Only a fixed public-constant probe is written to the approved new Draft.
+    This function never uploads a checkpoint, changes a release, or prints a
+    token/redirect. Existing matching probe bytes are reused, never overwritten.
+    """
+    import json,subprocess,tempfile,hashlib,os
+    from pathlib import Path
+    if os.environ.get('GITHUB_REPOSITORY')!=REPO or os.environ.get('GITHUB_EVENT_NAME')!='push' or os.environ.get('GITHUB_REF')!='refs/heads/codex/c-native-hand169-bridge-20261023':
+        raise Blocked('probe writes only from approved same-repo dedicated-branch push')
+    evidence=observe(target);anonymous(evidence,require_asset=False)
+    rid=target['release_id'];endpoint=f'repos/{REPO}/releases/{rid}'
+    meta=json.loads(subprocess.check_output(['gh','api',endpoint],text=True))
+    release(meta,approved_id=rid,target='262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf')
+    # No new account permission, credential copy, artifact/cache or paid runner.
+    name='access-probe-20261206.json'
+    raw=json.dumps({'kind':'non-sensitive access-control probe; NOT a strategy','repo':REPO,'approved_release':TAG},sort_keys=True).encode()+b'\n'
+    expected=hashlib.sha256(raw).hexdigest();existing=[a for a in meta['assets'] if a['name']==name]
+    if len(existing)>1 or sum(a['size'] for a in meta['assets'])+len(raw)>TOTAL:raise Blocked('probe identity/owner total cap')
+    if existing:
+        asset=existing[0];upload_status=None
+        if asset.get('digest')!='sha256:'+expected or asset['size']!=len(raw):raise Blocked('existing probe mismatch; no overwrite')
+    else:
+        with tempfile.TemporaryDirectory(prefix='approved-probe-') as tmp:
+            path=Path(tmp)/name;path.write_bytes(raw)
+            response=subprocess.check_output(['gh','api','--include','--method','POST',f'https://uploads.github.com/repos/{REPO}/releases/{rid}/assets?name={name}',
+                '--header','Content-Type: application/octet-stream','--input',str(path)],text=True)
+        headers,body=response.split('\n\n',1);upload_status=int(headers.splitlines()[0].split()[1]);asset=json.loads(body)
+        if upload_status!=201 or asset.get('digest')!='sha256:'+expected or asset['size']!=len(raw):raise Blocked('probe upload/SHA')
+    # Capture response in memory; never log headers or a signed redirect URL.
+    response=subprocess.check_output(['gh','api','--include',asset['url'],'--header','Accept: application/octet-stream'])
+    headers,readback=response.replace(b'\r\n',b'\n').split(b'\n\n',1)
+    download_status=int(headers.splitlines()[0].split()[1])
+    if download_status!=200 or readback!=raw:raise Blocked('actual probe readback bytes mismatch')
+    evidence=observe(dict(target,asset_id=asset['id'],browser_url=asset['browser_download_url']))
+    evidence.update(authenticated_upload_http=upload_status,authenticated_download_http=download_status,
+        readback_SHA_exact=(hashlib.sha256(readback).hexdigest()==expected),probe_asset_id=asset['id'],
+        probe_bytes=len(raw),probe_sha256=expected,browser_url=asset['browser_download_url'],
+        checkpoint_bytes_uploaded=0,existing_probe_reused=bool(existing))
+    # Reuse is not a claim this execution performed an upload.
+    if not existing:probe(evidence)
+    else:
+        anonymous(evidence,require_asset=True)
+        if download_status!=200 or evidence['readback_SHA_exact'] is not True:raise Blocked('reused probe roundtrip')
+    return evidence
+
 if __name__=='__main__':
-    import json
+    import json,sys
     from pathlib import Path
     target=json.loads(Path(__file__).with_name('draft_storage_target.json').read_text())
-    result=observe(target)
-    print('INDEPENDENT_DRAFT_ACCESS_EVIDENCE='+json.dumps(result,sort_keys=True),flush=True)
-    anonymous(result,require_asset=bool(target.get('asset_id')))
+    if '--probe' in sys.argv:
+        result=harmless_probe(target)
+        print('DRAFT_STORAGE_PROBE_EVIDENCE='+json.dumps(result,sort_keys=True),flush=True)
+    else:
+        result=observe(target)
+        print('INDEPENDENT_DRAFT_ACCESS_EVIDENCE='+json.dumps(result,sort_keys=True),flush=True)
+        anonymous(result,require_asset=bool(target.get('asset_id')))
