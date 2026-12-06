@@ -202,7 +202,7 @@ def run(seed):
     return directory,result,asset
 
 def continue_learning(seed):
-    client=Transport();meta=client.metadata();prefix=f'seed-{seed}-learning-'
+    client=Transport();meta=client.metadata();prefix=f'seed-{seed}-learning-xor-v2-'
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
     if existing:
         emit('STOP_IMMUTABLE_EXISTING_LEARNING_ASSET',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);return
@@ -216,7 +216,7 @@ def continue_learning(seed):
     subprocess.run([sys.executable,'-I',str(learner),str(directory),str(config_file)],env=env,check=True)
     report=directory/'learning-report.json';result=json.loads(report.read_text())
     if result.get('new_numeric_asset'):
-        subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(directory)],env=env,check=True)
+        subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(directory),str(Path.cwd().resolve())],env=env,check=True)
         path=directory/'selected-learning-numeric.tar';record=result['new_numeric_asset']
         with path.open('rb') as data:asset=client.upload(seed,prefix+'selected-numeric-v1.tar',data.fileno(),record)
         fd=os.memfd_create('learning-readback',os.MFD_CLOEXEC)

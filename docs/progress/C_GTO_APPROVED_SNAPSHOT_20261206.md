@@ -60,3 +60,29 @@ Sparse library hit `type Sparse is already registered` in the same interpreter.
 The fixture now runs in its own fresh Python process after the unchanged original
 suite. No test is skipped or weakened. Local7PASS/26.944s includes the sharded
 >1MiB graph, isolated all4/RNG/nextstep, and zero-update stop with no capacity.
+
+## First actual full independent restore PASS
+Job145932305914 at64a472ce3a416885e76754603738165635ab3d57 uploaded
+seed1 asset839287870,390901760bytes,SHA20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523.
+Actual download SHA matched; isolated credential-free restore passed every
+selected/frozen array, native Sparse complete-byte roundtrip,1305 response
+witnesses, source/build, RNG and the independently published fresh-step all4SHA.
+No original-repository/network access, no parent recipe/LOCAL shard read.
+Creation197.204CPU,packing95.061CPU,download9.096wall,restore+validation29.541CPU/
+31.880wall,child peak7627210752bytes. Validation1update is NOT adopted learning.
+Actual asset anonymity for both seeds remains a separate pending neutral gate.
+
+## Bounded XOR continuation replaces over-conservative full-copy reserve
+The complete fallback makes seed1's immutable full asset390.9MB. Its remaining
+owner cap cannot reserve worst-case second full arrays. Reuse the existing exact
+aligned XOR/ranges/streamed decoder instead: validate an actual fitting t0 delta
+before updates; every new30/90CPU batch must finish its capped XOR archive before
+it can replace the selected point. An over-cap batch remains UNPUBLISHED and the
+previous selected state survives. No cap expansion/deletion/raw staging.
+Full independent t91 assets remain unchanged; a new optimizer delta explicitly
+requires that permanent actual full fallback asset, never a parent recipe.
+Regression covers cap failure with old arrays unchanged, all4/RNG restored by
+unchanged stream_numeric reader, and fresh-board nextstep agreement.
+Finite NC diagnostics are explicitly the uncompleted support kernel, separate
+from the completed native-policy digest/EV; they are not same-digest native NC
+certificates. Native final/selection seeds remain disjoint.

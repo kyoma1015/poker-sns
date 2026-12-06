@@ -41,6 +41,26 @@ class FrozenSnapshot(unittest.TestCase):
         rng=random.Random(17120101);observation=observe(betting(rules),(48,49),[]);before=policy.row(observation,True)
         clone=random.Random();clone.setstate(rng.getstate());draw=clone.getrandbits(64)
         other=cf.next_bank(q,chance.catalog(lib,draw),parent);other.step()
+        # The new wrapper uses the existing streamed XOR reader unchanged.
+        from gto.qualification.snapshot_learning import delta_archive
+        from gto.qualification import stream_numeric
+        import tarfile,shutil
+        identity=dict(sources={'gto/qualification/snapshot_learning.py':sha(Path('gto/qualification/snapshot_learning.py'))},binary_sha256=sha(Path(lib._name)),frozen_fallback_asset=123)
+        unchanged={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}
+        with self.assertRaises(OSError):delta_archive(other,q,io.BytesIO(),identity,rng,256)
+        self.assertEqual(unchanged,{f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS})
+        with tempfile.TemporaryDirectory() as checkpoint:
+            data=io.BytesIO();delta_archive(other,q,data,identity,rng,16*1048576);data.seek(0)
+            with tarfile.open(fileobj=data,mode='r|') as archive:
+                for item in archive:
+                    with (Path(checkpoint)/item.name).open('xb') as out:shutil.copyfileobj(archive.extractfile(item),out)
+            decoded,meta,rr=stream_numeric.restore(checkpoint,q)
+            self.assertEqual({f:stream_numeric.array_sha(getattr(decoded,f)) for f in bundle.FIELDS},{f:stream_numeric.array_sha(getattr(other,f)) for f in bundle.FIELDS})
+            self.assertEqual(rr.getstate(),rng.getstate())
+            nextdraw=rr.getrandbits(64);blocks=chance.catalog(lib,nextdraw)
+            expected=cf.next_bank(other,blocks,parent);expected.step()
+            replayed=cf.next_bank(decoded,blocks,parent);replayed.step()
+            self.assertEqual({f:stream_numeric.array_sha(getattr(expected,f)) for f in bundle.FIELDS},{f:stream_numeric.array_sha(getattr(replayed,f)) for f in bundle.FIELDS})
         graph=dict(policy=policy,parent=parent,selected_aux={'initial_average':np.zeros(q.S),'initial_regret':np.zeros(q.S)},
             expected_rows=[(tuple(vars(observation).values()),before)],expected_policy=policy.policy_digest,
             next_draw=str(draw),next_SHA={f:bundle.streamed.array_sha(getattr(other,f)) for f in bundle.FIELDS},

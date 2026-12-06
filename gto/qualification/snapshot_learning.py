@@ -1,15 +1,68 @@
 """Resource-gated continuation from actual approved snapshots, never recipes.
 
-Selection catalog/worlds and final catalog/worlds are disjoint. A conservative
-raw-compression bound reserves enough release capacity BEFORE any CFR update.
+Selection catalog/worlds and final catalog/worlds are disjoint. A complete t0
+XOR transaction fits before learning; a new batch cannot replace the selected
+point until its complete exact checkpoint fits the remaining owner cap.
 One actual selected optimizer snapshot is retained; fallback is the immutable
 independently restored full baseline asset, not an unpersisted local object.
 """
 import gc,hashlib,json,os,random,resource,sys,time
 from pathlib import Path
 
+def delta_archive(q,parent,output,identity,rng,cap):
+    """Existing aligned XOR algorithm, bounded tar sink, no raw staging."""
+    import io,subprocess,tarfile,threading
+    import numpy as np
+    from gto.qualification import stream_numeric as stream,standalone_numeric as numeric,public_stream_study as serial
+    class Guard:
+        def __init__(self):self.n=0;self.h=hashlib.sha256()
+        def write(self,data):
+            if self.n+len(data)>cap:raise OSError(28,'owner remaining byte cap; old selected state retained')
+            n=output.write(data)
+            if n!=len(data):raise OSError('short delta write')
+            self.n+=n;self.h.update(data);return n
+    guard=Guard();records=[]
+    with tarfile.open(fileobj=guard,mode='w|') as tar:
+        def add(name,data):
+            item=tarfile.TarInfo(name);item.size=len(data);item.mode=0o600;tar.addfile(item,io.BytesIO(data))
+        for field in stream.FIELDS:
+            value=getattr(q,field);data=value.view(np.uint8);old=getattr(parent,field).view(np.uint8);segments=list(stream.ranges(q,parent,field));parts=[]
+            for i in range(0,len(data),1048576):
+                end=min(i+1048576,len(data));base=np.zeros(end-i,dtype=np.uint8)
+                for dst,src,length in segments:
+                    lo,hi=max(i,dst),min(end,dst+length)
+                    if lo<hi:base[lo-i:hi-i]=old[src+lo-dst:src+hi-dst]
+                np.bitwise_xor(data[i:end],base,out=base)
+                encoded=subprocess.check_output(['zstd','-q','-1','-c'],input=memoryview(base));name=f'{field}-{i}.xor.zst';add(name,encoded)
+                parts.append(dict(path=name,offset=i,raw_bytes=len(base),sha256=hashlib.sha256(encoded).hexdigest()))
+            records.append(dict(field=field,dtype=value.dtype.str,sha256=stream.array_sha(value),parts=parts))
+        meta=dict(identity,schema='streamed-xor-numeric-v1',parent_required=True,S=q.S,t=q.t,nodes=q.nodes,splits=sorted(q.splits),records=records,blocks=[{k:b[k] for k in ('board','weight','stratum')} for b in q.blocks],layout=numeric.layout_view(q),rng=serial.plain(rng.getstate()))
+        proc=subprocess.Popen(['zstd','-q','-1','-c'],stdin=subprocess.PIPE,stdout=subprocess.PIPE);errors=[]
+        def feed():
+            try:
+                for block in numeric.json_chunks(meta):proc.stdin.write(block)
+            except BaseException as error:errors.append(error)
+            finally:proc.stdin.close()
+        feeder=threading.Thread(target=feed);feeder.start();data=bytearray()
+        try:
+            while block:=proc.stdout.read(65536):
+                if len(data)+len(block)>16777216:raise OSError(28,'delta metadata cap')
+                data.extend(block)
+            feeder.join()
+            if proc.wait() or errors:raise ValueError('delta metadata compression')
+        finally:
+            if proc.poll() is None:proc.kill();proc.wait()
+            proc.stdout.close();feeder.join()
+        add('identity.json.zst',data);add('receipt.json',json.dumps(dict(schema='streamed-xor-numeric-v1',identity_sha256=hashlib.sha256(data).hexdigest(),t=q.t,S=q.S)).encode())
+    return dict(bytes=guard.n,sha256=guard.h.hexdigest(),parent_required=True,parent_actual_asset=identity['frozen_fallback_asset'],schema='streamed-xor-numeric-v1')
+
 def main(folder,config_file):
-    folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
+    folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'));original=Path(forbid).resolve();denied=[]
+    def audit(event,args):
+        if event=='open' and isinstance(args[0],(str,bytes)) and Path(os.fsdecode(args[0])).resolve().is_relative_to(original):denied.append('original');raise PermissionError('original repository forbidden')
+        if event=='socket.connect':denied.append('network');raise PermissionError('network forbidden')
+        if event=='subprocess.Popen' and Path(os.fsdecode(args[0])).name!='zstd':denied.append('compiler');raise PermissionError('only decompression allowed')
+    sys.addaudithook(audit)
     from gto.qualification import frozen_snapshot as bundle,standalone_numeric as numeric,stream_numeric,cf_refine as cf,public_stream_batch as chance,stream_chance as sc,stream_measure as sm,expanded_average as av,aligned_policy,nut_completion
     from gto.qualification.policy import sha,act
     from gto.qualification.native_mccfr import betting
@@ -25,15 +78,21 @@ def main(folder,config_file):
     manifest=json.loads((folder/'manifest.json').read_text());loader=bundle.Loader(folder,manifest)
     start=time.monotonic();tick=time.process_time();q,graph,rng=loader.restore();setup_CPU=time.process_time()-tick
     parent=graph['parent'];baseline=graph['policy'];mode=graph['selection_mode'];native=baseline.native;rules=loader.module('pokerid_rules')
-    # Zstd incompressible bound plus each 1MiB shard's tar header/padding and
-    # maximum16MiB compressed metadata. 26.1 > 26*(1+1/256)+tar overhead.
-    maxS=min(11000000,int((remaining-20*1024**2)/26.2));reserve_needed=int(q.S*26.2+20*1024**2)
     emit=lambda phase,**d:print('LEARNING_PHASE='+json.dumps(dict(phase=phase,seed=seed,**d),sort_keys=True),flush=True)
-    if q.S>maxS:
-        emit('STOP_BEFORE_LEARNING_STORAGE_RESERVE',remaining_bytes=remaining,conservative_required_bytes=reserve_needed,scalar_count=q.S,updates=0)
-        Path(folder/'learning-report.json').write_text(json.dumps(dict(seed=seed,learning_updates=0,blocked='owner cap cannot reserve worst-case exact numeric snapshot',remaining_bytes=remaining,required_bytes=reserve_needed,formal_pass=0),indent=2)+'\n');return
+    if remaining<24*1024**2:
+        emit('STOP_BEFORE_LEARNING_STORAGE_RESERVE',remaining_bytes=remaining,updates=0)
+        Path(folder/'learning-report.json').write_text(json.dumps(dict(seed=seed,learning_updates=0,blocked='insufficient bounded XOR checkpoint workspace in owner cap',remaining_bytes=remaining,formal_pass=0),indent=2)+'\n');return
+    maxS=11000000
+    ident=dict(sources={name:record['sha256'] for name,record in manifest['files'].items() if name.startswith('sources/')},binary_sha256=sha(Path(q.lib._name)),frozen_fallback_asset=config['baseline_asset'],frozen_fallback_SHA=config['baseline_SHA'],learning_source_sha=sha(Path(__file__)),formal_pass=False)
+    # Actual t0 delta establishes a fitting recovery transaction before learning.
+    # New batches never replace this point unless their complete exact delta fits.
+    tick=time.process_time();initial_stage=folder/'xor-t0.UNPUBLISHED';initial_file=folder/'xor-t0.tar'
+    with initial_stage.open('xb') as out:
+        delta_archive(q,q,out,ident,rng,remaining-1048576);out.flush();os.fsync(out.fileno())
+    os.link(initial_stage,initial_file)
+    initial_save_CPU=time.process_time()-tick
     if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:raise MemoryError('12GiB runner headroom guard')
-    source=sha(Path(__file__));pure=0.;updates=0;draws=[];curve=[];eval_CPU=0.;save_CPU=0.;chosen=q;chosen_mode=mode;chosen_updates=0;resource_stop=False
+    source=sha(Path(__file__));pure=0.;updates=0;draws=[];curve=[];eval_CPU=0.;save_CPU=initial_save_CPU;chosen=q;chosen_mode=mode;chosen_updates=0;resource_stop=False;selected_encoded=None;selected_path=None
     def law(value,which):
         view=value if which=='historical' else av.View(value,value.R)
         identity=dict(schema='approved-snapshot-pure-learning-v1',source=source,seed=seed,mode=which,arrays={f:stream_numeric.array_sha(getattr(value,f)) for f in bundle.FIELDS},fallback=config['baseline_SHA'])
@@ -61,19 +120,29 @@ def main(folder,config_file):
             tick=time.process_time();old_rng=rng.getstate();draw=rng.getrandbits(64)
             try:
                 n=cf.next_bank(q,chance.catalog(q.lib,draw),parent)
-                if n.S>maxS:raise MemoryError('pre-reserved exact checkpoint scalar cap')
+                if n.S>maxS:raise MemoryError('11M scalar memory cap')
                 n.step()
             except MemoryError:
                 rng.setstate(old_rng);resource_stop=True;emit('safe_scalar_stop',updates=updates,maxS=maxS);break
             except Exception:rng.setstate(old_rng);raise
             q=n;del n;pure+=time.process_time()-tick;updates+=1;draws.append(draw);gc.collect();trim()
             emit('update',updates=updates,pure_CPU=pure,S=q.S,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
+        if updates==0:break
+        tick=time.process_time();candidate_path=folder/f'xor-t{updates}.tar';candidate_stage=candidate_path.with_suffix('.UNPUBLISHED')
+        try:
+            with candidate_stage.open('xb') as out:
+                encoded=delta_archive(q,loader.q,out,ident,rng,remaining-1048576);out.flush();os.fsync(out.fileno())
+            os.link(candidate_stage,candidate_path)
+        except OSError as error:
+            if error.errno!=28:raise
+            emit('STOP_UNPUBLISHED_BATCH_CAP',updates=updates,remaining_bytes=remaining,old_selected_updates=chosen_updates);break
+        save_CPU+=time.process_time()-tick
         tick=time.process_time();choices=[]
         for which in ('historical','current'):
             fine=finite(q,which,select_catalog);p=law(q,which);vals=diagnostics(p,select_world,256);gain=max(0,*gains(vals))
             choices.append(dict(mode=which,fine=fine,pilot_gains=gains(vals),score=fine['NashConv_bb']+gain,gain= gain));del p;gc.collect();trim()
         selected=min(choices,key=lambda x:x['score']);improved=selected['score']<best_score and selected['gain']<=base_gain+.2
-        if improved:chosen=q;chosen_mode=selected['mode'];chosen_updates=updates;best_score=selected['score'];chosen_rng=rng.getstate()
+        if improved:chosen=q;chosen_mode=selected['mode'];chosen_updates=updates;best_score=selected['score'];chosen_rng=rng.getstate();selected_encoded=encoded;selected_path=candidate_path
         row=dict(target_CPU=target,pure_CPU=pure,updates=updates,choices=choices,chosen_updates=chosen_updates,allow_next=(before-best_score>=.05),selection_only=True);curve.append(row);eval_CPU+=time.process_time()-tick;emit('selection_gate',**row)
         if not row['allow_next'] or resource_stop:break
     # Freeze selection BEFORE independent final data. No tuning after this point.
@@ -90,15 +159,14 @@ def main(folder,config_file):
         for action in history:act(b,action)
         freq[name]={label:dict(actions=(o:=observe(b,hands[0],[])).actions,frequency=candidate.row(o,True)) for label,hands in zip(model.CLASSES,model.classes())}
     eval_CPU+=time.process_time()-tick
-    report=dict(seed=seed,baseline_asset=config['baseline_asset'],baseline_SHA=config['baseline_SHA'],source_sha=source,setup_CPU=setup_CPU,pure_learning_CPU=pure,updates=updates,adopted_updates=chosen_updates,mode=chosen_mode,curve=curve,selection_catalog_seed=select_catalog,final_catalog_seed=final_catalog,selection_world_seed=select_world,final_world_seed=final_world,native_worlds=2048,family=.999,events=200,independent_final_fine=final_fine,baseline_same_final_fine=base_final,native=stats,frequency_hands={k:len(v) for k,v in freq.items()},digest=candidate.policy_digest,evaluation_CPU=eval_CPU,full_native_BR_upper=None,full_native_NashConv_upper=None,formal_EV_precision_cells=0,formal_pass=0,root_support=len(chosen.nodes[0]['native_actions']),omitted_root_actions=99-len(chosen.nodes[0]['native_actions']),peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
+    report=dict(seed=seed,baseline_asset=config['baseline_asset'],baseline_SHA=config['baseline_SHA'],source_sha=source,setup_CPU=setup_CPU,pure_learning_CPU=pure,updates=updates,adopted_updates=chosen_updates,mode=chosen_mode,curve=curve,selection_catalog_seed=select_catalog,final_catalog_seed=final_catalog,selection_world_seed=select_world,final_world_seed=final_world,native_worlds=2048,family=.999,events=200,independent_final_fine=final_fine,baseline_same_final_fine=base_final,finite_scope='uncompleted support-kernel diagnostic, NOT same-digest completed-native NC certificate',native=stats,frequency_hands={k:len(v) for k,v in freq.items()},digest=candidate.policy_digest,evaluation_CPU=eval_CPU,full_native_BR_upper=None,full_native_NashConv_upper=None,formal_EV_precision_cells=0,formal_pass=0,root_support=len(chosen.nodes[0]['native_actions']),omitted_root_actions=99-len(chosen.nodes[0]['native_actions']),peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
     # Only the selected NEW optimizer needs a new asset. An unchanged t0 is
     # already fully saved; rejected learning is not called an adopted policy.
     if chosen_updates:
-        tick=time.process_time()
-        ident=dict(sources={name:record['sha256'] for name,record in manifest['files'].items() if name.startswith('sources/')},binary_sha256=sha(Path(chosen.lib._name)),frozen_fallback_asset=config['baseline_asset'],frozen_fallback_SHA=config['baseline_SHA'],selected_mode=chosen_mode,policy_digest=candidate.policy_digest,learning_source_sha=source,formal_pass=False)
-        rr=random.Random();rr.setstate(chosen_state);path=folder/'selected-learning-numeric.tar'
-        with path.open('xb') as out:encoded=numeric.archive(chosen,out,ident,rr,max_bytes=remaining-1048576)
-        report['new_numeric_asset']=encoded;report['selected_array_SHA']={f:stream_numeric.array_sha(getattr(chosen,f)) for f in bundle.FIELDS}
+        tick=time.process_time();path=folder/'selected-learning-numeric.tar'
+        os.link(selected_path,path)  # exact same saved bytes, no second large copy
+        report['new_numeric_asset']=selected_encoded;report['selected_array_SHA']={f:stream_numeric.array_sha(getattr(chosen,f)) for f in bundle.FIELDS}
+        rr=random.Random();rr.setstate(chosen_state)
         report['selected_rng']=rr.getstate();clone=random.Random();clone.setstate(rr.getstate());draw=clone.getrandbits(64)
         nxt=cf.next_bank(chosen,chance.catalog(chosen.lib,draw),parent);nxt.step()
         report['nextstep']=dict(draw=draw,SHA={f:stream_numeric.array_sha(getattr(nxt,f)) for f in bundle.FIELDS});del nxt;gc.collect();trim()
@@ -107,8 +175,13 @@ def main(folder,config_file):
     report.update(save_CPU=save_CPU,wall=time.monotonic()-start)
     Path(folder/'learning-report.json').write_text(json.dumps(report,indent=2)+'\n');emit('independent_final',**report)
 
-def verify_numeric(folder):
-    folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
+def verify_numeric(folder,forbid):
+    folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'));original=Path(forbid).resolve();denied=[]
+    def audit(event,args):
+        if event=='open' and isinstance(args[0],(str,bytes)) and Path(os.fsdecode(args[0])).resolve().is_relative_to(original):denied.append('original');raise PermissionError('original repository forbidden')
+        if event=='socket.connect':denied.append('network');raise PermissionError('network forbidden')
+        if event=='subprocess.Popen' and Path(os.fsdecode(args[0])).name!='zstd':denied.append('compiler');raise PermissionError('only decompression allowed')
+    sys.addaudithook(audit)
     from gto.qualification import frozen_snapshot as bundle,standalone_numeric as numeric,stream_numeric,cf_refine as cf,public_stream_batch as chance
     import tarfile
     report=json.loads((folder/'learning-report.json').read_text());archive=folder/'selected-learning-numeric.tar'
@@ -120,7 +193,7 @@ def verify_numeric(folder):
             with (dest/member.name).open('xb') as out:
                 __import__('shutil').copyfileobj(tar.extractfile(member),out,65536)
     loader=bundle.Loader(folder,json.loads((folder/'manifest.json').read_text()));old,graph,old_rng=loader.restore()
-    q,meta,rng=numeric.restore(dest,old.lib)
+    q,meta,rng=stream_numeric.restore(dest,old)
     if {f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}!=report['selected_array_SHA']:raise ValueError('all candidate arrays')
     from gto.qualification.public_stream_study import freeze
     if rng.getstate()!=freeze(report['selected_rng']):raise ValueError('candidate RNG')
@@ -128,8 +201,9 @@ def verify_numeric(folder):
     if draw!=report['nextstep']['draw']:raise ValueError('candidate nextdraw')
     n=cf.next_bank(q,chance.catalog(q.lib,draw),graph['parent']);n.step()
     if {f:stream_numeric.array_sha(getattr(n,f)) for f in bundle.FIELDS}!=report['nextstep']['SHA']:raise ValueError('candidate fresh nextstep')
-    print('LEARNING_NUMERIC_ALL4_RNG_NEXTSTEP_PASS',flush=True)
+    if denied:raise ValueError('isolation violation')
+    print('LEARNING_NUMERIC_ALL4_RNG_NEXTSTEP_PASS_NO_ORIGINAL_OR_NETWORK',flush=True)
 
 if __name__=='__main__':
-    if sys.argv[1]=='--verify-numeric':verify_numeric(sys.argv[2])
+    if sys.argv[1]=='--verify-numeric':verify_numeric(*sys.argv[2:4])
     else:main(*sys.argv[1:3])
