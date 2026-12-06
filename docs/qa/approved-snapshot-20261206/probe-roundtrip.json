@@ -1,0 +1,22 @@
+{
+  "job_id": 145912042769,
+  "head": "b5dc8ddca78ea9907acebb7474311179cb73ff99",
+  "asset_api_http": 404,
+  "asset_browser_http": 404,
+  "authenticated_download_http": 200,
+  "authenticated_upload_http": 201,
+  "browser_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-414a415de70845751720/access-probe-20261206.json",
+  "checkpoint_bytes_uploaded": 0,
+  "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+  "cookie_jar": false,
+  "core_rate_limit": 60,
+  "existing_probe_reused": false,
+  "independently_unauthenticated": true,
+  "probe_asset_id": 839072629,
+  "probe_bytes": 148,
+  "probe_sha256": "227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215",
+  "public_control_http": 200,
+  "readback_SHA_exact": true,
+  "release_api_http": 404,
+  "request_authorization": false
+}

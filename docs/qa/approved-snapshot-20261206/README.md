@@ -42,6 +42,16 @@ Cloud runtime networkingの仕様はプロキシによるHTTPS認証注入があ
 
 このjobは固定の無害probeだけを最大数百byte送る。旧assetは上書きせず、正確なrelease/tag/Draft/target、public200/rate60/Draft拒否を再確認してからupload。認証downloadの生bytes/SHAと匿名asset API/browser拒否も同runnerで測る。証明前のcheckpoint転送は依然禁止。公開repoのstandard ubuntu-latestは[無料枠](https://docs.github.com/en/billing/concepts/product-billing/github-actions)で、large/self-hosted/Actions artifact/cache保管を導入しない。
 
+job145912042769で実probe PASS: upload201/download200、148bytes、SHA227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215。匿名release API/asset API/browser URLは全404、public200/core60、proxy/auth/cookieなし。asset839072629。Cloudからも同assetを148bytes/SHA一致で読戻し成功。ただしCloud upload401は未解消。0checkpoint bytes、numeric/fallback snapshot完了ではない。
+
+### Free isolated build/workspace feasibility gate
+
+Cloudの保存容量を増やさず、同repoの無料standard runnerで梱包・作業できるかを短いbuild gateで検証する。public Python3.12.14/Debian trixie OCI imageを使用（有料custom runner imageではない）。画像取得失敗やcompiler違いを成功扱いしない。actual disk/RAMを測り、最低2GiB freeを要求する。
+
+`snapshot_build_preflight.py` は保護済みsource/compiler/Python/binary pinをそのまま比較し、SHAを置換して旧restore guardを回避しない。元と同じ公開SDK include pathをコンテナ内で再現してからnative/sparseをコンパイルする。これはsource layoutの再現であり、元Cloudの資格情報・環境全体のコピーではない。active/features/native/sparseの全binary SHAが合わなければ停止。学習・snapshot転送0。
+
+GitHub-hostedでの作成時に親recipeを一度materializeすることと、保存したsnapshotの**独立復元時**に親再計算することを区別する。後者はPASSにしない。build gateが通った後でもfrozen fallbackの完全梱包/隔離復元/資源gateが別途必要であり、まだ実行済みではない。
+
 ## Remaining hard gates
 
 1. 独立匿名metadata拒否 → harmless probe roundtrip/匿名asset拒否。
