@@ -77,7 +77,8 @@ def observe_probe(client):
     try:digest=client.download(a,fd)
     finally:os.close(fd)
     if a['size']!=148 or digest!='227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215':raise gate.Blocked('known harmless probe')
-    evidence=gate.observe(dict(release_id=RID,asset_id=a['id'],browser_url=a['browser_download_url']));gate.anonymous(evidence,require_asset=True)
+    evidence=json.loads(os.environ['TRUSTED_PROBE_EVIDENCE']);gate.anonymous(evidence,require_asset=True)
+    if evidence.get('probe_asset_id')!=a['id'] or evidence.get('probe_sha256')!=digest or evidence.get('readback_SHA_exact') is not True:raise gate.Blocked('same-workflow independent probe evidence missing')
     emit('current_probe_verified',evidence=evidence,authenticated_SHA_exact=True)
 
 def witnesses(policy,rules,native):
@@ -188,13 +189,16 @@ def run(seed):
         directory=Path('/tmp')/f'isolated-snapshot-{seed}'
         with os.fdopen(os.dup(fd),'rb') as archive:bundle.extract(archive,directory,digest)
     finally:os.close(fd)
-    target=dict(release_id=RID,asset_id=asset['id'],browser_url=asset['browser_download_url']);evidence=gate.observe(target);gate.anonymous(evidence,require_asset=True)
-    emit('actual_snapshot_anonymous_denial',seed=seed,evidence=evidence)
+    # Actual asset anonymous verification is a separate neutral host job after
+    # these restore receipts. Container shared-IP rate limiting is not privacy.
+    client.metadata()
     report=directory/'verified.json';script=directory/'sources/gto/qualification/snapshot_worker.py'
     command=[sys.executable,'-I',str(script),'--verify',str(directory),str(report),str(Path.cwd().resolve())]
     subprocess.run(command,env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'},check=True)
     result=json.loads(report.read_text());result['readback_SHA_exact']=True;gate.complete(result)
-    emit('complete_snapshot_PASS',asset_id=asset['id'],asset_bytes=asset['size'],actual_asset_SHA=digest,**result)
+    emit('independent_restore_PASS_asset_privacy_pending',asset_id=asset['id'],asset_bytes=asset['size'],actual_asset_SHA=digest,**result)
+    result.update(asset_id=asset['id'],asset_bytes=asset['size'],actual_asset_SHA=digest,browser_url=asset['browser_download_url'])
+    with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('receipt='+json.dumps(result,separators=(',',':'))+'\n')
 
 def cli():
     if len(sys.argv)>1 and sys.argv[1]=='--verify':verify(*sys.argv[2:5])

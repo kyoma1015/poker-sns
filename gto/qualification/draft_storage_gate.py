@@ -149,9 +149,21 @@ if __name__=='__main__':
     import json,sys
     from pathlib import Path
     target=json.loads(Path(__file__).with_name('draft_storage_target.json').read_text())
+    if '--verify-assets' in sys.argv:
+        import os,subprocess
+        meta=json.loads(subprocess.check_output(['gh','api',f'repos/{REPO}/releases/{target["release_id"]}'],text=True))
+        release(meta,approved_id=target['release_id'],target='262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf')
+        for seed in SEEDS:
+            asset=next(a for a in meta['assets'] if a['name']==f'seed-{seed}-t91-independent-v1.tar')
+            evidence=observe(dict(target,asset_id=asset['id'],browser_url=asset['browser_download_url']));anonymous(evidence,require_asset=True)
+            print('ACTUAL_SNAPSHOT_ANONYMOUS_DENIAL='+json.dumps(dict(seed=seed,asset_id=asset['id'],bytes=asset['size'],SHA=asset['digest'],evidence=evidence),sort_keys=True),flush=True)
+        sys.exit(0)
     if '--probe' in sys.argv:
         result=harmless_probe(target)
         print('DRAFT_STORAGE_PROBE_EVIDENCE='+json.dumps(result,sort_keys=True),flush=True)
+        import os
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('evidence='+json.dumps(result,separators=(',',':'))+'\n')
     else:
         result=observe(target)
         print('INDEPENDENT_DRAFT_ACCESS_EVIDENCE='+json.dumps(result,sort_keys=True),flush=True)

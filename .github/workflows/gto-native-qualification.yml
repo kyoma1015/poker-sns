@@ -17,6 +17,7 @@ permissions:
   contents: read
 jobs:
   approved-independent-snapshot:
+    needs: approved-draft-access-probe
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
     runs-on: ubuntu-latest
     container: python:3.12.14-trixie
@@ -51,6 +52,7 @@ jobs:
       - name: Approved full snapshot upload, SHA readback and isolated restoration
         env:
           GH_TOKEN: '${{ github.token }}'
+          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
           SNAPSHOT_SEED: '${{ matrix.seed }}'
           OPENBLAS_NUM_THREADS: '1'
           PYTHONDONTWRITEBYTECODE: '1'
@@ -61,6 +63,8 @@ jobs:
           cd /workspace/poker-sns
           PYTHONPATH=/workspace/poker-sns python /workspace/poker-sns/gto/qualification/snapshot_worker.py "$SNAPSHOT_SEED"
   approved-draft-access-probe:
+    outputs:
+      evidence: ${{ steps.probe.outputs.evidence }}
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -75,9 +79,29 @@ jobs:
             /gto/qualification/draft_storage_gate.py
             /gto/qualification/draft_storage_target.json
       - name: Approved same-Draft harmless probe and anonymous readback gate
+        id: probe
         env:
           GH_TOKEN: '${{ github.token }}'
         run: python3 -B -m gto.qualification.draft_storage_gate --probe
+  approved-snapshot-privacy-final:
+    needs: approved-independent-snapshot
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gto/qualification/draft_storage_gate.py
+            /gto/qualification/draft_storage_target.json
+      - name: Independent anonymous denial for BOTH actual numeric and fallback bundles
+        env:
+          GH_TOKEN: '${{ github.token }}'
+        run: python3 -B -m gto.qualification.draft_storage_gate --verify-assets
   independent-native-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 8
