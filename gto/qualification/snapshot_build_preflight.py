@@ -29,6 +29,8 @@ def run():
     out=native.build(root);info=json.loads((root/'build.json').read_text());cmd=info['command']
     cmd=[('-I'+str(sdk)) if x=='-I'+str(current) else x for x in cmd]
     subprocess.run(cmd,check=True)
+    info.update(command=cmd,native_binary_sha256=sha(out),sdk_path_reproduced=True)
+    (root/'build.json').write_text(json.dumps(info,indent=2)+'\n')
     target=Path('/tmp/sparse');target.mkdir();so=target/('_sparse_qualification'+sysconfig.get_config_var('EXT_SUFFIX'))
     command=['c++','-O3','-std=c++20','-fno-fast-math','-ffp-contract=off','-shared','-fPIC',
              str(Path(sparse.__file__).with_name('sparse_native.cc')),'-I'+str(root),

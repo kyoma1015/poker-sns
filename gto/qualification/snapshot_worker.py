@@ -1,0 +1,205 @@
+"""Approved same-Draft materialize/readback/isolated-restore worker.
+
+Model graph is explicit; credential-bearing Transport is never passed to the
+encoder. Child restore receives no job credential and rejects original repo IO,
+network or compiler subprocesses. Original Cloud files are untouched.
+"""
+if __name__=='__main__':
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).absolute().parents[2]))
+import gc,hashlib,io,json,os,random,resource,shutil,subprocess,sys,time,urllib.request,urllib.error,urllib.parse
+from pathlib import Path
+import numpy as np
+from gto.qualification import draft_storage_gate as gate,frozen_snapshot as bundle,stream_numeric as numeric
+from gto.qualification.policy import sha
+RID=470806129
+TARGET='262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf'
+
+def emit(phase,**data):print('SNAPSHOT_PHASE='+json.dumps(dict(phase=phase,**data),sort_keys=True),flush=True)
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):return None
+
+class Transport:
+    def __init__(self):
+        if os.environ.get('GITHUB_REPOSITORY')!=gate.REPO or os.environ.get('GITHUB_EVENT_NAME')!='push' or os.environ.get('GITHUB_REF')!='refs/heads/codex/c-native-hand169-bridge-20261023':raise gate.Blocked('approved dedicated push runner only')
+        self.token=os.environ['GH_TOKEN'];self.opener=urllib.request.build_opener(NoRedirect())
+    def request(self,url,*,method='GET',data=None,length=None,accept='application/vnd.github+json'):
+        parsed=urllib.parse.urlparse(url)
+        allowed=(parsed.scheme=='https' and parsed.hostname in ('api.github.com','uploads.github.com') and parsed.path.startswith('/repos/'+gate.REPO+'/releases/'))
+        if not allowed or method not in ('GET','POST'):raise gate.Blocked('approved release-only transport')
+        headers={'Authorization':'Bearer '+self.token,'Accept':accept,'User-Agent':'Poker-ID-PR120-approved-snapshot'}
+        if data is not None:headers.update({'Content-Type':'application/octet-stream','Content-Length':str(length)})
+        try:return self.opener.open(urllib.request.Request(url,data=data,headers=headers,method=method),timeout=120)
+        except urllib.error.HTTPError as error:
+            if method=='GET' and error.code in (301,302,303,307,308):
+                location=error.headers.get('Location','');p=urllib.parse.urlparse(location)
+                if p.scheme!='https' or p.hostname not in ('release-assets.githubusercontent.com','objects.githubusercontent.com'):raise gate.Blocked('unexpected asset redirect') from None
+                # Do not forward the bearer token to the signed asset URL.
+                try:return urllib.request.urlopen(urllib.request.Request(location,headers={'User-Agent':'Poker-ID-PR120-approved-snapshot'}),timeout=120)
+                except Exception:raise gate.Blocked('signed asset download failed; URL/credential not logged') from None
+            raise gate.Blocked('approved release transport HTTP '+str(error.code)) from None
+    def metadata(self):
+        with self.request(f'https://api.github.com/repos/{gate.REPO}/releases/{RID}') as response:m=json.load(response)
+        gate.release(m,approved_id=RID,target=TARGET);return m
+    def download(self,asset,fd):
+        h=hashlib.sha256();size=0
+        with self.request(asset['url'],accept='application/octet-stream') as response:
+            if response.status!=200:raise gate.Blocked('asset download status')
+            while block:=response.read(1048576):
+                size+=len(block)
+                if size>asset['size'] or size>gate.PER_SEED:raise gate.Blocked('download byte cap')
+                bundle.write_all(fd,block);h.update(block)
+        if size!=asset['size'] or asset.get('digest')!='sha256:'+h.hexdigest():raise gate.Blocked('download exact SHA/length')
+        os.lseek(fd,0,0);return h.hexdigest()
+    def upload(self,seed,name,fd,receipt):
+        m=self.metadata();totals={s:0 for s in gate.SEEDS};common=0
+        for asset in m['assets']:
+            owners=[s for s in gate.SEEDS if asset['name'].startswith('seed-'+str(s)+'-')]
+            if owners:totals[owners[0]]+=asset['size']
+            elif asset['name']=='access-probe-20261206.json':common+=asset['size']
+            else:raise gate.Blocked('unrecognized asset; no mutation')
+        if any(a['name']==name for a in m['assets']):raise gate.Blocked('immutable existing asset; use download/resume')
+        gate.budget(existing_by_seed=totals,incoming_seed=seed,incoming_bytes=receipt['bytes'],common_bytes=common)
+        url=f'https://uploads.github.com/repos/{gate.REPO}/releases/{RID}/assets?name='+urllib.parse.quote(name)
+        os.lseek(fd,0,0)
+        with os.fdopen(os.dup(fd),'rb') as stream:
+            with self.request(url,method='POST',data=stream,length=receipt['bytes']) as response:
+                if response.status!=201:raise gate.Blocked('asset upload status')
+                asset=json.load(response)
+        if asset['size']!=receipt['bytes'] or asset.get('digest')!='sha256:'+receipt['sha256']:raise gate.Blocked('server upload SHA/length')
+        return asset
+
+def observe_probe(client):
+    m=client.metadata();a=next(a for a in m['assets'] if a['id']==839072629)
+    fd=os.memfd_create('known-access-probe',os.MFD_CLOEXEC)
+    try:digest=client.download(a,fd)
+    finally:os.close(fd)
+    if a['size']!=148 or digest!='227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215':raise gate.Blocked('known harmless probe')
+    evidence=gate.observe(dict(release_id=RID,asset_id=a['id'],browser_url=a['browser_download_url']));gate.anonymous(evidence,require_asset=True)
+    emit('current_probe_verified',evidence=evidence,authenticated_SHA_exact=True)
+
+def witnesses(policy,rules,native):
+    from gto.abstract import model
+    from gto.qualification.native_mccfr import betting
+    from gto.qualification.public_response import observe,Observation
+    from gto.qualification.policy import act
+    rows=[];groups=model.classes()
+    def record(o):
+        values=tuple(vars(o).values());prob=policy.row(o,True);rows.append((values,prob))
+    for history in ([],[9],[8,23]):
+        for group in groups:
+            b=betting(rules)
+            for a in history:act(b,a)
+            record(observe(b,group[0],[]))
+    # Every native root raise size has an opponent response; no projection.
+    b=betting(rules)
+    for a in b.legal_actions() if hasattr(b,'legal_actions') else __import__('gto.qualification.policy',fromlist=['legal']).legal(b):
+        if a<=1:continue
+        for j in (0,12,25,70,100,168):
+            child=betting(rules);act(child,a)
+            if not child.done:record(observe(child,groups[j][0],[]))
+    rng=random.Random(17310101)
+    from gto.native.training import NativeGame
+    for world in range(64):
+        deck=rng.sample(range(52),52);s=native.NativeState(NativeGame([100,100]))
+        for c in deck[:4]:s.apply_action(c)
+        decisions=0
+        while not s.is_terminal():
+            d=s.audit()
+            if s.is_chance_node():s.apply_action(deck[4+len(d['board'])]);continue
+            p=s.current_player();o=Observation(p,tuple(sorted(d['holes'][p])),tuple(d['board']),d['round'],d['price'],d['last_full'],tuple(d['remaining']),tuple(d['street']),tuple(d['live']),tuple(d['dead']),tuple(d['folded']),tuple(tuple(h) for h in d['history']),tuple(s.legal_actions()))
+            record(o);prob=rows[-1][1];u=rng.random();z=0;chosen=o.actions[-1]
+            for action,weight in zip(o.actions,prob):
+                z+=weight
+                if u<z:chosen=action;break
+            s.apply_action(chosen);decisions+=1
+            if decisions>100:raise RuntimeError('finite native witness budget')
+    return rows
+
+def create(seed,client,name):
+    from gto.qualification import warm_response as warm,nut_completion
+    from gto.native.training import NativeGame
+    pins=json.loads(Path(__file__).with_name('snapshot_build_pins.json').read_text());selected=json.loads(Path(__file__).with_name('snapshot_selected_pins.json').read_text())[str(seed)]
+    start=time.monotonic();cpu=time.process_time()
+    with bundle.capture_sparse_constructors() as constructors:q,parent,rng,rules,native,m,state=warm.restore(seed,'best')
+    emit('selected_materialized',seed=seed,wall=time.monotonic()-start,CPU=time.process_time()-cpu,t=q.t,selected=state['best']['mode'],all4_SHA_exact=True)
+    p=nut_completion.Policy(warm.policy(q,parent,seed,state['best']['draws'],state['best']['mode']),NativeGame([100,100]),native=native)
+    if p.policy_digest!=selected['full_policy_digest']:raise ValueError('protected full policy digest changed')
+    rows=witnesses(p,rules,native);witness_path=Path(f'docs/qa/release-path-20261203/{seed}/warm-response/best-final.json')
+    expected=json.loads(witness_path.read_text())['next_step'];clone=random.Random();clone.setstate(rng.getstate())
+    if clone.getrandbits(64)!=expected['draw']:raise ValueError('selected RNG mismatch')
+    graph=dict(policy=p,parent=parent,selected_aux={k:getattr(q,k) for k in ('initial_average','initial_regret')},
+        expected_rows=rows,expected_policy=p.policy_digest,next_draw=str(expected['draw']),next_SHA=expected['array_hashes'],
+        seed=seed,selection_mode=state['best']['mode'],source_build_exact=True,original_array_SHA=state['best']['array_hashes'])
+    fd=os.memfd_create('complete-frozen-snapshot',os.MFD_CLOEXEC);start=time.monotonic();cpu=time.process_time()
+    try:
+        with os.fdopen(os.dup(fd),'wb') as output:receipt=bundle.export(q,graph,rng,constructors,output,root=Path.cwd(),pins=pins)
+        emit('full_bundle_encoded',seed=seed,bytes=receipt['bytes'],sha256=receipt['sha256'],wall=time.monotonic()-start,CPU=time.process_time()-cpu,arrays=len(receipt['manifest']['arrays']),cores=len(receipt['manifest']['cores']),fallback_rows=len(rows))
+        asset=client.upload(seed,name,fd,receipt);emit('snapshot_uploaded_not_yet_PASS',seed=seed,asset_id=asset['id'],bytes=asset['size'],digest=asset['digest'])
+        return asset
+    finally:os.close(fd)
+
+def verify(folder,report_file,forbid):
+    """Executed from bundled sources in a new credential-free isolated process."""
+    folder=Path(folder).resolve();os.chdir(folder);denied=[];original=Path(forbid).resolve()
+    def audit(event,args):
+        if event=='open' and isinstance(args[0],(str,bytes)):
+            path=Path(os.fsdecode(args[0])).resolve()
+            if path.is_relative_to(original):denied.append(str(path));raise PermissionError('original repository read prohibited')
+        if event=='socket.connect':denied.append('network');raise PermissionError('network prohibited in isolated restore')
+        if event=='subprocess.Popen' and Path(os.fsdecode(args[0])).name!='zstd':denied.append('compiler/other subprocess');raise PermissionError('only bounded decompression allowed')
+    sys.addaudithook(audit)
+    manifest=json.loads((folder/'manifest.json').read_text());start=time.monotonic();cpu=time.process_time();q,graph,rng=bundle.Loader(folder,manifest).restore()
+    from gto.qualification.public_response import Observation
+    from gto.qualification.public_stream_study import freeze
+    for values,expected in graph['expected_rows']:
+        actual=graph['policy'].row(Observation(*freeze(list(values))),True)
+        if actual!=expected:raise ValueError('frozen fallback/known response differs')
+    if graph['policy'].policy_digest!=graph['expected_policy']:raise ValueError('policy identity')
+    if {f:numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}!=graph['original_array_SHA']:raise ValueError('selected all arrays')
+    draw=rng.getrandbits(64)
+    if str(draw)!=graph['next_draw']:raise ValueError('RNG next draw')
+    from gto.qualification import cf_refine as cf,public_stream_batch as chance
+    nxt=cf.next_bank(q,chance.catalog(q.lib,draw),graph['parent']);nxt.step()
+    if {f:numeric.array_sha(getattr(nxt,f)) for f in bundle.FIELDS}!=graph['next_SHA']:raise ValueError('independent fresh-bank nextstep')
+    receipt=dict(seed=graph['seed'],all_arrays_exact=True,frozen_fallback_responses_exact=True,RNG_exact=True,nextstep_exact=True,
+        source_build_exact=True,isolated_restore=True,parent_recompute_not_used=True,original_LOCAL_shards_not_used=True,
+        denied_original_or_network_attempts=denied,full_policy_digest=graph['expected_policy'],frozen_response_count=len(graph['expected_rows']),
+        wall=time.monotonic()-start,CPU=time.process_time()-cpu,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+        adopted_learning_updates=0,validation_updates=1,formal_pass=0,full_native_BR_upper=None)
+    if denied:raise ValueError('isolation violation')
+    Path(report_file).write_text(json.dumps(receipt,indent=2)+'\n');emit('independent_restore_PASS',**receipt)
+
+def run(seed):
+    from gto.qualification import snapshot_build_preflight
+    if seed not in gate.SEEDS:raise ValueError('approved seed')
+    snapshot_build_preflight.run()
+    if shutil.disk_usage('.').free<2*1024**3:raise MemoryError('actual runner workspace reserve')
+    client=Transport();observe_probe(client);name=f'seed-{seed}-t91-independent-v1.tar'
+    existing=[a for a in client.metadata()['assets'] if a['name']==name]
+    asset=existing[0] if existing else create(seed,client,name)
+    gc.collect()
+    from gto.qualification.compact_memory import trim
+    trim();fd=os.memfd_create('actual-asset-readback',os.MFD_CLOEXEC);start=time.monotonic()
+    try:
+        digest=client.download(asset,fd);emit('actual_snapshot_readback_SHA',seed=seed,asset_id=asset['id'],bytes=asset['size'],sha256=digest,wall=time.monotonic()-start)
+        directory=Path('/tmp')/f'isolated-snapshot-{seed}'
+        with os.fdopen(os.dup(fd),'rb') as archive:bundle.extract(archive,directory,digest)
+    finally:os.close(fd)
+    target=dict(release_id=RID,asset_id=asset['id'],browser_url=asset['browser_download_url']);evidence=gate.observe(target);gate.anonymous(evidence,require_asset=True)
+    emit('actual_snapshot_anonymous_denial',seed=seed,evidence=evidence)
+    report=directory/'verified.json';script=directory/'sources/gto/qualification/snapshot_worker.py'
+    command=[sys.executable,'-I',str(script),'--verify',str(directory),str(report),str(Path.cwd().resolve())]
+    subprocess.run(command,env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'},check=True)
+    result=json.loads(report.read_text());result['readback_SHA_exact']=True;gate.complete(result)
+    emit('complete_snapshot_PASS',asset_id=asset['id'],asset_bytes=asset['size'],actual_asset_SHA=digest,**result)
+
+def cli():
+    if len(sys.argv)>1 and sys.argv[1]=='--verify':verify(*sys.argv[2:5])
+    else:run(int(sys.argv[1]))
+
+if __name__=='__main__':
+    from gto.qualification import snapshot_worker as actual
+    actual.cli()

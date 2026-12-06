@@ -64,18 +64,25 @@ def observe(target):
     has no cookie jar, netrc, Git credential helper or Authorization header here.
     A successful public control and anonymous core limit60 are both required.
     """
-    import os,json,urllib.request,urllib.error
+    import os,json,urllib.request,urllib.error,time
     proxies=[k for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy') if os.environ.get(k)]
     if proxies:raise Blocked('independent observation refuses a configured proxy; do not unset/bypass it')
     rid=target['release_id']
     if type(rid) is not int or rid!=470806129:raise Blocked('approved release ID')
     opener=urllib.request.build_opener()
     def get(url):
-        request=urllib.request.Request(url,headers={'User-Agent':'Poker-ID-PR120-anonymous-access-proof','Accept':'application/vnd.github+json'})
-        try:
-            with opener.open(request,timeout=20) as response:
-                return response.status,response.read(1048576)
-        except urllib.error.HTTPError as error:return error.code,b''
+        for attempt in range(3):
+            request=urllib.request.Request(url,headers={'User-Agent':'Poker-ID-PR120-anonymous-access-proof','Accept':'application/vnd.github+json'})
+            try:
+                with opener.open(request,timeout=20) as response:return response.status,response.read(1048576)
+            except urllib.error.HTTPError as error:
+                body=error.read(1048576)
+                limited=error.code in (403,429) and (error.headers.get('Retry-After') or error.headers.get('X-RateLimit-Remaining')=='0' or b'rate limit' in body.lower())
+                if limited:
+                    wait=float(error.headers.get('Retry-After') or max(2,float(error.headers.get('X-RateLimit-Reset') or time.time()+2)-time.time()+1))
+                    if attempt==2 or wait>30:raise Blocked('anonymous rate limit; no access proof, stop rather than treat403 as privacy')
+                    time.sleep(wait);continue
+                return error.code,b''
     root=f'https://api.github.com/repos/{REPO}'
     control,_=get(root);rate_status,rate=get('https://api.github.com/rate_limit')
     limit=json.loads(rate).get('resources',{}).get('core',{}).get('limit') if rate_status==200 else None
