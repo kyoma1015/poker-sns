@@ -125,3 +125,26 @@ regression7PASS/.120s); parent can preserve a completed valid report/checkpoint
 with separate replay even after a child exception, while retaining FAIL status.
 New final catalog/world seeds use202612070200/0400+seed; prior final seeds are
 not reused for selection. Time/RSS stop keeps the previous completed point.
+
+## 2026-12-07 durable learning and quality outcome
+Both storage jobs146394196037/146396431991 and read-only final observer
+146397952443 SUCCESS. Pure93.689CPU/16updates historical and34.319CPU/6updates
+current; second seed stopped before90CPU at its development gate. New actual
+XOR assets843845697/843857948 are71434240/55971840bytes, all4/RNG/nextstep replay
+PASS and actual readback SHA exact. Reports/frequencies also privately preserved;
+all8 real data assets anonymously404. No formal registry entry or publication.
+
+Independent final uncompleted-kernel NC5.300663->4.708326 /4.792843->4.785633BB.
+Native paired EV99.9% -.059240[-4.017872,3.899391] /
+-.160497[-4.227371,3.906378]: no significant improvement. Fullnative absolute
+BR/NC/error boundsUNKNOWN; formal0/12/RFI0/3bet0/EVprecision0 unchanged.
+Learner peaks10,348,216,320 /8,525,840,384bytes; free16GB-class runner supports
+this measured workload, Cloud8GiB does not safely cover the first. Actual public
+fullsuite254PASS/142.085s plus isolated2PASS/15.025s; new tiny logging tests passed.
+
+Explicit existing-point recovery now downloads actual remote delta/report/source
+and replays in isolation without new learning/reselection. The exact tiny source
+is stored once within the same owner cap; observer stays read-only and all source
+assets also receive anonymous denial checks. Recovery instructions,12condition
+critical path and resource/uncertainty limits are in RECOVERY_AND_RELEASE_PATH.md.
+Actual full native quality and full-release resource feasibility remain BLOCKED.

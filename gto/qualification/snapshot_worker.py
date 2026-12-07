@@ -201,6 +201,39 @@ def run(seed):
     with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('receipt='+json.dumps(result,separators=(',',':'))+'\n')
     return directory,result,asset
 
+def verify_existing_learning(seed,client,prefix,assets):
+    """Explicit recovery: actual remote bytes only, no candidate reselection."""
+    byname={a['name']:a for a in assets}
+    report_asset=byname.get(prefix+'report-v1.json')
+    if report_asset is None or prefix+'frequencies-v1.json' not in byname:raise gate.Blocked('partial saved learning state; explicit recovery required')
+    directory,restored,baseline=run(seed)
+    def read(asset,path):
+        with path.open('xb+') as output:client.download(asset,output.fileno())
+    report=directory/'learning-report.json';read(report_asset,report);saved=json.loads(report.read_text())
+    if saved['seed']!=seed or saved['baseline_asset']!=baseline['id'] or saved['baseline_SHA']!=baseline['digest']:raise gate.Blocked('saved baseline identity')
+    if saved.get('new_numeric_asset'):
+        numeric_asset=byname.get(prefix+'selected-numeric-v1.tar')
+        if numeric_asset is None or saved['selected_numeric_asset']['id']!=numeric_asset['id'] or saved['new_numeric_asset']['sha256']!=numeric_asset['digest'].removeprefix('sha256:'):raise gate.Blocked('saved numerical asset identity')
+        read(numeric_asset,directory/'selected-learning-numeric.tar')
+        source_name=prefix+'source-v1.py';source_asset=byname.get(source_name)
+        if source_asset is None:
+            source=Path(__file__).with_name('snapshot_learning.py')
+            if sha(source)!=saved['source_sha']:raise gate.Blocked('original learning source required; no fingerprint substitution')
+            with source.open('rb') as inp:source_asset=client.upload(seed,source_name,inp.fileno(),dict(bytes=source.stat().st_size,sha256=sha(source)))
+        if source_asset['digest']!='sha256:'+saved['source_sha']:raise gate.Blocked('saved source SHA')
+        learner=directory/'runtime-learning.py';read(source_asset,learner)
+        before=resource.getrusage(resource.RUSAGE_CHILDREN);tick=time.monotonic()
+        subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(directory),str(Path.cwd().resolve())],
+            env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'},check=True)
+        after=resource.getrusage(resource.RUSAGE_CHILDREN)
+        emit('remote_selected_all4_RNG_nextstep_and_source_PASS',seed=seed,numeric_asset=numeric_asset['id'],
+             source_asset=source_asset['id'],report_asset=report_asset['id'],baseline_asset=baseline['id'],
+             selected_policy_digest=saved['digest'],learning_updates_performed=0,independent_recovery=True,
+             replay_wall_seconds=time.monotonic()-tick,replay_process_tree_CPU_seconds=(after.ru_utime+after.ru_stime)-(before.ru_utime+before.ru_stime),
+             maximum_completed_child_RSS_bytes=after.ru_maxrss*1024)
+    else:emit('unchanged_baseline_saved_report_verified',seed=seed,learning_updates_performed=0)
+
+
 def continue_learning(seed):
     client=Transport();meta=client.metadata();prefix=f'seed-{seed}-learning-xor-v2-'
     if json.loads(os.environ['TRUSTED_PROBE_EVIDENCE']).get('baseline_assets_anonymous_verified') is not True:raise gate.Blocked('both actual baseline anonymous proofs required before learning')
@@ -209,8 +242,8 @@ def continue_learning(seed):
         with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write(f'assets_{seed}='+json.dumps(records,separators=(',',':'))+'\n')
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
     if existing:
-        if not any(a['name']==prefix+'report-v1.json' for a in existing):raise gate.Blocked('partial saved learning state; explicit recovery required, no reselection')
-        emit('STOP_IMMUTABLE_EXISTING_LEARNING_ASSET',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);metadata_output();return
+        verify_existing_learning(seed,client,prefix,existing)
+        emit('IMMUTABLE_SAVED_STATE_RECOVERED_NO_RESELECTION',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);metadata_output();return
     directory,restored,baseline=run(seed)
     meta=client.metadata();used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
     remaining=min(gate.PER_SEED-used,gate.TOTAL-sum(a['size'] for a in meta['assets']))

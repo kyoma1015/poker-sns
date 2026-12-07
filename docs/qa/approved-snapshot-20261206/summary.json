@@ -1,0 +1,302 @@
+{
+  "as_of_UTC": "2026-12-07",
+  "study_code_HEAD": "faee428b3ccfd0a549a3f60758657c6b59f6214e",
+  "release_id": 470806129,
+  "release_Draft": true,
+  "release_URL": "https://github.com/kyoma1015/poker-sns/releases/tag/untagged-414a415de70845751720",
+  "fee_added_yen": 0,
+  "initial_full_assets": [
+    {
+      "seed": 17120101,
+      "id": 839287870,
+      "bytes": 390901760,
+      "SHA": "20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523"
+    },
+    {
+      "seed": 17120102,
+      "id": 839310503,
+      "bytes": 422051840,
+      "SHA": "c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f"
+    }
+  ],
+  "selected_learning": [
+    {
+      "seed": 17120101,
+      "digest": "cfb15596b5a9c471b51e76c0022c6653045c63f12bceb4b4a0590e74595dffac",
+      "mode": "historical",
+      "pure_learning_CPU": 93.68925085600003,
+      "updates": 16,
+      "adopted_updates": 16,
+      "setup_CPU": 18.156087088000003,
+      "evaluation_CPU": 65.78590685200001,
+      "save_CPU": 16.571193165000004,
+      "wall": 207.635521662,
+      "peak_RSS_bytes": 10348216320,
+      "baseline_same_final_fine": {
+        "EV_bb": -0.06541222268350409,
+        "BR_SB_bb": 2.958466477243602,
+        "BR_BB_bb": 2.3421963033388122,
+        "NashConv_bb": 5.300662780582414,
+        "physical_infosets": true,
+        "full_native_BR_upper": null,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "independent_final_fine": {
+        "EV_bb": 0.03173177304477584,
+        "BR_SB_bb": 2.550817968086163,
+        "BR_BB_bb": 2.1575081487476564,
+        "NashConv_bb": 4.7083261168338195,
+        "physical_infosets": true,
+        "full_native_BR_upper": null,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "native": {
+        "EV": {
+          "n": 2048,
+          "mean": -0.4750014796401515,
+          "variance": 76.20718324294178,
+          "radius": 2.4501381682972614,
+          "interval": [
+            -2.9251396479374128,
+            1.97513668865711
+          ]
+        },
+        "paired_EV_difference": {
+          "n": 2048,
+          "mean": -0.059240476049558066,
+          "variance": 82.25540026057372,
+          "radius": 3.958631962965658,
+          "interval": [
+            -4.017872439015216,
+            3.8993914869161
+          ]
+        },
+        "gains": {
+          "open3p5": {
+            "n": 2048,
+            "mean": -0.031444819286616174,
+            "variance": 97.31787791483393,
+            "radius": 4.047916297338617,
+            "interval": [
+              -4.079361116625233,
+              4.016471478052001
+            ]
+          },
+          "open8": {
+            "n": 2048,
+            "mean": -0.3060808278093434,
+            "variance": 95.24531447167924,
+            "radius": 4.036062862139272,
+            "interval": [
+              -4.342143689948616,
+              3.729982034329929
+            ]
+          },
+          "threebet10p5": {
+            "n": 2048,
+            "mean": -0.10772273516414141,
+            "variance": 13.778163766358283,
+            "radius": 3.3573190624881413,
+            "interval": [
+              -3.4650417976522827,
+              3.249596327324
+            ]
+          },
+          "river_jam": {
+            "n": 2048,
+            "mean": -0.384033203125,
+            "variance": 68.25217776538456,
+            "radius": 3.8679466377366225,
+            "interval": [
+              -4.2519798408616225,
+              3.4839134346116225
+            ]
+          },
+          "river_nuts": {
+            "n": 2048,
+            "mean": 0.0,
+            "variance": 0.0,
+            "radius": 2.9407112451597732,
+            "interval": [
+              -2.9407112451597732,
+              2.9407112451597732
+            ]
+          }
+        }
+      },
+      "selected_numeric_asset": {
+        "id": 843845697,
+        "bytes": 71434240,
+        "SHA": "sha256:f126426143f8ec2be9895592bd9814f7a3658610b481fc3b29bcff809cfe0bee",
+        "all4_RNG_nextstep_readback": true,
+        "fallback_actual_asset": 839287870
+      },
+      "frequency_hands": {
+        "rfi": 169,
+        "vs_open3p5": 169,
+        "vs_3bet10p5": 169
+      },
+      "finite_scope": "uncompleted support-kernel diagnostic, NOT same-digest completed-native NC certificate"
+    },
+    {
+      "seed": 17120102,
+      "digest": "39cc5bce98c6687974547108af6b23df621b75feb9f78d002d0565aebf2c7e39",
+      "mode": "current",
+      "pure_learning_CPU": 34.318846453,
+      "updates": 6,
+      "adopted_updates": 6,
+      "setup_CPU": 12.385333183,
+      "evaluation_CPU": 47.820398139000005,
+      "save_CPU": 8.760215678999998,
+      "wall": 112.159220909,
+      "peak_RSS_bytes": 8525840384,
+      "baseline_same_final_fine": {
+        "EV_bb": 0.04270031296560194,
+        "BR_SB_bb": 2.751749142582805,
+        "BR_BB_bb": 2.0410937760561403,
+        "NashConv_bb": 4.792842918638945,
+        "physical_infosets": true,
+        "full_native_BR_upper": null,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "independent_final_fine": {
+        "EV_bb": -0.044801481789679846,
+        "BR_SB_bb": 2.6969740041453862,
+        "BR_BB_bb": 2.088658736573866,
+        "NashConv_bb": 4.785632740719253,
+        "physical_infosets": true,
+        "full_native_BR_upper": null,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "native": {
+        "EV": {
+          "n": 2048,
+          "mean": -0.06039952750157827,
+          "variance": 76.519654049297,
+          "radius": 2.452144804956176,
+          "interval": [
+            -2.5125443324577543,
+            2.3917452774545978
+          ]
+        },
+        "paired_EV_difference": {
+          "n": 2048,
+          "mean": -0.16049656723484848,
+          "variance": 100.67911481044129,
+          "radius": 4.066874720712065,
+          "interval": [
+            -4.227371287946913,
+            3.906378153477216
+          ]
+        },
+        "gains": {
+          "open3p5": {
+            "n": 2048,
+            "mean": -0.014272362294823227,
+            "variance": 72.8517867270111,
+            "radius": 3.8986811097382876,
+            "interval": [
+              -3.9129534720331107,
+              3.8844087474434645
+            ]
+          },
+          "open8": {
+            "n": 2048,
+            "mean": -0.44583715573705807,
+            "variance": 101.64869060621496,
+            "radius": 4.072284405650407,
+            "interval": [
+              -4.518121561387465,
+              3.6264472499133493
+            ]
+          },
+          "threebet10p5": {
+            "n": 2048,
+            "mean": -0.06089582346906566,
+            "variance": 11.198533459763148,
+            "radius": 3.3162997739987414,
+            "interval": [
+              -3.377195597467807,
+              3.2554039505296757
+            ]
+          },
+          "river_jam": {
+            "n": 2048,
+            "mean": -0.352783203125,
+            "variance": 61.78351936284425,
+            "radius": 3.822913300638141,
+            "interval": [
+              -4.175696503763141,
+              3.470130097513141
+            ]
+          },
+          "river_nuts": {
+            "n": 2048,
+            "mean": 0.0,
+            "variance": 0.0,
+            "radius": 2.9407112451597732,
+            "interval": [
+              -2.9407112451597732,
+              2.9407112451597732
+            ]
+          }
+        }
+      },
+      "selected_numeric_asset": {
+        "id": 843857948,
+        "bytes": 55971840,
+        "SHA": "sha256:18737689044b5a9ff19e5fbfa51f2b1a3dd61e0027da5cab8732d36428ea756d",
+        "all4_RNG_nextstep_readback": true,
+        "fallback_actual_asset": 839310503
+      },
+      "frequency_hands": {
+        "rfi": 169,
+        "vs_open3p5": 169,
+        "vs_3bet10p5": 169
+      },
+      "finite_scope": "uncompleted support-kernel diagnostic, NOT same-digest completed-native NC certificate"
+    }
+  ],
+  "asset_total_bytes_before_tiny_source_recovery_assets": 941136135,
+  "per_seed_bytes_before_source_assets": {
+    "17120101": 462737723,
+    "17120102": 478398264
+  },
+  "owner_per_seed_cap_bytes": 536870912,
+  "owner_total_cap_bytes": 1073741824,
+  "cloud_disk_free_measured_bytes": 45940736,
+  "cloud_CPU_quota": "200000 100000",
+  "cloud_RAM_limit_bytes": 8589934592,
+  "free_runner_measured_disk_bytes": 91438997504,
+  "free_runner_MemTotal_bytes": 16759431168,
+  "read_only_observer_final_job": 146397952443,
+  "old_checkpoint_or_history_deleted": false,
+  "formal_pass": 0,
+  "formal_RFI_count": 0,
+  "formal_3bet_count": 0,
+  "formal_EV_accuracy_cells": 0,
+  "root_support": 15,
+  "root_legal_actions": 99,
+  "omitted_raises": 84,
+  "upper_bounds": {
+    "complete_native_BR": null,
+    "complete_native_NashConv": null,
+    "full_chance": null,
+    "abstraction": null,
+    "continuation": null,
+    "omitted_sizes": null,
+    "native_arithmetic_propagation": null,
+    "all_conditional_reach": null
+  },
+  "multiplayer": {
+    "new_quality_run": false,
+    "preserved_3player_exact_deviation_sum_BB": 0.023738946,
+    "preserved_6max_seeds": 2,
+    "preserved_9max_seeds": 2
+  },
+  "full_initial_release_resource_estimate": "UNKNOWN; measured HU trial cost is not quality-achievement cost or a full-profile forecast",
+  "failed_CI_trial_numeric_shards_recovered": false,
+  "old_ZIP_DB_recovered": false,
+  "normal_registry_entries_added": 0,
+  "final_data_not_for_future_selection": true
+}
