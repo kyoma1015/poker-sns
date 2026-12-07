@@ -186,7 +186,19 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
       window.__VIDEO_QA_JWT=jwt
       window.__VIDEO_QA_ANON=anon
     }, {postId,jwt,anon})
+    const mediaRequests = []
+    page.on('request', request => {
+      if (request.url().includes('/internal/video/media/')) mediaRequests.push(request.url())
+    })
     await page.goto(origin+'/tests/video/browser-post-video.html')
+    const playButton = page.getByRole('button', { name: '動画を再生' })
+    await playButton.waitFor()
+    assert.equal(mediaRequests.length, 0)
+    const mediaResponse = page.waitForResponse(response => response.url().includes('/internal/video/media/'))
+    await playButton.evaluate(button => { button.click(); button.click() })
+    const response = await mediaResponse
+    assert.equal(response.status(), 200)
+    assert.equal(mediaRequests.length, 1, 'rapid double activation shares one request')
     const video = page.locator('[data-testid="timeline-post"][data-post-id="'+postId+'"] video')
     try { await video.waitFor({timeout:20000}) } catch(error) {
       throw new Error('Browser feed did not render owner video: '+JSON.stringify({html:(await page.locator('main').allTextContents()).slice(0,3),errors}),{cause:error})
@@ -202,6 +214,13 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
         currentSrc:el.currentSrc.slice(0,80)})).catch(e=>({evaluationError:String(e)}))
       throw new Error('Chromium media readiness failed: '+JSON.stringify({diagnostic,errors}),{cause:error})
     }
+    const receivedBytes = await video.evaluate(async el => {
+      if (!el.currentSrc.startsWith('blob:')) throw new Error('expected local playback Blob')
+      return (await (await fetch(el.currentSrc)).blob()).size
+    })
+    assert.equal(receivedBytes, bytes.length)
+    assert.equal(mediaRequests.length, 1)
+    console.log('PASS: click-only transfer, one authorized request, body bytes:', receivedBytes)
     await video.evaluate(el=>el.play())
     await page.waitForFunction(() => document.querySelector('video')?.currentTime>0,
       null,{timeout:15000})
@@ -269,6 +288,7 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
       URL.revokeObjectURL=value=>{window.__VIDEO_QA_REVOKED_URLS.push(value);revoke(value)}
     },{postId,jwt,anon})
     await pending.goto(origin+'/tests/video/browser-post-video.html')
+    await pending.getByRole('button',{name:'動画を再生'}).click()
     let requestTimeout
     try {
       await Promise.race([started, new Promise((_, reject) => { requestTimeout = setTimeout(() => reject(new Error('media request did not start')), 20000) })])
@@ -299,6 +319,20 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
         errors:timelineErrors
       }),{cause:error})
     }
+    const watchedTimelineMedia = []
+    timelinePage.on('request', request => {
+      if (request.url().includes('/internal/video/media/')) watchedTimelineMedia.push(request.url())
+    })
+    await timelinePage.reload()
+    await timelinePage.getByRole('button',{name:'おすすめ'}).click({timeout:20000})
+    const videoArticle = timelinePage.locator('article').filter({hasText:expectedContent})
+    await videoArticle.getByRole('button',{name:'動画を再生'}).waitFor({timeout:20000})
+    await timelinePage.mouse.wheel(0, 600)
+    await timelinePage.waitForLoadState('networkidle')
+    assert.equal(watchedTimelineMedia.length,0,'reload and scroll must transfer zero video bytes')
+    assert.equal(await timelinePage.locator('article video').count(),0)
+    console.log('PASS: Timeline reload and scroll, media requests=0, video bytes=0')
+    await videoArticle.getByRole('button',{name:'動画を再生'}).click()
     const actualVideo=timelinePage.locator('article video').first()
     await actualVideo.waitFor({timeout:20000})
     await timelinePage.waitForFunction(() => {
@@ -426,7 +460,7 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
     await selectionPage.evaluate(()=>window.dispatchEvent(new Event('poker-id-open-compose')))
     const selectionComposer=selectionPage.getByRole('dialog',{name:'新しい投稿'})
     await selectionComposer.waitFor()
-    await selectionPage.locator('article video').first().waitFor({timeout:20000})
+    await selectionPage.locator('article').getByRole('button',{name:'動画を再生'}).first().waitFor({timeout:20000})
     await selectionPage.waitForFunction(()=>![...document.querySelectorAll('article')].some(a=>a.textContent?.includes('動画を読み込み中')) )
     await selectionPage.evaluate(()=>{
       const create=document.createElement.bind(document)
@@ -638,6 +672,25 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
     console.log('PASS: pending pre-submit metadata cannot resurrect attachment after successful retry')
     console.log('PASS: REAL Timeline committed-but-lost finalize response recovers same draft without duplicate publication')
     const uploadedArticle=timelinePage.locator('article').filter({hasText:uploadText})
+    // A recovered upload may lack a usable frame. Exercise a real saved JPEG
+    // independently of the upload fixture's color and decoder timing.
+    await timelinePage.evaluate(async ({owner,path}) => {
+      const {rememberLocalVideoPoster} = await import('/src/videoPosterCache.ts')
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 24
+      const context = canvas.getContext('2d')
+      context.fillStyle = '#e24035'
+      context.fillRect(0, 0, 24, 24)
+      rememberLocalVideoPoster(owner,path,canvas.toDataURL('image/jpeg'))
+    }, {owner:ownerId,path:pendingBeforeRetry.path})
+    await timelinePage.reload()
+    await timelinePage.getByRole('button',{name:'おすすめ'}).click({timeout:20000})
+    const savedPoster = uploadedArticle.getByRole('img',{name:'動画のサムネイル'})
+    await savedPoster.waitFor({timeout:20000})
+    await savedPoster.evaluate(image => image.decode())
+    assert.equal(await uploadedArticle.locator('video').count(),0,'saved poster does not mount media')
+    console.log('PASS: owner-scoped saved JPEG displayed before any playback')
+    await uploadedArticle.getByRole('button',{name:'動画を再生'}).click()
     const uploadedVideo=uploadedArticle.locator('video')
     await uploadedVideo.waitFor({timeout:20000})
     await timelinePage.waitForFunction(text => {

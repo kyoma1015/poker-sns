@@ -100,3 +100,42 @@ react-router-dom and react-router to 7.18.5 for GHSA-2rq8-3rm6-2w8f and
 GHSA-qhgm-jj2j-75wj. Local `npm audit --omit=dev --audit-level=high` exits 0.
 The moderate Satori advisory GHSA-wx4j-mvgx-mqwp requires a separate review
 of the @vercel/og major upgrade. The audit command and threshold are unchanged.
+
+### On-demand timeline playback
+
+A timeline card does not mount a video element or fetch media until the viewer
+presses Play. A device-local poster for a visible post remains available to its
+owner. Other viewers and older posts without a saved poster receive a play
+placeholder; the existing frame decoder can make a poster after playback is
+requested. The current schema does not store a shared poster image.
+
+Rapid repeated activation is coalesced in the active card, and pause/resume
+uses its current Blob. The Blob is revoked at playback end, on page hide,
+on session/account invalidation, and when the card or its video identity is
+removed. There is no cross-card or persistent video cache. Server JWT/RLS,
+budget checks and delivery stops apply to each new request. A remote visibility
+change cannot recall bytes already delivered to an active player.
+
+Acceptance: zero media requests before interaction on initial load, reload
+and scroll; one complete authorized transfer for rapid activation; existing
+image selection and new video publication remain covered by isolated QA.
+
+### Shared private JPEG posters
+
+The additive review-only migration stores one JPEG on its already-published
+post, up to 16 KiB binary, at most 320 pixels per side. The existing public image
+bucket cannot apply post visibility to each read, so it is not used. A separate
+Supabase query uses the viewing JWT and existing posts SELECT RLS; reading a
+poster never fetches video bytes or calls the video meter. The DB rollout and
+budget reads stop gate posters. Only the author can insert, after publication
+or successful publication recovery. Duplicate inserts are ignored without
+overwriting the first image. Missing posters retain the play placeholder.
+
+Apply sql/video_shared_posters_review_only.sql before building with
+VITE_VIDEO_SHARED_POSTERS_ENABLED=true. Leave
+VITE_VIDEO_SHARED_POSTER_BACKFILL_ENABLED unset by default. A separately
+approved build can enable it for manual author backfill: the author plays
+one existing video, then chooses the poster backfill button after a usable
+frame is decoded. This normal video playback remains subject to video budget.
+No automatic scan, download, or rewrite is performed. To roll back the UI,
+unset both flags and rebuild; leave the additive table intact.
