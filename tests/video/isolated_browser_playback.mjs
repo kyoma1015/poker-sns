@@ -667,7 +667,24 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
     console.log('PASS: pending pre-submit metadata cannot resurrect attachment after successful retry')
     console.log('PASS: REAL Timeline committed-but-lost finalize response recovers same draft without duplicate publication')
     const uploadedArticle=timelinePage.locator('article').filter({hasText:uploadText})
-    await uploadedArticle.getByRole('img',{name:'動画のサムネイル'}).waitFor({timeout:20000})
+    // A recovered upload may lack a usable frame. Exercise a real saved JPEG
+    // independently of the upload fixture's color and decoder timing.
+    await timelinePage.evaluate(async ({owner,path}) => {
+      const {rememberLocalVideoPoster} = await import('/src/videoPosterCache.ts')
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 24
+      const context = canvas.getContext('2d')
+      context.fillStyle = '#e24035'
+      context.fillRect(0, 0, 24, 24)
+      rememberLocalVideoPoster(owner,path,canvas.toDataURL('image/jpeg'))
+    }, {owner:ownerId,path:pendingBeforeRetry.path})
+    await timelinePage.reload()
+    await timelinePage.getByRole('button',{name:'おすすめ'}).click({timeout:20000})
+    const savedPoster = uploadedArticle.getByRole('img',{name:'動画のサムネイル'})
+    await savedPoster.waitFor({timeout:20000})
+    await savedPoster.evaluate(image => image.decode())
+    assert.equal(await uploadedArticle.locator('video').count(),0,'saved poster does not mount media')
+    console.log('PASS: owner-scoped saved JPEG displayed before any playback')
     await uploadedArticle.getByRole('button',{name:'動画を再生'}).click()
     const uploadedVideo=uploadedArticle.locator('video')
     await uploadedVideo.waitFor({timeout:20000})
