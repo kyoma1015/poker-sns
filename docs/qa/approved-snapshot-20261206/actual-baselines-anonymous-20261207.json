@@ -1,0 +1,55 @@
+{
+  "job_id": 146389761095,
+  "head": "432ae6c037345c9130ad5eb475d3df5e139788b4",
+  "asset_api_http": 404,
+  "asset_browser_http": 404,
+  "authenticated_download_http": 200,
+  "authenticated_upload_http": null,
+  "baseline_assets_anonymous_verified": true,
+  "baseline_proofs": [
+    {
+      "SHA": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "asset_id": 839287870,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f",
+      "asset_id": 839310503,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    }
+  ],
+  "browser_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-414a415de70845751720/access-probe-20261206.json",
+  "checkpoint_bytes_uploaded": 0,
+  "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+  "cookie_jar": false,
+  "core_rate_limit": 60,
+  "existing_probe_reused": true,
+  "independently_unauthenticated": true,
+  "probe_asset_id": 839072629,
+  "probe_bytes": 148,
+  "probe_sha256": "227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215",
+  "public_control_http": 200,
+  "readback_SHA_exact": true,
+  "release_api_http": 404,
+  "request_authorization": false
+}

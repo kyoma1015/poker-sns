@@ -57,3 +57,11 @@ class DraftStorageGate(unittest.TestCase):
             broken=copy.deepcopy(groups);broken[0][0][key]=value
             with self.assertRaises(gate.Blocked):gate.forwarded_records(broken,target)
         with self.assertRaises(gate.Blocked):gate.forwarded_records([groups[0],[]],target)
+
+    def test_completed_report_logging_accepts_its_own_seed(self):
+        import contextlib,io,json
+        from gto.qualification.snapshot_learning import emit_phase
+        out=io.StringIO()
+        with contextlib.redirect_stdout(out):emit_phase('independent_final',17120101,dict(seed=17120101,formal_pass=0,updates=14))
+        record=json.loads(out.getvalue().split('=',1)[1]);self.assertEqual(record['seed'],17120101)
+        self.assertEqual(record['phase'],'independent_final');self.assertEqual(record['updates'],14)

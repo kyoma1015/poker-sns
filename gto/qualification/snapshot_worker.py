@@ -209,6 +209,7 @@ def continue_learning(seed):
         with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write(f'assets_{seed}='+json.dumps(records,separators=(',',':'))+'\n')
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
     if existing:
+        if not any(a['name']==prefix+'report-v1.json' for a in existing):raise gate.Blocked('partial saved learning state; explicit recovery required, no reselection')
         emit('STOP_IMMUTABLE_EXISTING_LEARNING_ASSET',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);metadata_output();return
     directory,restored,baseline=run(seed)
     meta=client.metadata();used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
@@ -217,8 +218,15 @@ def continue_learning(seed):
     config_file=directory/'learning-config.json';config_file.write_text(json.dumps(config))
     learner=directory/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
     env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
-    subprocess.run([sys.executable,'-I',str(learner),str(directory),str(config_file)],env=env,check=True)
-    report=directory/'learning-report.json';result=json.loads(report.read_text())
+    child=subprocess.run([sys.executable,'-I',str(learner),str(directory),str(config_file)],env=env,check=False)
+    report=directory/'learning-report.json'
+    if not report.exists():raise subprocess.CalledProcessError(child.returncode or 1,child.args)
+    result=json.loads(report.read_text())
+    if child.returncode:
+        # Preserve complete checkpoint bytes after successful independent replay,
+        # but retain a failing job status instead of hiding the child exception.
+        if not all(k in result for k in ('digest','native','curve','pure_learning_CPU')):raise subprocess.CalledProcessError(child.returncode,child.args)
+        result['child_exit_code']=child.returncode;emit('completed_report_preserved_despite_child_error',seed=seed,code=child.returncode)
     if result.get('new_numeric_asset'):
         subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(directory),str(Path.cwd().resolve())],env=env,check=True)
         path=directory/'selected-learning-numeric.tar';record=result['new_numeric_asset']
@@ -237,6 +245,7 @@ def continue_learning(seed):
         finally:os.close(fd)
         emit('learning_evidence_uploaded_SHA_exact_privacy_pending',seed=seed,kind=kind,asset_id=asset['id'],bytes=asset['size'])
     metadata_output()
+    if child.returncode:raise subprocess.CalledProcessError(child.returncode,child.args)
 
 
 def cli():

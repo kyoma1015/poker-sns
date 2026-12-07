@@ -9,6 +9,11 @@ independently restored full baseline asset, not an unpersisted local object.
 import gc,hashlib,json,os,random,resource,sys,time
 from pathlib import Path
 
+def emit_phase(phase,seed,data):
+    # Completed reports already contain seed; a logging error must not destroy
+    # completed checkpoint/report publication at the process boundary.
+    print('LEARNING_PHASE='+json.dumps({**data,'phase':phase,'seed':seed},sort_keys=True),flush=True)
+
 def delta_archive(q,parent,output,identity,rng,cap):
     """Existing aligned XOR algorithm, bounded tar sink, no raw staging."""
     import io,subprocess,tarfile,threading
@@ -73,7 +78,7 @@ def main(folder,config_file):
     manifest=json.loads((folder/'manifest.json').read_text());loader=bundle.Loader(folder,manifest)
     start=time.monotonic();tick=time.process_time();q,graph,rng=loader.restore();setup_CPU=time.process_time()-tick
     parent=graph['parent'];baseline=graph['policy'];mode=graph['selection_mode'];native=baseline.native;rules=loader.module('pokerid_rules')
-    emit=lambda phase,**d:print('LEARNING_PHASE='+json.dumps(dict(phase=phase,seed=seed,**d),sort_keys=True),flush=True)
+    emit=lambda phase,**d:emit_phase(phase,seed,d)
     if remaining<24*1024**2:
         emit('STOP_BEFORE_LEARNING_STORAGE_RESERVE',remaining_bytes=remaining,updates=0)
         Path(folder/'learning-report.json').write_text(json.dumps(dict(seed=seed,learning_updates=0,blocked='insufficient bounded XOR checkpoint workspace in owner cap',remaining_bytes=remaining,formal_pass=0),indent=2)+'\n');return
@@ -96,8 +101,8 @@ def main(folder,config_file):
         snap=cf.next_bank(value,sc.catalog(value.lib,catalog_seed),parent)
         result=sm.measure(snap if which=='historical' else av.View(snap,snap.R),True)
         del snap;gc.collect();trim();return result
-    select_catalog=202612060100+seed;final_catalog=202612060200+seed
-    select_world=202612060300+seed;final_world=202612060400+seed
+    select_catalog=202612060100+seed;final_catalog=202612070200+seed
+    select_world=202612060300+seed;final_world=202612070400+seed
     sparse_module=loader.module('sparse')
     def diagnostics(p,world_seed,n):
         attack=probes(p);providers=[p,attack[0],Force(p,18),attack[2],attack[3],attack[4]];vals=[[] for _ in providers]
@@ -111,7 +116,8 @@ def main(folder,config_file):
     for target in (30,90):
         before=best_score
         while pure<target:
-            if time.monotonic()-start>900:raise TimeoutError('15minute bounded learning/evaluation slice')
+            if time.monotonic()-start>900 or resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:
+                resource_stop=True;emit('safe_time_or_memory_stop',updates=updates);break
             tick=time.process_time();old_rng=rng.getstate();draw=rng.getrandbits(64)
             try:
                 n=cf.next_bank(q,chance.catalog(q.lib,draw),parent)
@@ -122,7 +128,7 @@ def main(folder,config_file):
             except Exception:rng.setstate(old_rng);raise
             q=n;del n;pure+=time.process_time()-tick;updates+=1;draws.append(draw);gc.collect();trim()
             emit('update',updates=updates,pure_CPU=pure,S=q.S,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
-        if updates==0:break
+        if updates==0 or resource_stop:break
         tick=time.process_time();candidate_path=folder/f'xor-t{updates}.tar';candidate_stage=candidate_path.with_suffix('.UNPUBLISHED')
         try:
             with candidate_stage.open('xb') as out:

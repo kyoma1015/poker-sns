@@ -108,3 +108,20 @@ A local stop-guard fixture caught an accidental `forbid` variable in main's
 learning entry while adding verification-only isolation.62843e8 is not reported
 as all-tests-pass. The entry is corrected before actual learning; the original
 full assets/restore PASS are independent of that optional learning code.
+
+## 2026-12-07 actual privacy gate and first resumed learning
+Job146389761095 freshly proved BOTH actual baseline asset API/browser404,
+public200/core60/no-auth/no-cookie/no-proxy. Permission-safe output forwarding
+replaces privileged observer metadata queries. Original approved storage roles
+only; final observer remains read-only.
+
+Actual first seed1 learning reached95.580919CPU/14updates; selection-only kernel
+NC4.698565->4.148651BB, stage30also improved. Final print then raised duplicate
+seed TypeError AFTER the local report was written, before parent publication.
+New numeric shards from that failed CI trial are NOT recovered or claimed as
+persisted; the immutable original t91 full snapshot remains protected. Failure
+phases are recorded separately. Logging now merges fields safely (focused
+regression7PASS/.120s); parent can preserve a completed valid report/checkpoint
+with separate replay even after a child exception, while retaining FAIL status.
+New final catalog/world seeds use202612070200/0400+seed; prior final seeds are
+not reused for selection. Time/RSS stop keeps the previous completed point.
