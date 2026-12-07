@@ -57,7 +57,7 @@ def complete(receipt):
     if any(receipt.get(k) is not True for k in required):
         raise Blocked('upload success or numeric-only reconstruction is not complete independent recovery')
 
-def observe(target):
+def observe_many(targets):
     """Read-only neutral runner evidence; refuse credential-injecting proxies.
 
     Intended for the existing GitHub-hosted qualification job, not Cloud. urllib
@@ -67,8 +67,10 @@ def observe(target):
     import os,json,urllib.request,urllib.error,time
     proxies=[k for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy') if os.environ.get(k)]
     if proxies:raise Blocked('independent observation refuses a configured proxy; do not unset/bypass it')
-    rid=target['release_id']
-    if type(rid) is not int or rid!=470806129:raise Blocked('approved release ID')
+    targets=list(targets)
+    if not targets:raise Blocked('explicit observation targets required')
+    rid=470806129
+    if any(type(t.get('release_id')) is not int or t['release_id']!=rid for t in targets):raise Blocked('approved release ID')
     opener=urllib.request.build_opener()
     def get(url):
         for attempt in range(3):
@@ -90,13 +92,21 @@ def observe(target):
     evidence=dict(public_control_http=control,release_api_http=status,core_rate_limit=limit,
         independently_unauthenticated=(limit==60 and not proxies),request_authorization=False,cookie_jar=False,
         context='GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control')
-    if target.get('asset_id'):
-        aid=target['asset_id'];browser=target['browser_url']
-        if type(aid) is not int or not browser.startswith(f'https://github.com/{REPO}/releases/download/'):
-            raise Blocked('approved asset endpoint')
-        evidence['asset_api_http']=get(root+f'/releases/assets/{aid}')[0]
-        evidence['asset_browser_http']=get(browser)[0]
-    return evidence
+    # One neutral request context for this bounded job, not one fresh rate/
+    # release/control probe per asset. Still query EVERY asset/API and browser.
+    anonymous(evidence,require_asset=False)
+    for target in targets:
+        proof=dict(evidence)
+        if target.get('asset_id'):
+            aid=target['asset_id'];browser=target['browser_url']
+            if type(aid) is not int or not browser.startswith(f'https://github.com/{REPO}/releases/download/'):
+                raise Blocked('approved asset endpoint')
+            proof['asset_api_http']=get(root+f'/releases/assets/{aid}')[0]
+            proof['asset_browser_http']=get(browser)[0]
+        yield proof
+
+def observe(target):
+    return next(observe_many([target]))
 
 def forwarded_records(groups,target):
     """Only non-sensitive approved-asset metadata crosses workflow outputs."""
@@ -181,8 +191,9 @@ if __name__=='__main__':
     if '--verify-forwarded-assets' in sys.argv:
         import os
         records=forwarded_records([json.loads(os.environ[f'APPROVED_ASSETS_{seed}']) for seed in SEEDS],target)
-        for asset in records:
-            evidence=observe(dict(target,asset_id=asset['id'],browser_url=asset['browser_download_url']));anonymous(evidence,require_asset=True)
+        targets=[dict(target,asset_id=a['id'],browser_url=a['browser_download_url']) for a in records]
+        for asset,evidence in zip(records,observe_many(targets)):
+            anonymous(evidence,require_asset=True)
             print('ACTUAL_SNAPSHOT_ANONYMOUS_DENIAL='+json.dumps(dict(asset_id=asset['id'],bytes=asset['size'],SHA=asset['digest'],evidence=evidence),sort_keys=True),flush=True)
         sys.exit(0)
     if '--probe' in sys.argv:

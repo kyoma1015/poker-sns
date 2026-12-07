@@ -81,3 +81,12 @@ small numeric states remain LOCAL. Root cap not arbitrarily raised.
 RESTORE.json pins both newly selected actual deltas and fresh EV sidecars.
 All28assets1179562007bytes, Draft and anonymous denial confirmed by read-only
 job146629226735 on runner. Cloud proxy 200 is NOT an independent anonymity test.
+
+Observer run47819630380 hit anonymous rate limit after per-asset repeated neutral
+controls;403 was correctly BLOCKED, never accepted as privacy. Batch observation
+now validates one shared direct/no-proxy control+limit60+release context per job,
+then still requests EVERY asset API and browser endpoint.28assets require31 API
+requests rather than112. No credential permission increase or access bypass.
+Independent security tests check28actual denial requests and rate-limit fail-
+closed behavior;10 gate tests PASS0.397s. Earlier full privacy job146629226735
+remains valid evidence; latest job must independently pass before completion.

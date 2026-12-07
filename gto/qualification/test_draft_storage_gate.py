@@ -86,3 +86,42 @@ class DraftStorageGate(unittest.TestCase):
             ('first-q',historical,'first-rng'),('last-q',dict(current,numeric_parent_asset=1),'last-rng')]):
             with self.assertRaisesRegex(ValueError,'numeric parent asset identity'):
                 restore_parents(Path('.'),config,'full-q')
+
+    def test_many_assets_share_neutral_context_but_each_denial_is_observed(self):
+        import io,json,urllib.error
+        from unittest.mock import patch
+        urls=[]
+        class Response(io.BytesIO):
+            status=200
+        class Opener:
+            def open(self,request,timeout):
+                url=request.full_url;urls.append(url)
+                self_headers={k.lower():v for k,v in request.header_items()}
+                assert 'authorization' not in self_headers and 'cookie' not in self_headers
+                if url.endswith('/rate_limit'):return Response(json.dumps({'resources':{'core':{'limit':60}}}).encode())
+                if url.endswith('/poker-sns'):return Response(b'{}')
+                raise urllib.error.HTTPError(url,404,'missing',{},io.BytesIO(b''))
+        targets=[dict(release_id=470806129,asset_id=i,browser_url=f'https://github.com/{gate.REPO}/releases/download/draft/{i}') for i in range(1,29)]
+        with patch.dict('os.environ',{},clear=True),patch('urllib.request.build_opener',return_value=Opener()):
+            proofs=list(gate.observe_many(targets))
+        self.assertEqual(len(proofs),28)
+        for proof in proofs:gate.anonymous(proof,require_asset=True)
+        self.assertEqual(sum('/releases/assets/' in u for u in urls),28)
+        self.assertEqual(sum('/releases/download/' in u for u in urls),28)
+        self.assertEqual(sum(u.endswith('/rate_limit') for u in urls),1)
+        self.assertEqual(sum('api.github.com' in u for u in urls),31)
+
+    def test_many_assets_rate_limit_is_never_denied_access_evidence(self):
+        import io,json,urllib.error
+        from unittest.mock import patch
+        class Response(io.BytesIO):status=200
+        class Opener:
+            def open(self,request,timeout):
+                u=request.full_url
+                if u.endswith('/rate_limit'):return Response(json.dumps({'resources':{'core':{'limit':60}}}).encode())
+                if u.endswith('/poker-sns'):return Response(b'{}')
+                if '/assets/' in u:raise urllib.error.HTTPError(u,403,'rate limit',{'X-RateLimit-Remaining':'0','Retry-After':'60'},io.BytesIO(b'rate limit'))
+                raise urllib.error.HTTPError(u,404,'missing',{},io.BytesIO(b''))
+        target=dict(release_id=470806129,asset_id=1,browser_url=f'https://github.com/{gate.REPO}/releases/download/draft/1')
+        with patch.dict('os.environ',{},clear=True),patch('urllib.request.build_opener',return_value=Opener()):
+            with self.assertRaisesRegex(gate.Blocked,'rate limit'):list(gate.observe_many([target]))
