@@ -1,0 +1,92 @@
+[
+  {
+    "id": 47777836372,
+    "name": "GTO matched-history CFR verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836372"
+  },
+  {
+    "id": 47777836337,
+    "name": "GTO preflop search verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836337"
+  },
+  {
+    "id": 47777836242,
+    "name": "GTO standalone static demo verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836242"
+  },
+  {
+    "id": 47777836275,
+    "name": "GTO preflop release candidate verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836275"
+  },
+  {
+    "id": 47777836343,
+    "name": "GTO full-game qualification boundary verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836343"
+  },
+  {
+    "id": 47777836323,
+    "name": "GTO preflop abstraction research verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836323"
+  },
+  {
+    "id": 47777836316,
+    "name": "GTO reconstructed native verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836316"
+  },
+  {
+    "id": 47777836250,
+    "name": "GTO fixed-policy EV precision verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "pull_request",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777836250"
+  },
+  {
+    "id": 47777814146,
+    "name": "GTO full-game qualification boundary verification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "event": "push",
+    "head_sha": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+    "html_url": "https://github.com/kyoma1015/poker-sns/actions/runs/47777814146"
+  }
+]

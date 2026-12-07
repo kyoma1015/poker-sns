@@ -323,13 +323,13 @@ def quality_continuation(seed):
     emit('QUALITY_RESOURCE_PREFLIGHT',seed=seed,**resource_info)
     config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'],
         resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=202612100000,
-        pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'])
+        pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'],previous_delta_SHA=delta['digest'])
     (root/'learning-config.json').write_text(json.dumps(config))
     learner=root/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
     env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
     subprocess.run([sys.executable,'-I',str(learner),str(root),str(root/'learning-config.json')],env=env,check=True)
     report=root/'learning-report.json';result=json.loads(report.read_text());result['resources']=resource_info
-    result['previous_delta_asset']=delta['id'];result['chain_length']=2
+    result['previous_delta_asset']=delta['id'];result['chain_length']=1+int(bool(result.get('new_numeric_asset')))
     if result.get('new_numeric_asset'):
         subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(root),str(Path.cwd())],env=env,check=True)
         path=root/'selected-learning-numeric.tar'

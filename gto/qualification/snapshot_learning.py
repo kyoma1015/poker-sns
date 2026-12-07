@@ -59,7 +59,7 @@ def delta_archive(q,parent,output,identity,rng,cap):
             if proc.poll() is None:proc.kill();proc.wait()
             proc.stdout.close();feeder.join()
         add('identity.json.zst',data);add('receipt.json',json.dumps(dict(schema='streamed-xor-numeric-v1',identity_sha256=hashlib.sha256(data).hexdigest(),t=q.t,S=q.S)).encode())
-    return dict(bytes=guard.n,sha256=guard.h.hexdigest(),parent_required=True,parent_actual_asset=identity['frozen_fallback_asset'],schema='streamed-xor-numeric-v1')
+    return dict(bytes=guard.n,sha256=guard.h.hexdigest(),parent_required=True,parent_actual_asset=identity.get('numeric_parent_asset',identity['frozen_fallback_asset']),schema='streamed-xor-numeric-v1')
 
 def main(folder,config_file):
     folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
@@ -94,6 +94,8 @@ def main(folder,config_file):
         Path(folder/'learning-report.json').write_text(json.dumps(dict(seed=seed,learning_updates=0,blocked='insufficient bounded XOR checkpoint workspace in owner cap',remaining_bytes=remaining,formal_pass=0),indent=2)+'\n');return
     maxS=11000000
     ident=dict(sources={name:record['sha256'] for name,record in manifest['files'].items() if name.startswith('sources/')},binary_sha256=sha(Path(q.lib._name)),frozen_fallback_asset=config['baseline_asset'],frozen_fallback_SHA=config['baseline_SHA'],learning_source_sha=sha(Path(__file__)),formal_pass=False)
+    if config.get('resume_numeric'):
+        ident.update(numeric_parent_asset=config['previous_delta_asset'],numeric_parent_SHA=config['previous_delta_SHA'])
     # Actual t0 delta establishes a fitting recovery transaction before learning.
     # New batches never replace this point unless their complete exact delta fits.
     tick=time.process_time();initial_stage=folder/'xor-t0.UNPUBLISHED';initial_file=folder/'xor-t0.tar'
@@ -108,7 +110,7 @@ def main(folder,config_file):
         identity=dict(schema='approved-snapshot-pure-learning-v1',source=source_identity or source,seed=seed,mode=which,arrays={f:stream_numeric.array_sha(getattr(value,f)) for f in bundle.FIELDS},fallback=config['baseline_SHA'])
         return nut_completion.Policy(aligned_policy.Policy(cf.Policy(view,parent,identity)),NativeGame([100,100]),native=native)
     if config.get('resume_numeric'):
-        baseline=law(q,mode,previous['source_sha'])
+        baseline=law(q,mode,previous.get('policy_source_sha',previous['source_sha']))
         if baseline.policy_digest!=previous['digest']:raise ValueError('resume selected policy digest')
     def finite(value,which,catalog_seed):
         snap=cf.next_bank(value,sc.catalog(value.lib,catalog_seed),parent)
@@ -175,7 +177,8 @@ def main(folder,config_file):
             choices.append(dict(mode=which,fine=fine,pilot_gains=gains(vals),score=fine['NashConv_bb']+gain,gain= gain));del p;gc.collect();trim()
         selected=min(choices,key=lambda x:x['score']);improved=selected['score']<best_score and selected['gain']<=base_gain+.2
         if improved:chosen=q;chosen_mode=selected['mode'];chosen_updates=updates;best_score=selected['score'];chosen_rng=rng.getstate();selected_encoded=encoded;selected_path=candidate_path
-        row=dict(target_CPU=target,pure_CPU=pure,updates=updates,choices=choices,chosen_updates=chosen_updates,allow_next=(before-best_score>=.05),selection_only=True);curve.append(row);eval_CPU+=time.process_time()-tick;emit('selection_gate',**row)
+        headroom=remaining-1048576-encoded['bytes']
+        row=dict(target_CPU=target,pure_CPU=pure,updates=updates,choices=choices,chosen_updates=chosen_updates,allow_next=(before-best_score>=.05 and headroom>=8*1024**2),checkpoint_byte_headroom=headroom,selection_only=True);curve.append(row);eval_CPU+=time.process_time()-tick;emit('selection_gate',**row)
         if not row['allow_next'] or resource_stop:break
     # Freeze selection BEFORE independent final data. No tuning after this point.
     chosen_state=rng.getstate() if chosen_updates==0 else chosen_rng
@@ -206,6 +209,7 @@ def main(folder,config_file):
         save_CPU+=time.process_time()-tick
     Path(folder/'learning-frequencies.json').write_text(json.dumps(dict(digest=candidate.policy_digest,contexts=freq),separators=(',',':'))+'\n')
     report.update(save_CPU=save_CPU,wall=time.monotonic()-start)
+    report['policy_source_sha']=source if chosen_updates else (previous.get('policy_source_sha',previous['source_sha']) if config.get('resume_numeric') else None)
     Path(folder/'learning-report.json').write_text(json.dumps(report,indent=2)+'\n')
     emit('independent_final',**{k:v for k,v in report.items() if k!='selected_rng'})
 

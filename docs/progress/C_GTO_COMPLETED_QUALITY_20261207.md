@@ -38,3 +38,22 @@ Python int conversion plus a regression; frozen policy code/digest preserved.
 Also removed candidate-dependent attacker-continuation confounding with an
 immutable whole-seat attacker composition. Corrected data namespace20261210;
 results pending new ordinary push. No successful CI manually rerun.
+
+Completed measured results (producer44f58247034d96cbcc2d4047e710d98ae3ca9891):
+seed1 303.7116pureCPU/45trial updates, selected14historical at91.26785CPU;
+independent finite completed NC4.564903->4.434767BB. Native pairedEV+.125517
+99.9%[-3.449163,3.700197], not significant. Seed2 96.1148CPU/15trial updates,
+no adoption because encoded checkpoint exceeded owner cap; current unchanged,
+same-final NC5.249457. New numeric844598269 passed all4/RNG/nextstep/readback.
+Seed1 actual chain full839287870->843845697->844598269, seed2 unchanged
+full839310503->843857948. Metadata parent/depth/source ambiguities fixed and
+explicit corrected RESTORE.json added; actual older assets remain immutable.
+
+Code44 CI8families/9runs allSUCCESS/attempt1. Final metadata/source fixes add an
+actual wrong-parent fail-closed regression, PASS7.164s. New-head CI pending normal
+push. All numerical and privacy evidence/proposals are in QA/FINAL.md,summary.json,
+acceptance.json,RESTORE.json and sanitized seed projections; private RNG/frequencies
+not committed. Total18assets1010800540bytes; seed1 remaining4869123,seed2
+58072309bytes. No further learning forced. Same Draft768MiB/seed1.5GiBtotal,
+0JPY extension is a proposal requiring owner approval, not adopted. Formal0/12,
+RFI0/3bet0,EVprecision0. Full native proof/full-release resources remain UNKNOWN.
