@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from gto.qualification.fixed_attack import FixedRoot
+from gto.qualification.fixed_attack import FixedRoot,FrozenSeat
 
 
 class IndependentAttack(unittest.TestCase):
@@ -15,3 +15,17 @@ class IndependentAttack(unittest.TestCase):
         p=SimpleNamespace(policy_digest='test',row=lambda o,a=False:[1.])
         a=FixedRoot(p,101,'call')
         with self.assertRaises(ValueError):a.row(SimpleNamespace(actor=0,round=0,history=[],actions=[0,1,6]))
+
+    def test_full_owner_continuation_frozen_across_candidate_changes(self):
+        attacker=SimpleNamespace(row=lambda o,a=False:[0.,1.])
+        one=SimpleNamespace(policy_digest='one',row=lambda o,a=False:[1.,0.])
+        two=SimpleNamespace(policy_digest='two',row=lambda o,a=False:[.25,.75])
+        for owner in (0,1):
+            a=FrozenSeat(one,attacker,owner,'a'*64);b=FrozenSeat(two,attacker,owner,'a'*64)
+            self.assertEqual(a.attack_id,b.attack_id)
+            self.assertNotEqual(a.policy_digest,b.policy_digest)
+            for street in range(4):
+                own=SimpleNamespace(actor=owner,round=street,actions=[0,1])
+                opp=SimpleNamespace(actor=1-owner,round=street,actions=[0,1])
+                self.assertEqual(a.row(own),b.row(own))
+                self.assertNotEqual(a.row(opp),b.row(opp))

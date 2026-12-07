@@ -23,6 +23,22 @@ class FixedRoot:
         return [float(a==chosen) for a in o.actions]
 
 
+class FrozenSeat:
+    """One immutable attacker's entire behavior against a changing opponent.
+
+    The caller constructs `attacker` once from an immutable baseline. In
+    particular, never construct Force(candidate,a) anew for each comparison.
+    Both providers receive only the acting player's legal public observation.
+    """
+    def __init__(self,opponent,attacker,owner,attack_id):
+        if owner not in (0,1) or not isinstance(attack_id,str) or len(attack_id)!=64 or any(c not in '0123456789abcdef' for c in attack_id):raise ValueError('fixed owner and attack identity')
+        self.base=opponent;self.attacker=attacker;self.owner=owner;self.attack_id=attack_id
+        self.native=getattr(opponent,'native',None);self.rules=getattr(opponent,'rules',None)
+        self.policy_digest=digest(dict(opponent=opponent.policy_digest,attack_id=attack_id,owner=owner,source=sha(Path(__file__))))
+    def row(self,o,average=False):
+        return (self.attacker if o.actor==self.owner else self.base).row(o,True)
+
+
 def evaluate(p,native,module,folder):
     from gto.qualification.sparse_study import samples,rb_value
     from gto.qualification.action_native import interval

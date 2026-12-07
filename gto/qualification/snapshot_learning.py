@@ -123,8 +123,20 @@ def main(folder,config_file):
     select_catalog=base+100+seed;final_catalog=base+200+seed
     select_world=base+300+seed;final_world=base+400+seed
     sparse_module=loader.module('sparse')
+    fixed_bank=probes(baseline)[:5]
+    attack_ids=None
+    if config.get('fixed_attacks'):
+        from gto.qualification.fixed_attack import FrozenSeat
+        from gto.qualification.native_mccfr import digest
+        import inspect
+        attack_sources={Path(inspect.getfile(type(a))).name:sha(Path(inspect.getfile(type(a)))) for a in fixed_bank}
+        attack_sources['fixed_attack.py']=sha(Path(inspect.getfile(FrozenSeat)))
+        attack_ids=[digest(dict(frozen_baseline=baseline.policy_digest,kind=kind,owner=owner,sources=attack_sources)) for kind,owner in zip(('open3p5','open8','threebet10p5','river_jam','river_nuts'),(0,0,1,1,1))]
     def diagnostics(p,world_seed,n):
-        attack=probes(p);providers=[p,attack[0],Force(p,18),attack[2],attack[3],attack[4]];vals=[[] for _ in providers]
+        if attack_ids is not None:providers=[p,*[FrozenSeat(p,a,owner,key) for a,owner,key in zip(fixed_bank,(0,0,1,1,1),attack_ids)]]
+        else:
+            attack=probes(p);providers=[p,attack[0],Force(p,18),attack[2],attack[3],attack[4]]
+        vals=[[] for _ in providers]
         for deck,tape in samples(world_seed,n):
             for provider,out in zip(providers,vals):out.append(rb_value(provider,native,NativeGame([100,100]),deck,tape,sparse_module))
         return vals
@@ -173,6 +185,7 @@ def main(folder,config_file):
     v0=diagnostics(baseline,final_world,2048);v1=v0 if chosen_updates==0 else diagnostics(candidate,final_world,2048)
     delta=.001/200;names=('open3p5','open8','threebet10p5','river_jam','river_nuts');signs=(1,1,-1,-1,-1)
     stats=dict(EV=interval(v1[0],-50,50,delta),paired_EV_difference=interval([a-b for a,b in zip(v1[0],v0[0])],-100,100,delta),gains={name:interval([s*(a-b) for a,b in zip(values,v1[0])],-100,100,delta) for name,s,values in zip(names,signs,v1[1:])})
+    stats['candidate_independent_attacks']=attack_ids is not None;stats['attack_ids']=attack_ids
     freq={}
     for name,history in [('rfi',[]),('vs_open3p5',[9]),('vs_3bet10p5',[8,23])]:
         b=betting(rules)

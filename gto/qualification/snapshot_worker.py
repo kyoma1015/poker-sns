@@ -322,7 +322,7 @@ def quality_continuation(seed):
         remaining_seed_bytes=remaining,job_timeout_minutes=35,runner_temporary=True)
     emit('QUALITY_RESOURCE_PREFLIGHT',seed=seed,**resource_info)
     config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'],
-        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,data_namespace=202612090000,
+        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=202612100000,
         pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'])
     (root/'learning-config.json').write_text(json.dumps(config))
     learner=root/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)

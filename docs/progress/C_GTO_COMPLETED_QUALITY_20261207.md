@@ -29,3 +29,12 @@ completion6-test combined check PASS. Current runner source006b934 is in flight;
 new source preserves completed immutable reports and uses a fresh namespace
 if no report exists. Detailed CPU/MP measurements are in QA JSON; no global
 native certificate or multiplayer release strategy is claimed.
+
+Operational correction: source006b934 unfinished slow trial cancelled; seed1
+16updates/92.668394CPU were trial-only and unpublished numeric shards remain
+unrecovered. Original selected actual assets unchanged. Source520a471 then
+failed before learning at NumPy2.3.5 int32/Python mask boundary. Fixed by explicit
+Python int conversion plus a regression; frozen policy code/digest preserved.
+Also removed candidate-dependent attacker-continuation confounding with an
+immutable whole-seat attacker composition. Corrected data namespace20261210;
+results pending new ordinary push. No successful CI manually rerun.

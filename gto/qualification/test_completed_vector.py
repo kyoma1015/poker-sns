@@ -44,3 +44,19 @@ class CompletedVector(unittest.TestCase):
             o=cv.observation(self.q.nodes,k,self.rules,[48,49],[0,5,10,15,20])
             self.assertEqual(len(o.board),(0,3,4,5)[n['round']])
             self.assertEqual(o.own,(48,49))
+
+    def test_numpy_int32_cards_are_converted_before_python_bitmask(self):
+        # NumPy2 strict scalar promotion rejects large Python mask & np.int32.
+        # Test this ABI boundary even on a host with an older NumPy version.
+        original=self.p.minimum_equity;seen=[]
+        def checked(own,board):
+            self.assertTrue(all(type(card) is int for card in own))
+            seen.append(max(own));return original(own,board)
+        self.p.minimum_equity=checked
+        try:
+            rows=cv.Rows(self.q,self.p,self.rules);pi=self.q.policy()
+            for k,n in enumerate(self.q.nodes):
+                if n['actor']>=0:
+                    rows(k,pi[self.q.active[:,k,:,None]+np.arange(len(n['children']))])
+            self.assertGreater(max(seen),31)
+        finally:self.p.minimum_equity=original

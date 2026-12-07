@@ -95,3 +95,27 @@ infosets. Each update stays under node20000 and time2s; total study CPU caused
 these stops, not the per-update node/infoset limit. Cumulative process peak
 RSS182681600 bytes is NOT full HU load/solve RSS. Actual20k-infoset quality
 problem remains open; no cap was increased in a production solver.
+
+## Stopped/failed attempts and corrected retry
+
+Run47774060404/source006b934 was cancelled while unfinished because the measured
+completion-row materialization was ~119x slower than exact sharing. No quality
+asset had been uploaded. Its seed1 executed16 trial updates/92.668394 pure CPU
+seconds, but no completed selection/final result exists. Its temporary numeric
+shards were not recovered; the previous approved actual full+delta remains the
+recovery point. A reproducible trajectory is not called recovered bytes.
+
+Source520a471 failed before learning under pinned NumPy2.3.5: passing np.int32
+hole IDs to Python card-removal masks raised OverflowError. The callback now
+converts them to Python integers without changing frozen nut-completion source
+or the served policy digest. Regression verifies this boundary for cards>31.
+See numpy-int32-runner-failure.json. No asset from that failed attempt was adopted.
+
+The corrected retry uses namespace20261210 for selection/final data. Native
+attacks are also now frozen as WHOLE owner policies constructed once from the
+immutable starting baseline, then composed against each changing opponent with
+`fixed_attack.FrozenSeat`. The old Force(candidate,a) style allowed attacker
+continuations to change with the candidate; it is no longer called a fixed
+attack. The five attack IDs and their frozen baseline/source identity are saved
+in the new report. They remain deviation lower bounds, not independent full BR.
+The report keeps RNG privately; public phase logs omit selected_rng.

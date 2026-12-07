@@ -9,5 +9,6 @@
   "all4_SHA_unchanged": true,
   "previous_source_SHA": "14c0ce7cf6a1c65954a74b52d3053553a52efe717d5565dbedb4cecb59491428",
   "new_source_SHA": "59e00d6300c48764056d5d3e5d35eecad7c211479133f678fd7e8e39d49e8de4",
-  "scope": "completion row materialization only; not full solver speed or RSS reduction"
+  "scope": "completion row materialization only; not full solver speed or RSS reduction",
+  "measured_source_commit": "520a471968613f3131960fef7cba0e117594f496"
 }

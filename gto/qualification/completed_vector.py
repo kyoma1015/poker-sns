@@ -48,7 +48,7 @@ class Rows:
                     if board not in self.equity:
                         # Exact rank/card-removal result, shared across public
                         # betting histories. No equity bucketing or rounding.
-                        self.equity[board]=np.asarray([int(2*self.provider.minimum_equity(hole,board)) for hole in block['holes']],dtype=np.int8)
+                        self.equity[board]=np.asarray([int(2*self.provider.minimum_equity(tuple(map(int,hole)),board)) for hole in block['holes']],dtype=np.int8)
                     matched=min(o.live[o.actor]+cost,o.live[1-o.actor])
                     mask[b]=self.equity[board].astype(np.int64)*matched>cost
             self.cache[k]=mask
