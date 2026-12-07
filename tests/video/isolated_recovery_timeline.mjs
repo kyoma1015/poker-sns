@@ -65,6 +65,7 @@ export async function verifyRecoveryTimeline({browser,origin,jwt,anon,bytes,lega
           return sessionStorage.getItem('poker-id-video-transfer-v1:'+owner)===null&&sessionStorage.getItem('poker-id-pending-video-v1')===null
         },null,{timeout:45000})
         assert.equal(await article.count(),1,'recovery shows exactly one post')
+        await article.getByRole('button',{name:'動画を再生'}).click()
         await article.locator('video').waitFor()
         await article.locator('video').evaluate(video=>video.play())
         await page.waitForFunction(text=>[...document.querySelectorAll('article')].find(a=>a.textContent.includes(text))?.querySelector('video')?.currentTime>0,text)
