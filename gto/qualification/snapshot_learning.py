@@ -75,8 +75,15 @@ def restore_parents(folder, config, q):
     for index,step in enumerate(steps):
         if step['directory']!=f'parent-{index}':raise ValueError('numeric parent directory')
         q,meta,rng=stream_numeric.restore(folder/step['directory'],q)
-        if (meta.get('numeric_parent_asset',meta['frozen_fallback_asset'])!=parent_id or
-            meta.get('numeric_parent_SHA',meta['frozen_fallback_SHA'])!=parent_sha):
+        if (meta['frozen_fallback_asset'],meta['frozen_fallback_SHA'])!=(
+            config['baseline_asset'],config['baseline_SHA']):
+            raise ValueError('frozen fallback asset identity')
+        # Historical archives label the frozen fallback, not the XOR parent.
+        # Their pinned archive SHA and ordered restore plan select the parent;
+        # decoding additionally checks the reconstructed array SHA per field.
+        identifiers={'numeric_parent_asset','numeric_parent_SHA'} & meta.keys()
+        if identifiers and (identifiers!={'numeric_parent_asset','numeric_parent_SHA'} or
+            (meta['numeric_parent_asset'],meta['numeric_parent_SHA'])!=(parent_id,parent_sha)):
             raise ValueError('numeric parent asset identity')
         parent_id,parent_sha=step['id'],step['SHA']
     if (parent_id,parent_sha)!=(config['previous_delta_asset'],config['previous_delta_SHA']):

@@ -156,3 +156,13 @@ checkpoint capacity and wall-time reserve. Worst-case archive writes are
 bounded by remaining allowance. No results are implied by this configuration.
 Formal scope and acceptance stay unchanged. Completed-quality-20261207
 remains the handoff for the previous run.
+
+The checked-in 13 public strata have sum(p²)=0.2074358998 (4.82077 equivalent
+draws), with the largest stratum holding 36.90% of the mass and contributing
+65.64% of the squared sensitivity. At width 100 BB and delta 0.0005, the
+existing 88.78908 BB term drops to 42.13791, 27.85368, 12.19438 and 4.30784 BB
+for 26, 52, 256 and 2048 independent draws, respectively, when allocating
+each additional draw to the largest p²/(n(n+1)) decrease. These are computed
+design bounds, not run samples, and do not close empirical maximization
+bias, conditional private-law proof, omitted actions, continuation values,
+abstraction or arithmetic error.

@@ -68,3 +68,21 @@ class DraftStorageGate(unittest.TestCase):
         with contextlib.redirect_stdout(out):emit_phase('independent_final',17120101,dict(seed=17120101,formal_pass=0,updates=14))
         record=json.loads(out.getvalue().split('=',1)[1]);self.assertEqual(record['seed'],17120101)
         self.assertEqual(record['phase'],'independent_final');self.assertEqual(record['updates'],14)
+
+    def test_restore_legacy_fallback_label_preserves_order_and_checks_explicit_parent(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from gto.qualification.snapshot_learning import restore_parents
+        config=dict(baseline_asset=1,baseline_SHA='full',previous_delta_asset=3,previous_delta_SHA='last',
+            restore_steps=[dict(directory='parent-0',id=2,SHA='first'),dict(directory='parent-1',id=3,SHA='last')])
+        historical=dict(frozen_fallback_asset=1,frozen_fallback_SHA='full')
+        current=dict(historical,numeric_parent_asset=2,numeric_parent_SHA='first')
+        for metadata in (historical,current):
+            with patch('gto.qualification.stream_numeric.restore',side_effect=[
+                ('first-q',historical,'first-rng'),('last-q',metadata,'last-rng')]) as restore:
+                self.assertEqual(restore_parents(Path('.'),config,'full-q'),('last-q','last-rng'))
+                self.assertEqual(restore.call_args.args,(Path('parent-1'),'first-q'))
+        with patch('gto.qualification.stream_numeric.restore',side_effect=[
+            ('first-q',historical,'first-rng'),('last-q',dict(current,numeric_parent_asset=1),'last-rng')]):
+            with self.assertRaisesRegex(ValueError,'numeric parent asset identity'):
+                restore_parents(Path('.'),config,'full-q')
