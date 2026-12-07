@@ -203,9 +203,13 @@ def run(seed):
 
 def continue_learning(seed):
     client=Transport();meta=client.metadata();prefix=f'seed-{seed}-learning-xor-v2-'
+    if json.loads(os.environ['TRUSTED_PROBE_EVIDENCE']).get('baseline_assets_anonymous_verified') is not True:raise gate.Blocked('both actual baseline anonymous proofs required before learning')
+    def metadata_output():
+        records=[{k:a[k] for k in ('id','name','size','digest','browser_download_url')} for a in client.metadata()['assets'] if a['name'].startswith(f'seed-{seed}-')]
+        with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write(f'assets_{seed}='+json.dumps(records,separators=(',',':'))+'\n')
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
     if existing:
-        emit('STOP_IMMUTABLE_EXISTING_LEARNING_ASSET',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);return
+        emit('STOP_IMMUTABLE_EXISTING_LEARNING_ASSET',seed=seed,asset_ids=[a['id'] for a in existing],automatic_reselection_forbidden=True);metadata_output();return
     directory,restored,baseline=run(seed)
     meta=client.metadata();used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
     remaining=min(gate.PER_SEED-used,gate.TOTAL-sum(a['size'] for a in meta['assets']))
@@ -232,6 +236,7 @@ def continue_learning(seed):
         try:client.download(asset,fd)
         finally:os.close(fd)
         emit('learning_evidence_uploaded_SHA_exact_privacy_pending',seed=seed,kind=kind,asset_id=asset['id'],bytes=asset['size'])
+    metadata_output()
 
 
 def cli():

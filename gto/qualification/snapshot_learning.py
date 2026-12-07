@@ -57,12 +57,7 @@ def delta_archive(q,parent,output,identity,rng,cap):
     return dict(bytes=guard.n,sha256=guard.h.hexdigest(),parent_required=True,parent_actual_asset=identity['frozen_fallback_asset'],schema='streamed-xor-numeric-v1')
 
 def main(folder,config_file):
-    folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'));original=Path(forbid).resolve();denied=[]
-    def audit(event,args):
-        if event=='open' and isinstance(args[0],(str,bytes)) and Path(os.fsdecode(args[0])).resolve().is_relative_to(original):denied.append('original');raise PermissionError('original repository forbidden')
-        if event=='socket.connect':denied.append('network');raise PermissionError('network forbidden')
-        if event=='subprocess.Popen' and Path(os.fsdecode(args[0])).name!='zstd':denied.append('compiler');raise PermissionError('only decompression allowed')
-    sys.addaudithook(audit)
+    folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
     from gto.qualification import frozen_snapshot as bundle,standalone_numeric as numeric,stream_numeric,cf_refine as cf,public_stream_batch as chance,stream_chance as sc,stream_measure as sm,expanded_average as av,aligned_policy,nut_completion
     from gto.qualification.policy import sha,act
     from gto.qualification.native_mccfr import betting

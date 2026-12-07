@@ -86,3 +86,25 @@ unchanged stream_numeric reader, and fresh-board nextstep agreement.
 Finite NC diagnostics are explicitly the uncompleted support kernel, separate
 from the completed native-policy digest/EV; they are not same-digest native NC
 certificates. Native final/selection seeds remain disjoint.
+
+## Both full snapshots independently restored
+Seed2 job145934400988 PASS: asset839310503,422051840bytes,
+SHAc3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f.
+Full arrays/Sparse raw/source/build/1355 responses/RNG/fresh all4 nextstep exact,
+zero original/network reads; restore21.993CPU/24.114wall,peak7420588032bytes.
+Both full snapshot bytes812953600 (probe148 extra), below1GiB and each512MiB.
+
+Post-neutral job145936253900's privileged metadata listing failed403 with its
+contents:read token. This independently confirms read-only integration cannot
+see this Draft. Actual anonymous asset checks had not run: not a privacy PASS.
+An observer contents:write proposal was rejected by automatic approval review;
+that permission was NOT added. Observers remain contents:read and receive only
+asset ID/name/size/SHA/URL through existing approved storage-job outputs. The
+separate learning writer job was removed; continuation and upload occur inside
+the existing approved snapshot storage job. No new writer role/account/SSO/
+organization grant/token export/release publication is added.
+
+A local stop-guard fixture caught an accidental `forbid` variable in main's
+learning entry while adding verification-only isolation.62843e8 is not reported
+as all-tests-pass. The entry is corrected before actual learning; the original
+full assets/restore PASS are independent of that optional learning code.

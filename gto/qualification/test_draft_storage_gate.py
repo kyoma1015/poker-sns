@@ -46,3 +46,14 @@ class DraftStorageGate(unittest.TestCase):
                        {'GITHUB_REPOSITORY':'other/repo','GITHUB_EVENT_NAME':'push','GITHUB_REF':'refs/heads/codex/c-native-hand169-bridge-20261023'}):
             with patch.dict('os.environ',values,clear=True):
                 with self.assertRaisesRegex(gate.Blocked,'dedicated-branch push'):gate.harmless_probe({'release_id':470806129})
+
+    def test_forwarded_metadata_is_exact_cap_checked_and_contains_no_token_fields(self):
+        import json,copy
+        from pathlib import Path
+        target=json.loads(Path(gate.__file__).with_name('draft_storage_target.json').read_text())
+        groups=[[copy.deepcopy(a)] for a in target['baselines']]
+        self.assertEqual(len(gate.forwarded_records(groups,target)),2)
+        for key,value in [('size',gate.PER_SEED+1),('digest','sha256:'+'0'*64),('name','unapproved'),('GH_TOKEN','forbidden-placeholder')]:
+            broken=copy.deepcopy(groups);broken[0][0][key]=value
+            with self.assertRaises(gate.Blocked):gate.forwarded_records(broken,target)
+        with self.assertRaises(gate.Blocked):gate.forwarded_records([groups[0],[]],target)

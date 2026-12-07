@@ -98,6 +98,26 @@ def observe(target):
         evidence['asset_browser_http']=get(browser)[0]
     return evidence
 
+def forwarded_records(groups,target):
+    """Only non-sensitive approved-asset metadata crosses workflow outputs."""
+    records=[];seen=set()
+    for seed,items in zip(SEEDS,groups):
+        if not items:raise Blocked('both writer output groups required')
+        total=0
+        for a in items:
+            if set(a)!=set(('id','name','size','digest','browser_download_url')):raise Blocked('metadata fields only')
+            if type(a['id']) is not int or a['id'] in seen or not a['name'].startswith(f'seed-{seed}-') or type(a['size']) is not int or a['size']<=0:raise Blocked('asset identity')
+            if not a['digest'].startswith('sha256:') or len(a['digest'])!=71:raise Blocked('asset SHA')
+            if not a['browser_download_url'].startswith(f'https://github.com/{REPO}/releases/download/'):raise Blocked('approved asset URL')
+            seen.add(a['id']);total+=a['size'];records.append(a)
+        if total>PER_SEED:raise Blocked('owner per-seed cap')
+    if sum(a['size'] for a in records)+148>TOTAL:raise Blocked('owner total cap')
+    for expected in target['baselines']:
+        actual=next((a for a in records if a['id']==expected['id']),None)
+        if actual!=expected:raise Blocked('immutable real baseline metadata changed')
+    return records
+
+
 def harmless_probe(target):
     """Official same-repo ephemeral Actions credential; no Cloud credential export.
 
@@ -138,6 +158,14 @@ def harmless_probe(target):
         readback_SHA_exact=(hashlib.sha256(readback).hexdigest()==expected),probe_asset_id=asset['id'],
         probe_bytes=len(raw),probe_sha256=expected,browser_url=asset['browser_download_url'],
         checkpoint_bytes_uploaded=0,existing_probe_reused=bool(existing))
+    if target.get('baselines'):
+        checks=[]
+        for expected in target['baselines']:
+            actual=next((a for a in meta['assets'] if a['id']==expected['id']),None)
+            if actual is None or any(actual[k]!=v for k,v in expected.items()):raise Blocked('immutable actual baseline metadata')
+            proof=observe(dict(target,asset_id=actual['id'],browser_url=actual['browser_download_url']));anonymous(proof,require_asset=True)
+            checks.append(dict(asset_id=actual['id'],SHA=actual['digest'],evidence=proof))
+        evidence['baseline_assets_anonymous_verified']=True;evidence['baseline_proofs']=checks
     # Reuse is not a claim this execution performed an upload.
     if not existing:probe(evidence)
     else:
@@ -149,17 +177,12 @@ if __name__=='__main__':
     import json,sys
     from pathlib import Path
     target=json.loads(Path(__file__).with_name('draft_storage_target.json').read_text())
-    if '--verify-assets' in sys.argv:
-        import os,subprocess
-        meta=json.loads(subprocess.check_output(['gh','api',f'repos/{REPO}/releases/{target["release_id"]}'],text=True))
-        release(meta,approved_id=target['release_id'],target='262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf')
-        for seed in SEEDS:
-            if not any(a['name']==f'seed-{seed}-t91-independent-v1.tar' for a in meta['assets']):raise Blocked('both complete baseline assets required')
-        for asset in meta['assets']:
-            owners=[seed for seed in SEEDS if asset['name'].startswith(f'seed-{seed}-')]
-            if not owners:continue
+    if '--verify-forwarded-assets' in sys.argv:
+        import os
+        records=forwarded_records([json.loads(os.environ[f'APPROVED_ASSETS_{seed}']) for seed in SEEDS],target)
+        for asset in records:
             evidence=observe(dict(target,asset_id=asset['id'],browser_url=asset['browser_download_url']));anonymous(evidence,require_asset=True)
-            print('ACTUAL_SNAPSHOT_ANONYMOUS_DENIAL='+json.dumps(dict(seed=owners[0],asset_id=asset['id'],bytes=asset['size'],SHA=asset['digest'],evidence=evidence),sort_keys=True),flush=True)
+            print('ACTUAL_SNAPSHOT_ANONYMOUS_DENIAL='+json.dumps(dict(asset_id=asset['id'],bytes=asset['size'],SHA=asset['digest'],evidence=evidence),sort_keys=True),flush=True)
         sys.exit(0)
     if '--probe' in sys.argv:
         result=harmless_probe(target)

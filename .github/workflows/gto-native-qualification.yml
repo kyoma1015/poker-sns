@@ -17,6 +17,9 @@ permissions:
   contents: read
 jobs:
   approved-independent-snapshot:
+    outputs:
+      seed1: ${{ steps.snapshot.outputs.assets_17120101 }}
+      seed2: ${{ steps.snapshot.outputs.assets_17120102 }}
     needs: approved-draft-access-probe
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
     runs-on: ubuntu-latest
@@ -40,16 +43,12 @@ jobs:
           sparse-checkout: |
             /gto/
             /handoff/gto/
-            /docs/qa/public-stream-final-20261127/
-            /docs/qa/br-adaptive-20261128/
-            /docs/qa/release-path-20261203/
-            /docs/qa/sparse-generalization-20261124/hu-final/
-            /docs/qa/fullstreet-generalization-20261121/corrected/
       - name: Install existing pinned numeric dependency and decompressor
         run: |
           python -m pip install --no-cache-dir numpy==2.3.5
           command -v zstd || (apt-get update && apt-get install -y --no-install-recommends zstd)
-      - name: Approved full snapshot upload, SHA readback and isolated restoration
+      - name: Approved full snapshot restore and bounded XOR continuation storage
+        id: snapshot
         env:
           GH_TOKEN: '${{ github.token }}'
           TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
@@ -63,7 +62,7 @@ jobs:
           cp -a "$GITHUB_WORKSPACE/gto" "$GITHUB_WORKSPACE/handoff" /workspace/poker-sns/
           if test -d "$GITHUB_WORKSPACE/docs"; then cp -a "$GITHUB_WORKSPACE/docs" /workspace/poker-sns/; fi
           cd /workspace/poker-sns
-          PYTHONPATH=/workspace/poker-sns python /workspace/poker-sns/gto/qualification/snapshot_worker.py "$SNAPSHOT_SEED"
+          PYTHONPATH=/workspace/poker-sns python /workspace/poker-sns/gto/qualification/snapshot_worker.py --learn "$SNAPSHOT_SEED"
   approved-draft-access-probe:
     outputs:
       evidence: ${{ steps.probe.outputs.evidence }}
@@ -102,70 +101,9 @@ jobs:
             /gto/qualification/draft_storage_target.json
       - name: Independent anonymous denial for BOTH actual numeric and fallback bundles
         env:
-          GH_TOKEN: '${{ github.token }}'
-        run: python3 -B -m gto.qualification.draft_storage_gate --verify-assets
-  approved-resumed-learning:
-    needs: [approved-snapshot-privacy-final, approved-draft-access-probe]
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
-    runs-on: ubuntu-latest
-    container: python:3.12.14-trixie
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        seed: [17120101, 17120102]
-    concurrency:
-      group: gto-pr120-approved-draft-snapshot
-      cancel-in-progress: false
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /gto/
-            /handoff/gto/
-      - name: Install existing dependencies on free standard runner
-        run: |
-          python -m pip install --no-cache-dir numpy==2.3.5
-          command -v zstd || (apt-get update && apt-get install -y --no-install-recommends zstd)
-      - name: Restore actual independent asset then pure-learning resource gate
-        env:
-          GH_TOKEN: '${{ github.token }}'
-          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
-          SNAPSHOT_SEED: '${{ matrix.seed }}'
-          OPENBLAS_NUM_THREADS: '1'
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          mkdir -p /workspace
-          test ! -e /workspace/poker-sns
-          mkdir /workspace/poker-sns
-          cp -a "$GITHUB_WORKSPACE/gto" "$GITHUB_WORKSPACE/handoff" /workspace/poker-sns/
-          if test -d "$GITHUB_WORKSPACE/docs"; then cp -a "$GITHUB_WORKSPACE/docs" /workspace/poker-sns/; fi
-          cd /workspace/poker-sns
-          PYTHONPATH=/workspace/poker-sns python /workspace/poker-sns/gto/qualification/snapshot_worker.py --learn "$SNAPSHOT_SEED"
-  approved-learning-privacy-final:
-    needs: approved-resumed-learning
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023'
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /gto/qualification/draft_storage_gate.py
-            /gto/qualification/draft_storage_target.json
-      - name: Independent anonymous denial for every actual approved asset
-        env:
-          GH_TOKEN: '${{ github.token }}'
-        run: python3 -B -m gto.qualification.draft_storage_gate --verify-assets
+          APPROVED_ASSETS_17120101: '${{ needs.approved-independent-snapshot.outputs.seed1 }}'
+          APPROVED_ASSETS_17120102: '${{ needs.approved-independent-snapshot.outputs.seed2 }}'
+        run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
   independent-native-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 8
