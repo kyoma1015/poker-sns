@@ -22,6 +22,9 @@ class DraftStorageGate(unittest.TestCase):
         gate.release(meta,approved_id=1,target=target)
         for key,value in [('draft',False),('id',2),('published_at','today'),('target_commitish','main'),('url',url+'/other')]:
             with self.assertRaises(gate.Blocked):gate.release(dict(meta,**{key:value}),approved_id=1,target=target)
+        self.assertEqual((gate.PER_SEED,gate.TOTAL),(805306368,1610612736))
+        self.assertEqual(gate.budget(existing_by_seed={17120101:532001789,17120102:478798603},
+            incoming_seed=17120101,incoming_bytes=273304579,common_bytes=148)[17120101],gate.PER_SEED)
         totals={17120101:0,17120102:0}
         totals=gate.budget(existing_by_seed=totals,incoming_seed=17120101,incoming_bytes=gate.PER_SEED)
         gate.budget(existing_by_seed=totals,incoming_seed=17120102,incoming_bytes=gate.PER_SEED)

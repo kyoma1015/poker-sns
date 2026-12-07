@@ -61,6 +61,28 @@ def delta_archive(q,parent,output,identity,rng,cap):
         add('identity.json.zst',data);add('receipt.json',json.dumps(dict(schema='streamed-xor-numeric-v1',identity_sha256=hashlib.sha256(data).hexdigest(),t=q.t,S=q.S)).encode())
     return dict(bytes=guard.n,sha256=guard.h.hexdigest(),parent_required=True,parent_actual_asset=identity.get('numeric_parent_asset',identity['frozen_fallback_asset']),schema='streamed-xor-numeric-v1')
 
+def restore_parents(folder, config, q):
+    """Replay pinned numeric parents in order, independently of training code."""
+    from gto.qualification import stream_numeric
+
+    steps=config.get('restore_steps')
+    if steps is None:
+        q,_,rng=stream_numeric.restore(folder/'previous-numeric',q)
+        return q,rng
+    parent_id=config['baseline_asset']
+    parent_sha=config['baseline_SHA']
+    if not 1<=len(steps)<=2:raise ValueError('bounded numeric parent chain')
+    for index,step in enumerate(steps):
+        if step['directory']!=f'parent-{index}':raise ValueError('numeric parent directory')
+        q,meta,rng=stream_numeric.restore(folder/step['directory'],q)
+        if (meta.get('numeric_parent_asset',meta['frozen_fallback_asset'])!=parent_id or
+            meta.get('numeric_parent_SHA',meta['frozen_fallback_SHA'])!=parent_sha):
+            raise ValueError('numeric parent asset identity')
+        parent_id,parent_sha=step['id'],step['SHA']
+    if (parent_id,parent_sha)!=(config['previous_delta_asset'],config['previous_delta_SHA']):
+        raise ValueError('last numeric parent asset identity')
+    return q,rng
+
 def main(folder,config_file):
     folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
     config=json.loads(Path(config_file).read_text())
@@ -82,14 +104,19 @@ def main(folder,config_file):
     parent=graph['parent'];baseline=graph['policy'];mode=graph['selection_mode'];native=baseline.native;rules=loader.module('pokerid_rules')
     if config.get('resume_numeric'):
         previous=json.loads((folder/'previous-report.json').read_text())
-        q,_,rng=stream_numeric.restore(folder/'previous-numeric',q)
+        q,rng=restore_parents(folder,config,q)
         if {f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}!=previous['selected_array_SHA']:raise ValueError('resume all arrays')
         from gto.qualification.public_stream_study import freeze
         if rng.getstate()!=freeze(previous['selected_rng']):raise ValueError('resume RNG')
         loader.q=q;mode=previous['mode']
         setup_CPU=time.process_time()-tick
     emit=lambda phase,**d:emit_phase(phase,seed,d)
-    if remaining<24*1024**2:
+    last_delta=config.get('last_delta_bytes',0)
+    expected_stage_bytes=max(24*1024**2,2*last_delta+1048576)
+    emit('storage_preflight',previous_delta_bytes=last_delta,estimated_stage_bytes=expected_stage_bytes,
+         max_candidate_bytes=remaining-1048576,pure_CPU_targets=config.get('pure_CPU_targets'),
+         wall_budget=config.get('wall_budget'))
+    if remaining<expected_stage_bytes:
         emit('STOP_BEFORE_LEARNING_STORAGE_RESERVE',remaining_bytes=remaining,updates=0)
         Path(folder/'learning-report.json').write_text(json.dumps(dict(seed=seed,learning_updates=0,blocked='insufficient bounded XOR checkpoint workspace in owner cap',remaining_bytes=remaining,formal_pass=0),indent=2)+'\n');return
     maxS=11000000
@@ -179,7 +206,14 @@ def main(folder,config_file):
         if improved:chosen=q;chosen_mode=selected['mode'];chosen_updates=updates;best_score=selected['score'];chosen_rng=rng.getstate();selected_encoded=encoded;selected_path=candidate_path
         headroom=remaining-1048576-encoded['bytes']
         row=dict(target_CPU=target,pure_CPU=pure,updates=updates,choices=choices,chosen_updates=chosen_updates,allow_next=(before-best_score>=.05 and headroom>=8*1024**2),checkpoint_byte_headroom=headroom,selection_only=True);curve.append(row);eval_CPU+=time.process_time()-tick;emit('selection_gate',**row)
-        if not row['allow_next'] or resource_stop:break
+        projected_bytes=2*encoded['bytes']+1048576
+        final_wall_reserve=240
+        elapsed=time.monotonic()-start
+        if (not row['allow_next'] or resource_stop or projected_bytes>remaining or
+            elapsed+final_wall_reserve>=config.get('wall_budget',900)):
+            emit('stop_before_next_stage',projected_bytes=projected_bytes,remaining_bytes=remaining,
+                 elapsed_wall=elapsed,final_wall_reserve=final_wall_reserve)
+            break
     # Freeze selection BEFORE independent final data. No tuning after this point.
     chosen_state=rng.getstate() if chosen_updates==0 else chosen_rng
     if chosen_updates==0:chosen=loader.q;chosen_mode=mode
@@ -232,8 +266,10 @@ def verify_numeric(folder,forbid):
                 __import__('shutil').copyfileobj(tar.extractfile(member),out,65536)
     loader=bundle.Loader(folder,json.loads((folder/'manifest.json').read_text()));old,graph,old_rng=loader.restore()
     config_path=folder/'learning-config.json'
-    if config_path.exists() and json.loads(config_path.read_text()).get('resume_numeric'):
-        old,_,old_rng=stream_numeric.restore(folder/'previous-numeric',old)
+    if config_path.exists():
+        config=json.loads(config_path.read_text())
+        if config.get('resume_numeric'):
+            old,old_rng=restore_parents(folder,config,old)
     q,meta,rng=stream_numeric.restore(dest,old)
     if {f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}!=report['selected_array_SHA']:raise ValueError('all candidate arrays')
     from gto.qualification.public_stream_study import freeze

@@ -144,3 +144,15 @@ vendor/ABI/expected outputs/history gates remain blocked; parentpublication CI p
 ../qa/preflop-qualification-20261117/README.md.20-stack/all-size/quality proposal
 PENDING; independent full-native fixed probes refute4explicit totalizations via
 omitted legal sizes. Formal0/12 unchanged, ordinary RFI/3bet0; no bad adoption.
+
+### PR120 capacity-gated continuation — 2026-12-07 JST
+
+Owner-approved Draft 470806129 caps: 768 MiB/seed, 1.5 GiB aggregate. Existing
+assets stay immutable. The candidate worker reads the pinned saved source,
+report and numeric chain and compares the resumed digest and arrays/RNG.
+Selection has a distinct namespace from prior experiments and final holdout.
+Both seeds try a 90 CPU-second stage; 300 is conditional on selection,
+checkpoint capacity and wall-time reserve. Worst-case archive writes are
+bounded by remaining allowance. No results are implied by this configuration.
+Formal scope and acceptance stay unchanged. Completed-quality-20261207
+remains the handoff for the previous run.

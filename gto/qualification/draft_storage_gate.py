@@ -7,8 +7,8 @@ request is anonymous. A status without verified request context is insufficient.
 REPO='kyoma1015/poker-sns'
 TAG='gto-pr120-checkpoints-20261205'
 SEEDS=(17120101,17120102)
-PER_SEED=512*1024**2
-TOTAL=1024**3
+PER_SEED=768*1024**2
+TOTAL=1536*1024**2
 
 class Blocked(ValueError):pass
 
@@ -47,7 +47,7 @@ def budget(*,existing_by_seed,incoming_seed,incoming_bytes,common_bytes=0):
         raise Blocked('finite explicit seed/common byte accounting required')
     totals=dict(existing_by_seed);totals[incoming_seed]+=incoming_bytes
     if max(totals.values())>PER_SEED or sum(totals.values())+common_bytes>TOTAL:
-        raise Blocked('owner-approved 512MiB per seed / 1GiB total limit')
+        raise Blocked('owner-approved 768MiB per seed / 1.5GiB total limit')
     return totals
 
 def complete(receipt):
@@ -114,7 +114,8 @@ def forwarded_records(groups,target):
     if sum(a['size'] for a in records)+148>TOTAL:raise Blocked('owner total cap')
     for expected in target['baselines']:
         actual=next((a for a in records if a['id']==expected['id']),None)
-        if actual!=expected:raise Blocked('immutable real baseline metadata changed')
+        if actual is None or any(actual[k]!=expected[k] for k in ('id','name','size','digest')):
+            raise Blocked('immutable real baseline metadata changed')
     return records
 
 
@@ -162,7 +163,7 @@ def harmless_probe(target):
         checks=[]
         for expected in target['baselines']:
             actual=next((a for a in meta['assets'] if a['id']==expected['id']),None)
-            if actual is None or any(actual[k]!=v for k,v in expected.items()):raise Blocked('immutable actual baseline metadata')
+            if actual is None or any(actual[k]!=expected[k] for k in ('id','name','size','digest')):raise Blocked('immutable actual baseline metadata')
             proof=observe(dict(target,asset_id=actual['id'],browser_url=actual['browser_download_url']));anonymous(proof,require_asset=True)
             checks.append(dict(asset_id=actual['id'],SHA=actual['digest'],evidence=proof))
         evidence['baseline_assets_anonymous_verified']=True;evidence['baseline_proofs']=checks

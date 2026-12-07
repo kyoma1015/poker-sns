@@ -285,7 +285,7 @@ def quality_continuation(seed):
     """New study from saved latest values; no repeat of old recovery witnesses."""
     import tarfile
     client=Transport();observe_probe(client);meta=client.metadata()
-    prefix=f'seed-{seed}-completed-quality-v1-'
+    prefix=f'seed-{seed}-capacity-quality-v2-'
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
     def outputs():
         records=[{k:a[k] for k in ('id','name','size','digest','browser_download_url')} for a in client.metadata()['assets'] if a['name'].startswith(f'seed-{seed}-')]
@@ -294,42 +294,66 @@ def quality_continuation(seed):
         if not any(a['name']==prefix+'report-v1.json' for a in existing):raise gate.Blocked('partial quality publication; explicit recovery required')
         emit('QUALITY_ALREADY_SAVED_NO_REPEAT',seed=seed,asset_ids=[a['id'] for a in existing]);outputs();return
     if shutil.disk_usage('.').free<3*1024**3:raise gate.Blocked('runner workspace reserve')
-    directory=Path('/tmp')/f'completed-quality-{seed}';directory.mkdir()
-    def fetch(asset,path):
+    directory=Path('/tmp')/f'capacity-quality-{seed}';directory.mkdir()
+    byid={a['id']:a for a in meta['assets']}
+    def fetch(record,path):
+        asset=byid.get(record['id'])
+        if asset is None or any(asset[k]!=record[k] for k in ('name','size','digest')):
+            raise gate.Blocked('pinned restore input identity')
         with path.open('xb+') as out:client.download(asset,out.fileno())
-    byname={a['name']:a for a in meta['assets']}
-    baseline=byname[f'seed-{seed}-t91-independent-v1.tar']
-    full=directory/'full.tar';fetch(baseline,full)
+        return asset
+    plan=json.loads(Path(__file__).with_name('capacity_restore_pins.json').read_text())
+    if plan['draft_release_ID']!=RID:raise gate.Blocked('pinned restore release')
+    selected=next(s for s in plan['seeds'] if s['seed']==seed)
+    chain=selected['numeric_restore_order']
+    if len(chain)!=1+selected['actual_XOR_depth'] or not 2<=len(chain)<=3:
+        raise gate.Blocked('pinned restore depth')
+    full=directory/'full.tar';baseline=fetch(chain[0],full)
     root=directory/'restore'
     with full.open('rb') as inp:bundle.extract(inp,root,baseline['digest'].removeprefix('sha256:'))
-    old_prefix=f'seed-{seed}-learning-xor-v2-'
-    fetch(byname[old_prefix+'report-v1.json'],root/'previous-report.json')
+    steps=[]
+    for index,record in enumerate(chain[1:]):
+        archive=root/f'parent-{index}.tar';delta=fetch(record,archive)
+        dest=root/f'parent-{index}';dest.mkdir()
+        with tarfile.open(archive,'r|') as tar:
+            for member in tar:
+                if not member.isfile() or Path(member.name).name!=member.name or member.size>16777216:raise gate.Blocked('bounded previous numeric member')
+                with (dest/member.name).open('xb') as out:shutil.copyfileobj(tar.extractfile(member),out,65536)
+        steps.append(dict(directory=dest.name,id=delta['id'],SHA=delta['digest']))
+    source=fetch(selected['policy_creator_source'],root/'previous-source.py')
+    report_record=selected['report_asset'];report_meta=byid[report_record['id']]
+    if report_meta['size']!=report_record['bytes'] or report_meta['digest']!='sha256:'+report_record['SHA']:
+        raise gate.Blocked('pinned report identity')
+    # Seed2's latest report records unchanged adoption; use its actual prior optimizer report.
+    numeric_report=(report_meta if seed==17120101 else
+                    next(a for a in meta['assets'] if a['name']==f'seed-{seed}-learning-xor-v2-report-v1.json'))
+    if seed==17120102:
+        fetch(report_meta,root/'unchanged-report.json')
+        unchanged=json.loads((root/'unchanged-report.json').read_text())
+        if unchanged['digest']!=selected['policy_digest'] or unchanged['adopted_updates']!=0:raise gate.Blocked('unchanged seed identity')
+    fetch(numeric_report,root/'previous-report.json')
     previous=json.loads((root/'previous-report.json').read_text())
-    source=byname[old_prefix+'source-v1.py'];fetch(source,root/'previous-source.py')
-    if source['digest']!='sha256:'+previous['source_sha']:raise gate.Blocked('original source identity')
-    delta=byname[old_prefix+'selected-numeric-v1.tar']
-    if delta['id']!=previous['selected_numeric_asset']['id'] or delta['digest']!='sha256:'+previous['new_numeric_asset']['sha256']:raise gate.Blocked('latest numeric identity')
-    archive=root/'previous.tar';fetch(delta,archive);dest=root/'previous-numeric';dest.mkdir()
-    with tarfile.open(archive,'r|') as tar:
-        for member in tar:
-            if not member.isfile() or Path(member.name).name!=member.name or member.size>16777216:raise gate.Blocked('bounded previous numeric member')
-            with (dest/member.name).open('xb') as out:shutil.copyfileobj(tar.extractfile(member),out,65536)
+    if (previous['digest']!=selected['policy_digest'] or previous['mode']!=selected['mode']
+        or source['digest']!='sha256:'+previous['source_sha']
+        or delta['id']!=previous['selected_numeric_asset']['id']
+        or delta['digest']!='sha256:'+previous['new_numeric_asset']['sha256']):
+        raise gate.Blocked('selected checkpoint/source/digest mismatch')
     used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
     remaining=min(gate.PER_SEED-used,gate.TOTAL-sum(a['size'] for a in meta['assets']))
     resource_info=dict(cpu_count=os.cpu_count(),affinity_count=len(os.sched_getaffinity(0)),disk_free_bytes=shutil.disk_usage('.').free,
         memory_total=next(line.strip() for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:')),
         cpu_max=Path('/sys/fs/cgroup/cpu.max').read_text().strip() if Path('/sys/fs/cgroup/cpu.max').exists() else None,
-        remaining_seed_bytes=remaining,job_timeout_minutes=35,runner_temporary=True)
+        remaining_seed_bytes=remaining,parent_XOR_depth=len(steps),last_delta_bytes=delta['size'],job_timeout_minutes=35,runner_temporary=True)
     emit('QUALITY_RESOURCE_PREFLIGHT',seed=seed,**resource_info)
     config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'],
-        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=202612100000,
-        pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'],previous_delta_SHA=delta['digest'])
+        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=202612110000,
+        restore_steps=steps,last_delta_bytes=delta['size'],pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'],previous_delta_SHA=delta['digest'])
     (root/'learning-config.json').write_text(json.dumps(config))
     learner=root/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
     env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
     subprocess.run([sys.executable,'-I',str(learner),str(root),str(root/'learning-config.json')],env=env,check=True)
     report=root/'learning-report.json';result=json.loads(report.read_text());result['resources']=resource_info
-    result['previous_delta_asset']=delta['id'];result['chain_length']=1+int(bool(result.get('new_numeric_asset')))
+    result['previous_delta_asset']=delta['id'];result['chain_length']=len(steps)+int(bool(result.get('new_numeric_asset')))
     if result.get('new_numeric_asset'):
         subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(root),str(Path.cwd())],env=env,check=True)
         path=root/'selected-learning-numeric.tar'
