@@ -12,6 +12,7 @@ import { prepareMovForUpload, isMovVideo } from './videoMovConversion'
 import { hideVideoPost, finalizeUploadedVideo, inspectPublishedVideoRecovery, VIDEO_SERVER_ENABLED } from './videoApi'
 import PostVideo from './PostVideo'
 import { rememberLocalVideoPoster } from './videoPosterCache'
+import { boundedVideoPoster, saveSharedVideoPoster } from './videoSharedPoster'
 
 import { supabase } from './supabase'
 import { usePullToRefresh } from './usePullToRefresh'
@@ -360,7 +361,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
         const sampleSize = Math.min(24, canvas.width, canvas.height)
         const pixels = context.getImageData(Math.floor((canvas.width - sampleSize) / 2), Math.floor((canvas.height - sampleSize) / 2), sampleSize, sampleSize).data
         if (!pixels.some((value, index) => index % 4 !== 3 && value > 16)) return
-        setVideoPreviewPoster(canvas.toDataURL('image/jpeg', 0.76))
+        setVideoPreviewPoster(boundedVideoPoster(canvas) || canvas.toDataURL('image/jpeg', 0.76))
       } catch { /* A missing/undecodable frame must not block video playback. */ }
     }
     // Safari may never dispatch a frame callback for a paused preview.
@@ -407,7 +408,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
         if (!pixels.some((value, index) => index % 4 !== 3 && value > 16)) return
         captured = true
         probe.pause()
-        setVideoPreviewPoster(canvas.toDataURL('image/jpeg', 0.76))
+        setVideoPreviewPoster(boundedVideoPoster(canvas) || canvas.toDataURL('image/jpeg', 0.76))
         setVideoPreviewNotice('')
       } catch { /* Preserve playable preview if Safari cannot decode a poster. */ }
     }
@@ -1388,12 +1389,13 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
           sessionStorage.setItem('poker-id-pending-video-v1', JSON.stringify(pendingVideoRef.current))
           handOffVideoTransfer(user.id, path)
         } catch { throw new VideoTransferRecoveryRequiredError() }
-        if (VIDEO_RECOVERY_CANDIDATE_ENABLED) await finalizeRecoveredVideoCandidate(path, content.trim(), requestController.signal)
-        else if (import.meta.env.VITE_VIDEO_CLOUD_TEST_ENABLED === 'true') await finalizeUploadedVideo(path, content.trim(), requestController.signal)
+        let publishedPostId: string
+        if (VIDEO_RECOVERY_CANDIDATE_ENABLED) publishedPostId = await finalizeRecoveredVideoCandidate(path, content.trim(), requestController.signal)
+        else if (import.meta.env.VITE_VIDEO_CLOUD_TEST_ENABLED === 'true') publishedPostId = await finalizeUploadedVideo(path, content.trim(), requestController.signal)
         else {
           try {
             if (wasPending) throw new VideoTransferRecoveryRequiredError()
-            await finalizeUploadedVideo(path, content.trim(), requestController.signal)
+            publishedPostId = await finalizeUploadedVideo(path, content.trim(), requestController.signal)
           } catch {
             if (!isCurrent() || requestController.signal.aborted) return
             const proof = await inspectPublishedVideoRecovery(path, requestController.signal, content.trim())
@@ -1402,12 +1404,17 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
             }
             const { data: { user: currentUser }, error: currentError } = await supabase.auth.getUser()
             if (currentError || currentUser?.id !== user.id) throw new Error('照合中にログイン状態が変わりました。')
+            publishedPostId = proof.post_id
           }
         }
         if (!isCurrent()) return
         // Persist the already verified pre-post thumbnail for this viewer/device.
         // No new Storage writes or public URLs; the cache is scoped by JWT user and object path.
-        if (videoPreviewPoster) rememberLocalVideoPoster(user.id, path, videoPreviewPoster)
+        if (videoPreviewPoster) {
+          rememberLocalVideoPoster(user.id, path, videoPreviewPoster)
+          await saveSharedVideoPoster(publishedPostId, path, videoPreviewPoster).catch(() => undefined)
+          if (!isCurrent()) return
+        }
         pendingVideoRef.current = null
         setPendingVideo(null)
         try { sessionStorage.removeItem('poker-id-pending-video-v1') } catch { /* best effort */ }

@@ -119,3 +119,23 @@ change cannot recall bytes already delivered to an active player.
 Acceptance: zero media requests before interaction on initial load, reload
 and scroll; one complete authorized transfer for rapid activation; existing
 image selection and new video publication remain covered by isolated QA.
+
+### Shared private JPEG posters
+
+The additive review-only migration stores one JPEG on its already-published
+post, up to 16 KiB binary, at most 320 pixels per side. The existing public image
+bucket cannot apply post visibility to each read, so it is not used. A separate
+Supabase query uses the viewing JWT and existing posts SELECT RLS; reading a
+poster never fetches video bytes or calls the video meter. The DB rollout and
+budget reads stop gate posters. Only the author can insert, after publication
+or successful publication recovery. Duplicate inserts are ignored without
+overwriting the first image. Missing posters retain the play placeholder.
+
+Apply sql/video_shared_posters_review_only.sql before building with
+VITE_VIDEO_SHARED_POSTERS_ENABLED=true. Leave
+VITE_VIDEO_SHARED_POSTER_BACKFILL_ENABLED unset by default. A separately
+approved build can enable it for manual author backfill: the author plays
+one existing video, then chooses the poster backfill button after a usable
+frame is decoded. This normal video playback remains subject to video budget.
+No automatic scan, download, or rewrite is performed. To roll back the UI,
+unset both flags and rebuild; leave the additive table intact.

@@ -139,3 +139,44 @@ const total = 2 * 20971520 + 2 * bytes.length
 assert.equal(sql("select operations||':'||read_bytes||':'||delivery_bytes from video_private.usage_budget_month", '-Atc'),
   `4:${total}:${total}`)
 console.log('PASS: parallel byte admission, bound settlement, replay rejection, and measured Storage bytes')
+
+sql('sql/video_shared_posters_review_only.sql', '-f')
+const posterPostId = randomUUID()
+// The fixture uses the existing published row shape and a real Storage path.
+sql(`insert into public.posts(id,user_id,content,video_path,video_generation,video_sha256,is_public)
+ values ('${posterPostId}','${uploader.id}','isolated poster','${path}',
+ '${randomUUID()}','${'a'.repeat(64)}',false);`, '-c')
+const jpeg = execFileSync('api/bin/ffmpeg', [
+  '-v','error','-f','lavfi','-i','color=c=red:s=64x48','-frames:v','1',
+  '-threads','1','-f','image2pipe','-vcodec','mjpeg','pipe:1',
+])
+assert.ok(jpeg.length <= 16384)
+const poster = { post_id: posterPostId, video_path: path, jpeg_base64: jpeg.toString('base64') }
+const getPoster = client => client.from('video_posters').select('jpeg_base64').eq('post_id',posterPostId).maybeSingle()
+for (let i=0;i<50;i++) {
+  const result = await getPoster(uploader.client)
+  if (!['PGRST205','42P01'].includes(result.error?.code)) { assert.ifError(result.error); break }
+  assert.ok(i<49,'poster table missing after schema reload')
+  await new Promise(resolve => setTimeout(resolve,100))
+}
+assert.ok((await other.client.from('video_posters').insert(poster)).error)
+assert.ok((await uploader.client.from('video_posters').insert({...poster,jpeg_base64:'AAAABBBBCCCCDDDD'})).error)
+assert.ifError((await uploader.client.from('video_posters').upsert(poster,{onConflict:'post_id',ignoreDuplicates:true})).error)
+assert.ifError((await uploader.client.from('video_posters').upsert(poster,{onConflict:'post_id',ignoreDuplicates:true})).error)
+assert.equal((await getPoster(other.client)).data,null)
+assert.deepEqual(Buffer.from((await getPoster(uploader.client)).data.jpeg_base64,'base64'),jpeg)
+sql(`update public.posts set is_public=true where id='${posterPostId}'`, '-c')
+const freshViewer = createClient(url,anon,{global:{headers:{Authorization:'Bearer '+other.token}},
+ auth:{persistSession:false,autoRefreshToken:false}})
+const viewed = await getPoster(freshViewer)
+assert.ifError(viewed.error)
+assert.deepEqual(Buffer.from(viewed.data.jpeg_base64,'base64'),jpeg)
+sql(`update public.posts set is_public=false where id='${posterPostId}'`, '-c')
+const hidden = await getPoster(freshViewer)
+assert.ifError(hidden.error)
+assert.equal(hidden.data,null)
+sql('update video_private.usage_budget set reads_enabled=false', '-c')
+assert.equal((await getPoster(uploader.client)).data,null)
+assert.equal(sql("select operations||':'||read_bytes||':'||delivery_bytes from video_private.usage_budget_month", '-Atc'),
+  `4:${total}:${total}`)
+console.log('PASS: JPEG poster bytes, fresh viewer RLS, private/stop denial, one row, unchanged video budget:',jpeg.length)

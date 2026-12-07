@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { loadAuthorizedVideo, VIDEO_SERVER_ENABLED } from './videoApi'
 import { supabase } from './supabase'
 import { readLocalVideoPoster } from './videoPosterCache'
+import { boundedVideoPoster, loadSharedVideoPoster, saveSharedVideoPoster, SHARED_VIDEO_POSTERS, VIDEO_POSTER_BACKFILL } from './videoSharedPoster'
 
 /** Playback is gated until the server verifies JWT and post visibility per request. */
 type PostVideoProps = { postId: string; videoPath?: string | null }
@@ -14,6 +15,9 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [poster, setPoster] = useState('')
+  const [owner, setOwner] = useState(false)
+  const [sharedPoster, setSharedPoster] = useState(false)
+  const [posterSave, setPosterSave] = useState('')
   const [playing, setPlaying] = useState(false)
   const [playbackError, setPlaybackError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -29,6 +33,16 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
     if (!VIDEO_SERVER_ENABLED) { setUrl(''); setError('動画再生は安全なサーバー接続の準備中です。'); return }
     let active = true
     let objectUrl = ''
+    let posterRequest = 0
+    const refreshPoster = async () => {
+      const request = ++posterRequest
+      if (!videoPath || document.hidden) return
+      const image = await loadSharedVideoPoster(postId, videoPath).catch(() => '')
+      if (active && request === posterRequest && !document.hidden) {
+        setSharedPoster(Boolean(image))
+        if (image) setPoster(image)
+      }
+    }
     let pending = false
     let generation = 0
     let viewerId: string | undefined
@@ -54,6 +68,8 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
     const invalidate = () => {
       active = false
       clear()
+      setOwner(false)
+      setSharedPoster(false)
       setPoster('')
       setError('動画を再生するには再読み込みしてください。')
     }
@@ -80,7 +96,9 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
       }
       viewerId = session.user.id
       // Only the already-visible feed card and its owner-scoped device poster are used here.
-      setPoster(readLocalVideoPoster(viewerId, videoPath || ''))
+      setOwner(videoPath?.startsWith(viewerId + '/') ?? false)
+      if (SHARED_VIDEO_POSTERS) void refreshPoster()
+      else setPoster(readLocalVideoPoster(viewerId, videoPath || ''))
       return true
     }).catch(() => {
       if (active) setError('動画を読み込めません。権限を確認してください。')
@@ -105,7 +123,16 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
         if (active && request === generation) { pending = false; setLoading(false) }
       })
     }
-    const onVisibility = () => { if (document.hidden) clear() }
+    const onVisibility = () => {
+      if (document.hidden) {
+        clear()
+        if (SHARED_VIDEO_POSTERS) {
+          posterRequest++
+          setPoster('')
+          setSharedPoster(false)
+        }
+      } else if (active && viewerId && SHARED_VIDEO_POSTERS) void refreshPoster()
+    }
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pagehide', clear)
     return () => {
@@ -177,7 +204,7 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
         const side = Math.min(24, canvas.width, canvas.height)
         const pixels = ctx.getImageData(Math.floor((canvas.width - side) / 2), Math.floor((canvas.height - side) / 2), side, side).data
         if (!pixels.some((v, i) => i % 4 !== 3 && v > 16)) return false
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.76)
+        const dataUrl = boundedVideoPoster(canvas) || canvas.toDataURL('image/jpeg', 0.76)
         if (!isCurrent()) return false
         completed = true
         setPoster(dataUrl)
@@ -247,6 +274,17 @@ function VideoPlayer({ postId, videoPath }: PostVideoProps) {
     }} style={{ position: 'absolute', inset: 0, border: 0, width: '100%', background: 'transparent', color: 'white', cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
       <span aria-hidden="true" style={{ display: 'grid', placeItems: 'center', width: 60, height: 60, borderRadius: '50%', background: '#000a', fontSize: 28 }}>{loading ? '…' : '▶'}</span>
     </button>}
+    {VIDEO_POSTER_BACKFILL && owner && poster && !sharedPoster && videoPath &&
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <button type="button" disabled={posterSave === '保存中…'} onClick={() => {
+          setPosterSave('保存中…')
+          void saveSharedVideoPoster(postId,videoPath,poster).then(() => {
+            setSharedPoster(true)
+            setPosterSave('サムネイルを保存しました。')
+          }).catch(() => setPosterSave('サムネイルを保存できませんでした。'))
+        }}>既存動画のサムネイルを補完</button>
+        {posterSave && <span role="status">{posterSave}</span>}
+      </div>}
     {playbackError && <p role="status" style={{ padding: '8px 12px', margin: 0, color: '#f5c8c8', fontSize: 12 }}>{playbackError}</p>}
   </div>
 }
