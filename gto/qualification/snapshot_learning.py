@@ -63,6 +63,8 @@ def delta_archive(q,parent,output,identity,rng,cap):
 
 def main(folder,config_file):
     folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
+    config=json.loads(Path(config_file).read_text())
+    if config.get('runtime_root'):sys.path.insert(0,config['runtime_root'])
     from gto.qualification import frozen_snapshot as bundle,standalone_numeric as numeric,stream_numeric,cf_refine as cf,public_stream_batch as chance,stream_chance as sc,stream_measure as sm,expanded_average as av,aligned_policy,nut_completion
     from gto.qualification.policy import sha,act
     from gto.qualification.native_mccfr import betting
@@ -74,10 +76,18 @@ def main(folder,config_file):
     from gto.abstract import model
     from gto.qualification.compact_memory import trim
     import numpy as np
-    config=json.loads(Path(config_file).read_text());seed=config['seed'];remaining=config['remaining_bytes']
+    seed=config['seed'];remaining=config['remaining_bytes']
     manifest=json.loads((folder/'manifest.json').read_text());loader=bundle.Loader(folder,manifest)
     start=time.monotonic();tick=time.process_time();q,graph,rng=loader.restore();setup_CPU=time.process_time()-tick
     parent=graph['parent'];baseline=graph['policy'];mode=graph['selection_mode'];native=baseline.native;rules=loader.module('pokerid_rules')
+    if config.get('resume_numeric'):
+        previous=json.loads((folder/'previous-report.json').read_text())
+        q,_,rng=stream_numeric.restore(folder/'previous-numeric',q)
+        if {f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}!=previous['selected_array_SHA']:raise ValueError('resume all arrays')
+        from gto.qualification.public_stream_study import freeze
+        if rng.getstate()!=freeze(previous['selected_rng']):raise ValueError('resume RNG')
+        loader.q=q;mode=previous['mode']
+        setup_CPU=time.process_time()-tick
     emit=lambda phase,**d:emit_phase(phase,seed,d)
     if remaining<24*1024**2:
         emit('STOP_BEFORE_LEARNING_STORAGE_RESERVE',remaining_bytes=remaining,updates=0)
@@ -93,16 +103,25 @@ def main(folder,config_file):
     initial_save_CPU=time.process_time()-tick
     if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:raise MemoryError('12GiB runner headroom guard')
     source=sha(Path(__file__));pure=0.;updates=0;draws=[];curve=[];eval_CPU=0.;save_CPU=initial_save_CPU;chosen=q;chosen_mode=mode;chosen_updates=0;resource_stop=False;selected_encoded=None;selected_path=None
-    def law(value,which):
+    def law(value,which,source_identity=None):
         view=value if which=='historical' else av.View(value,value.R)
-        identity=dict(schema='approved-snapshot-pure-learning-v1',source=source,seed=seed,mode=which,arrays={f:stream_numeric.array_sha(getattr(value,f)) for f in bundle.FIELDS},fallback=config['baseline_SHA'])
+        identity=dict(schema='approved-snapshot-pure-learning-v1',source=source_identity or source,seed=seed,mode=which,arrays={f:stream_numeric.array_sha(getattr(value,f)) for f in bundle.FIELDS},fallback=config['baseline_SHA'])
         return nut_completion.Policy(aligned_policy.Policy(cf.Policy(view,parent,identity)),NativeGame([100,100]),native=native)
+    if config.get('resume_numeric'):
+        baseline=law(q,mode,previous['source_sha'])
+        if baseline.policy_digest!=previous['digest']:raise ValueError('resume selected policy digest')
     def finite(value,which,catalog_seed):
         snap=cf.next_bank(value,sc.catalog(value.lib,catalog_seed),parent)
-        result=sm.measure(snap if which=='historical' else av.View(snap,snap.R),True)
+        view=snap if which=='historical' else av.View(snap,snap.R)
+        if config.get('completed_evaluation'):
+            from gto.qualification import completed_vector
+            served=baseline if value is loader.q and which==mode else law(value,which)
+            result=completed_vector.measure(view,served,rules,audit_stride=1081)
+        else:result=sm.measure(view,True)
         del snap;gc.collect();trim();return result
-    select_catalog=202612060100+seed;final_catalog=202612070200+seed
-    select_world=202612060300+seed;final_world=202612070400+seed
+    base=config.get('data_namespace',202612060000)
+    select_catalog=base+100+seed;final_catalog=base+200+seed
+    select_world=base+300+seed;final_world=base+400+seed
     sparse_module=loader.module('sparse')
     def diagnostics(p,world_seed,n):
         attack=probes(p);providers=[p,attack[0],Force(p,18),attack[2],attack[3],attack[4]];vals=[[] for _ in providers]
@@ -113,10 +132,10 @@ def main(folder,config_file):
     def gains(vals):return [float(np.mean(sign*(np.asarray(v)-vals[0]))) for sign,v in zip((1,1,-1,-1,-1),vals[1:])]
     base_gain=max(0,*gains(base_pilot));best_score=base_fine['NashConv_bb']+base_gain;eval_CPU+=time.process_time()-tick
     curve.append(dict(target_CPU=0,pure_CPU=0,updates=0,mode=mode,fine=base_fine,pilot_gains=gains(base_pilot),score=best_score,selection_only=True));emit('baseline_selection',**curve[-1])
-    for target in (30,90):
+    for target in config.get('pure_CPU_targets',(30,90)):
         before=best_score
         while pure<target:
-            if time.monotonic()-start>900 or resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:
+            if time.monotonic()-start>config.get('wall_budget',900) or resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:
                 resource_stop=True;emit('safe_time_or_memory_stop',updates=updates);break
             tick=time.process_time();old_rng=rng.getstate();draw=rng.getrandbits(64)
             try:
@@ -160,7 +179,7 @@ def main(folder,config_file):
         for action in history:act(b,action)
         freq[name]={label:dict(actions=(o:=observe(b,hands[0],[])).actions,frequency=candidate.row(o,True)) for label,hands in zip(model.CLASSES,model.classes())}
     eval_CPU+=time.process_time()-tick
-    report=dict(seed=seed,baseline_asset=config['baseline_asset'],baseline_SHA=config['baseline_SHA'],source_sha=source,setup_CPU=setup_CPU,pure_learning_CPU=pure,updates=updates,adopted_updates=chosen_updates,mode=chosen_mode,curve=curve,selection_catalog_seed=select_catalog,final_catalog_seed=final_catalog,selection_world_seed=select_world,final_world_seed=final_world,native_worlds=2048,family=.999,events=200,independent_final_fine=final_fine,baseline_same_final_fine=base_final,finite_scope='uncompleted support-kernel diagnostic, NOT same-digest completed-native NC certificate',native=stats,frequency_hands={k:len(v) for k,v in freq.items()},digest=candidate.policy_digest,evaluation_CPU=eval_CPU,full_native_BR_upper=None,full_native_NashConv_upper=None,formal_EV_precision_cells=0,formal_pass=0,root_support=len(chosen.nodes[0]['native_actions']),omitted_root_actions=99-len(chosen.nodes[0]['native_actions']),peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
+    report=dict(seed=seed,baseline_asset=config['baseline_asset'],baseline_SHA=config['baseline_SHA'],source_sha=source,setup_CPU=setup_CPU,pure_learning_CPU=pure,updates=updates,adopted_updates=chosen_updates,mode=chosen_mode,curve=curve,selection_catalog_seed=select_catalog,final_catalog_seed=final_catalog,selection_world_seed=select_world,final_world_seed=final_world,native_worlds=2048,family=.999,events=200,independent_final_fine=final_fine,baseline_same_final_fine=base_final,finite_scope=('completed served policy finite support/catalog BR; full native UNKNOWN' if config.get('completed_evaluation') else 'uncompleted support-kernel diagnostic, NOT same-digest completed-native NC certificate'),native=stats,frequency_hands={k:len(v) for k,v in freq.items()},digest=candidate.policy_digest,evaluation_CPU=eval_CPU,full_native_BR_upper=None,full_native_NashConv_upper=None,formal_EV_precision_cells=0,formal_pass=0,root_support=len(chosen.nodes[0]['native_actions']),omitted_root_actions=99-len(chosen.nodes[0]['native_actions']),peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
     # Only the selected NEW optimizer needs a new asset. An unchanged t0 is
     # already fully saved; rejected learning is not called an adopted policy.
     if chosen_updates:
@@ -194,6 +213,9 @@ def verify_numeric(folder,forbid):
             with (dest/member.name).open('xb') as out:
                 __import__('shutil').copyfileobj(tar.extractfile(member),out,65536)
     loader=bundle.Loader(folder,json.loads((folder/'manifest.json').read_text()));old,graph,old_rng=loader.restore()
+    config_path=folder/'learning-config.json'
+    if config_path.exists() and json.loads(config_path.read_text()).get('resume_numeric'):
+        old,_,old_rng=stream_numeric.restore(folder/'previous-numeric',old)
     q,meta,rng=stream_numeric.restore(dest,old)
     if {f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}!=report['selected_array_SHA']:raise ValueError('all candidate arrays')
     from gto.qualification.public_stream_study import freeze

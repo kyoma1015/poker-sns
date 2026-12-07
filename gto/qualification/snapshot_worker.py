@@ -281,9 +281,78 @@ def continue_learning(seed):
     if child.returncode:raise subprocess.CalledProcessError(child.returncode,child.args)
 
 
+def quality_continuation(seed):
+    """New study from saved latest values; no repeat of old recovery witnesses."""
+    import tarfile
+    client=Transport();observe_probe(client);meta=client.metadata()
+    prefix=f'seed-{seed}-completed-quality-v1-'
+    existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
+    def outputs():
+        records=[{k:a[k] for k in ('id','name','size','digest','browser_download_url')} for a in client.metadata()['assets'] if a['name'].startswith(f'seed-{seed}-')]
+        with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write(f'assets_{seed}='+json.dumps(records,separators=(',',':'))+'\n')
+    if existing:
+        if not any(a['name']==prefix+'report-v1.json' for a in existing):raise gate.Blocked('partial quality publication; explicit recovery required')
+        emit('QUALITY_ALREADY_SAVED_NO_REPEAT',seed=seed,asset_ids=[a['id'] for a in existing]);outputs();return
+    if shutil.disk_usage('.').free<3*1024**3:raise gate.Blocked('runner workspace reserve')
+    directory=Path('/tmp')/f'completed-quality-{seed}';directory.mkdir()
+    def fetch(asset,path):
+        with path.open('xb+') as out:client.download(asset,out.fileno())
+    byname={a['name']:a for a in meta['assets']}
+    baseline=byname[f'seed-{seed}-t91-independent-v1.tar']
+    full=directory/'full.tar';fetch(baseline,full)
+    root=directory/'restore'
+    with full.open('rb') as inp:bundle.extract(inp,root,baseline['digest'].removeprefix('sha256:'))
+    old_prefix=f'seed-{seed}-learning-xor-v2-'
+    fetch(byname[old_prefix+'report-v1.json'],root/'previous-report.json')
+    previous=json.loads((root/'previous-report.json').read_text())
+    source=byname[old_prefix+'source-v1.py'];fetch(source,root/'previous-source.py')
+    if source['digest']!='sha256:'+previous['source_sha']:raise gate.Blocked('original source identity')
+    delta=byname[old_prefix+'selected-numeric-v1.tar']
+    if delta['id']!=previous['selected_numeric_asset']['id'] or delta['digest']!='sha256:'+previous['new_numeric_asset']['sha256']:raise gate.Blocked('latest numeric identity')
+    archive=root/'previous.tar';fetch(delta,archive);dest=root/'previous-numeric';dest.mkdir()
+    with tarfile.open(archive,'r|') as tar:
+        for member in tar:
+            if not member.isfile() or Path(member.name).name!=member.name or member.size>16777216:raise gate.Blocked('bounded previous numeric member')
+            with (dest/member.name).open('xb') as out:shutil.copyfileobj(tar.extractfile(member),out,65536)
+    used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
+    remaining=min(gate.PER_SEED-used,gate.TOTAL-sum(a['size'] for a in meta['assets']))
+    resource_info=dict(cpu_count=os.cpu_count(),affinity_count=len(os.sched_getaffinity(0)),disk_free_bytes=shutil.disk_usage('.').free,
+        memory_total=next(line.strip() for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:')),
+        cpu_max=Path('/sys/fs/cgroup/cpu.max').read_text().strip() if Path('/sys/fs/cgroup/cpu.max').exists() else None,
+        remaining_seed_bytes=remaining,job_timeout_minutes=35,runner_temporary=True)
+    emit('QUALITY_RESOURCE_PREFLIGHT',seed=seed,**resource_info)
+    config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'],
+        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,data_namespace=202612080000,
+        pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'])
+    (root/'learning-config.json').write_text(json.dumps(config))
+    learner=root/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
+    env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
+    subprocess.run([sys.executable,'-I',str(learner),str(root),str(root/'learning-config.json')],env=env,check=True)
+    report=root/'learning-report.json';result=json.loads(report.read_text());result['resources']=resource_info
+    result['previous_delta_asset']=delta['id'];result['chain_length']=2
+    if result.get('new_numeric_asset'):
+        subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(root),str(Path.cwd())],env=env,check=True)
+        path=root/'selected-learning-numeric.tar'
+        with path.open('rb') as inp:asset=client.upload(seed,prefix+'selected-numeric-v1.tar',inp.fileno(),result['new_numeric_asset'])
+        fd=os.memfd_create('quality-readback',os.MFD_CLOEXEC)
+        try:client.download(asset,fd)
+        finally:os.close(fd)
+        result['selected_numeric_asset']=dict(id=asset['id'],bytes=asset['size'],SHA=asset['digest'],all4_RNG_nextstep_readback=True)
+    report.write_text(json.dumps(result,indent=2)+'\n')
+    for kind,path in [('source',learner),('report',report),('frequencies',root/'learning-frequencies.json')]:
+        suffix='py' if kind=='source' else 'json'
+        with path.open('rb') as inp:asset=client.upload(seed,prefix+kind+'-v1.'+suffix,inp.fileno(),dict(bytes=path.stat().st_size,sha256=sha(path)))
+        fd=os.memfd_create('quality-evidence-readback',os.MFD_CLOEXEC)
+        try:client.download(asset,fd)
+        finally:os.close(fd)
+        emit('quality_evidence_saved',seed=seed,kind=kind,asset_id=asset['id'],bytes=asset['size'])
+    outputs()
+
+
 def cli():
     if len(sys.argv)>1 and sys.argv[1]=='--verify':verify(*sys.argv[2:5])
     elif len(sys.argv)>1 and sys.argv[1]=='--learn':continue_learning(int(sys.argv[2]))
+    elif len(sys.argv)>1 and sys.argv[1]=='--quality':quality_continuation(int(sys.argv[2]))
     else:run(int(sys.argv[1]))
 
 if __name__=='__main__':

@@ -6,7 +6,7 @@ No complete-native chance/action/abstraction certificate is implied.
 import numpy as np
 from gto.abstract import model
 
-def measure(q,physical=False):
+def measure(q,physical=False,*,probabilities=None):
     B=len(q.blocks);H=1081;pi=q.policy();ptr=lambda x:x.ctypes.data_as(model.DP);groups={};results=[]
     holes=[model.ints(b['holes'].ravel()) for b in q.blocks];ranks=[model.ints(b['ranks']) for b in q.blocks]
     def group(k):
@@ -33,7 +33,11 @@ def measure(q,physical=False):
                     c0=n.get('c0',0);c1=n.get('c1',0);scale=block['weight']/1070190
                     v[b]=scale*(c0*mass+c1*win if owner==0 else -(c0+c1)*mass+c1*win)
                 return v,v
-            count=len(n['children']);probs=pi[q.active[:,k,:,None]+np.arange(count)];values=[];responses=[]
+            count=len(n['children']);probs=pi[q.active[:,k,:,None]+np.arange(count)]
+            if probabilities is not None:
+                probs=np.asarray(probabilities(k,probs),dtype=float)
+                if probs.shape!=(B,H,count) or not np.all(np.isfinite(probs)) or np.any(probs<0) or not np.allclose(probs.sum(axis=2),1,rtol=0,atol=1e-12):raise ValueError('normalized causal policy rows')
+            values=[];responses=[]
             for a,c in enumerate(n['children']):
                 v,br=walk(c,reach if n['actor']==owner else reach*probs[:,:,a]);values.append(v);responses.append(br)
             if n['actor']!=owner:return np.sum(values,axis=0),np.sum(responses,axis=0)
