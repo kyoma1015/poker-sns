@@ -166,3 +166,15 @@ each additional draw to the largest p²/(n(n+1)) decrease. These are computed
 design bounds, not run samples, and do not close empirical maximization
 bias, conditional private-law proof, omitted actions, continuation values,
 abstraction or arithmetic error.
+
+2026-12-07 capacity continuation follow-up: canonical1522829 fast-forwarded;
+owner-approved768MiB/seed1.5GiB caps and active v2 study reused, not duplicated.
+Implemented same-policy finite conditional169/action EV capture with own/opponent
+reach and exact card removal; zero finite reach remains null. Final-only capture,
+or bounded evaluate-only sidecar for a completed immutable study. Readback SHA,
+policy creator and numeric parent depth retained. Aggregate publication capacity
+checked before new uploads; duplicate restored root RAM references released with
+all4SHA recheck. Selection/independent evaluation CPU split. Rational chance
+allocation independently checked; prospective confidence term only, no global
+certificate. Local focused15 tests PASS13.101s and chance-allocation2 PASS. Formal
+0/12,RFI0/3bet0 remain unchanged; no production/SQL/fees/merge/deploy.

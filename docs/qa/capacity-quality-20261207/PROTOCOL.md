@@ -1,0 +1,50 @@
+# Approved capacity continuation and conditional action values
+
+Owner approved768MiB/seed and1.5GiB total,0JPY, same unpublished Draft470806129.
+Remote canonical commits1a9034d/1522829 already implement that authorization,
+exact pinned latest chains, preflight2*previous-delta estimate,90/300CPU gates,
+240s evaluation reserve and legacy-parent identity correction. Reuse them; no
+success CI rerun or parallel duplicate study. Existing capacity-quality-v2 jobs
+may complete first; a completed study is never selected/trained again.
+
+New work records conditional169/action EV from existing private-vector values:
+E[netBB|own class, history,do(action)] under DECLARED finite public law. Both
+numerator and normalizer include own sequence reach. Card removal and opponent
+reach are integrated before BR max. A zero finite-law normalizer yields null,
+not fold or invented EV; true uniform52 zero reach remains UNKNOWN. Root Fold
+and total root EV reconstruction independently test the normalization. This
+closes private/action integration for represented actions, not full chance,
+arithmetic intervals or omitted raises; formal precision remains0.
+
+Only final evaluation requests the action records, never selection. If the
+already-running immutable study completed without them, a bounded evaluation-
+only continuation restores its actual selected chain and creator, runs a NEW
+fixed catalog202612120200+seed, and saves one conditional-EV-v1.json sidecar in
+the SAME Draft. No learning/RNG step or re-run of the old response/nextstep
+witness. If the sidecar exists, reuse it without new computation. Max parent
+XOR depth3, including the selected new delta. All snapshots/assets preserved.
+
+A normal newly completed study captures the same records without another EV
+walk. Publication preflights the aggregate actual numeric/source/report/frequency/
+EV bytes plus8192 reserve before any new upload. Per-file upload bounds remain
+in force. Selected intermediate tar transactions remain on the runner through
+selection/final evaluation. Policy creator SHA is separate from evaluator SHA.
+
+Drop only duplicate restored root/cache RAM references after exact latest-array
+checks; live fallback references remain. Measure RSS before/after allocator
+release and recheck all4 array SHA. This is not deletion or precision reduction.
+Selection CPU and independent evaluation CPU are now separated; additional-
+learning average is NOT_MEASURED, rather than mislabeled as historical/current.
+
+Acceptance before implementation: root Fold-.5,169class mass1, action-value
+recomposition equals independent policy EV; zero-own-reach histories return
+null; all previous native/info/interval/parent oracles continue passing. Formal
+0/12 and qualified RFI0/3bet0 are unchanged unless full rules are met. No
+production/SQL/deploy/merge/billing/SSO/ordinary registry action.
+
+Chance-design extension: rational discrete-convex allocation minimizes
+sum(w_s²/n_s) at fixed independent conditional-draw budget. A brute-force exact
+oracle checks all small integer designs. chance-design.json shows prospective
+radii13/52/208; these are planned concentration components with ZERO new sampled
+boards, not measured native quality. It cannot fill missing legal actions,
+arithmetic or true continuation evidence. Full BR/NashConv remains UNKNOWN.

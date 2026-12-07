@@ -71,7 +71,7 @@ def restore_parents(folder, config, q):
         return q,rng
     parent_id=config['baseline_asset']
     parent_sha=config['baseline_SHA']
-    if not 1<=len(steps)<=2:raise ValueError('bounded numeric parent chain')
+    if not 1<=len(steps)<=3:raise ValueError('bounded numeric parent chain')
     for index,step in enumerate(steps):
         if step['directory']!=f'parent-{index}':raise ValueError('numeric parent directory')
         q,meta,rng=stream_numeric.restore(folder/step['directory'],q)
@@ -117,9 +117,18 @@ def main(folder,config_file):
         if rng.getstate()!=freeze(previous['selected_rng']):raise ValueError('resume RNG')
         loader.q=q;mode=previous['mode']
         setup_CPU=time.process_time()-tick
+        # The restored root at t91 is not the selected numeric parent anymore.
+        # Preserve referenced fallback arrays, release only duplicate cache/root
+        # references; no disk artifact or optimizer data is removed.
+        witness={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}
+        graph.pop('policy',None);graph.pop('selected_aux',None);loader.arrays.clear();baseline=None
+        released=trim()
+        if witness!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}:raise ValueError('heap release changed optimizer')
+        emit_phase('resume_heap_release',seed,released)
+        setup_CPU=time.process_time()-tick
     emit=lambda phase,**d:emit_phase(phase,seed,d)
     last_delta=config.get('last_delta_bytes',0)
-    expected_stage_bytes=max(24*1024**2,2*last_delta+1048576)
+    expected_stage_bytes=1048576 if config.get('evaluate_only') else max(24*1024**2,2*last_delta+1048576)
     emit('storage_preflight',previous_delta_bytes=last_delta,estimated_stage_bytes=expected_stage_bytes,
          max_candidate_bytes=remaining-1048576,pure_CPU_targets=config.get('pure_CPU_targets'),
          wall_budget=config.get('wall_budget'))
@@ -133,9 +142,10 @@ def main(folder,config_file):
     # Actual t0 delta establishes a fitting recovery transaction before learning.
     # New batches never replace this point unless their complete exact delta fits.
     tick=time.process_time();initial_stage=folder/'xor-t0.UNPUBLISHED';initial_file=folder/'xor-t0.tar'
-    with initial_stage.open('xb') as out:
-        delta_archive(q,q,out,ident,rng,remaining-1048576);out.flush();os.fsync(out.fileno())
-    os.link(initial_stage,initial_file)
+    if not config.get('evaluate_only'):
+        with initial_stage.open('xb') as out:
+            delta_archive(q,q,out,ident,rng,remaining-1048576);out.flush();os.fsync(out.fileno())
+        os.link(initial_stage,initial_file)
     initial_save_CPU=time.process_time()-tick
     if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:raise MemoryError('12GiB runner headroom guard')
     source=sha(Path(__file__));pure=0.;updates=0;draws=[];curve=[];eval_CPU=0.;save_CPU=initial_save_CPU;chosen=q;chosen_mode=mode;chosen_updates=0;resource_stop=False;selected_encoded=None;selected_path=None
@@ -146,15 +156,34 @@ def main(folder,config_file):
     if config.get('resume_numeric'):
         baseline=law(q,mode,previous.get('policy_source_sha',previous['source_sha']))
         if baseline.policy_digest!=previous['digest']:raise ValueError('resume selected policy digest')
-    def finite(value,which,catalog_seed):
+    def finite(value,which,catalog_seed,capture=False):
         snap=cf.next_bank(value,sc.catalog(value.lib,catalog_seed),parent)
         view=snap if which=='historical' else av.View(snap,snap.R)
         if config.get('completed_evaluation'):
             from gto.qualification import completed_vector
             served=baseline if value is loader.q and which==mode else law(value,which)
-            result=completed_vector.measure(view,served,rules,audit_stride=1081)
+            nodes=[]
+            if capture:
+                wanted=set()
+                for history in ([],[9],[8,23]):
+                    betting_state=betting(rules)
+                    for action in history:act(betting_state,action)
+                    wanted.add(tuple(tuple(h[:3]) for h in betting_state.history))
+                nodes=[k for k,n in enumerate(view.nodes) if n['actor']>=0 and n['round']==0 and tuple(tuple(h[:3]) for h in n['native_prefix']) in wanted]
+                if len(nodes)!=3:raise ValueError('three declared EV histories required')
+            result=completed_vector.measure(view,served,rules,audit_stride=1081,action_nodes=nodes)
         else:result=sm.measure(view,True)
         del snap;gc.collect();trim();return result
+    if config.get('evaluate_only'):
+        tick=time.process_time();result=finite(q,mode,config['evaluation_catalog_seed'],True)
+        report=dict(seed=seed,policy_digest=baseline.policy_digest,policy_creator_SHA=previous.get('policy_source_sha',previous['source_sha']),
+            evaluator_source_SHA=source,setup_CPU=setup_CPU,evaluation_CPU=time.process_time()-tick,learning_updates=0,
+            catalog_seed=config['evaluation_catalog_seed'],result=result,formal_precision_cells=0,full_native_BR_upper=None,
+            optimizer_array_SHA={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS},active_binary_SHA=sha(Path(q.lib._name)),native_binary_SHA=sha(Path(native.__file__)),restore_steps=config.get('restore_steps'),
+            peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
+        Path(folder/'action-ev.json').write_text(json.dumps(report,indent=2)+'\n')
+        emit('conditional_action_EV_complete',seed=seed,policy_digest=baseline.policy_digest,histories=len(result['conditional_action_EV']),learning_updates=0)
+        return
     base=config.get('data_namespace',202612060000)
     select_catalog=base+100+seed;final_catalog=base+200+seed
     select_world=base+300+seed;final_world=base+400+seed
@@ -222,10 +251,11 @@ def main(folder,config_file):
                  elapsed_wall=elapsed,final_wall_reserve=final_wall_reserve)
             break
     # Freeze selection BEFORE independent final data. No tuning after this point.
+    selection_CPU=eval_CPU
     chosen_state=rng.getstate() if chosen_updates==0 else chosen_rng
     if chosen_updates==0:chosen=loader.q;chosen_mode=mode
     candidate=baseline if chosen_updates==0 else law(chosen,chosen_mode)
-    tick=time.process_time();final_fine=finite(chosen,chosen_mode,final_catalog);base_final=finite(loader.q,mode,final_catalog)
+    tick=time.process_time();final_fine=finite(chosen,chosen_mode,final_catalog,config.get('completed_evaluation',False));base_final=finite(loader.q,mode,final_catalog)
     v0=diagnostics(baseline,final_world,2048);v1=v0 if chosen_updates==0 else diagnostics(candidate,final_world,2048)
     delta=.001/200;names=('open3p5','open8','threebet10p5','river_jam','river_nuts');signs=(1,1,-1,-1,-1)
     stats=dict(EV=interval(v1[0],-50,50,delta),paired_EV_difference=interval([a-b for a,b in zip(v1[0],v0[0])],-100,100,delta),gains={name:interval([s*(a-b) for a,b in zip(values,v1[0])],-100,100,delta) for name,s,values in zip(names,signs,v1[1:])})
@@ -250,6 +280,8 @@ def main(folder,config_file):
         save_CPU+=time.process_time()-tick
     Path(folder/'learning-frequencies.json').write_text(json.dumps(dict(digest=candidate.policy_digest,contexts=freq),separators=(',',':'))+'\n')
     report.update(save_CPU=save_CPU,wall=time.monotonic()-start)
+    report.update(candidate_selection_CPU=selection_CPU,independent_evaluation_CPU=eval_CPU-selection_CPU,
+        save_CPU_scope='encoding and nextstep witness; zstd child CPU excluded',additional_learning_average='NOT_MEASURED')
     report['policy_source_sha']=source if chosen_updates else (previous.get('policy_source_sha',previous['source_sha']) if config.get('resume_numeric') else None)
     Path(folder/'learning-report.json').write_text(json.dumps(report,indent=2)+'\n')
     emit('independent_final',**{k:v for k,v in report.items() if k!='selected_rng'})

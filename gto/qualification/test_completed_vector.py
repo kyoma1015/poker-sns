@@ -60,3 +60,20 @@ class CompletedVector(unittest.TestCase):
                     rows(k,pi[self.q.active[:,k,:,None]+np.arange(len(n['children']))])
             self.assertGreater(max(seen),31)
         finally:self.p.minimum_equity=original
+
+    def test_conditional_action_EV_reconstructs_root_and_zero_own_reach(self):
+        q=self.q
+        targets=[k for k,n in enumerate(q.nodes) if k and n['actor']==0 and n['round']==0]
+        self.assertTrue(targets)
+        value=stream_measure.measure(q,True,action_nodes=[0])
+        root=value['conditional_action_EV']['0'];ev=np.asarray(root['action_EV_bb']);mass=np.asarray(root['history_joint_mass'])
+        np.testing.assert_allclose(ev[:,root['native_actions'].index(0)],-.5,atol=1e-12)
+        self.assertAlmostEqual(mass.sum(),1.,places=12)
+        self.assertAlmostEqual(float((mass[:,None]*ev).sum()/len(root['native_actions'])),value['EV_bb'],places=11)
+        def forced(k,p):
+            if k:return p
+            out=np.zeros_like(p);out[:,:,0]=1.;return out
+        blocked=stream_measure.measure(q,True,probabilities=forced,action_nodes=[targets[0]])['conditional_action_EV'][str(targets[0])]
+        self.assertTrue(all(v==0 for v in blocked['history_joint_mass']))
+        self.assertTrue(all(v is None for row in blocked['action_EV_bb'] for v in row))
+        self.assertTrue(all(s=='ZERO_REACH_FINITE_LAW_TARGET_UNKNOWN' for s in blocked['status']))

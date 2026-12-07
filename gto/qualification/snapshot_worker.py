@@ -287,12 +287,14 @@ def quality_continuation(seed):
     client=Transport();observe_probe(client);meta=client.metadata()
     prefix=f'seed-{seed}-capacity-quality-v2-'
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
+    evaluation_only=bool(existing)
     def outputs():
         records=[{k:a[k] for k in ('id','name','size','digest','browser_download_url')} for a in client.metadata()['assets'] if a['name'].startswith(f'seed-{seed}-')]
         with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write(f'assets_{seed}='+json.dumps(records,separators=(',',':'))+'\n')
     if existing:
         if not any(a['name']==prefix+'report-v1.json' for a in existing):raise gate.Blocked('partial quality publication; explicit recovery required')
-        emit('QUALITY_ALREADY_SAVED_NO_REPEAT',seed=seed,asset_ids=[a['id'] for a in existing]);outputs();return
+        if any(a['name']==prefix+'conditional-EV-v1.json' for a in existing):
+            emit('QUALITY_AND_EV_ALREADY_SAVED_NO_REPEAT',seed=seed,asset_ids=[a['id'] for a in existing]);outputs();return
     if shutil.disk_usage('.').free<3*1024**3:raise gate.Blocked('runner workspace reserve')
     directory=Path('/tmp')/f'capacity-quality-{seed}';directory.mkdir()
     byid={a['id']:a for a in meta['assets']}
@@ -338,6 +340,24 @@ def quality_continuation(seed):
         or delta['id']!=previous['selected_numeric_asset']['id']
         or delta['digest']!='sha256:'+previous['new_numeric_asset']['sha256']):
         raise gate.Blocked('selected checkpoint/source/digest mismatch')
+    if evaluation_only:
+        saved_meta=next(a for a in existing if a['name']==prefix+'report-v1.json')
+        fetch(saved_meta,root/'saved-study-report.json');saved=json.loads((root/'saved-study-report.json').read_text())
+        if saved.get('new_numeric_asset'):
+            new_delta=byid[saved['selected_numeric_asset']['id']]
+            if new_delta['digest']!='sha256:'+saved['new_numeric_asset']['sha256']:raise gate.Blocked('saved selected delta identity')
+            index=len(steps);archive=root/f'parent-{index}.tar';fetch(new_delta,archive);dest=root/f'parent-{index}';dest.mkdir()
+            with tarfile.open(archive,'r|') as tar:
+                for member in tar:
+                    if not member.isfile() or Path(member.name).name!=member.name or member.size>16777216:raise gate.Blocked('bounded selected numeric member')
+                    with (dest/member.name).open('xb') as out:shutil.copyfileobj(tar.extractfile(member),out,65536)
+            steps.append(dict(directory=dest.name,id=new_delta['id'],SHA=new_delta['digest']));delta=new_delta
+            (root/'previous-report.json').rename(root/'initial-report.json')
+            fetch(saved_meta,root/'previous-report.json')
+            creator=next(a for a in existing if a['name']==prefix+'source-v1.py')
+            if creator['digest']!='sha256:'+saved['source_sha']:raise gate.Blocked('saved creator source identity')
+            fetch(creator,root/'saved-creator.py')
+        elif saved['digest']!=selected['policy_digest']:raise gate.Blocked('unchanged saved policy identity')
     used=sum(a['size'] for a in meta['assets'] if a['name'].startswith(f'seed-{seed}-'))
     remaining=min(gate.PER_SEED-used,gate.TOTAL-sum(a['size'] for a in meta['assets']))
     resource_info=dict(cpu_count=os.cpu_count(),affinity_count=len(os.sched_getaffinity(0)),disk_free_bytes=shutil.disk_usage('.').free,
@@ -348,12 +368,29 @@ def quality_continuation(seed):
     config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'],
         resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=202612110000,
         restore_steps=steps,last_delta_bytes=delta['size'],pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'],previous_delta_SHA=delta['digest'])
+    config.update(evaluate_only=evaluation_only,evaluation_catalog_seed=202612120200+seed)
     (root/'learning-config.json').write_text(json.dumps(config))
     learner=root/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
     env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
     subprocess.run([sys.executable,'-I',str(learner),str(root),str(root/'learning-config.json')],env=env,check=True)
+    if evaluation_only:
+        path=root/'action-ev.json'
+        with path.open('rb') as inp:asset=client.upload(seed,prefix+'conditional-EV-v1.json',inp.fileno(),dict(bytes=path.stat().st_size,sha256=sha(path)))
+        fd=os.memfd_create('conditional-EV-readback',os.MFD_CLOEXEC)
+        try:client.download(asset,fd)
+        finally:os.close(fd)
+        emit('conditional_EV_asset_saved',seed=seed,asset_id=asset['id'],bytes=asset['size'],learning_updates=0);outputs();return
     report=root/'learning-report.json';result=json.loads(report.read_text());result['resources']=resource_info
+    if result.get('blocked'):
+        emit('RESOURCE_BLOCK_NO_TRAINING',seed=seed,reason=result['blocked']);outputs();return
     result['previous_delta_asset']=delta['id'];result['chain_length']=len(steps)+int(bool(result.get('new_numeric_asset')))
+    evpath=root/'action-ev.json'
+    evpath.write_text(json.dumps(dict(seed=seed,policy_digest=result['digest'],result=result['independent_final_fine'],formal_precision_cells=0,learning_updates=0),indent=2)+'\n')
+    # Reserve the complete publication, not just the numeric tar. Old assets
+    # remain untouched if the complete set cannot fit under either owner cap.
+    current=client.metadata();totals={s:sum(a['size'] for a in current['assets'] if a['name'].startswith(f'seed-{s}-')) for s in gate.SEEDS}
+    publication=(result.get('new_numeric_asset') or {}).get('bytes',0)+len(json.dumps(result,indent=2).encode())+learner.stat().st_size+(root/'learning-frequencies.json').stat().st_size+evpath.stat().st_size+8192
+    gate.budget(existing_by_seed=totals,incoming_seed=seed,incoming_bytes=publication,common_bytes=148)
     if result.get('new_numeric_asset'):
         subprocess.run([sys.executable,'-I',str(learner),'--verify-numeric',str(root),str(Path.cwd())],env=env,check=True)
         path=root/'selected-learning-numeric.tar'
@@ -370,6 +407,11 @@ def quality_continuation(seed):
         try:client.download(asset,fd)
         finally:os.close(fd)
         emit('quality_evidence_saved',seed=seed,kind=kind,asset_id=asset['id'],bytes=asset['size'])
+    with evpath.open('rb') as inp:asset=client.upload(seed,prefix+'conditional-EV-v1.json',inp.fileno(),dict(bytes=evpath.stat().st_size,sha256=sha(evpath)))
+    fd=os.memfd_create('conditional-EV-publication-readback',os.MFD_CLOEXEC)
+    try:client.download(asset,fd)
+    finally:os.close(fd)
+    emit('conditional_EV_asset_saved',seed=seed,asset_id=asset['id'],bytes=asset['size'],learning_updates=0)
     outputs()
 
 

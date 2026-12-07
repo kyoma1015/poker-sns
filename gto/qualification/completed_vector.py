@@ -79,9 +79,9 @@ class Rows:
         return dict(checked_rows=self.checked,changed_rows=self.changed,max_probability_error=maximum,outside_support_mass=outside)
 
 
-def measure(q,provider,rules,*,audit_stride=101):
+def measure(q,provider,rules,*,audit_stride=101,action_nodes=()):
     rows=Rows(q,provider,rules);audit=rows.audit(stride=audit_stride)
-    result=stream_measure.measure(q,True,probabilities=rows)
+    result=stream_measure.measure(q,True,probabilities=rows,action_nodes=action_nodes)
     result.update(policy_digest=provider.policy_digest,completion_audit=audit,
         evaluator_source_SHA=sha(Path(__file__)),BR_source_SHA=sha(Path(stream_measure.__file__)),
         scope='same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN')
