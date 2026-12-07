@@ -178,3 +178,11 @@ all4SHA recheck. Selection/independent evaluation CPU split. Rational chance
 allocation independently checked; prospective confidence term only, no global
 certificate. Local focused15 tests PASS13.101s and chance-allocation2 PASS. Formal
 0/12,RFI0/3bet0 remain unchanged; no production/SQL/fees/merge/deploy.
+
+Capacity v2 actual selected snapshots: seed1 historical51/302.312965CPU,
+seed2 current52/303.632878CPU; finite independent NC4.578820→4.208556 and
+4.961143→3.893218. Private numeric assets845385356/845323782 readback all4/RNG/
+nextstep PASS. Native EV improvement NOT significant. Formal0/12,RFI0/3bet0,
+formal EV0, full BR UNKNOWN. SameCPU multiplayer on-policy rejected BOTH seeds;
+only trajectory-identical lazy-average cleanup retained (64-update equality).
+25 focused tests PASS17.045s. Source/metrics under capacity-quality-20261207.

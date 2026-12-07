@@ -21,8 +21,15 @@ def measure(q,physical=False,*,probabilities=None,action_nodes=()):
         # denominator; dividing CF values by an opponent-only mass is different.
         mass=np.empty((B,H))
         for b,block in enumerate(q.blocks):
-            opponent=np.ascontiguousarray(reach[b]);m=np.empty(H);win=np.empty(H)
-            if q.lib.pcs_terminal(H,holes[b],ranks[b],ptr(opponent),ptr(m),ptr(win)):raise ValueError('conditional card removal')
+            opponent=np.ascontiguousarray(reach[b]);m=np.empty(H)
+            # A separate nonnegative marginal avoids inclusion/exclusion
+            # cancellation at almost-zero histories. Bounded128*H tiles; never
+            # materialize a whole public/private-pair game matrix.
+            cards=np.asarray(block['holes'],dtype=np.uint64)
+            masks=(np.uint64(1)<<cards[:,0])|(np.uint64(1)<<cards[:,1])
+            for begin in range(0,H,128):
+                compatible=(masks[begin:begin+128,None]&masks[None,:])==0
+                m[begin:begin+128]=np.sum(np.where(compatible,opponent[None,:],0.),axis=1)
             mass[b]=block['weight']/1070190*m*own[b]
         ids=classes.ravel();den=np.bincount(ids,weights=mass.ravel(),minlength=169)
         if np.any(den<0):raise ValueError('negative conditional reach')

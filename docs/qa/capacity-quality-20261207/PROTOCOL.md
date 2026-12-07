@@ -48,3 +48,24 @@ oracle checks all small integer designs. chance-design.json shows prospective
 radii13/52/208; these are planned concentration components with ZERO new sampled
 boards, not measured native quality. It cannot fill missing legal actions,
 arithmetic or true continuation evidence. Full BR/NashConv remains UNKNOWN.
+
+Witnessed v2 results: selected seed1 historical51 updates/302.312965CPU,
+seed2 current52/303.632878CPU. Independent finite NC4.578820→4.208556 and
+4.961143→3.893218BB. Native paired EV intervals still include zero; global
+native upper remains UNKNOWN. Numeric readback all4/RNG/nextstep succeeded.
+RESULTS.json preserves sanitized report metrics; original complete reports stay
+private in the approved Draft. Do not combine digests or call finite EV precision
+formal certification. Native root support remains15/99.
+
+Multiplayer on-policy ablation is REJECTED: same3CPU-seconds both seeds worsened
+finite unilateral gain (1.115952→1.775794;0.617913→0.866888BB). No expansion to
+6/9 players. Rejected option removed from live solver; replay diff and sanitized
+metrics retained. Kept only omission of UNUSED sampled-average calculations in
+lazy mode and interned keys.64 updates match old R/A/visits/RNG/actions/history
+exactly; CPU0.737486→0.698352s is a single resource observation, not quality proof.
+25 focused tests passed17.045s with QUALIFICATION_BUILD=/tmp/native-qualification.
+An initial test command omitted that environment and misspelled the stream test
+module:20 skipped/1 import error; corrected invocation above passes.
+
+Conditional EV denominator now sums nonnegative compatible private mass in
+128-hand tiles, avoiding cancellation near zero reach without whole-H² storage.

@@ -3,7 +3,7 @@
 Utilities remain N-dimensional, including rake. Restricted unilateral gains are
 NOT fullnative NashConv, and multiplayer CFR has no HU minimax guarantee.
 """
-import argparse,copy,itertools,json,math,random,time
+import argparse,copy,itertools,json,math,random,time,sys
 from pathlib import Path
 import numpy as np
 from gto.qualification.public_response import Observation,MissingResponse
@@ -333,7 +333,7 @@ class SparseJoint:
                 values=np.array(state.returns(),dtype=float)/self.identity['config']['rules']['bb']
                 if values.shape!=(self.N,) or not np.all(np.isfinite(values)):raise ValueError('finite N-dimensional nativeutility')
                 return float(values[owner])
-            o=observation(state);key=sparse_key(o);p=o.actor;actions=scoped_actions(o,self.action_scope)
+            o=observation(state);key=sys.intern(sparse_key(o));p=o.actor;actions=scoped_actions(o,self.action_scope)
             if key in self.actions and self.actions[key]!=actions:raise ValueError('sparse actionidentity changed')
             acts[key]=actions;owners[key]=p
             if self.average_mode=='lazy' and len(actions)>1:
@@ -353,8 +353,12 @@ class SparseJoint:
                 value=float(target@values)
                 scale=math.exp(math.fsum(logreach[i] for i in range(self.N) if i!=owner)-logq) if all(logreach[i]!=-math.inf for i in range(self.N) if i!=owner) else 0.
                 maxscale=max(maxscale,scale);add(grads,key,eventmass*scale*(np.array(values)-value));return value
-            weight=math.exp(logreach[p]-logq) if logreach[p]!=-math.inf else 0.
-            maxavg=max(maxavg,weight);add(avgs,key,eventmass*weight*target)
+            # Lazy averages integrate own chance/reach analytically. Computing
+            # this UNUSED inverse-prefix estimator can overflow in many seats
+            # even when the actual CF estimator is perfectly bounded.
+            if self.average_mode=='sampled':
+                weight=math.exp(logreach[p]-logq) if logreach[p]!=-math.inf else 0.
+                maxavg=max(maxavg,weight);add(avgs,key,eventmass*weight*target)
             if self.proposal=='node':mix=1-self.epsilon;uniform=self.epsilon
             else:
                 # Posterior of a once-per-trajectory target/uniform mixture.
