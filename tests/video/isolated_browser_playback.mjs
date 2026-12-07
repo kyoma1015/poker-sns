@@ -198,9 +198,7 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
     await playButton.evaluate(button => { button.click(); button.click() })
     const response = await mediaResponse
     assert.equal(response.status(), 200)
-    assert.equal((await response.body()).length, bytes.length)
     assert.equal(mediaRequests.length, 1, 'rapid double activation shares one request')
-    console.log('PASS: click-only transfer, one authorized request, body bytes:', bytes.length)
     const video = page.locator('[data-testid="timeline-post"][data-post-id="'+postId+'"] video')
     try { await video.waitFor({timeout:20000}) } catch(error) {
       throw new Error('Browser feed did not render owner video: '+JSON.stringify({html:(await page.locator('main').allTextContents()).slice(0,3),errors}),{cause:error})
@@ -216,6 +214,13 @@ export async function verifyRealBrowserPlayback({ postId, jwt, deniedJwt, anon, 
         currentSrc:el.currentSrc.slice(0,80)})).catch(e=>({evaluationError:String(e)}))
       throw new Error('Chromium media readiness failed: '+JSON.stringify({diagnostic,errors}),{cause:error})
     }
+    const receivedBytes = await video.evaluate(async el => {
+      if (!el.currentSrc.startsWith('blob:')) throw new Error('expected local playback Blob')
+      return (await (await fetch(el.currentSrc)).blob()).size
+    })
+    assert.equal(receivedBytes, bytes.length)
+    assert.equal(mediaRequests.length, 1)
+    console.log('PASS: click-only transfer, one authorized request, body bytes:', receivedBytes)
     await video.evaluate(el=>el.play())
     await page.waitForFunction(() => document.querySelector('video')?.currentTime>0,
       null,{timeout:15000})
