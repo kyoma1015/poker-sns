@@ -6,6 +6,8 @@ cards never enter preflop replacement decisions. This is a finite support/
 catalog diagnostic; neither missing sizes nor the full chance law are certified.
 """
 import numpy as np
+from pathlib import Path
+from gto.qualification.policy import sha
 from gto.qualification import call_dominance, nut_completion, stream_measure
 from gto.qualification.native_mccfr import betting
 from gto.qualification.policy import act
@@ -26,7 +28,7 @@ class Rows:
     def __init__(self,q,provider,rules):
         if type(provider) is not nut_completion.Policy:raise ValueError('explicit terminal dominance provider required')
         self.q,self.provider,self.rules=q,provider,rules
-        self.cache={};self.changed=0;self.checked=0
+        self.cache={};self.equity={};self.changed=0;self.checked=0
 
     def __call__(self,k,base):
         n=self.q.nodes[k]
@@ -38,11 +40,17 @@ class Rows:
                 o=observation(self.q.nodes,k,self.rules,block['holes'][0],block['board'])
                 if set(o.actions)!={0,1}:continue
                 if call_dominance.eligible(o):mask[b,:]=True
-                elif n['round']==3:
-                    for h,hole in enumerate(block['holes']):
-                        o=observation(self.q.nodes,k,self.rules,hole,block['board'])
-                        lower=self.provider.river_gain_lower(o)
-                        mask[b,h]=lower is not None and lower>0
+                elif (n['round']==3 and not any(o.dead) and not any(o.folded)
+                      and not o.remaining[1-o.actor]):
+                    cost=min(o.remaining[o.actor],o.price-o.street[o.actor])
+                    if cost<=0:continue
+                    board=tuple(block['board'])
+                    if board not in self.equity:
+                        # Exact rank/card-removal result, shared across public
+                        # betting histories. No equity bucketing or rounding.
+                        self.equity[board]=np.asarray([int(2*self.provider.minimum_equity(hole,board)) for hole in block['holes']],dtype=np.int8)
+                    matched=min(o.live[o.actor]+cost,o.live[1-o.actor])
+                    mask[b]=self.equity[board].astype(np.int64)*matched>cost
             self.cache[k]=mask
         mask=self.cache[k]
         out=base.copy();out[mask]=0;out[:,:,n['native_actions'].index(1)][mask]=1
@@ -75,5 +83,6 @@ def measure(q,provider,rules,*,audit_stride=101):
     rows=Rows(q,provider,rules);audit=rows.audit(stride=audit_stride)
     result=stream_measure.measure(q,True,probabilities=rows)
     result.update(policy_digest=provider.policy_digest,completion_audit=audit,
+        evaluator_source_SHA=sha(Path(__file__)),BR_source_SHA=sha(Path(stream_measure.__file__)),
         scope='same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN')
     return result

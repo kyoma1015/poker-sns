@@ -1,0 +1,13 @@
+{
+  "nodes": 353,
+  "boards": 1,
+  "private_hands": 1081,
+  "previous_CPU": 4.431628022,
+  "shared_rank_CPU": 0.03727848700000003,
+  "CPU_ratio": 0.008411916978351489,
+  "max_probability_difference": 0.0,
+  "all4_SHA_unchanged": true,
+  "previous_source_SHA": "14c0ce7cf6a1c65954a74b52d3053553a52efe717d5565dbedb4cecb59491428",
+  "new_source_SHA": "59e00d6300c48764056d5d3e5d35eecad7c211479133f678fd7e8e39d49e8de4",
+  "scope": "completion row materialization only; not full solver speed or RSS reduction"
+}

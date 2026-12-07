@@ -19,3 +19,13 @@ Full-native BR and all missing global error terms remain UNKNOWN. Formal 0/12,
 RFI0/3bet0, formal EV precision0. Multiplayer previous exact/K4 and 6/9 research
 preserved; no new multiplayer quality result. A1–A7 unapproved. No production,
 SQL, merge, deployment, fees, asset deletion/overwrite/publication performed.
+
+Second implementation unit: exact all-action native finite-game Joint scope,
+rational native chip/BB frontier envelopes and completion rank/ledger sharing.
+HU tiny-game NC .75 -> .000360577; 3-player sum unilateral gains
+2.173032407 -> .014937863 at64 updates. Finite explicit2deck law only.
+Four new native-frontier tests PASS. Existing multiplayer17 tests PASS,
+completion6-test combined check PASS. Current runner source006b934 is in flight;
+new source preserves completed immutable reports and uses a fresh namespace
+if no report exists. Detailed CPU/MP measurements are in QA JSON; no global
+native certificate or multiplayer release strategy is claimed.

@@ -60,3 +60,38 @@ A1–A7 remain unapproved; formal accepted strategies/EV cells remain zero.
 
 Multiplayer exact/K4 and existing 6max/9max research remain protected; this
 controlled HU change does not claim multiplayer quality improvement.
+
+## Exact native frontier and measured evaluator cost
+
+The existing `Joint` now has an explicit `native` scope: all offered actions at
+all streets, bounded node/time enumeration. Existing restricted defaults remain
+unchanged. `native_frontier_intervals` derives uniform world-specific envelopes
+from actual native terminal integer chip cashflows. Chip/BB division endpoints
+are outward rational bounds; the sequence-plan engine propagates exact rational
+values and integrates opponent reach/chance before shared-info max. Uncut leaves
+also receive these arithmetic intervals. Restricted-action games are rejected.
+The finite deck law is not silently promoted to uniform52 coverage.
+
+Measured HU [5,4] chips, two declared decks: 46 nodes, 40 infosets,
+NC .75 -> .005514706 -> .000360577 at 0/16/64 updates. Three-player [5,4,3]
+chips: 254 nodes, 209 infosets, sum of unilateral gains
+2.173032407 -> .220283200 -> .014937863. Independent path BR and rational
+interval composition agree within 1e-12. These small games verify the all-action
+native connection, not HU50, six/nine-player quality or full chance coverage.
+
+The first automatic runner uses source006b934 and namespace20261208. Its initial
+completion implementation replays public ledgers for each hole card. A subsequent
+exact sharing optimization reuses the unchanged public ledger and per-board
+worst-opponent ranks. Same 353-node/1081-hand benchmark: 4.431628 -> .037278 CPU
+seconds; every row bit-identical and R/A/prior/visits SHA unchanged. This is only
+row construction, not a whole-solver speedup. Benchmark details are recorded in
+completion-sharing-benchmark.json. New executions use namespace20261209, and
+already completed immutable quality reports are reused without reselection.
+Neither queued nor active old study is manually rerun or cancelled.
+
+Multiplayer 12CPU-second resource probes (not quality/adoption): six-player
+85/82 updates and 9960/9594 infosets, nine-player55/50 updates and14869/13185
+infosets. Each update stays under node20000 and time2s; total study CPU caused
+these stops, not the per-update node/infoset limit. Cumulative process peak
+RSS182681600 bytes is NOT full HU load/solve RSS. Actual20k-infoset quality
+problem remains open; no cap was increased in a production solver.

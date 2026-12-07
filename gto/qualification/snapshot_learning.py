@@ -193,7 +193,8 @@ def main(folder,config_file):
         save_CPU+=time.process_time()-tick
     Path(folder/'learning-frequencies.json').write_text(json.dumps(dict(digest=candidate.policy_digest,contexts=freq),separators=(',',':'))+'\n')
     report.update(save_CPU=save_CPU,wall=time.monotonic()-start)
-    Path(folder/'learning-report.json').write_text(json.dumps(report,indent=2)+'\n');emit('independent_final',**report)
+    Path(folder/'learning-report.json').write_text(json.dumps(report,indent=2)+'\n')
+    emit('independent_final',**{k:v for k,v in report.items() if k!='selected_rng'})
 
 def verify_numeric(folder,forbid):
     folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'));original=Path(forbid).resolve();denied=[]
