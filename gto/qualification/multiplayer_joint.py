@@ -356,7 +356,7 @@ class SparseJoint:
             # Lazy averages integrate own chance/reach analytically. Computing
             # this UNUSED inverse-prefix estimator can overflow in many seats
             # even when the actual CF estimator is perfectly bounded.
-            if self.average_mode=='sampled':
+            if self.average_mode=='sampled' or audit:
                 weight=math.exp(logreach[p]-logq) if logreach[p]!=-math.inf else 0.
                 maxavg=max(maxavg,weight);add(avgs,key,eventmass*weight*target)
             if self.proposal=='node':mix=1-self.epsilon;uniform=self.epsilon

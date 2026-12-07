@@ -69,3 +69,15 @@ module:20 skipped/1 import error; corrected invocation above passes.
 
 Conditional EV denominator now sums nonnegative compatible private mass in
 128-hand tiles, avoiding cancellation near zero reach without whole-H² storage.
+
+CI discovered lazy-mode audit compatibility: audit=True requires the independent
+sampled-average estimator, although ordinary lazy learning does not use it.
+Keep computation in sampled mode OR audit. Failed run47818621152 preserved;
+new normal commit triggers CI, no successful run manually rerun.
+9max-diagnostic.json reproduces actual infosetcap (not node/CPU budget) at
+19809/19729 strategic rows,74 updates,24.149/22.063CPU. Failed batch rolls back
+RNG/t/rows, peak390066176bytes. No quality improvement/adoption claimed; actual
+small numeric states remain LOCAL. Root cap not arbitrarily raised.
+RESTORE.json pins both newly selected actual deltas and fresh EV sidecars.
+All28assets1179562007bytes, Draft and anonymous denial confirmed by read-only
+job146629226735 on runner. Cloud proxy 200 is NOT an independent anonymity test.
