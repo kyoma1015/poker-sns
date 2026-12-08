@@ -24,6 +24,15 @@ export default function HandReplayer(){
  const [draftId,setDraftId]=useState<string>()
  const [title,setTitle]=useState('ハンド履歴')
  const [busy,setBusy]=useState(false)
+ useEffect(()=>{
+ let previous:string|undefined
+ const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
+ const current=session?.user.id
+ if(previous!==current){setSaved([]);setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult('');setError('')}
+ previous=current
+ })
+ return ()=>subscription.unsubscribe()
+ },[])
  const asyncRun=async(fn:()=>Promise<void>)=>{setBusy(true);try{await fn();setError('')}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
  const load=(d:SavedHand)=>{setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult('');setBoard([]);setNote('')}
 
