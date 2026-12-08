@@ -55,7 +55,7 @@ test('showdown reveal is delayed',()=>{
 
 test('BB ante remains dead money and does not create side-pot eligibility',()=>{
  const s=[seat(0,20),{...seat(0,30),antePaid:10},seat(0,50)]
- assert.deepEqual(sidePots(s),[{amount:10,eligible:[0,1,2]},{amount:60,eligible:[0,1,2]},{amount:30,eligible:[2]}])
+ assert.deepEqual(sidePots(s),[{amount:70,eligible:[0,1,2]},{amount:30,eligible:[2]}])
 })
 test('short BB ante is preserved across streets',()=>{
  const c={seats:[seat(100),seat(2)],button:0,hero:0,sb:1,bb:2,ante:2,anteMode:'bb' as const}
