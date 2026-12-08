@@ -32,16 +32,16 @@ create policy replay_payload_insert on public.hand_replayer_public_payloads for 
 -- Private drafts are never joined into a public response.
 create function public.hand_replayer_publish(p_draft_id uuid,p_content text)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare d jsonb; projected jsonb; result_id uuid;
+declare d jsonb; projected jsonb; v_published_post_id uuid;
 begin
  if auth.uid() is null then raise exception 'authentication required'; end if;
  -- Fail closed if authenticated loses normal post insertion privilege.
  if not pg_catalog.has_table_privilege('authenticated','public.posts','INSERT') then raise exception 'posting disabled'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(auth.uid()::text || ':' || p_draft_id::text,0));
- select post_id into result_id from public.hand_replayer_publication_keys where owner_id=auth.uid() and draft_id=p_draft_id;
+ select post_id into v_published_post_id from public.hand_replayer_publication_keys where owner_id=auth.uid() and draft_id=p_draft_id;
  if found then
-  if not exists(select 1 from public.posts where id=result_id and user_id=auth.uid()) then raise exception 'publication no longer exists'; end if;
-  return result_id;
+  if not exists(select 1 from public.posts where id=v_published_post_id and user_id=auth.uid()) then raise exception 'publication no longer exists'; end if;
+  return v_published_post_id;
  end if;
  select payload into d from public.hand_replayer_drafts where id=p_draft_id and owner_id=auth.uid() for update;
  if d is null then raise exception 'draft not found'; end if;
@@ -71,10 +71,10 @@ begin
  when d->'config'->'seats'->(j::int-1)->>'reveal'='showdown' and f->>'street'='3' and f->'round'->>'next'='-1' and p->>'folded'='false' and (select count(*) from jsonb_array_elements(f->'round'->'players') live where live->>'folded'='false')>=2 then jsonb_build_object('cards',d->'config'->'seats'->(j::int-1)->'cards') else '{}'::jsonb end order by j)
  from jsonb_array_elements(f->'round'->'players') with ordinality as players(p,j))
  ) order by i) into projected from jsonb_array_elements(d->'frames') with ordinality as frames(f,i);
- insert into public.posts(user_id,content,post_type) values(auth.uid(),left(coalesce(p_content,''),1000),'normal') returning id into result_id;
- insert into public.hand_replayer_public_payloads(post_id,frames) values(result_id,projected);
- insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,result_id);
- return result_id;
+ insert into public.posts(user_id,content,post_type) values(auth.uid(),left(coalesce(p_content,''),1000),'normal') returning id into v_published_post_id;
+ insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
+ insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,v_published_post_id);
+ return v_published_post_id;
 end $$;
 -- Ownership transfer requires CREATE temporarily; no direct login or client membership.
 grant hand_replayer_publisher to current_user;
