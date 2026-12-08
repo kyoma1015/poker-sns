@@ -40,3 +40,19 @@ jobs:
       - run: psql -h localhost -U postgres -d replay_test -v ON_ERROR_STOP=1 -f tests/hand-replayer/isolated.sql
         env:
           PGPASSWORD: isolated-test-only
+      - name: Concurrent publication across independent sessions
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          set -euo pipefail
+          db=(psql -h localhost -U postgres -d replay_test -v ON_ERROR_STOP=1 -Atq)
+          publish="set role authenticated; set request.jwt.claim.sub='00000000-0000-0000-0000-000000000001'; select public.hand_replayer_publish('10000000-0000-0000-0000-000000000002','race');"
+          "${db[@]}" -c "begin; $publish select pg_sleep(2); commit;" > /tmp/replay-a &
+          a=$!
+          "${db[@]}" -c "$publish" > /tmp/replay-b &
+          b=$!
+          wait "$a"
+          wait "$b"
+          test "$(head -n1 /tmp/replay-a)" = "$(head -n1 /tmp/replay-b)"
+          test "$("${db[@]}" -c "select count(*) from public.posts")" = 2
+          test "$("${db[@]}" -c "select count(*) from public.hand_replayer_publication_keys where draft_id='10000000-0000-0000-0000-000000000002'")" = 1
