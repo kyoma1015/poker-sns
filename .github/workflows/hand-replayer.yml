@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'src/hand-replayer/**'
+      - 'src/videoCloudTestGuard.ts'
       - 'sql/hand_replayer*'
       - 'src/Timeline.tsx'
       - 'src/PostDetail.tsx'
@@ -20,6 +21,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
+      - run: node --experimental-strip-types --test tests/hand-replayer/guard.test.mjs
       - run: npx --no-install tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --types vite/client --jsx react-jsx src/hand-replayer/HandReplayer.tsx
       - run: npx --no-install tsc --ignoreConfig --strict --skipLibCheck --target ES2022 --module commonjs --types node --esModuleInterop --outDir /tmp/hand-replayer tests/hand-replayer/core.test.ts
       - run: node --test /tmp/hand-replayer/tests/hand-replayer/core.test.js
