@@ -15,6 +15,7 @@ export default function HandReplayer(){
  const [index,setIndex]=useState(0),[watch,setWatch]=useState(false),[playing,setPlaying]=useState(false)
  const [note,setNote]=useState(''),[amount,setAmount]=useState(2500),[board,setBoard]=useState<string[]>([]),[error,setError]=useState('')
  const [speed,setSpeed]=useState(1)
+ const [result,setResult]=useState('')
  const f=frames[watch?index:frames.length-1]
  const run=(fn:()=>void)=>{try{fn();setError('')}catch(e){setError(e instanceof Error?e.message:String(e))}}
  useEffect(()=>{if(!playing||!watch||!f)return;if(index>=frames.length-1){setPlaying(false);return}const t=setTimeout(()=>setIndex(i=>i+1),replayDelay(f.note,speed));return()=>clearTimeout(t)},[playing,watch,index,frames,f,speed])
@@ -41,10 +42,10 @@ export default function HandReplayer(){
  {[0,1].map(j=><Card key={j} card={(watch?publicSeat(f.round.players[config.hero],ended):f.round.players[config.hero]).cards?.[j]}/>)}
  {f.note&&<div style={{background:'#203239',padding:10,marginTop:6,whiteSpace:'pre-wrap'}}>💭 {f.note}</div>}</div>
  {watch?<><input aria-label="再生位置" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(+e.target.value)}}/><button onClick={()=>{if(index===frames.length-1)setIndex(0);setPlaying(p=>!p)}}>{playing?'停止':'再生'}</button><select value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,1,1.5,2,3].map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>{setPlaying(false);setWatch(false)}}>編集に戻る</button></>:<>
- {actor&&<><p>Seat {f.round.next+1} のアクション · Call {Math.max(0,f.round.high-actor.paid)/config.bb} BB</p><input aria-label="レイズ先チップ額" type="number" value={amount} onChange={e=>setAmount(+e.target.value)}/><button onClick={()=>setAmount(f.round.high+f.round.minRaise)}>最小レイズ</button><button onClick={()=>setAmount(Math.max(f.round.high+f.round.minRaise,Math.round(pot/2)+f.round.high))}>50%目安</button>{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','raise','all-in'] as Action[]).map(a=><button key={a} onClick={()=>run(()=>{setFrames(v=>[...v,move(f,a,amount,f.round.next===config.hero?note:'')]);setNote('')})}>{a.toUpperCase()}</button>)}</div></>}
- {!actor&&!ended&&<><p>次のボードを選択</p>{Array.from({length:f.street===0?3:1},(_,i)=><select key={i} value={board[i]??''} onChange={e=>setBoard(b=>{const a=[...b];a[i]=e.target.value;return a})}><option value="">選択</option>{deck.filter(c=>!used.includes(c)&&!f.board.includes(c)).map(c=><option key={c} value={c}>{c[0]+suits[c[1]]}</option>)}</select>)}<button onClick={()=>run(()=>{setFrames(v=>[...v,deal(config,f,board)]);setBoard([])})}>配る</button></>}
- {ended&&<button onClick={()=>run(()=>{const r=finish(config,f);setError('配分: '+r.awards.join(' / ')+' 未確定: '+r.unresolved)})}>結果計算</button>}
- <button disabled={frames.length<2} onClick={()=>setFrames(v=>v.slice(0,-1))}>戻す</button><button onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
- <button onClick={()=>{setPlaying(false);setFrames([]);setWatch(false)}}>設定に戻る</button></>}
- <p role="status">{error}</p></section>
+ {actor&&<><p>Seat {f.round.next+1} のアクション · Call {Math.max(0,f.round.high-actor.paid)/config.bb} BB</p><input aria-label="レイズ先チップ額" type="number" value={amount} onChange={e=>setAmount(+e.target.value)}/><button onClick={()=>setAmount(f.round.high+f.round.minRaise)}>最小レイズ</button><button onClick={()=>setAmount(Math.max(f.round.high+f.round.minRaise,Math.round(pot/2)+f.round.high))}>50%目安</button>{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','raise','all-in'] as Action[]).map(a=><button key={a} onClick={()=>run(()=>{const next=move(f,a,amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>{a.toUpperCase()}</button>)}</div></>}
+ {!actor&&!ended&&<><p>次のボードを選択</p>{Array.from({length:f.street===0?3:1},(_,i)=><select key={i} value={board[i]??''} onChange={e=>setBoard(b=>{const a=[...b];a[i]=e.target.value;return a})}><option value="">選択</option>{deck.filter(c=>!used.includes(c)&&!f.board.includes(c)).map(c=><option key={c} value={c}>{c[0]+suits[c[1]]}</option>)}</select>)}<button onClick={()=>run(()=>{const next=deal(config,f,board);setFrames(v=>[...v,next]);setBoard([])})}>配る</button></>}
+ {ended&&<button onClick={()=>run(()=>{const r=finish(config,f);setResult('配分: '+r.awards.join(' / ')+' 未確定: '+r.unresolved)})}>結果計算</button>}
+ <button disabled={frames.length<2} onClick={()=>{setFrames(v=>v.slice(0,-1));setResult('')}}>戻す</button><button onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
+ <button onClick={()=>{setPlaying(false);setFrames([]);setWatch(false);setResult('');setBoard([]);setNote('')}}>設定に戻る</button></>}
+ {ended&&!watch&&<p>{result}</p>}<p role="status">{error}</p></section>
 }
