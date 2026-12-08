@@ -17,6 +17,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
-      - run: npx --no-install tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --jsx react-jsx src/hand-replayer/HandReplayer.tsx
-      - run: npx --no-install tsc --strict --skipLibCheck --target ES2022 --module commonjs --esModuleInterop --outDir /tmp/hand-replayer tests/hand-replayer/core.test.ts
+      - run: npx --no-install tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --jsx react-jsx src/hand-replayer/HandReplayer.tsx
+      - run: npx --no-install tsc --ignoreConfig --strict --skipLibCheck --target ES2022 --module commonjs --types node --esModuleInterop --outDir /tmp/hand-replayer tests/hand-replayer/core.test.ts
       - run: node --test /tmp/hand-replayer/tests/hand-replayer/core.test.js
