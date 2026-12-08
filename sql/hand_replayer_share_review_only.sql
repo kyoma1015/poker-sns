@@ -1,5 +1,11 @@
 -- REVIEW ONLY; requires hand_replayer_review_only.sql. Never apply to production without QA.
 begin;
+-- Dedicated non-login function owner: inherits normal authenticated RLS,
+-- never owns posts/drafts and cannot bypass row security.
+create role hand_replayer_publisher nologin inherit nobypassrls nosuperuser nocreatedb nocreaterole noreplication;
+grant authenticated to hand_replayer_publisher;
+grant usage on schema public,auth to hand_replayer_publisher;
+grant execute on function auth.uid() to hand_replayer_publisher;
 create table public.hand_replayer_public_payloads (
  post_id uuid primary key references public.posts(id) on delete cascade,
  frames jsonb not null
@@ -17,6 +23,11 @@ revoke all on public.hand_replayer_publication_keys from public,anon,authenticat
 revoke all on public.hand_replayer_public_payloads from public,anon,authenticated;
 grant select on public.hand_replayer_public_payloads to authenticated;
 create policy replay_visible_post on public.hand_replayer_public_payloads for select to authenticated using (exists(select 1 from public.posts p where p.id=post_id));
+grant select,insert on public.hand_replayer_publication_keys to hand_replayer_publisher;
+create policy replay_key_read on public.hand_replayer_publication_keys for select to hand_replayer_publisher using (owner_id=auth.uid());
+create policy replay_key_insert on public.hand_replayer_publication_keys for insert to hand_replayer_publisher with check (owner_id=auth.uid());
+grant insert on public.hand_replayer_public_payloads to hand_replayer_publisher;
+create policy replay_payload_insert on public.hand_replayer_public_payloads for insert to hand_replayer_publisher with check (exists(select 1 from public.posts p where p.id=post_id and p.user_id=auth.uid()));
 -- Only sanitized frames are stored on posts. Existing post SELECT RLS governs reads.
 -- Private drafts are never joined into a public response.
 create function public.hand_replayer_publish(p_draft_id uuid,p_content text)
@@ -65,6 +76,10 @@ begin
  insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,result_id);
  return result_id;
 end $$;
+-- Ownership transfer requires CREATE temporarily; no direct login or client membership.
+grant create on schema public to hand_replayer_publisher;
+alter function public.hand_replayer_publish(uuid,text) owner to hand_replayer_publisher;
+revoke create on schema public from hand_replayer_publisher;
 -- Batch attachment discovery, using the same post visibility RLS as playback.
 create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
 returns setof uuid language sql stable security invoker set search_path='' as $replay$
