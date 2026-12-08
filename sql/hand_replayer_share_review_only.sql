@@ -24,6 +24,8 @@ returns uuid language plpgsql security definer set search_path = '' as $$
 declare d jsonb; projected jsonb; result_id uuid;
 begin
  if auth.uid() is null then raise exception 'authentication required'; end if;
+ -- Fail closed if authenticated loses normal post insertion privilege.
+ if not pg_catalog.has_table_privilege('authenticated','public.posts','INSERT') then raise exception 'posting disabled'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(auth.uid()::text || ':' || p_draft_id::text,0));
  select post_id into result_id from public.hand_replayer_publication_keys where owner_id=auth.uid() and draft_id=p_draft_id;
  if found then
