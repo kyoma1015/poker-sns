@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {startRound,applyAction} from '../../src/hand-replayer/betting'
-import {sidePots,publicSeat} from '../../src/hand-replayer/core'
+import {sidePots,publicSeat,refundUncalled} from '../../src/hand-replayer/core'
 import {rankSeven,settlePots} from '../../src/hand-replayer/showdown'
 import {begin,move,deal,finish} from '../../src/hand-replayer/hand'
 import type {Seat} from '../../src/hand-replayer/core'
@@ -63,4 +63,9 @@ test('short BB ante is preserved across streets',()=>{
  assert.equal(f.round.players[1].antePaid,2)
  assert.equal(f.round.players.reduce((n,p)=>n+p.stack+p.committed,0),102)
  assert.deepEqual(sidePots(f.round.players),[{amount:2,eligible:[0,1]}])
+})
+
+test('uncalled refund excludes forced ante',()=>{
+ const s=[seat(0,20),{...seat(0,40),antePaid:20}];
+ assert.deepEqual(refundUncalled(s),s)
 })
