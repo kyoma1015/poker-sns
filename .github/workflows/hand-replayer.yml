@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'src/hand-replayer/**'
+      - 'sql/hand_replayer*'
+      - 'src/Timeline.tsx'
+      - 'src/PostDetail.tsx'
       - 'tests/hand-replayer/**'
       - '.github/workflows/hand-replayer.yml'
 permissions:
@@ -20,3 +23,20 @@ jobs:
       - run: npx --no-install tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --types vite/client --jsx react-jsx src/hand-replayer/HandReplayer.tsx
       - run: npx --no-install tsc --ignoreConfig --strict --skipLibCheck --target ES2022 --module commonjs --types node --esModuleInterop --outDir /tmp/hand-replayer tests/hand-replayer/core.test.ts
       - run: node --test /tmp/hand-replayer/tests/hand-replayer/core.test.js
+  isolated-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: isolated-test-only
+          POSTGRES_DB: replay_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -h localhost -U postgres -d replay_test -v ON_ERROR_STOP=1 -f tests/hand-replayer/isolated.sql
+        env:
+          PGPASSWORD: isolated-test-only
