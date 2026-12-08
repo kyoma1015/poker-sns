@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH || 'playwri
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const server = await createServer({ root, configFile: false, server: { host: '127.0.0.1', port: 0 },
   plugins: [{ name: 'qa-only-supabase', enforce: 'pre', resolveId(source, importer) {
-    if (source === './supabase' && importer?.includes('/src/')) return path.join(root, 'tests/browser/supabase.ts')
+    if ((source === './supabase' || source === '../supabase') && importer?.includes('/src/')) return path.join(root, 'tests/browser/supabase.ts')
   }, configureServer(server) { server.middlewares.use('/__qa', (req,res) => {
     res.setHeader('Content-Type', 'text/html'); res.end('<div id="root"></div><script type="module" src="/tests/browser/entry.tsx"></script>')
   }) } }], esbuild: { jsx: 'automatic' } })
