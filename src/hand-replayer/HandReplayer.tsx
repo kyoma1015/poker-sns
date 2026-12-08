@@ -1,4 +1,8 @@
 import {useEffect,useState} from 'react'
+import {supabase} from '../supabase'
+import {draftStore} from './persistence'
+import type {SavedHand} from './persistence'
+const store=draftStore(supabase)
 import {begin,move,deal,finish} from './hand'
 import type {Frame,HandConfig} from './hand'
 import type {Action} from './betting'
@@ -16,6 +20,13 @@ export default function HandReplayer(){
  const [note,setNote]=useState(''),[amount,setAmount]=useState(2500),[board,setBoard]=useState<string[]>([]),[error,setError]=useState('')
  const [speed,setSpeed]=useState(1)
  const [result,setResult]=useState('')
+ const [saved,setSaved]=useState<SavedHand[]>([])
+ const [draftId,setDraftId]=useState<string>()
+ const [title,setTitle]=useState('ハンド履歴')
+ const [busy,setBusy]=useState(false)
+ const asyncRun=async(fn:()=>Promise<void>)=>{setBusy(true);try{await fn();setError('')}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+ const load=(d:SavedHand)=>{setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult('');setBoard([]);setNote('')}
+
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
  const fmt=(n:number)=>unit==='bb'?Number((n/config.bb).toFixed(2))+' BB':n.toLocaleString()
  const f=frames[watch?index:frames.length-1]
@@ -28,6 +39,12 @@ export default function HandReplayer(){
  const used=config.seats.flatMap(s=>s.cards??[])
  return <section style={{maxWidth:620,margin:'auto',padding:12}}>
  <h2>Hand Replayer</h2><button onClick={()=>setUnit(u=>u==='bb'?'chips':'bb')}>{unit==='bb'?'BB表示':'チップ表示'}</button>
+ <details><summary>保存したハンド</summary><button disabled={busy} onClick={()=>void asyncRun(async()=>setSaved(await store.list()))}>一覧を取得</button>
+ {saved.map(d=><div key={d.id}><button disabled={busy} onClick={()=>load(d)}>{d.title}</button><button disabled={busy} onClick={()=>{if(window.confirm('このハンドを削除しますか？'))void asyncRun(async()=>{await store.remove(d.id);setSaved(s=>s.filter(x=>x.id!==d.id));if(draftId===d.id)setDraftId(undefined)})}}>削除</button></div>)}
+ </details>
+ <label>タイトル <input maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+ <button disabled={busy||!frames.length} onClick={()=>void asyncRun(async()=>{const d=await store.save(title,{version:1,config,frames},draftId);setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)])})}>保存</button>
+ <button disabled={busy} onClick={()=>{setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult('')}}>新規作成</button>
  {!frames.length?<><label>人数 <select value={config.seats.length} onChange={e=>setConfig(initial(+e.target.value))}>{Array.from({length:8},(_,i)=><option key={i}>{i+2}</option>)}</select></label>
  <label> Hero <select value={config.hero} onChange={e=>setConfig(c=>({...c,hero:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
  <label> BTN <select value={config.button} onChange={e=>setConfig(c=>({...c,button:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
