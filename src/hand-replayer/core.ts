@@ -30,7 +30,7 @@ export function refundUncalled(seats: readonly Seat[]): Seat[] {
 }
 export function publicSeat(seat: Seat, ended: boolean): Seat {
   const {stack,committed,folded,reveal}=seat
-  return {stack,committed,folded,reveal,...(reveal==='start'||(reveal==='showdown'&&ended)?{cards:seat.cards?.slice()}: {})}
+  return {stack,committed,folded,reveal,...(reveal==='start'||(reveal==='showdown'&&ended&&!folded)?{cards:seat.cards?.slice()}: {})}
 }
 export function replayDelay(note: string, speed=1, charactersPerSecond=6): number {
   if(!Number.isFinite(speed)||speed<=0||!Number.isFinite(charactersPerSecond)||charactersPerSecond<=0) throw new Error('Invalid playback speed')
