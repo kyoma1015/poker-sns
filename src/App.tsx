@@ -36,6 +36,7 @@ import PlayerTypeDiagnosis from './PlayerTypeDiagnosis'
 import AdminReports from './AdminReports'
 import Settings from './Settings'
 import PokerTools from './PokerTools'
+import HandReplayer from './hand-replayer/HandReplayer'
 import PokerResults from './PokerResults'
 import PastTournamentAchievementForm from './PastTournamentAchievementForm'
 import PokerIdCard from './PokerIdCard'
@@ -180,6 +181,7 @@ function AppLayout() {
 
         <Route path="/timeline" element={<Timeline />} />
         <Route path="/tools" element={<PokerTools />} />
+        <Route path="/tools/hand-replayer" element={<HandReplayer />} />
         <Route path="/results" element={<PokerResults />} />
         <Route path="/admin/reports" element={<AdminReports />} />
 
