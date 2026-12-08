@@ -40,3 +40,9 @@ reset role;
 do $$ begin
  if has_function_privilege('anon','public.hand_replayer_publish(uuid,text)','execute') or has_table_privilege('anon','public.hand_replayer_drafts','select') or has_table_privilege('authenticated','public.hand_replayer_publication_keys','select') then raise exception 'privilege leak'; end if;
 end $$;
+
+-- Fresh draft for two independent psql sessions in the next CI step.
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+insert into public.hand_replayer_drafts(id,title,payload) values ('10000000-0000-0000-0000-000000000002','race','{"config":{"hero":0,"button":0,"seats":[{"reveal":"never"},{"reveal":"never"}]},"frames":[{"street":0,"board":[],"label":"CALL","round":{"next":-1,"players":[{"stack":98,"committed":2,"paid":2,"folded":false},{"stack":98,"committed":2,"paid":2,"folded":false}]}}]}');
+reset role;
