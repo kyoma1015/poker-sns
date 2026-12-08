@@ -25,18 +25,20 @@ export default function HandReplayer(){
  const [draftId,setDraftId]=useState<string>()
  const [title,setTitle]=useState('ハンド履歴')
  const [busy,setBusy]=useState(false)
+ const [publishText,setPublishText]=useState(''),[publishedId,setPublishedId]=useState<string>()
+ const publishing=useRef(false)
  const generation=useRef(0)
  useEffect(()=>{
  let previous:string|undefined
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
  const current=session?.user.id
- if(previous!==current){generation.current++;setBusy(false);setSaved([]);setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult('');setError('')}
+ if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult('');setError('')}
  previous=current
  })
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
  const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
- const load=(d:SavedHand)=>{setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult('');setBoard([]);setNote('')}
+ const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult('');setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
  const fmt=(n:number)=>unit==='bb'?Number((n/config.bb).toFixed(2))+' BB':n.toLocaleString()
@@ -55,7 +57,13 @@ export default function HandReplayer(){
  </details>
  <label>タイトル <input maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
  <button disabled={busy||!frames.length} onClick={()=>void asyncRun(async valid=>{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)])})}>保存</button>
- <button disabled={busy} onClick={()=>{setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult('')}}>新規作成</button>
+ <details><summary>SNSにハンドを投稿</summary>
+ <p>公開設定に従ってカードを表示します。思考メモは公開されません。</p>
+ <textarea aria-label="投稿本文" maxLength={1000} value={publishText} onChange={e=>setPublishText(e.target.value)}/>
+ <button disabled={busy||!ended||!!publishedId} onClick={()=>{if(publishing.current)return;if(!window.confirm('このハンドをSNSに公開しますか？'))return;publishing.current=true;void asyncRun(async valid=>{try{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)]);const {data,error}=await supabase.rpc('hand_replayer_publish',{p_draft_id:d.id,p_content:publishText});if(error)throw error;if(valid()&&typeof data==='string')setPublishedId(data)}finally{publishing.current=false}})}}>SNSに投稿</button>
+ {publishedId&&<a href={'/post/'+encodeURIComponent(publishedId)}>投稿を開く</a>}
+ </details>
+ <button disabled={busy} onClick={()=>{setPublishedId(undefined);setPublishText('');setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult('')}}>新規作成</button>
  {!frames.length?<><label>人数 <select value={config.seats.length} onChange={e=>setConfig(initial(+e.target.value))}>{Array.from({length:8},(_,i)=><option key={i}>{i+2}</option>)}</select></label>
  <label> Hero <select value={config.hero} onChange={e=>setConfig(c=>({...c,hero:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
  <label> BTN <select value={config.button} onChange={e=>setConfig(c=>({...c,button:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
