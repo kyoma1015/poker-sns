@@ -7,7 +7,8 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to authenticated,anon;
 create table public.posts(id uuid primary key default gen_random_uuid(),user_id uuid not null,content text,post_type text);
 alter table public.posts enable row level security;
-grant select on public.posts to authenticated;
+grant select,insert on public.posts to authenticated;
+create policy own_post on public.posts for insert to authenticated with check (auth.uid()=user_id);
 create policy visible on public.posts for select to authenticated using (true);
 \ir ../../sql/hand_replayer_review_only.sql
 \ir ../../sql/hand_replayer_share_review_only.sql
