@@ -47,3 +47,21 @@ set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 insert into public.hand_replayer_drafts(id,title,payload) values ('10000000-0000-0000-0000-000000000002','race','{"config":{"hero":0,"button":0,"seats":[{"reveal":"never"},{"reveal":"never"}]},"frames":[{"street":0,"board":[],"label":"CALL","round":{"next":-1,"players":[{"stack":98,"committed":2,"paid":2,"folded":false},{"stack":98,"committed":2,"paid":2,"folded":false}]}}]}');
 reset role;
+
+-- A restrictive normal SNS policy must also reject the atomic RPC.
+create policy deny_replay_test on public.posts as restrictive for insert to authenticated with check (false);
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$ begin
+ begin
+ perform public.hand_replayer_publish('10000000-0000-0000-0000-000000000002','denied');
+ raise exception 'RLS bypass';
+ exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+drop policy deny_replay_test on public.posts;
+do $$ begin
+ if exists(select 1 from public.hand_replayer_publication_keys where draft_id='10000000-0000-0000-0000-000000000002') then raise exception 'failed publication left ledger'; end if;
+ if exists(select 1 from pg_roles where rolname='hand_replayer_publisher' and (rolbypassrls or rolsuper or rolcanlogin)) then raise exception 'unsafe publisher role'; end if;
+ if pg_has_role('authenticated','hand_replayer_publisher','MEMBER') then raise exception 'client can assume publisher'; end if;
+end $$;
