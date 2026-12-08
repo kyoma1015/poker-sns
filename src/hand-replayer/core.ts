@@ -11,7 +11,7 @@ export function sidePots(seats: readonly Seat[]): Pot[] {
   const levels = [...new Set(bets.filter(n=>n>0))].sort((a,b)=>a-b)
   let previous=0
   const pots=levels.map(level=>{
-    const contributors=seats.map((s,i)=>bets[i]>=level?i:-1).filter(i=>i>=0)
+    const contributors=seats.map((_s,i)=>bets[i]>=level?i:-1).filter(i=>i>=0)
     const amount=(level-previous)*contributors.length
     previous=level
     return {amount,eligible:contributors.filter(i=>!seats[i].folded)}
