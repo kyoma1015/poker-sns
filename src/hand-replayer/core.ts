@@ -16,7 +16,7 @@ export function sidePots(seats: readonly Seat[]): Pot[] {
     previous=level
     return {amount,eligible:contributors.filter(i=>!seats[i].folded)}
   })
-  if(ante)pots.unshift({amount:ante,eligible:seats.map((s,i)=>s.folded?-1:i).filter(i=>i>=0)})
+  if(ante){const eligible=seats.map((s,i)=>s.folded?-1:i).filter(i=>i>=0);if(pots.length&&eligible.length===pots[0].eligible.length&&eligible.every((i,j)=>i===pots[0].eligible[j]))pots[0].amount+=ante;else pots.unshift({amount:ante,eligible})}
   return pots
 }
 // Return unmatched excess before settling pots; never infer a winner from unknown cards.
