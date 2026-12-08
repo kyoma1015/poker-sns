@@ -1,0 +1,22 @@
+name: Hand Replayer QA
+on:
+  pull_request:
+    paths:
+      - 'src/hand-replayer/**'
+      - 'tests/hand-replayer/**'
+      - '.github/workflows/hand-replayer.yml'
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler --jsx react-jsx src/hand-replayer/HandReplayer.tsx
+      - run: npx --no-install tsc --strict --skipLibCheck --target ES2022 --module commonjs --esModuleInterop --outDir /tmp/hand-replayer tests/hand-replayer/core.test.ts
+      - run: node --test /tmp/hand-replayer/tests/hand-replayer/core.test.js
