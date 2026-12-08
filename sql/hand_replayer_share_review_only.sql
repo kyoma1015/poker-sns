@@ -65,10 +65,10 @@ begin
 end $$;
 -- Batch attachment discovery, using the same post visibility RLS as playback.
 create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
-returns setof uuid language sql stable security invoker set search_path='' as $
+returns setof uuid language sql stable security invoker set search_path='' as $replay$
  select post_id from public.hand_replayer_public_payloads
  where pg_catalog.cardinality(p_post_ids) <= 200 and post_id=any(p_post_ids)
-$;
+$replay$;
 revoke all on function public.hand_replayer_attachment_ids(uuid[]) from public,anon;
 grant execute on function public.hand_replayer_attachment_ids(uuid[]) to authenticated;
 create function public.hand_replayer_public_frames(p_post_id uuid)
