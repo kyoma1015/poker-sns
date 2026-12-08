@@ -77,9 +77,11 @@ begin
  return result_id;
 end $$;
 -- Ownership transfer requires CREATE temporarily; no direct login or client membership.
+grant hand_replayer_publisher to current_user;
 grant create on schema public to hand_replayer_publisher;
 alter function public.hand_replayer_publish(uuid,text) owner to hand_replayer_publisher;
 revoke create on schema public from hand_replayer_publisher;
+revoke hand_replayer_publisher from current_user;
 -- Batch attachment discovery, using the same post visibility RLS as playback.
 create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
 returns setof uuid language sql stable security invoker set search_path='' as $replay$
