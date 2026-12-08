@@ -12,6 +12,7 @@ const deck=[...'shdc'].flatMap(s=>[...'AKQJT98765432'].map(r=>r+s))
 const suits:Record<string,string>={s:'♠',h:'♥',d:'♦',c:'♣'}
 const colors:Record<string,string>={s:'#20252d',h:'#dc3545',d:'#2463d9',c:'#16864b'}
 function Card({card}:{card?:string}){return <span style={{display:'inline-block',background:card?'#fff':'#294b50',color:card?colors[card[1]]:'#fff',padding:8,borderRadius:5,fontWeight:700,minWidth:32,textAlign:'center'}}>{card?card[0]+suits[card[1]]:'?'}</span>}
+function CardPicker({value,used,onChange,label}:{value?:string;used:string[];onChange:(card:string)=>void;label:string}){const [open,setOpen]=useState(false);return <div><button type="button" aria-label={label} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><Card card={value}/></button>{open&&<div role="group" aria-label={label} style={{display:'grid',gridTemplateColumns:'repeat(7,minmax(0,1fr))',gap:4,padding:4}}>{deck.map(c=><button type="button" key={c} disabled={used.includes(c)&&c!==value} aria-label={c} onClick={()=>{onChange(c);setOpen(false)}} style={{color:colors[c[1]],background:'#fff',minHeight:36,border:'1px solid #aaa',borderRadius:5,fontWeight:700}}>{c[0]+suits[c[1]]}</button>)}<button type="button" onClick={()=>{onChange('');setOpen(false)}}>解除</button></div>}</div>}
 const initial=(n=6):HandConfig=>({seats:Array.from({length:n},(_,i)=>({stack:40000,committed:0,folded:false,reveal:i===0?'start':'never'})),button:0,hero:0,sb:500,bb:1000,ante:1000,anteMode:'bb'})
 export default function HandReplayer(){
  const [config,setConfig]=useState<HandConfig>(()=>initial())
@@ -61,7 +62,7 @@ export default function HandReplayer(){
  {(['sb','bb','ante'] as const).map(k=><label key={k} style={{display:'block'}}>{k.toUpperCase()} <input type="number" value={config[k]} onChange={e=>setConfig(c=>({...c,[k]:+e.target.value}))}/></label>)}
  <label>アンティ <select value={config.anteMode} onChange={e=>setConfig(c=>({...c,anteMode:e.target.value as 'bb'|'each'}))}><option value="bb">BBアンティ</option><option value="each">全員</option></select></label>
  {config.seats.map((s,i)=><fieldset key={i}><legend>Seat {i+1}{i===config.hero?' HERO':''}</legend><input aria-label="開始スタック" type="number" value={s.stack} onChange={e=>patchSeat(i,{stack:+e.target.value})}/><select aria-label="公開設定" value={s.reveal} onChange={e=>patchSeat(i,{reveal:e.target.value as Reveal})}><option value="start">最初から表示</option><option value="showdown">ショーダウン時に表示</option><option value="never">最後まで非表示</option></select>
- {[0,1].map(j=><select key={j} aria-label={'カード'+(j+1)} value={s.cards?.[j]??''} onChange={e=>{const a=[s.cards?.[0]??'',s.cards?.[1]??''];a[j]=e.target.value;patchSeat(i,{cards:a.filter(Boolean)})}}><option value="">未入力</option>{deck.map(c=><option key={c} disabled={used.includes(c)&&s.cards?.[j]!==c} style={{color:colors[c[1]]}} value={c}>{c[0]+suits[c[1]]}</option>)}</select>)}</fieldset>)}
+ {[0,1].map(j=><CardPicker key={j} label={'カード'+(j+1)} value={s.cards?.[j]} used={used} onChange={card=>{const a=[s.cards?.[0]??'',s.cards?.[1]??''];a[j]=card;patchSeat(i,{cards:a.filter(Boolean)})}}/>)}</fieldset>)}
  <button onClick={()=>run(()=>setFrames([begin(config)]))}>アクション入力へ</button></>:f&&<>
  <div style={{background:'#14232b',color:'white',borderRadius:18,padding:8,textAlign:'center'}}>
  <div style={{position:'relative',height:350,maxWidth:420,margin:'auto'}}>
