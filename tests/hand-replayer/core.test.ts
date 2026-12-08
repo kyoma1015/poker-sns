@@ -69,3 +69,15 @@ test('uncalled refund excludes forced ante',()=>{
  const s=[seat(0,20),{...seat(0,40),antePaid:20}];
  assert.deepEqual(refundUncalled(s),s)
 })
+
+test('folded showdown-only cards stay hidden after hand ends',()=>{
+ const s:Seat={...seat(),folded:true,reveal:'showdown',cards:['As','Kd']}
+ assert.equal(publicSeat(s,true).cards,undefined)
+})
+test('BB ante does not increase amount to call in heads-up',()=>{
+ const r=startRound([seat(100),seat(100)],0,1,2,2,'bb')
+ assert.equal(r.players[1].paid,2)
+ assert.equal(r.players[1].committed,4)
+ assert.equal(r.high-r.players[0].paid,1)
+ assert.equal(r.players.reduce((n,p)=>n+p.stack+p.committed,0),200)
+})
