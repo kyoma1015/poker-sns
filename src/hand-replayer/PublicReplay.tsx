@@ -9,7 +9,7 @@ export default function PublicReplay({postId}:{postId:string}){
  const load=async()=>{const g=++generation;setFrames([]);setIndex(0);setPlaying(false)
  const {data,error}=await supabase.rpc('hand_replayer_public_frames',{p_post_id:postId})
  if(active&&g===generation&&!error&&Array.isArray(data))setFrames(data as PublicFrame[])}
- const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{void load()})
+ const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{generation++;setFrames([]);setIndex(0);setPlaying(false);setTimeout(()=>{if(active)void load()},0)})
  return()=>{active=false;generation++;subscription.unsubscribe()}
  },[postId])
  useEffect(()=>{if(!playing)return;if(index>=frames.length-1){setPlaying(false);return}const t=setTimeout(()=>setIndex(i=>i+1),1100);return()=>clearTimeout(t)},[playing,index,frames.length])
