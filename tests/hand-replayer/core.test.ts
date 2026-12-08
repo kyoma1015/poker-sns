@@ -29,3 +29,26 @@ test('short raise does not reopen',()=>{
  r=applyAction(r,'raise',10);r=applyAction(r,'call');r=applyAction(r,'all-in')
  assert.throws(()=>applyAction(r,'raise',30))
 })
+
+test('cumulative short all-ins reopen a full raise',()=>{
+ let r=startRound([seat(100),seat(14),seat(20),seat(100)],3,1,2,0,'bb',false)
+ r=applyAction(r,'raise',10)
+ r=applyAction(r,'all-in')
+ r=applyAction(r,'all-in')
+ r=applyAction(r,'call')
+ assert.equal(r.next,0)
+ r=applyAction(r,'raise',30)
+ assert.equal(r.high,30)
+ assert.equal(r.players.reduce((n,p)=>n+p.stack+p.committed,0),234)
+})
+test('odd chip goes clockwise from button',()=>{
+ const s=[{...seat(0,5),cards:['2s','3s']},{...seat(0,5),cards:['4s','5s']},{...seat(0,5),folded:true}]
+ const result=settlePots(s,['Ah','Kh','Qh','Jh','Th'],0)
+ assert.deepEqual(result.awards,[7,8,0])
+ assert.equal(result.unresolved,0)
+})
+test('showdown reveal is delayed',()=>{
+ const s:Seat={...seat(),reveal:'showdown',cards:['As','Kd']}
+ assert.equal(publicSeat(s,false).cards,undefined)
+ assert.deepEqual(publicSeat(s,true).cards,s.cards)
+})
