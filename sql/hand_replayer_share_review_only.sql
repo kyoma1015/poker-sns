@@ -43,7 +43,7 @@ begin
  when d->'config'->'seats'->(j::int-1)->>'reveal'='showdown' and f->>'street'='3' and f->'round'->>'next'='-1' and p->>'folded'='false' and (select count(*) from jsonb_array_elements(f->'round'->'players') live where live->>'folded'='false')>=2 then jsonb_build_object('cards',d->'config'->'seats'->(j::int-1)->'cards') else '{}'::jsonb end order by j)
  from jsonb_array_elements(f->'round'->'players') with ordinality as players(p,j))
  ) order by i) into projected from jsonb_array_elements(d->'frames') with ordinality as frames(f,i);
- insert into public.posts(user_id,content,post_type) values(auth.uid(),left(coalesce(p_content,''),1000),'normal') returning id into result_id;
+ insert into public.posts(user_id,content,post_type) values(auth.uid(),left(coalesce(p_content,''),984)||E'\n[hand-replayer]','normal') returning id into result_id;
  insert into public.hand_replayer_public_payloads(post_id,frames) values(result_id,projected);
  return result_id;
 end $$;
