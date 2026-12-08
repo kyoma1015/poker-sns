@@ -70,6 +70,25 @@ function PostDetail() {
   const [reposting, setReposting] = useState(false)
   const repostingRef = useRef(false)
   const [currentUserId, setCurrentUserId] = useState('')
+  const [replayAttachments, setReplayAttachments] = useState<{owner:string;ids:Set<string>}>({owner:'',ids:new Set()})
+  const replayPostIds = post?.id ?? ''
+  useEffect(()=>{
+    let active=true
+    setReplayAttachments({owner:'',ids:new Set()})
+    if(!currentUserId||!replayPostIds)return
+    const ids=replayPostIds.split(',')
+    void (async()=>{
+      const found=new Set<string>()
+      for(let i=0;i<ids.length;i+=200){
+        const {data,error}=await supabase.rpc('hand_replayer_attachment_ids',{p_post_ids:ids.slice(i,i+200)})
+        if(!active||error||!Array.isArray(data))return
+        for(const id of data)if(typeof id==='string')found.add(id)
+      }
+      if(active)setReplayAttachments({owner:currentUserId,ids:found})
+    })().catch(()=>{})
+    return()=>{active=false}
+  },[currentUserId,replayPostIds])
+
   const [commentInput, setCommentInput] = useState('')
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null)
   const [submittingComment, setSubmittingComment] = useState(false)
@@ -682,7 +701,7 @@ function PostDetail() {
               )}
 
               {post.video_path && <PostVideo postId={post.id} />}
-              {typeof post.content === 'string' && post.content.includes('[hand-replayer]') && <PublicReplay key={post.id} postId={post.id} />}
+              {replayAttachments.owner === currentUserId && replayAttachments.ids.has(post.id) && <PublicReplay key={post.id} postId={post.id} />}
               {Array.isArray(post.image_urls) && post.image_urls.length > 0 && (
                 <div
                   style={{
