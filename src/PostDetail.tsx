@@ -1,3 +1,4 @@
+import PublicReplay from './hand-replayer/PublicReplay'
 import { pollDisplayResult } from './interactiveRequests'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -681,6 +682,7 @@ function PostDetail() {
               )}
 
               {post.video_path && <PostVideo postId={post.id} />}
+              {typeof post.content === 'string' && post.content.includes('[hand-replayer]') && <PublicReplay key={post.id} postId={post.id} />}
               {Array.isArray(post.image_urls) && post.image_urls.length > 0 && (
                 <div
                   style={{
