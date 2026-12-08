@@ -462,6 +462,25 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
   useEffect(() => { const urls = imageFiles.map(file => URL.createObjectURL(file)); setImagePreviews(urls); return () => urls.forEach(url => URL.revokeObjectURL(url)) }, [imageFiles])
 
   const [currentUserId, setCurrentUserId] = useState('')
+  const [replayAttachments, setReplayAttachments] = useState<{owner:string;ids:Set<string>}>({owner:'',ids:new Set()})
+  const replayPostIds = [...new Set(posts.map(p=>p.id))].sort().join(',')
+  useEffect(()=>{
+    let active=true
+    setReplayAttachments({owner:'',ids:new Set()})
+    if(!currentUserId||!replayPostIds)return
+    const ids=replayPostIds.split(',')
+    void (async()=>{
+      const found=new Set<string>()
+      for(let i=0;i<ids.length;i+=200){
+        const {data,error}=await supabase.rpc('hand_replayer_attachment_ids',{p_post_ids:ids.slice(i,i+200)})
+        if(!active||error||!Array.isArray(data))return
+        for(const id of data)if(typeof id==='string')found.add(id)
+      }
+      if(active)setReplayAttachments({owner:currentUserId,ids:found})
+    })().catch(()=>{})
+    return()=>{active=false}
+  },[currentUserId,replayPostIds])
+
 
   const [message, setMessage] = useState('')
   const [postMenuId, setPostMenuId] = useState<string | null>(null)
@@ -3864,7 +3883,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
 
                     {post.style_snapshot && renderStyleSnapshot(post.style_snapshot)}
                     {post.video_path && <PostVideo postId={post.id} videoPath={post.video_path} />}
-                    {typeof post.content === 'string' && post.content.includes('[hand-replayer]') && <PublicReplay postId={post.id} />}
+                    {replayAttachments.owner === currentUserId && replayAttachments.ids.has(post.id) && <PublicReplay postId={post.id} />}
                     {Array.isArray(post.image_urls) && post.image_urls.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: post.image_urls.length > 1 ? 'repeat(2,minmax(0,1fr))' : '1fr', gap: 5, margin: '10px 0 14px' }}>{post.image_urls.map((url, i) => <a key={`${post.id}-${i}`} href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`投稿画像${i+1}`} loading="lazy" style={{ width: '100%', maxHeight: 460, objectFit: 'cover', borderRadius: 10 }}/></a>)}</div>}
                     {/* アクション */}
                       <style>{`
