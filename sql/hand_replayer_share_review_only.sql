@@ -63,6 +63,14 @@ begin
  insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,result_id);
  return result_id;
 end $$;
+-- Batch attachment discovery, using the same post visibility RLS as playback.
+create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
+returns setof uuid language sql stable security invoker set search_path='' as $
+ select post_id from public.hand_replayer_public_payloads
+ where pg_catalog.cardinality(p_post_ids) <= 200 and post_id=any(p_post_ids)
+$;
+revoke all on function public.hand_replayer_attachment_ids(uuid[]) from public,anon;
+grant execute on function public.hand_replayer_attachment_ids(uuid[]) to authenticated;
 create function public.hand_replayer_public_frames(p_post_id uuid)
 returns jsonb language sql stable security invoker set search_path='' as $$
  select frames from public.hand_replayer_public_payloads where post_id=p_post_id
