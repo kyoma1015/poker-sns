@@ -16,7 +16,7 @@ export function startRound(seats:readonly Seat[],button:number,sb:number,bb:numb
  if(seats.length<2||seats.length>9||!Number.isInteger(button)||button<0||button>=seats.length||![sb,bb,ante,...seats.flatMap(p=>[p.stack,p.committed])].every(n=>Number.isSafeInteger(n)&&n>=0)||sb<=0||bb<sb||!Number.isSafeInteger(seats.reduce((n,p)=>n+p.stack+p.committed,0)))throw new Error('Invalid setup')
  const players=seats.map(p=>({...p,paid:0,actedAt:null as number|null}))
  const n=players.length,small=n===2?button:(button+1)%n,big=(small+1)%n
- const post=(i:number,amount:number,blind:boolean)=>{const p=players[i],v=Math.min(p.stack,amount);p.stack-=v;p.committed+=v;if(blind)p.paid+=v}
+ const post=(i:number,amount:number,blind:boolean)=>{const p=players[i],v=Math.min(p.stack,amount);p.stack-=v;p.committed+=v;if(blind)p.paid+=v;else p.antePaid=(p.antePaid??0)+v}
  if(preflop){if(anteMode==='each')players.forEach((_,i)=>post(i,ante,false));else post(big,ante,false);post(small,sb,true);post(big,bb,true)}
  return advance({players,high:preflop?bb:0,minRaise:bb,next:-1,pending:players.map((_,i)=>i)},preflop?big:button)
 }
