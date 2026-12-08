@@ -5,7 +5,7 @@ create schema auth;
 create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 grant usage on schema auth to authenticated,anon;
-create table public.posts(id uuid primary key default gen_random_uuid(),user_id uuid not null,content text,post_type text);
+create table public.posts(id uuid primary key default gen_random_uuid(),user_id uuid not null,content text,post_type text,result_id uuid);
 alter table public.posts enable row level security;
 grant select,insert on public.posts to authenticated;
 create policy own_post on public.posts for insert to authenticated with check (auth.uid()=user_id);
