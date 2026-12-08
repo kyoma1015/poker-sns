@@ -52,3 +52,15 @@ test('showdown reveal is delayed',()=>{
  assert.equal(publicSeat(s,false).cards,undefined)
  assert.deepEqual(publicSeat(s,true).cards,s.cards)
 })
+
+test('BB ante remains dead money and does not create side-pot eligibility',()=>{
+ const s=[seat(0,20),{...seat(0,30),antePaid:10},seat(0,50)]
+ assert.deepEqual(sidePots(s),[{amount:10,eligible:[0,1,2]},{amount:60,eligible:[0,1,2]},{amount:30,eligible:[2]}])
+})
+test('short BB ante is preserved across streets',()=>{
+ const c={seats:[seat(100),seat(2)],button:0,hero:0,sb:1,bb:2,ante:2,anteMode:'bb' as const}
+ let f=begin(c);f=move(f,'call');f=deal(c,f,['As','Kd','2c']);
+ assert.equal(f.round.players[1].antePaid,2)
+ assert.equal(f.round.players.reduce((n,p)=>n+p.stack+p.committed,0),102)
+ assert.deepEqual(sidePots(f.round.players),[{amount:2,eligible:[0,1]}])
+})
