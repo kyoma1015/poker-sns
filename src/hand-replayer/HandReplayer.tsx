@@ -16,6 +16,8 @@ export default function HandReplayer(){
  const [note,setNote]=useState(''),[amount,setAmount]=useState(2500),[board,setBoard]=useState<string[]>([]),[error,setError]=useState('')
  const [speed,setSpeed]=useState(1)
  const [result,setResult]=useState('')
+ const [unit,setUnit]=useState<'bb'|'chips'>('bb')
+ const fmt=(n:number)=>unit==='bb'?Number((n/config.bb).toFixed(2))+' BB':n.toLocaleString()
  const f=frames[watch?index:frames.length-1]
  const run=(fn:()=>void)=>{try{fn();setError('')}catch(e){setError(e instanceof Error?e.message:String(e))}}
  useEffect(()=>{if(!playing||!watch||!f)return;if(index>=frames.length-1){setPlaying(false);return}const t=setTimeout(()=>setIndex(i=>i+1),replayDelay(f.note,speed));return()=>clearTimeout(t)},[playing,watch,index,frames,f,speed])
@@ -25,7 +27,7 @@ export default function HandReplayer(){
  const actor=f&&f.round.next>=0?f.round.players[f.round.next]:undefined
  const used=config.seats.flatMap(s=>s.cards??[])
  return <section style={{maxWidth:620,margin:'auto',padding:12}}>
- <h2>Hand Replayer</h2>
+ <h2>Hand Replayer</h2><button onClick={()=>setUnit(u=>u==='bb'?'chips':'bb')}>{unit==='bb'?'BB表示':'チップ表示'}</button>
  {!frames.length?<><label>人数 <select value={config.seats.length} onChange={e=>setConfig(initial(+e.target.value))}>{Array.from({length:8},(_,i)=><option key={i}>{i+2}</option>)}</select></label>
  <label> Hero <select value={config.hero} onChange={e=>setConfig(c=>({...c,hero:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
  <label> BTN <select value={config.button} onChange={e=>setConfig(c=>({...c,button:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
@@ -34,15 +36,22 @@ export default function HandReplayer(){
  {config.seats.map((s,i)=><fieldset key={i}><legend>Seat {i+1}{i===config.hero?' HERO':''}</legend><input aria-label="開始スタック" type="number" value={s.stack} onChange={e=>patchSeat(i,{stack:+e.target.value})}/><select aria-label="公開設定" value={s.reveal} onChange={e=>patchSeat(i,{reveal:e.target.value as Reveal})}><option value="start">最初から表示</option><option value="showdown">ショーダウン時に表示</option><option value="never">最後まで非表示</option></select>
  {[0,1].map(j=><select key={j} aria-label={'カード'+(j+1)} value={s.cards?.[j]??''} onChange={e=>{const a=[s.cards?.[0]??'',s.cards?.[1]??''];a[j]=e.target.value;patchSeat(i,{cards:a.filter(Boolean)})}}><option value="">未入力</option>{deck.map(c=><option key={c} disabled={used.includes(c)&&s.cards?.[j]!==c} style={{color:colors[c[1]]}} value={c}>{c[0]+suits[c[1]]}</option>)}</select>)}</fieldset>)}
  <button onClick={()=>run(()=>setFrames([begin(config)]))}>アクション入力へ</button></>:f&&<>
- <div style={{background:'#174c40',color:'white',borderRadius:28,padding:16,textAlign:'center'}}>
- <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:8}}>{f.round.players.map((p,i)=>i===config.hero?null:<div key={i} style={{opacity:p.folded?.4:1,border:i===f.round.next?'2px solid gold':'1px solid #8da99e',padding:5,borderRadius:8}}>Seat {i+1}{i===config.button?' D':''}<br/>{p.stack/config.bb} BB<br/>{[0,1].map(j=><Card key={j} card={(watch?publicSeat(p,ended):p).cards?.[j]}/>)}</div>)}</div>
- <p>{['PREFLOP','FLOP','TURN','RIVER'][f.street]} · POT {pot/config.bb} BB</p>
- <div>{f.board.map(c=><Card key={c} card={c}/>)}</div><p>{f.label}</p>
- <div>HERO · {f.round.players[config.hero].stack/config.bb} BB</div>
- {[0,1].map(j=><Card key={j} card={(watch?publicSeat(f.round.players[config.hero],ended):f.round.players[config.hero]).cards?.[j]}/>)}
- {f.note&&<div style={{background:'#203239',padding:10,marginTop:6,whiteSpace:'pre-wrap'}}>💭 {f.note}</div>}</div>
+ <div style={{background:'#14232b',color:'white',borderRadius:18,padding:8,textAlign:'center'}}>
+ <div style={{position:'relative',height:350,maxWidth:420,margin:'auto'}}>
+ <div style={{position:'absolute',inset:'42px 28px 42px',borderRadius:'48%',background:'#174c40',border:'5px solid #a58d62',boxShadow:'inset 0 0 0 3px #ffffff18'}}/>
+ {f.round.players.map((p,i)=>{
+ const angle=(i-config.hero)*2*Math.PI/config.seats.length
+ const hero=i===config.hero
+ return <div key={i} style={{position:'absolute',left:(50-39*Math.sin(angle))+'%',top:(50+39*Math.cos(angle))+'%',transform:'translate(-50%,-50%)',opacity:p.folded?.35:1,transition:'opacity .25s',minWidth:62,zIndex:2}}>
+ <div style={{background:'#24343b',border:i===f.round.next?'2px solid #e2c38a':'1px solid #78918b',borderRadius:8,padding:4,fontSize:11}}>{hero?'HERO':'Seat '+(i+1)}{i===config.button?' · D':''}<br/>{fmt(p.stack)}</div>
+ {!p.folded&&<div>{[0,1].map(j=><Card key={j} card={(watch?publicSeat(p,ended):p).cards?.[j]}/>)}</div>}
+ {!hero&&p.paid>0&&<small style={{color:'#e2c38a'}}>● {fmt(p.paid)}</small>}</div>
+ })}
+ <div style={{position:'absolute',top:'39%',left:0,right:0}}><small>{['PREFLOP','FLOP','TURN','RIVER'][f.street]}</small><div style={{fontWeight:800}}>POT {fmt(pot)}</div><div key={f.board.join(',')} style={{display:'flex',justifyContent:'center',gap:2}}>{f.board.map(c=><Card key={c} card={c}/>)}</div><p style={{color:'#e2c38a'}}>{f.label}</p></div>
+ </div>
+ {f.note&&<div style={{background:'#203239',padding:10,marginTop:8,whiteSpace:'pre-wrap',textAlign:'left'}}>💭 {f.note}</div>}</div>
  {watch?<><input aria-label="再生位置" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(+e.target.value)}}/><button onClick={()=>{if(index===frames.length-1)setIndex(0);setPlaying(p=>!p)}}>{playing?'停止':'再生'}</button><select value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,1,1.5,2,3].map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>{setPlaying(false);setWatch(false)}}>編集に戻る</button></>:<>
- {actor&&<><p>Seat {f.round.next+1} のアクション · Call {Math.max(0,f.round.high-actor.paid)/config.bb} BB</p><input aria-label="レイズ先チップ額" type="number" value={amount} onChange={e=>setAmount(+e.target.value)}/><button onClick={()=>setAmount(f.round.high+f.round.minRaise)}>最小レイズ</button><button onClick={()=>setAmount(Math.max(f.round.high+f.round.minRaise,Math.round(pot/2)+f.round.high))}>50%目安</button>{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','raise','all-in'] as Action[]).map(a=><button key={a} onClick={()=>run(()=>{const next=move(f,a,amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>{a.toUpperCase()}</button>)}</div></>}
+ {actor&&<><p>Seat {f.round.next+1} のアクション · Call {fmt(Math.max(0,f.round.high-actor.paid))}</p><input aria-label="レイズ先チップ額" type="number" value={unit==='bb'?amount/config.bb:amount} step={unit==='bb'?1/config.bb:1} onChange={e=>setAmount(Math.round(+e.target.value*(unit==='bb'?config.bb:1)))}/><button onClick={()=>setAmount(f.round.high+f.round.minRaise)}>最小レイズ</button><button onClick={()=>setAmount(Math.max(f.round.high+f.round.minRaise,Math.round(pot/2)+f.round.high))}>50%目安</button>{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','raise','all-in'] as Action[]).map(a=><button key={a} disabled={(()=>{try{move(f,a,amount);return false}catch{return true}})()} onClick={()=>run(()=>{const next=move(f,a,amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>{a.toUpperCase()}</button>)}</div></>}
  {!actor&&!ended&&<><p>次のボードを選択</p>{Array.from({length:f.street===0?3:1},(_,i)=><select key={i} value={board[i]??''} onChange={e=>setBoard(b=>{const a=[...b];a[i]=e.target.value;return a})}><option value="">選択</option>{deck.filter(c=>!used.includes(c)&&!f.board.includes(c)).map(c=><option key={c} value={c}>{c[0]+suits[c[1]]}</option>)}</select>)}<button onClick={()=>run(()=>{const next=deal(config,f,board);setFrames(v=>[...v,next]);setBoard([])})}>配る</button></>}
  {ended&&<button onClick={()=>run(()=>{const r=finish(config,f);setResult('配分: '+r.awards.join(' / ')+' 未確定: '+r.unresolved)})}>結果計算</button>}
  <button disabled={frames.length<2} onClick={()=>{setFrames(v=>v.slice(0,-1));setResult('')}}>戻す</button><button onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
