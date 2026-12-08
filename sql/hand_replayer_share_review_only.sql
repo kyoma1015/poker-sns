@@ -96,7 +96,7 @@ returns jsonb language sql stable security invoker set search_path='' as $$
 $$;
 revoke all on function public.hand_replayer_publish(uuid,text) from public,anon;
 grant execute on function public.hand_replayer_publish(uuid,text) to authenticated;
-revoke all on function public.hand_replayer_public_frames(uuid) from public;
+revoke all on function public.hand_replayer_public_frames(uuid) from public,anon;
 grant execute on function public.hand_replayer_public_frames(uuid) to authenticated;
 -- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.
 commit;
