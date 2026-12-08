@@ -281,11 +281,13 @@ def continue_learning(seed):
     if child.returncode:raise subprocess.CalledProcessError(child.returncode,child.args)
 
 
-def quality_continuation(seed):
+def quality_continuation(seed,study="capacity"):
     """New study from saved latest values; no repeat of old recovery witnesses."""
     import tarfile
     client=Transport();observe_probe(client);meta=client.metadata()
-    prefix=f'seed-{seed}-capacity-quality-v2-'
+    from gto.qualification.acceleration import settings
+    options=settings(study)
+    prefix=f"seed-{seed}-{options['prefix']}-"
     existing=[a for a in meta['assets'] if a['name'].startswith(prefix)]
     evaluation_only=bool(existing)
     def outputs():
@@ -296,7 +298,7 @@ def quality_continuation(seed):
         if any(a['name']==prefix+'conditional-EV-v1.json' for a in existing):
             emit('QUALITY_AND_EV_ALREADY_SAVED_NO_REPEAT',seed=seed,asset_ids=[a['id'] for a in existing]);outputs();return
     if shutil.disk_usage('.').free<3*1024**3:raise gate.Blocked('runner workspace reserve')
-    directory=Path('/tmp')/f'capacity-quality-{seed}';directory.mkdir()
+    directory=Path('/tmp')/f"{options['prefix']}-{seed}";directory.mkdir()
     byid={a['id']:a for a in meta['assets']}
     def fetch(record,path):
         asset=byid.get(record['id'])
@@ -304,11 +306,11 @@ def quality_continuation(seed):
             raise gate.Blocked('pinned restore input identity')
         with path.open('xb+') as out:client.download(asset,out.fileno())
         return asset
-    plan=json.loads(Path(__file__).with_name('capacity_restore_pins.json').read_text())
+    plan=json.loads(Path(__file__).with_name(options['plan']).read_text())
     if plan['draft_release_ID']!=RID:raise gate.Blocked('pinned restore release')
     selected=next(s for s in plan['seeds'] if s['seed']==seed)
     chain=selected['numeric_restore_order']
-    if len(chain)!=1+selected['actual_XOR_depth'] or not 2<=len(chain)<=3:
+    if len(chain)!=1+selected['actual_XOR_depth'] or not 2<=len(chain)<=4:
         raise gate.Blocked('pinned restore depth')
     full=directory/'full.tar';baseline=fetch(chain[0],full)
     root=directory/'restore'
@@ -327,9 +329,10 @@ def quality_continuation(seed):
     if report_meta['size']!=report_record['bytes'] or report_meta['digest']!='sha256:'+report_record['SHA']:
         raise gate.Blocked('pinned report identity')
     # Seed2's latest report records unchanged adoption; use its actual prior optimizer report.
-    numeric_report=(report_meta if seed==17120101 else
+    direct=selected.get('selected_numeric_report',False)
+    numeric_report=(report_meta if direct or seed==17120101 else
                     next(a for a in meta['assets'] if a['name']==f'seed-{seed}-learning-xor-v2-report-v1.json'))
-    if seed==17120102:
+    if seed==17120102 and not direct:
         fetch(report_meta,root/'unchanged-report.json')
         unchanged=json.loads((root/'unchanged-report.json').read_text())
         if unchanged['digest']!=selected['policy_digest'] or unchanged['adopted_updates']!=0:raise gate.Blocked('unchanged seed identity')
@@ -363,11 +366,11 @@ def quality_continuation(seed):
     resource_info=dict(cpu_count=os.cpu_count(),affinity_count=len(os.sched_getaffinity(0)),disk_free_bytes=shutil.disk_usage('.').free,
         memory_total=next(line.strip() for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:')),
         cpu_max=Path('/sys/fs/cgroup/cpu.max').read_text().strip() if Path('/sys/fs/cgroup/cpu.max').exists() else None,
-        remaining_seed_bytes=remaining,parent_XOR_depth=len(steps),last_delta_bytes=delta['size'],job_timeout_minutes=35,runner_temporary=True)
+        remaining_seed_bytes=remaining,parent_XOR_depth=len(steps),last_delta_bytes=delta['size'],job_timeout_minutes=95 if study=="acceleration" else 35,runner_temporary=True)
     emit('QUALITY_RESOURCE_PREFLIGHT',seed=seed,**resource_info)
     config=dict(seed=seed,remaining_bytes=remaining,baseline_asset=baseline['id'],baseline_SHA=baseline['digest'],
-        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=202612110000,
-        restore_steps=steps,last_delta_bytes=delta['size'],pure_CPU_targets=[90,300],wall_budget=1500,previous_delta_asset=delta['id'],previous_delta_SHA=delta['digest'])
+        resume_numeric=True,runtime_root=str(Path.cwd()),completed_evaluation=True,fixed_attacks=True,data_namespace=options["namespace"],
+        restore_steps=steps,last_delta_bytes=delta['size'],pure_CPU_targets=options["targets"],wall_budget=options["wall"],final_wall_reserve=options["final_reserve"],acceleration=(study=="acceleration"),previous_delta_asset=delta['id'],previous_delta_SHA=delta['digest'])
     config.update(evaluate_only=evaluation_only,evaluation_catalog_seed=202612120200+seed)
     (root/'learning-config.json').write_text(json.dumps(config))
     learner=root/'runtime-learning.py';shutil.copyfile(Path(__file__).with_name('snapshot_learning.py'),learner)
@@ -418,6 +421,7 @@ def quality_continuation(seed):
 def cli():
     if len(sys.argv)>1 and sys.argv[1]=='--verify':verify(*sys.argv[2:5])
     elif len(sys.argv)>1 and sys.argv[1]=='--learn':continue_learning(int(sys.argv[2]))
+    elif len(sys.argv)>1 and sys.argv[1]=='--accelerate':quality_continuation(int(sys.argv[2]),'acceleration')
     elif len(sys.argv)>1 and sys.argv[1]=='--quality':quality_continuation(int(sys.argv[2]))
     else:run(int(sys.argv[1]))
 

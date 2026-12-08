@@ -71,7 +71,7 @@ def restore_parents(folder, config, q):
         return q,rng
     parent_id=config['baseline_asset']
     parent_sha=config['baseline_SHA']
-    if not 1<=len(steps)<=3:raise ValueError('bounded numeric parent chain')
+    if not 1<=len(steps)<=4:raise ValueError('bounded numeric parent chain')
     for index,step in enumerate(steps):
         if step['directory']!=f'parent-{index}':raise ValueError('numeric parent directory')
         q,meta,rng=stream_numeric.restore(folder/step['directory'],q)
@@ -90,6 +90,18 @@ def restore_parents(folder, config, q):
         raise ValueError('last numeric parent asset identity')
     return q,rng
 
+def restore_selected_stage(archive_path,dest,parent,expected_rng):
+    import tarfile
+    from gto.qualification import stream_numeric
+    dest=Path(dest);dest.mkdir()
+    with tarfile.open(archive_path,'r|') as archive:
+        for member in archive:
+            if not member.isfile() or Path(member.name).name!=member.name or member.size>16777216:raise ValueError('bounded selected-stage member')
+            with (dest/member.name).open('xb') as out:__import__('shutil').copyfileobj(archive.extractfile(member),out,65536)
+    selected,_,rng=stream_numeric.restore(dest,parent)
+    if rng.getstate()!=expected_rng:raise ValueError('selected-stage RNG')
+    return selected
+
 def main(folder,config_file):
     folder=Path(folder).resolve();os.chdir(folder);sys.path.insert(0,str(folder/'sources'))
     config=json.loads(Path(config_file).read_text())
@@ -103,7 +115,7 @@ def main(folder,config_file):
     from gto.qualification.action_native import interval
     from gto.native.training import NativeGame
     from gto.abstract import model
-    from gto.qualification.compact_memory import trim
+    from gto.qualification.compact_memory import trim,rss_bytes
     import numpy as np
     seed=config['seed'];remaining=config['remaining_bytes']
     manifest=json.loads((folder/'manifest.json').read_text());loader=bundle.Loader(folder,manifest)
@@ -147,7 +159,8 @@ def main(folder,config_file):
             delta_archive(q,q,out,ident,rng,remaining-1048576);out.flush();os.fsync(out.fileno())
         os.link(initial_stage,initial_file)
     initial_save_CPU=time.process_time()-tick
-    if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:raise MemoryError('12GiB runner headroom guard')
+    if rss_bytes()>12*1024**3:raise MemoryError('12GiB runner headroom guard')
+    previous_encoded_bytes=last_delta or expected_stage_bytes
     source=sha(Path(__file__));pure=0.;updates=0;draws=[];curve=[];eval_CPU=0.;save_CPU=initial_save_CPU;chosen=q;chosen_mode=mode;chosen_updates=0;resource_stop=False;selected_encoded=None;selected_path=None
     def law(value,which,source_identity=None):
         view=value if which=='historical' else av.View(value,value.R)
@@ -212,19 +225,21 @@ def main(folder,config_file):
     for target in config.get('pure_CPU_targets',(30,90)):
         before=best_score
         while pure<target:
-            if time.monotonic()-start>config.get('wall_budget',900) or resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024>12*1024**3:
+            if time.monotonic()-start>config.get('wall_budget',900)-(config.get('final_wall_reserve',240) if config.get('acceleration') else 0) or rss_bytes()>12*1024**3:
                 resource_stop=True;emit('safe_time_or_memory_stop',updates=updates);break
-            tick=time.process_time();old_rng=rng.getstate();draw=rng.getrandbits(64)
+            tick=time.process_time();old_rng=rng.getstate();draw=rng.getrandbits(64);n=None
             try:
                 n=cf.next_bank(q,chance.catalog(q.lib,draw),parent)
                 if n.S>maxS:raise MemoryError('11M scalar memory cap')
                 n.step()
             except MemoryError:
+                n=None;gc.collect();trim()
                 rng.setstate(old_rng);resource_stop=True;emit('safe_scalar_stop',updates=updates,maxS=maxS);break
             except Exception:rng.setstate(old_rng);raise
             q=n;del n;pure+=time.process_time()-tick;updates+=1;draws.append(draw);gc.collect();trim()
             emit('update',updates=updates,pure_CPU=pure,S=q.S,peak_RSS_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024)
-        if updates==0 or resource_stop:break
+        if updates==0:break
+        # A completed partial stage may still be saved when a resource guard fires.
         tick=time.process_time();candidate_path=folder/f'xor-t{updates}.tar';candidate_stage=candidate_path.with_suffix('.UNPUBLISHED')
         try:
             with candidate_stage.open('xb') as out:
@@ -242,8 +257,16 @@ def main(folder,config_file):
         if improved:chosen=q;chosen_mode=selected['mode'];chosen_updates=updates;best_score=selected['score'];chosen_rng=rng.getstate();selected_encoded=encoded;selected_path=candidate_path
         headroom=remaining-1048576-encoded['bytes']
         row=dict(target_CPU=target,pure_CPU=pure,updates=updates,choices=choices,chosen_updates=chosen_updates,allow_next=(before-best_score>=.05 and headroom>=8*1024**2),checkpoint_byte_headroom=headroom,selection_only=True);curve.append(row);eval_CPU+=time.process_time()-tick;emit('selection_gate',**row)
-        projected_bytes=2*encoded['bytes']+1048576
-        final_wall_reserve=240
+        if config.get('acceleration'):
+            from gto.qualification.acceleration import next_archive_estimate
+            projected_bytes=next_archive_estimate(encoded['bytes'],previous_encoded_bytes)
+            previous_encoded_bytes=encoded['bytes']
+        else:projected_bytes=2*encoded['bytes']+1048576
+        final_wall_reserve=config.get('final_wall_reserve',240)
+        # The complete selected checkpoint is already on runner disk; it need
+        # not pin an old optimizer alongside every subsequent streaming bank.
+        if config.get('acceleration'):chosen=None
+        gc.collect();trim()
         elapsed=time.monotonic()-start
         if (not row['allow_next'] or resource_stop or projected_bytes>remaining or
             elapsed+final_wall_reserve>=config.get('wall_budget',900)):
@@ -254,6 +277,12 @@ def main(folder,config_file):
     selection_CPU=eval_CPU
     chosen_state=rng.getstate() if chosen_updates==0 else chosen_rng
     if chosen_updates==0:chosen=loader.q;chosen_mode=mode
+    elif chosen is None:
+        if chosen_updates==updates:chosen=q
+        else:
+            # Restore saved selected bytes, not a recomputed or unselected state.
+            q=None;gc.collect();trim()
+            chosen=restore_selected_stage(selected_path,folder/'selected-stage-restore',loader.q,chosen_rng)
     candidate=baseline if chosen_updates==0 else law(chosen,chosen_mode)
     tick=time.process_time();final_fine=finite(chosen,chosen_mode,final_catalog,config.get('completed_evaluation',False));base_final=finite(loader.q,mode,final_catalog)
     v0=diagnostics(baseline,final_world,2048);v1=v0 if chosen_updates==0 else diagnostics(candidate,final_world,2048)
