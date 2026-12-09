@@ -47,7 +47,7 @@ begin
  if d is null then raise exception 'draft not found'; end if;
  if jsonb_typeof(d->'frames') is distinct from 'array' or jsonb_array_length(d->'frames') not between 1 and 500 then raise exception 'invalid frames'; end if;
  -- Reject nested or noncanonical values before projection.
- if jsonb_typeof(d->'config'->'bb') is distinct from 'number' or coalesce(d->'config'->>'bb','') !~ '^[1-9][0-9]{0,14}
+ if jsonb_typeof(d->'config'->'bb') is distinct from 'number' or coalesce(d->'config'->>'bb','') !~ '^[1-9][0-9]{0,14}$' then raise exception 'invalid big blind'; end if;
  if jsonb_typeof(d->'config'->'seats') is distinct from 'array' then raise exception 'invalid seats'; end if;
  if jsonb_array_length(d->'config'->'seats') not between 2 and 9 then raise exception 'invalid seat count'; end if;
  if exists(select 1 from jsonb_array_elements(d->'config'->'seats') s where
