@@ -3,7 +3,7 @@ import {test} from 'node:test'
 import {startRound,applyAction} from '../../src/hand-replayer/betting'
 import {sidePots,publicSeat,refundUncalled} from '../../src/hand-replayer/core'
 import {rankSeven,settlePots} from '../../src/hand-replayer/showdown'
-import {begin,move,deal,finish} from '../../src/hand-replayer/hand'
+import {begin,move,deal,finish,confirmStartingStack} from '../../src/hand-replayer/hand'
 import type {Seat} from '../../src/hand-replayer/core'
 const seat=(stack=100,committed=0):Seat=>({stack,committed,folded:false,reveal:'never'})
 test('HU order and chip conservation',()=>{
@@ -114,4 +114,17 @@ test('folded blind layers merge and short HU excess is returned',()=>{
 test('unknown opponent can fold but cannot participate without stack',()=>{
  const c={seats:[seat(),{...seat(0),unknownStack:true}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const}
  let f=begin(c);f=move(f,'call');assert.equal(f.round.players[1].committed,2);assert.throws(()=>move(f,'check'));assert.equal(move(f,'fold').round.next,-1)
+})
+
+test('unknown BB can confirm exact forced payments without voluntary action',()=>{
+ const c={seats:[seat(),{...seat(0),unknownStack:true}],button:0,hero:0,sb:1,bb:2,ante:2,anteMode:'bb' as const}
+ const first=begin(c),last=move(first,'call')
+ const resolved=confirmStartingStack(c,[first,last],4)
+ assert.equal(resolved.config.seats[1].stack,4)
+ assert.equal(resolved.frames[1].round.next,-1)
+ assert.equal(resolved.frames[0].round.players[1].stack,0)
+ assert.equal(resolved.frames[1].round.players[1].committed,4)
+ assert.equal(resolved.frames[1].round.players.reduce((n,p)=>n+p.stack+p.committed,0),104)
+ assert.equal(first.round.players[1].unknownStack,true)
+ assert.equal(last.round.next,1)
 })
