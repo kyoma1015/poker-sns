@@ -4,7 +4,7 @@ import {validateCards} from './core'
 import type {Seat} from './core'
 import {settlePots} from './showdown'
 export type HandConfig={seats:Seat[];button:number;hero:number;sb:number;bb:number;ante:number;anteMode:'bb'|'each'}
-export type Frame={round:Round;board:string[];street:number;label:string;note:string}
+export type Frame={round:Round;board:string[];street:number;label:string;note:string; winners?:Record<number,number[]>}
 export function begin(c:HandConfig):Frame{
  validateCards(c.seats,[])
  if(!Number.isInteger(c.hero)||c.hero<0||c.hero>=c.seats.length||c.seats.some(s=>s.committed!==0||s.folded||s.stack<=0))throw Error('Invalid starting seats')
@@ -30,5 +30,5 @@ export function deal(c:HandConfig,f:Frame,cards:string[]):Frame{
 }
 export function finish(c:HandConfig,f:Frame){
  if(f.street!==3&&f.round.players.filter(p=>!p.folded).length!==1)throw Error('Hand not finished')
- return settlePots(closeStreet(f.round).players,f.board,c.button)
+ return settlePots(closeStreet(f.round).players,f.board,c.button,f.winners)
 }
