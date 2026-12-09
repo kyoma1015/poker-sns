@@ -1,0 +1,2 @@
+const positions:Record<number,string[]>={2:['BTN/SB','BB'],3:['BTN','SB','BB'],4:['BTN','SB','BB','UTG'],5:['BTN','SB','BB','UTG','CO'],6:['BTN','SB','BB','UTG','HJ','CO'],7:['BTN','SB','BB','UTG','LJ','HJ','CO'],8:['BTN','SB','BB','UTG','UTG+1','LJ','HJ','CO'],9:['BTN','SB','BB','UTG','UTG+1','UTG+2','LJ','HJ','CO']}
+export function positionName(n:number,button:number,seat:number):string{return positions[n]?.[((seat-button)%n+n)%n]??'—'}
