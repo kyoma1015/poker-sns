@@ -128,3 +128,23 @@ test('unknown BB can confirm exact forced payments without voluntary action',()=
  assert.equal(first.round.players[1].unknownStack,true)
  assert.equal(last.round.next,1)
 })
+
+test('short unknown BB rebuilds forced ante and refunds unmatched blind',()=>{
+ const c={seats:[seat(),{...seat(0),unknownStack:true}],button:0,hero:0,sb:1,bb:2,ante:2,anteMode:'bb' as const}
+ const first=begin(c),last=move(first,'call')
+ const r=confirmStartingStack(c,[first,last],1)
+ assert.equal(r.frames[0].round.players[1].antePaid,1)
+ assert.equal(r.frames[0].round.players[1].paid,0)
+ assert.equal(r.frames[1].round.next,-1)
+ assert.deepEqual(r.frames[1].round.pending,[])
+ const flop=deal(r.config,r.frames[1],['As','Kd','2c'])
+ assert.equal(flop.round.players.reduce((n,p)=>n+p.stack+p.committed,0),101)
+ assert.equal(flop.round.players[0].committed,0)
+})
+test('short unknown BB preserves nominal bring-in and closes action',()=>{
+ const c={seats:[seat(),{...seat(0),unknownStack:true}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const}
+ const first=begin(c),last=move(first,'call')
+ const r=confirmStartingStack(c,[first,last],1)
+ assert.equal(r.frames[0].round.players[1].paid,1)
+ assert.equal(r.frames[1].round.next,-1)
+})
