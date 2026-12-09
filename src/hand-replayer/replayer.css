@@ -68,3 +68,10 @@
 .hr-table-shell{background:radial-gradient(ellipse at 50% 40%,#253b43,#10171f 78%);box-shadow:inset 0 1px 0 #ffffff20,0 8px 24px #0005;border:1px solid #35454e}
 .hr-felt{background:radial-gradient(ellipse at 50% 42%,#246650,#10392e 78%);border:5px solid #a58d62;box-shadow:inset 0 0 0 3px #ffffff18,inset 0 0 28px #0008,0 0 0 5px #20252b,0 8px 18px #0008}
 .hr-guide{background:linear-gradient(145deg,#20262d,#14191e);border-color:#38434d}
+
+/* Keep chip amounts legible and avoid clipping long seat names on phones. */
+.hr-table-chips small{font-variant-numeric:tabular-nums;line-height:1.2;padding:3px 4px;border:1px solid #ffffff24;}
+.hr-action-label{box-shadow:0 2px 6px #0008;}
+.hr-card-pair{margin-top:3px;}
+.hr-public .hr-felt{border-radius:48%;}
+@media(max-width:380px){.hr-playing-card{width:23px;height:33px;font-size:12px}.hr-playing-card>span{font-size:12px}.hr-table-chips{font-size:9px}.hr-seat-effect .hr-action-label{font-size:9px}}
