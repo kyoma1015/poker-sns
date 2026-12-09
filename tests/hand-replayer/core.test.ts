@@ -159,3 +159,20 @@ test('forced-payment all-in confirmation does not permit a second action',()=>{
  for(const action of ['fold','check','call','raise','all-in'] as const)assert.throws(()=>move(current,action,8))
  assert.equal(current.round.players[1].committed,4)
 })
+
+import {assertMp4} from '../../src/hand-replayer/exportVideo'
+const mp4Box=(type:string,payload:number[])=>{
+ const bytes=new Uint8Array(8+payload.length)
+ new DataView(bytes.buffer).setUint32(0,bytes.length)
+ bytes.set(Array.from(type,c=>c.charCodeAt(0)),4)
+ bytes.set(payload,8)
+ return bytes
+}
+const mp4Fixture=()=>[mp4Box('ftyp',[105,115,111,109,0,0,0,0]),mp4Box('moov',[0]),mp4Box('mdat',[1,2,3])]
+const mp4Blob=(parts:BlobPart[])=>new Blob(parts,{type:'video/mp4'})
+test('MP4 accepts structurally valid container fixture',async()=>{await assertMp4(mp4Blob(mp4Fixture()))})
+test('MP4 rejects WebM disguised by MIME',async()=>{await assert.rejects(assertMp4(mp4Blob([new Uint8Array([26,69,223,163,...Array(32).fill(0)])])))})
+test('MP4 rejects empty file',async()=>{await assert.rejects(assertMp4(mp4Blob([])))})
+test('MP4 rejects invalid box header',async()=>{const parts=mp4Fixture();new DataView(parts[0].buffer).setUint32(0,4);await assert.rejects(assertMp4(mp4Blob(parts)))})
+test('MP4 rejects truncated media box',async()=>{const blob=mp4Blob(mp4Fixture());await assert.rejects(assertMp4(blob.slice(0,blob.size-1,'video/mp4')))})
+test('MP4 rejects missing required boxes',async()=>{for(let i=0;i<3;i++)await assert.rejects(assertMp4(mp4Blob(mp4Fixture().filter((_,j)=>i!==j))))})
