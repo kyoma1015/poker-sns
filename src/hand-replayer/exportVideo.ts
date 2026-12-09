@@ -1,7 +1,7 @@
-import {formatReplayAmount,seatAngle,streetNames,suits,colors,type ReplayUnit,tablePalette,wrapReplayNote,visiblePot,collectionPending,COLLECTION_MS,seatTitle,awardPoint} from './replayPresentation'
+import {type ReplayUnit,tablePalette,wrapReplayNote,collectionPending,COLLECTION_MS} from './replayPresentation'
+import {drawReplayTable} from './replayTable'
 import {finish,closeStreet,type Frame,type HandConfig} from './hand'
 import {publicSeat,replayDelay} from './core'
-import {positionName} from './positions'
 // Validate container identity, not codec decodability.
 export async function assertMp4(blob:Blob):Promise<void>{
  const invalid=()=>Error('MP4形式を確認できませんでした')
@@ -39,59 +39,25 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
  void done.catch(()=>{})
  const last=frames[frames.length-1]
  const settlement=last.round.next===-1&&(last.street===3||last.round.players.filter(p=>!p.folded).length===1)?finish(config,last):undefined
- const fmt=(n:number)=>formatReplayAmount(n,config.bb,unit)
- // Render in logical coordinates, independent of recording resolution.
- const W=720,H=960,tableY=374
+ const W=720,H=960
  ctx.scale(canvas.width/W,canvas.height/H)
- const rounded=(x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient,stroke?:string,line=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
- const label=(value:string,x:number,y:number,size=18,color='#fff',maxWidth=680)=>{ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,x,y,maxWidth)}
- const drawCard=(c:string|undefined,x:number,y:number)=>{
-  const g=ctx.createLinearGradient(x-18,y-25,x+18,y+25);g.addColorStop(0,c?'#fff':'#435a70');g.addColorStop(1,c?'#e4e9ef':'#1b2b3a')
-  rounded(x-18,y-25,36,50,5,g,c?'#c5ced5':'#8297aa',1)
-  label(c?.[0]??'?',x,y-9,19,c?colors[c[1]]??'#222936':'#e5e7eb');label(c?suits[c[1]]:'◆',x,y+12,20,c?colors[c[1]]??'#222936':'#e5e7eb')
- }
+ const rounded=(x:number,y:number,w:number,h:number,r:number,fill:string,stroke:string)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
  // Wrap without dropping characters, including explicit newlines and long Japanese text.
  const wrapNote=(note:string)=>{ctx.font='20px sans-serif';return wrapReplayNote(note,line=>ctx.measureText(line).width<=636)}
  const notes=frames.map(f=>includeNotes&&f.note?wrapNote(f.note):[])
  const linesPerPage=7
  const notePages=notes.map(lines=>Math.max(1,Math.ceil(lines.length/linesPerPage)))
- const duration=(i:number)=>Math.max(i===frames.length-1&&settlement?3000:0,replayDelay(includeNotes?frames[i].note:'',speed,6,frames[i].label),notes[i].length?notePages[i]*Math.max(2600,Math.ceil(Array.from(frames[i].note??'').length/notePages[i])*90):0)
- const chip=(x:number,y:number,amount:number)=>{ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=tablePalette.chip;ctx.fill();ctx.strokeStyle='#f9e9cf';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);label(fmt(amount),x,y+24,15,'#fff',115)}
- const draw=(f:Frame,previous?:Frame,progress=1,page=0,lines:string[]=[])=>{
-  const shell=ctx.createRadialGradient(360,tableY,60,360,tableY,580);shell.addColorStop(0,tablePalette.shellLight);shell.addColorStop(1,tablePalette.shellDark)
-  ctx.fillStyle=shell;ctx.fillRect(0,0,W,H)
-  const felt=ctx.createRadialGradient(360,tableY,20,360,tableY,330);felt.addColorStop(0,tablePalette.feltLight);felt.addColorStop(1,tablePalette.feltDark)
-  ctx.beginPath();ctx.ellipse(360,tableY,266,280,0,0,Math.PI*2);ctx.fillStyle=felt;ctx.fill();ctx.strokeStyle=tablePalette.rail;ctx.lineWidth=8;ctx.stroke()
+ const duration=(i:number)=>(collectionPending(frames[i].round.players,frames[i].round.next)?COLLECTION_MS:0)+(i===frames.length-1&&settlement?.unresolved===0?COLLECTION_MS:0)+Math.max(i===frames.length-1&&settlement?3000:0,replayDelay(includeNotes?frames[i].note:'',speed,6,frames[i].label),notes[i].length?notePages[i]*Math.max(2600,Math.ceil(Array.from(frames[i].note??'').length/notePages[i])*90):0)
+ const draw=(f:Frame,previous?:Frame,elapsed=0,page=0,lines:string[]=[])=>{
   const ended=f.street===3&&f.round.next<0&&f.round.players.filter(p=>!p.folded).length>=2
-  const result=f===last&&settlement&&settlement.unresolved===0?settlement:undefined
-  const collecting=collectionPending(f.round.players,f.round.next)&&progress<COLLECTION_MS/1000
-  const payoutStart=collectionPending(f.round.players,f.round.next)?COLLECTION_MS/1000:0
-  const paying=!!result&&progress>=payoutStart&&progress<payoutStart+COLLECTION_MS/1000
-  const settled=!!result&&progress>=payoutStart+COLLECTION_MS/1000
-  const pot=visiblePot(f.round.players,f.round.next,collecting)
-  const closed=result?closeStreet(f.round).players:undefined
-  label(streetNames[f.street],360,tableY-85,19,'#d7e3df')
-  label('POT '+fmt(settled?0:pot),360,tableY-53,25)
-  f.board.forEach((c,i)=>drawCard(c,360+(i-(f.board.length-1)/2)*42,tableY))
-  label(f.label,360,tableY+59,22,'#e2c38a')
-  f.round.players.forEach((p,i)=>{
-   const a=seatAngle(i,config.hero,f.round.players.length),x=360-263*Math.sin(a),y=tableY+247*Math.cos(a),hero=i===config.hero,active=i===f.round.next
-   ctx.globalAlpha=p.folded?.35:1
-   if(active){ctx.shadowColor='#facc15';ctx.shadowBlur=14}
-   rounded(x-66,y-30,132,57,9,tablePalette.seat,hero?tablePalette.hero:active?'#e2c38a':tablePalette.inactive,hero||active?3:1.5)
-   ctx.shadowBlur=0
-   label(seatTitle(positionName(config.seats.length,config.button,i),p.name,hero),x,y-13,15,'#fff',122)
-   label(p.unknownStack?'? BB':fmt(p.stack+(settled&&result&&closed?(result.awards[i]??0)+p.committed-closed[i].committed:0)),x,y+10,18,'#fff',122)
-   if(!p.folded){const cards=publicSeat(p,ended).cards;drawCard(cards?.[0],x-20,y+54);drawCard(cards?.[1],x+20,y+54)}
-   ctx.globalAlpha=1
-   if(settled&&result&&result.awards[i]>0)label('WIN '+fmt(result.awards[i]),x,y+88,16,'#ffe4a3',140)
-   if(paying&&result&&result.awards[i]>0){const pt=awardPoint(a,(progress-payoutStart)/(COLLECTION_MS/1000),263,247);chip(360+pt.x,tableY+pt.y,result.awards[i])}
-   const amount=p.paid,old=previous?.round.players[i]?.paid??0
-   if(amount>0&&(f.round.next>=0||collecting)){
-    const t=collecting?.42+.58*Math.min(1,progress/.85):.42*(amount>old?Math.min(1,.4+progress*2):1)
-    chip(x+(360-x)*t,y+(tableY-y)*t,amount)
-   }
-  })
+  const result=f===last&&settlement?{...settlement,refunds:f.round.players.map((p,i)=>p.committed-closeStreet(f.round).players[i].committed)}:undefined
+  const collectMs=collectionPending(f.round.players,f.round.next)?COLLECTION_MS:0
+  const payMs=result?.unresolved===0?COLLECTION_MS:0
+  const collecting=elapsed<collectMs,paying=payMs>0&&elapsed>=collectMs&&elapsed<collectMs+payMs,settled=payMs>0&&elapsed>=collectMs+payMs
+  const effect=previous&&previous.street===f.street&&previous.round.next>=0&&['FOLD','CHECK','CALL','RAISE','BET','ALL-IN'].includes(f.label)?{seat:previous.round.next,label:f.label==='RAISE'&&previous.street>0&&previous.round.players.every(p=>p.paid===0)?'BET':f.label,paid:Math.max(0,f.round.players[previous.round.next].paid-previous.round.players[previous.round.next].paid)}:undefined
+  const progress=collecting?elapsed/COLLECTION_MS:paying?(elapsed-collectMs)/COLLECTION_MS:elapsed/350
+  ctx.fillStyle=tablePalette.shellDark;ctx.fillRect(0,0,W,H)
+  drawReplayTable(ctx,{players:f.round.players.map(p=>publicSeat(p,ended)),hero:config.hero,button:config.button,bb:config.bb,unit,street:f.street,board:f.board,next:f.round.next,label:f.label,effect,result,collecting,paying,settled},progress)
   if(lines.length){
    rounded(20,720,680,222,12,tablePalette.note,'#465a60')
    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='bold 18px sans-serif';ctx.fillStyle='#e2c38a';ctx.fillText('思考メモ'+(Math.ceil(lines.length/linesPerPage)>1?'  '+(page+1)+' / '+Math.ceil(lines.length/linesPerPage):''),40,733)
@@ -99,7 +65,7 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
   }
  }
  draw(frames[0],undefined,0,0,notes[0]);recorder.start()
- try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;const ms=duration(i);draw(frames[i],frames[i-1],elapsed/1000,Math.min(notePages[i]-1,Math.floor(elapsed/ms*notePages[i])),notes[i]);if(elapsed>=ms)break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
+ try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;const ms=duration(i);draw(frames[i],frames[i-1],elapsed,Math.min(notePages[i]-1,Math.floor(elapsed/ms*notePages[i])),notes[i]);if(elapsed>=ms)break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
  const blob=await done
  signal?.throwIfAborted()
  await assertMp4(blob)
