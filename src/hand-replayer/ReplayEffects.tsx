@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react'
 import type {CSSProperties} from 'react'
 const suits:Record<string,string>={s:'♠',h:'♥',d:'♦',c:'♣'}
 const colors:Record<string,string>={s:'#f5f5f5',h:'#ff777f',d:'#80b4ff',c:'#6bd69a'}
@@ -7,3 +8,13 @@ export function actionEffect(previous:Snapshot|undefined,current:Snapshot){if(!p
 export function SeatEffect({label,paid,angle,fmt}:{label:string;paid:number;angle:number;fmt:(n:number)=>string}){return <div className="hr-seat-effect" style={{'--chip-x':(Math.sin(angle)*24)+'px','--chip-y':(-Math.cos(angle)*24)+'px'} as CSSProperties}><span className="hr-action-label">{label}{paid>0?' '+fmt(paid):''}</span></div>}
 
 export function TableChips({paid,angle,collect,animate,fmt}:{paid:number;angle:number;collect:boolean;animate:boolean;fmt:(n:number)=>string}){if(paid<=0)return null;return <div className={'hr-table-chips'+(collect?' hr-collect':animate?' hr-place':'')} style={{'--front-x':(Math.sin(angle)*46)+'px','--front-y':(-Math.cos(angle)*64)+'px','--collect-x':(Math.sin(angle)*105)+'px','--collect-y':(-Math.cos(angle)*165)+'px'} as CSSProperties}><span aria-hidden="true">🔴</span><small>{fmt(paid)}</small></div>}
+
+export const COLLECTION_MS=850
+export function collectionPending(players:{paid:number}[],next:number){return next<0&&players.some(p=>p.paid>0)}
+export function visiblePot(players:{paid:number;committed:number}[],next:number,collecting:boolean){return players.reduce((n,p)=>n+p.committed-(next>=0||collecting?p.paid:0),0)}
+export function useCollection(frame:object|undefined,pending:boolean){
+ const [completed,setCompleted]=useState<object>()
+ const collecting=!!frame&&pending&&completed!==frame
+ useEffect(()=>{if(!collecting)return;const t=setTimeout(()=>setCompleted(frame),COLLECTION_MS);return()=>clearTimeout(t)},[frame,collecting])
+ return collecting
+}
