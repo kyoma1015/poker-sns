@@ -40,7 +40,7 @@ delete from public.hand_replayer_drafts;
 do $$ begin if exists(select 1 from public.hand_replayer_drafts) then raise exception 'delete failed'; end if; end $$;
 reset role;
 do $$ begin
- if has_function_privilege('anon','public.hand_replayer_publish(uuid,text)','execute') or has_table_privilege('anon','public.hand_replayer_drafts','select') or has_table_privilege('authenticated','public.hand_replayer_publication_keys','select') then raise exception 'privilege leak'; end if;
+ if has_function_privilege('anon','public.hand_replayer_publish(uuid,text,boolean)','execute') or has_table_privilege('anon','public.hand_replayer_drafts','select') or has_table_privilege('authenticated','public.hand_replayer_publication_keys','select') then raise exception 'privilege leak'; end if;
 end $$;
 
 -- Fresh draft for two independent psql sessions in the next CI step.
@@ -111,4 +111,23 @@ begin
 end $test$;
 reset role;
 
+rollback;
+
+begin;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $test$
+declare d jsonb; k uuid; a uuid; f jsonb; opt boolean;
+begin
+ select payload into d from public.hand_replayer_drafts where id='10000000-0000-0000-0000-000000000002';
+ d:=jsonb_set(d,'{frames,0,note}',to_jsonb(repeat('N',600)));
+ foreach opt in array array[false,true,null::boolean] loop
+ k:=gen_random_uuid();
+ insert into public.hand_replayer_drafts(id,title,payload) values(k,'note test',d);
+ a:=public.hand_replayer_publish(k,'note test',opt);
+ f:=public.hand_replayer_public_frames(a);
+ if f->0->>'note' is distinct from case when opt is true then repeat('N',500) else '' end then raise exception 'note projection mismatch'; end if;
+ end loop;
+end $test$;
+reset role;
 rollback;
