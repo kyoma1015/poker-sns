@@ -48,6 +48,7 @@ export default function HandReplayer(){
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
  const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{if(!cloudAllowed){setError('保存・投稿にはログインと正しい接続先が必要です。');return}const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
+ useEffect(()=>{if(!cloudAllowed)return;let active=true;const g=generation.current;void store.list().then(rows=>{if(active&&g===generation.current)setSaved(rows)}).catch(e=>{if(active&&g===generation.current)setError(e instanceof Error?e.message:String(e))});return()=>{active=false}},[cloudAllowed])
  const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
