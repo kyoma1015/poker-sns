@@ -17,7 +17,10 @@ export function sidePots(seats: readonly Seat[]): Pot[] {
     return {amount,eligible:contributors.filter(i=>!seats[i].folded)}
   })
   if(ante){const eligible=seats.map((s,i)=>s.folded?-1:i).filter(i=>i>=0);if(pots.length&&eligible.length===pots[0].eligible.length&&eligible.every((i,j)=>i===pots[0].eligible[j]))pots[0].amount+=ante;else pots.unshift({amount:ante,eligible})}
-  return pots
+  // Adjacent contribution layers with identical live eligibility are one pot.
+  const merged: Pot[]=[]
+  for(const pot of pots){const last=merged[merged.length-1];if(last&&last.eligible.length===pot.eligible.length&&last.eligible.every((i,j)=>i===pot.eligible[j]))last.amount+=pot.amount;else merged.push(pot)}
+  return merged
 }
 // Return unmatched excess before settling pots; never infer a winner from unknown cards.
 export function refundUncalled(seats: readonly Seat[]): Seat[] {
@@ -34,7 +37,7 @@ export function publicSeat(seat: Seat, ended: boolean): Seat {
 }
 export function replayDelay(note: string, speed=1, charactersPerSecond=6): number {
   if(!Number.isFinite(speed)||speed<=0||!Number.isFinite(charactersPerSecond)||charactersPerSecond<=0) throw new Error('Invalid playback speed')
-  return (1100+Array.from(note.trim()).length*1000/charactersPerSecond)/speed
+  return (1400+Array.from(note.trim()).length*1000/charactersPerSecond)/speed
 }
 export function validateCards(seats: readonly Seat[], board: readonly string[]): void {
   const cards=[...board,...seats.flatMap(s=>s.cards??[])]
