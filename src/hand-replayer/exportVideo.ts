@@ -1,7 +1,12 @@
 import {type ReplayUnit,tablePalette,wrapReplayNote,collectionPending,COLLECTION_MS} from './replayPresentation'
-import {drawReplayTable} from './replayTable'
+import {drawReplayTable,type ReplayTableModel} from './replayTable'
 import {finish,closeStreet,type Frame,type HandConfig} from './hand'
 import {publicSeat,replayDelay} from './core'
+// The same video-table entry point is exercised by native-canvas parity QA.
+export function drawReplayVideoTable(ctx:CanvasRenderingContext2D,model:ReplayTableModel,progress:number){
+ ctx.fillStyle=tablePalette.shellDark;ctx.fillRect(0,0,720,960)
+ drawReplayTable(ctx,model,progress)
+}
 // Validate container identity, not codec decodability.
 export async function assertMp4(blob:Blob):Promise<void>{
  const invalid=()=>Error('MP4形式を確認できませんでした')
@@ -56,8 +61,7 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
   const collecting=elapsed<collectMs,paying=payMs>0&&elapsed>=collectMs&&elapsed<collectMs+payMs,settled=payMs>0&&elapsed>=collectMs+payMs
   const effect=previous&&previous.street===f.street&&previous.round.next>=0&&['FOLD','CHECK','CALL','RAISE','BET','ALL-IN'].includes(f.label)?{seat:previous.round.next,label:f.label==='RAISE'&&previous.street>0&&previous.round.players.every(p=>p.paid===0)?'BET':f.label,paid:Math.max(0,f.round.players[previous.round.next].paid-previous.round.players[previous.round.next].paid)}:undefined
   const progress=collecting?elapsed/COLLECTION_MS:paying?(elapsed-collectMs)/COLLECTION_MS:elapsed/350
-  ctx.fillStyle=tablePalette.shellDark;ctx.fillRect(0,0,W,H)
-  drawReplayTable(ctx,{players:f.round.players.map(p=>({...publicSeat(p,ended),paid:p.paid})),hero:config.hero,button:config.button,bb:config.bb,unit,street:f.street,board:f.board,next:f.round.next,label:f.label,effect,result,collecting,paying,settled},progress)
+  drawReplayVideoTable(ctx,{players:f.round.players.map(p=>({...publicSeat(p,ended),paid:p.paid})),hero:config.hero,button:config.button,bb:config.bb,unit,street:f.street,board:f.board,next:f.round.next,label:f.label,effect,result,collecting,paying,settled},progress)
   if(lines.length){
    rounded(20,720,680,222,12,tablePalette.note,'#465a60')
    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='bold 18px sans-serif';ctx.fillStyle='#e2c38a';ctx.fillText('思考メモ'+(Math.ceil(lines.length/linesPerPage)>1?'  '+(page+1)+' / '+Math.ceil(lines.length/linesPerPage):''),40,733)
