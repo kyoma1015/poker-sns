@@ -22,7 +22,7 @@ export default function HandReplayer(){
  const [index,setIndex]=useState(0),[watch,setWatch]=useState(false),[playing,setPlaying]=useState(false)
  const [note,setNote]=useState(''),[amount,setAmount]=useState(2500),[board,setBoard]=useState<string[]>([]),[error,setError]=useState('')
  const [speed,setSpeed]=useState(1)
- const [result,setResult]=useState('')
+ const [result,setResult]=useState<{awards:number[];unresolved:number}|null>(null)
  const [saved,setSaved]=useState<SavedHand[]>([])
  const [draftId,setDraftId]=useState<string>()
  const [title,setTitle]=useState('ハンド履歴')
@@ -39,13 +39,13 @@ export default function HandReplayer(){
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
  const current=session?.user.id
  setAuthState(current?'signed-in':'guest')
- if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult('');setError('')}
+ if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult(null);setError('')}
  previous=current
  })
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
  const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{if(!cloudAllowed){setError('保存・投稿にはログインと正しい接続先が必要です。');return}const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
- const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult('');setBoard([]);setNote('')}
+ const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult(null);setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
  const [raiseOpen,setRaiseOpen]=useState(false)
@@ -72,7 +72,7 @@ export default function HandReplayer(){
  <button disabled={!cloudAllowed||busy||!ended||!!publishedId} onClick={()=>{if(publishing.current)return;if(!window.confirm('このハンドをSNSに公開しますか？'))return;publishing.current=true;void asyncRun(async valid=>{try{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)]);const {data,error}=await supabase.rpc('hand_replayer_publish',{p_draft_id:d.id,p_content:publishText});if(error)throw error;if(valid()&&typeof data==='string')setPublishedId(data)}finally{publishing.current=false}})}}>SNSに投稿</button>
  {publishedId&&<a href={'/post/'+encodeURIComponent(publishedId)}>投稿を開く</a>}
  </details>
- <button disabled={busy} onClick={()=>{setPublishedId(undefined);setPublishText('');setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult('')}}>新規作成</button>
+ <button disabled={busy} onClick={()=>{setPublishedId(undefined);setPublishText('');setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult(null)}}>新規作成</button>
  {!frames.length?<><label>人数 <select value={config.seats.length} onChange={e=>setConfig(initial(+e.target.value))}>{Array.from({length:8},(_,i)=><option key={i}>{i+2}</option>)}</select></label>
  <label> Hero <select value={config.hero} onChange={e=>setConfig(c=>({...c,hero:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
  <label> BTN <select value={config.button} onChange={e=>setConfig(c=>({...c,button:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>Seat {i+1}</option>)}</select></label>
@@ -96,10 +96,10 @@ export default function HandReplayer(){
  </div>
  {f.note&&<div style={{background:'#203239',padding:10,marginTop:8,whiteSpace:'pre-wrap',textAlign:'left'}}>💭 {f.note}</div>}</div>
  {watch?<><input aria-label="再生位置" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(+e.target.value)}}/><button onClick={()=>{if(index===frames.length-1)setIndex(0);setPlaying(p=>!p)}}>{playing?'停止':'再生'}</button><select value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,1,1.5,2,3].map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>{setPlaying(false);setWatch(false)}}>編集に戻る</button></>:<>
- {actor&&<><div className={'hr-guide '+(f.round.next===config.hero?'hr-hero':'')}><strong>{f.round.next===config.hero?'HERO（あなた）':'Seat '+(f.round.next+1)} の番です</strong><p>コールに必要な額：{fmt(Math.max(0,f.round.high-actor.paid))}</p><p>次のアクションを選択してください。</p><button aria-expanded={raiseOpen} onClick={()=>{setAmount(Math.min(actor.paid+actor.stack,f.round.high+f.round.minRaise));setRaiseOpen(v=>!v)}}>BET / RAISE（金額入力）</button>{raiseOpen&&<div><label className="hr-field">このストリートで出す合計額（レイズ先）<UnitInput label="レイズ先チップ額" value={amount} bb={config.bb} unit={unit} onChange={setAmount}/></label><button onClick={()=>setAmount(f.round.high+f.round.minRaise)}>最小レイズ</button><button onClick={()=>setAmount(actor.paid+actor.stack)}>ALL-IN額</button></div>}{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','raise','all-in'] as Action[]).map(a=><button key={a} disabled={(a==='raise'&&!raiseOpen)||(()=>{try{move(f,a,amount);return false}catch{return true}})()} onClick={()=>run(()=>{const next=move(f,a,amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>{a.toUpperCase()}</button>)}</div></div></>}
- {!actor&&!ended&&<><p>次のボードを選択</p><div className="hr-card-row">{Array.from({length:f.street===0?3:1},(_,i)=><CardPicker key={i} label={'ボードカード'+(i+1)} value={board[i]} used={[...used,...f.board,...board.filter((_,j)=>j!==i)]} onChange={card=>setBoard(b=>{const a=[...b];a[i]=card;return a})}/>)}</div><button disabled={Array.from({length:f.street===0?3:1},(_,i)=>board[i]).some(c=>!c)} onClick={()=>run(()=>{const next=deal(config,f,board);setFrames(v=>[...v,next]);setBoard([])})}>配る</button></>}
- {ended&&<button onClick={()=>run(()=>{const r=finish(config,f);setResult('配分: '+r.awards.map(fmt).join(' / ')+' 未確定: '+fmt(r.unresolved))})}>結果計算</button>}
- <button disabled={frames.length<2} onClick={()=>{setFrames(v=>v.slice(0,-1));setResult('')}}>戻す</button><button onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
- <button onClick={()=>{setPlaying(false);setFrames([]);setWatch(false);setResult('');setBoard([]);setNote('')}}>設定に戻る</button></>}
- {ended&&!watch&&<p>{result}</p>}<p role="status">{error}</p></section>
+ {actor&&<><div className={'hr-guide '+(f.round.next===config.hero?'hr-hero':'')}><strong>{f.round.next===config.hero?'HERO（あなた）':'Seat '+(f.round.next+1)} の番です</strong><p>コールに必要な額：{fmt(Math.max(0,f.round.high-actor.paid))}</p><p>次のアクションを選択してください。</p><button aria-expanded={raiseOpen} onClick={()=>{setAmount(Math.min(actor.paid+actor.stack,f.round.high+f.round.minRaise));setRaiseOpen(v=>!v)}}>BET / RAISE（金額入力）</button>{raiseOpen&&<div><label className="hr-field">このストリートで出す合計額（レイズ先）<UnitInput label="レイズ先チップ額" value={amount} bb={config.bb} unit={unit} onChange={setAmount}/></label><button className="hr-confirm" disabled={(()=>{try{move(f,'raise',amount);return false}catch{return true}})()} onClick={()=>run(()=>{setFrames(v=>[...v,move(f,'raise',amount,f.round.next===config.hero?note:'')]);setNote('')})}>{fmt(amount)}{f.round.high===0?'をベット':'にレイズ'}</button></div>}{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','all-in'] as Action[]).map(a=><button key={a} disabled={(()=>{try{move(f,a,amount);return false}catch{return true}})()} onClick={()=>run(()=>{const next=move(f,a,amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>{a.toUpperCase()}</button>)}</div></div></>}
+ {!actor&&!ended&&<><p>次のステップ：{f.street===0?'フロップ3枚':f.street===1?'ターン1枚':'リバー1枚'}を選択してください。</p><div className="hr-card-row">{Array.from({length:f.street===0?3:1},(_,i)=><CardPicker key={i} label={'ボードカード'+(i+1)} value={board[i]} used={[...used,...f.board,...board.filter((_,j)=>j!==i)]} onChange={card=>setBoard(b=>{const a=[...b];a[i]=card;return a})}/>)}</div><button disabled={Array.from({length:f.street===0?3:1},(_,i)=>board[i]).some(c=>!c)} onClick={()=>run(()=>{const next=deal(config,f,board);setFrames(v=>[...v,next]);setBoard([])})}>配る</button></>}
+ {ended&&<button onClick={()=>run(()=>{const r=finish(config,f);setResult({awards:r.awards,unresolved:r.unresolved})})}>結果計算</button>}
+ <button disabled={frames.length<2} onClick={()=>{setFrames(v=>v.slice(0,-1));setResult(null)}}>戻す</button><button onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
+ <button onClick={()=>{setPlaying(false);setFrames([]);setWatch(false);setResult(null);setBoard([]);setNote('')}}>設定に戻る</button></>}
+ {ended&&!watch&&<p>{result&&('配分: '+result.awards.map(fmt).join(' / ')+' 未確定: '+fmt(result.unresolved))}</p>}<p role="status">{error}</p></section>
 }
