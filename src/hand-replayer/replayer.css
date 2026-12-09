@@ -45,3 +45,9 @@
 .hr-seat-effect {left:auto;right:calc(100% + 4px);top:0;transform:none;}
 .hr-seat-effect .hr-action-label {transform:none;max-width:76px;white-space:normal;overflow-wrap:anywhere;}
 .hr-seat-effect.hr-effect-right {right:auto;left:calc(100% + 4px);}
+
+.hr-net{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#10232d;border-radius:5px;padding:3px 6px;font-size:12px;font-weight:800;z-index:6;opacity:1}
+.hr-positive{color:#79f2a5}.hr-negative{color:#ff9292}
+.hr-award{position:absolute;left:50%;top:50%;z-index:8;pointer-events:none;animation:hr-award-move .85s ease-in-out both;display:flex;align-items:center;color:#ffe4a3;font-size:11px;font-weight:bold}
+@keyframes hr-award-move{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--award-x)),calc(-50% + var(--award-y)));opacity:0}}
+@media(prefers-reduced-motion:reduce){.hr-award{animation:none;visibility:hidden}}
