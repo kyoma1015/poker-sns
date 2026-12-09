@@ -1,7 +1,6 @@
 import {useEffect,useState} from 'react'
 import type {CSSProperties} from 'react'
-const suits:Record<string,string>={s:'♠',h:'♥',d:'♦',c:'♣'}
-const colors:Record<string,string>={s:'#222936',h:'#dc354c',d:'#2675d9',c:'#15955c'}
+import {suits,colors} from './replayPresentation'
 export function ReplayCard({card}:{card?:string}){return <span className={"hr-playing-card"+(card?" hr-face":" hr-back")} style={{color:card?colors[card[1]]:undefined}}><b>{card?.[0]??'?'}</b><span>{card?suits[card[1]]:'◆'}</span></span>}
 type Snapshot={street:number;next:number;label:string;players:{paid:number;stack:number}[]}
 export function actionEffect(previous:Snapshot|undefined,current:Snapshot){if(!previous||previous.street!==current.street||previous.next<0||!['FOLD','CHECK','CALL','RAISE','BET','ALL-IN'].includes(current.label))return undefined;const seat=previous.next,a=previous.players[seat],b=current.players[seat];if(!a||!b)return undefined;return {seat,label:current.label==='RAISE'&&previous.street>0&&previous.players.every(p=>p.paid===0)?'BET':current.label,paid:Math.max(0,b.paid-a.paid)}}
