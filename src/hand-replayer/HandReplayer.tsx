@@ -50,7 +50,7 @@ export default function HandReplayer(){
  const ended=!!f&&f.round.next<0&&(f.street===3||f.round.players.filter(p=>!p.folded).length===1)
  const actor=f&&f.round.next>=0?f.round.players[f.round.next]:undefined
  const used=config.seats.flatMap(s=>s.cards??[])
- return <section style={{maxWidth:620,margin:'auto',padding:12}}>
+ return <section style={{maxWidth:620,margin:'auto',padding:12,paddingBottom:'calc(110px + env(safe-area-inset-bottom, 0px))',minWidth:0}}>
  <h2>Hand Replayer</h2><button onClick={()=>setUnit(u=>u==='bb'?'chips':'bb')}>{unit==='bb'?'BB表示':'チップ表示'}</button>
  <details><summary>保存したハンド</summary><button disabled={busy} onClick={()=>void asyncRun(async valid=>{const rows=await store.list();if(valid())setSaved(rows)})}>一覧を取得</button>
  {saved.map(d=><div key={d.id}><button disabled={busy} onClick={()=>load(d)}>{d.title}</button><button disabled={busy} onClick={()=>{if(window.confirm('このハンドを削除しますか？'))void asyncRun(async valid=>{await store.remove(d.id);if(!valid())return;setSaved(s=>s.filter(x=>x.id!==d.id));if(draftId===d.id)setDraftId(undefined)})}}>削除</button></div>)}
