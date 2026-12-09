@@ -233,3 +233,14 @@ test('all 2-9 seat layouts reserve non-overlapping cards and winner labels',()=>
   }
  }
 })
+
+test('ring game without ante charges only blinds for either persisted ante mode',()=>{
+ for(const anteMode of ['bb','each'] as const){
+  const c={seats:Array.from({length:6},()=>seat(100)),button:0,hero:0,sb:1,bb:2,ante:0,anteMode}
+  const f=begin(c)
+  assert.equal(f.label,'BLINDS')
+  assert.deepEqual(f.round.players.map(p=>p.committed),[0,1,2,0,0,0])
+  assert.equal(f.round.players.reduce((n,p)=>n+(p.antePaid??0),0),0)
+  assert.equal(f.round.players.reduce((n,p)=>n+p.stack+p.committed,0),600)
+ }
+})

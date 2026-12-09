@@ -101,3 +101,18 @@ test('all three playback paths use the shared renderer and preserve privacy',()=
  assert.match(read('exportVideo.ts'),/publicSeat\(p,ended\),paid:p\.paid/)
  assert.doesNotMatch(read('exportVideo.ts'),/ctx\.ellipse\(/)
 })
+
+test('editor exposes no ante, touchable card hints and descriptive home choices without redundant publish text',()=>{
+ const source=readFileSync(new URL('../../src/hand-replayer/HandReplayer.tsx',import.meta.url),'utf8')
+ assert.match(source,/アンティなし（リング）/)
+ assert.match(source,/mode==='none'\?\{\.\.\.c,ante:0\}/)
+ assert.match(source,/下のカードをタップして選択・変更/)
+ assert.match(source,/className="hr-home-copy"/)
+ assert.match(source,/p_content:''/)
+ assert.doesNotMatch(source,/aria-label="投稿本文"|setPublishText/)
+ assert.match(source,/checked=\{publishNotes\}/)
+ const table=readFileSync(new URL('../../src/hand-replayer/replayTable.ts',import.meta.url),'utf8')
+ assert.match(table,/#74252e/)
+ assert.match(table,/11\.5,undefined,'#fff4e5',4,\[6,6\]/)
+ assert.match(table,/8,undefined,'#f8e9df'/)
+})

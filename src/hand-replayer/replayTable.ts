@@ -34,7 +34,18 @@ export function drawReplayTable(ctx:CanvasRenderingContext2D,m:ReplayTableModel,
  const rounded=(x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient,stroke?:string,line=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
  const label=(value:string,x:number,y:number,size=20,color='#fff',maxWidth=680)=>{ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,x,y,maxWidth)}
  const card=(c:string|undefined,x:number,y:number)=>{const g=ctx.createLinearGradient(x-20,y-27,x+20,y+27);g.addColorStop(0,c?'#fff':'#435a70');g.addColorStop(1,c?'#f6f7fa':'#1b2b3a');rounded(x-20,y-27,40,54,6,g,c?'#d8dce4':'#8194a4');const color=c?colors[c[1]]??'#222936':'#e5e7eb';label(c?.[0]??'?',x,y-10,23,color);label(c?suits[c[1]]??'': '◆',x,y+13,23,color)}
- const chip=(x:number,y:number,amount:number)=>{ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=tablePalette.chip;ctx.fill();ctx.strokeStyle='#fff4e5';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);label(fmt(amount),x,y+24,18,'#ffe4a3',140)}
+ // Restore the original TableChips SVG casino-chip artwork in the shared canvas.
+ const chip=(x:number,y:number,amount:number)=>{
+  ctx.save()
+  const circle=(cx:number,cy:number,r:number,fill?:string,stroke?:string,width=1,dash:number[]=[] )=>{ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}}
+  ctx.beginPath();ctx.ellipse(x,y+3,14,13,0,0,Math.PI*2);ctx.fillStyle='#74252e';ctx.fill()
+  circle(x,y,14,tablePalette.chip,'#f8e9df')
+  circle(x,y,11.5,undefined,'#fff4e5',4,[6,6])
+  circle(x,y,8,undefined,'#f8e9df')
+  rounded(x-53,y+19,106,25,5,'#14232b','#ffffff24')
+  label(fmt(amount),x,y+31.5,17,'#ffe4a3',100)
+  ctx.restore()
+ }
  const shell=ctx.createRadialGradient(360,cy,60,360,cy,580);shell.addColorStop(0,tablePalette.shellLight);shell.addColorStop(1,tablePalette.shellDark);ctx.fillStyle=shell;ctx.fillRect(0,0,TABLE_WIDTH,TABLE_HEIGHT)
  const felt=ctx.createRadialGradient(360,cy,20,360,cy,330);felt.addColorStop(0,tablePalette.feltLight);felt.addColorStop(1,tablePalette.feltDark);ctx.beginPath();ctx.ellipse(360,cy,266,280,0,0,Math.PI*2);ctx.fillStyle=felt;ctx.fill();ctx.strokeStyle=tablePalette.rail;ctx.lineWidth=8;ctx.stroke()
  label(streetNames[m.street]??'',360,cy-85,22,'#d7e3df');label('POT '+summary.pot,360,cy-53,28)

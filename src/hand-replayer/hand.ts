@@ -9,7 +9,7 @@ export function begin(c:HandConfig):Frame{
  validateCards(c.seats,[])
  if(c.seats[c.hero]?.unknownStack)throw Error('HEROの開始スタックを入力してください')
  if(!Number.isInteger(c.hero)||c.hero<0||c.hero>=c.seats.length||c.seats.some(s=>s.committed!==0||s.folded||(!s.unknownStack&&s.stack<=0)))throw Error('Invalid starting seats')
- return {round:startRound(c.seats,c.button,c.sb,c.bb,c.ante,c.anteMode),board:[],street:0,label:'BLINDS / ANTE',note:''}
+ return {round:startRound(c.seats,c.button,c.sb,c.bb,c.ante,c.anteMode),board:[],street:0,label:c.ante===0?'BLINDS':'BLINDS / ANTE',note:''}
 }
 export function move(f:Frame,a:Action,target=0,note=''):Frame{
  return {...f,round:applyAction(f.round,a,target),label:a.toUpperCase(),note}
