@@ -1,7 +1,8 @@
 import type {Frame,HandConfig} from './hand'
 import {publicSeat} from './core'
 import {positionName} from './positions'
-export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=false):Promise<Blob>{
+export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=false,signal?:AbortSignal):Promise<Blob>{
+ signal?.throwIfAborted()
  if(!frames.length||frames.length>500)throw Error('動画化できるハンドがありません')
  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=960
  const ctx=canvas.getContext('2d')
@@ -13,6 +14,7 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000})
  const chunks:Blob[]=[]
  const done=new Promise<Blob>((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onerror=()=>reject(Error('動画生成に失敗しました'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}))})
+ void done.catch(()=>{})
  const draw=(f:Frame)=>{
  ctx.fillStyle='#14232b';ctx.fillRect(0,0,720,960)
  ctx.fillStyle='#185542';ctx.beginPath();ctx.ellipse(360,440,275,330,0,0,Math.PI*2);ctx.fill()
@@ -23,8 +25,9 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
  if(includeNotes&&f.note){ctx.fillStyle='white';ctx.font='18px sans-serif';const chars=Array.from(f.note);for(let i=0;i<Math.min(chars.length,180);i+=30)ctx.fillText(chars.slice(i,i+30).join(''),360,820+i/30*22)}
  }
  draw(frames[0]);recorder.start()
- try{for(const f of frames){draw(f);await new Promise<void>(r=>setTimeout(r,1000));if(recorder.state!=='recording')break}}finally{if(recorder.state!=='inactive')recorder.stop()}
+ try{for(const f of frames){signal?.throwIfAborted();draw(f);await new Promise<void>(r=>setTimeout(r,1000));signal?.throwIfAborted();if(recorder.state!=='recording')break}}finally{if(recorder.state!=='inactive')recorder.stop()}
  const blob=await done
+ signal?.throwIfAborted()
  const bytes=new Uint8Array(await blob.slice(0,12).arrayBuffer())
  if(!blob.type.startsWith('video/mp4')||String.fromCharCode(...bytes.slice(4,8))!=='ftyp')throw Error('MP4形式を確認できませんでした')
  return blob
