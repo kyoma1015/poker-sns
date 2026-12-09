@@ -101,7 +101,6 @@ revoke all on function public.hand_replayer_public_frames(uuid) from public,anon
 grant execute on function public.hand_replayer_public_frames(uuid) to authenticated;
 -- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.
 commit;
- then raise exception 'invalid big blind'; end if;
  if jsonb_typeof(d->'config'->'seats') is distinct from 'array' then raise exception 'invalid seats'; end if;
  if jsonb_array_length(d->'config'->'seats') not between 2 and 9 then raise exception 'invalid seat count'; end if;
  if exists(select 1 from jsonb_array_elements(d->'config'->'seats') s where
