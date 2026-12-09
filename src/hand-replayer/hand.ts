@@ -1,4 +1,4 @@
-import {applyAction,startRound} from './betting'
+import {applyAction,startRound,resolveActorStack} from './betting'
 import type {Round,Action} from './betting'
 import {validateCards} from './core'
 import type {Seat} from './core'
@@ -32,4 +32,20 @@ export function deal(c:HandConfig,f:Frame,cards:string[]):Frame{
 export function finish(c:HandConfig,f:Frame){
  if(f.street!==3&&f.round.players.filter(p=>!p.folded).length!==1)throw Error('Hand not finished')
  return settlePots(closeStreet(f.round).players,f.board,c.button,f.winners)
+}
+
+export function confirmStartingStack(c:HandConfig,frames:Frame[],initial:number):{config:HandConfig;frames:Frame[]}{
+ const last=frames[frames.length-1],i=last?.round.next
+ if(!last||i<0||!c.seats[i]?.unknownStack)throw Error('No unknown actor')
+ const resolved=resolveActorStack(last.round,initial)
+ const config={...c,seats:c.seats.map((p,j)=>j===i?{...p,stack:initial,unknownStack:false}:p)}
+ const updated=frames.map((f,k)=>{
+  if(k===frames.length-1)return {...f,round:resolved}
+  const p=f.round.players[i]
+  if(initial<p.committed)throw Error('Invalid historical stack')
+  const players=f.round.players.map((q,j)=>j===i?{...q,stack:initial-q.committed,unknownStack:false}:q)
+  const pending=f.round.pending.filter(j=>j!==i||players[i].stack>0)
+  return {...f,round:{...f.round,players,pending}}
+ })
+ return {config,frames:updated}
 }
