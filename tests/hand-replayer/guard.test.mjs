@@ -16,3 +16,18 @@ test('legacy video fence remains enforced',()=>{
  assert.throws(()=>guard({VITE_SUPABASE_URL:env.VITE_SUPABASE_URL,PROD:true},origin))
  guard({VITE_SUPABASE_URL:'https://ordinary.supabase.co',PROD:true},'https://poker-sns-vert.vercel.app')
 })
+
+import {readFileSync} from 'node:fs'
+test('editor and public playback wait for collection and use shared pot projection',()=>{
+ for(const file of ['HandReplayer.tsx','PublicReplay.tsx']){
+  const source=readFileSync(new URL('../../src/hand-replayer/'+file,import.meta.url),'utf8')
+  assert.match(source,/const collecting=useCollection/)
+  assert.match(source,/if\(!playing[^\n]*\|\|collecting\)return/)
+  assert.match(source,/visiblePot\([^\n]*collecting\)/)
+  assert.match(source,/collect=\{collecting\}/)
+ }
+ const editor=readFileSync(new URL('../../src/hand-replayer/HandReplayer.tsx',import.meta.url),'utf8')
+ assert.match(editor,/!actor&&!ended&&!collecting/)
+ const css=readFileSync(new URL('../../src/hand-replayer/replayer.css',import.meta.url),'utf8')
+ assert.match(css,/hr-collect-chip \.55s \.3s/)
+})
