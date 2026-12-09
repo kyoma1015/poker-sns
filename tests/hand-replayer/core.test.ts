@@ -179,3 +179,23 @@ test('MP4 rejects missing required boxes',async()=>{for(let i=0;i<3;i++)await as
 
 import {formatReplayAmount,seatAngle,suits,colors,streetNames} from '../../src/hand-replayer/replayPresentation'
 test('shared replay presentation preserves BB units and card identity',()=>{assert.equal(formatReplayAmount(6500,1000,'bb'),'6.5 BB');assert.equal(formatReplayAmount(6500,1000,'chips'),(6500).toLocaleString()+' 点');assert.equal(seatAngle(2,2,6),0);assert.equal(suits.h,'♥');assert.equal(colors.d,'#2675d9');assert.equal(streetNames[0],'PREFLOP')})
+
+import {wrapReplayNote,awardPoint,visiblePot,collectionPending,seatLocation} from '../../src/hand-replayer/replayPresentation'
+test('video thought note pagination preserves all 500 Unicode characters',()=>{
+ const note='思考メモ🃏'.repeat(100)
+ const lines=wrapReplayNote(note,line=>Array.from(line).length<=20)
+ assert.equal(lines.join(''),note)
+ assert.ok(lines.length>7)
+ assert.equal(Array.from({length:Math.ceil(lines.length/7)},(_,i)=>lines.slice(i*7,i*7+7)).flat().join(''),note)
+ assert.deepEqual(wrapReplayNote('一行目\n\n二行目',()=>true),['一行目','','二行目'])
+})
+test('shared chip collection, award path and pot accounting',()=>{
+ const players=[{paid:10,committed:30},{paid:10,committed:30}]
+ assert.equal(collectionPending(players,-1),true)
+ assert.equal(visiblePot(players,-1,true),40)
+ assert.equal(visiblePot(players,-1,false),60)
+ assert.deepEqual(seatLocation(0),{x:50,y:89})
+ assert.equal(awardPoint(0,0,130,175).y,0)
+ assert.equal(awardPoint(0,.5,130,175).y,87.5)
+ assert.equal(awardPoint(0,1,130,175).y,175)
+})
