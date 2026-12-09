@@ -66,3 +66,28 @@ do $$ begin
  if exists(select 1 from pg_roles where rolname='hand_replayer_publisher' and (rolbypassrls or rolsuper or rolcanlogin)) then raise exception 'unsafe publisher role'; end if;
  if pg_has_role('authenticated','hand_replayer_publisher','MEMBER') then raise exception 'client can assume publisher'; end if;
 end $$;
+
+-- Numeric settlement projection: split winners, side-pot amounts, unresolved and invalid conservation.
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $test$
+declare d jsonb; f jsonb; a uuid; k uuid; mode integer;
+begin
+ d:='{"config":{"bb":2,"hero":0,"button":0,"seats":[{"reveal":"never","cards":["As","Kd"]},{"reveal":"never"},{"reveal":"never"}]},"frames":[{"street":3,"board":["2s","3s","4h","5d","9c"],"label":"CALL","round":{"next":-1,"players":[{"stack":90,"committed":10,"paid":0,"folded":false},{"stack":80,"committed":20,"paid":0,"folded":false},{"stack":80,"committed":20,"paid":0,"folded":false}]}}]}'::jsonb;
+ for mode in 1..3 loop
+ k:=gen_random_uuid();
+ d:=jsonb_set(d,'{settlement}',case mode when 1 then '{"awards":[15,35,0],"refunds":[0,0,0],"unresolved":0,"secret":"As"}'::jsonb when 2 then '{"awards":[0,0,0],"refunds":[0,0,0],"unresolved":50}'::jsonb else '{"awards":[15,36,0],"refunds":[0,0,0],"unresolved":0}'::jsonb end);
+ insert into public.hand_replayer_drafts(id,title,payload) values(k,'settlement test',d);
+ if mode=3 then
+ begin
+ perform public.hand_replayer_publish(k,'invalid');
+ raise exception 'unexpected invalid settlement success';
+ exception when raise_exception then if sqlerrm<>'settlement not conserved' then raise; end if; end;
+ else
+ a:=public.hand_replayer_publish(k,'settlement');
+ f:=public.hand_replayer_public_frames(a);
+ if f->0->'settlement'->'awards' is distinct from d->'settlement'->'awards' or f->0->'settlement'->'unresolved' is distinct from d->'settlement'->'unresolved' or f::text like '%As%' or f::text like '%Kd%' or f->0->'settlement' ? 'secret' then raise exception 'settlement projection mismatch'; end if;
+ end if;
+ end loop;
+end $test$;
+reset role;
