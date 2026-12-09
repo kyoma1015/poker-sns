@@ -1,6 +1,27 @@
 import {finish,type Frame,type HandConfig} from './hand'
 import {publicSeat} from './core'
 import {positionName} from './positions'
+// Validate container identity, not codec decodability.
+export async function assertMp4(blob:Blob):Promise<void>{
+ const invalid=()=>Error('MP4形式を確認できませんでした')
+ if(blob.type.split(';')[0].trim().toLowerCase()!=='video/mp4'||blob.size<24)throw invalid()
+ let offset=0,ftyp=false,media=false,metadata=false
+ while(offset<blob.size){
+  if(blob.size-offset<8)throw invalid()
+  const header=new DataView(await blob.slice(offset,offset+16).arrayBuffer())
+  let size=header.getUint32(0),head=8
+  const type=String.fromCharCode(...new Uint8Array(header.buffer,4,4))
+  if(size===1){if(header.byteLength<16)throw invalid();size=header.getUint32(8)*4294967296+header.getUint32(12);head=16}
+  else if(size===0)size=blob.size-offset
+  if(!Number.isSafeInteger(size)||size<head||size>blob.size-offset)throw invalid()
+  if(offset===0&&type!=='ftyp')throw invalid()
+  if(type==='ftyp'){if(ftyp||size<head+8||(size-head-8)%4!==0)throw invalid();ftyp=true}
+  if(type==='moov'&&size>head)metadata=true
+  if(type==='mdat'&&size>head)media=true
+  offset+=size
+ }
+ if(!ftyp||!media||!metadata)throw invalid()
+}
 export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=false,signal?:AbortSignal):Promise<Blob>{
  signal?.throwIfAborted()
  if(!frames.length||frames.length>500)throw Error('動画化できるハンドがありません')
@@ -31,8 +52,7 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
  try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;draw(frames[i],frames[i-1],Math.min(1,elapsed/1000));if(elapsed>=(i===frames.length-1&&settlement?3000:1000))break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
  const blob=await done
  signal?.throwIfAborted()
- const bytes=new Uint8Array(await blob.slice(0,12).arrayBuffer())
- if(!blob.type.startsWith('video/mp4')||String.fromCharCode(...bytes.slice(4,8))!=='ftyp')throw Error('MP4形式を確認できませんでした')
+ await assertMp4(blob)
  return blob
  }finally{stream.getTracks().forEach(t=>t.stop())}
 }
