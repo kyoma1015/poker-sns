@@ -221,3 +221,15 @@ test('shared renderer draws identical commands from equivalent public and video 
  assert.equal(settled.players[0].net,200)
  assert.equal(settled.players[1].net,-200)
 })
+
+import {replaySeatBounds} from '../../src/hand-replayer/replayTable'
+test('all 2-9 seat layouts reserve non-overlapping cards and winner labels',()=>{
+ for(let count=2;count<=9;count++)for(let hero=0;hero<count;hero++){
+  const bounds=Array.from({length:count},(_,i)=>replaySeatBounds(i,hero,count))
+  for(let i=0;i<count;i++){
+   const a=bounds[i]
+   assert.ok(a.left>=0&&a.right<=720&&a.top>=0&&a.bottom<=720,`seat outside canvas: ${count}/${hero}/${i}`)
+   for(let j=i+1;j<count;j++){const b=bounds[j];assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top,`seat overlap: ${count}/${hero}/${i}/${j}`)}
+  }
+ }
+})
