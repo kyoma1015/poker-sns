@@ -15,17 +15,17 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
  const chunks:Blob[]=[]
  const done=new Promise<Blob>((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onerror=()=>reject(Error('動画生成に失敗しました'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}))})
  void done.catch(()=>{})
- const draw=(f:Frame)=>{
+ const draw=(f:Frame,previous?:Frame,progress=1)=>{
  ctx.fillStyle='#14232b';ctx.fillRect(0,0,720,960)
  ctx.fillStyle='#185542';ctx.beginPath();ctx.ellipse(360,440,275,330,0,0,Math.PI*2);ctx.fill()
  ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 30px sans-serif';ctx.fillText('Hand Replayer',360,45)
  ctx.font='24px sans-serif';ctx.fillText(f.label,360,360);ctx.fillText(f.board.join('  '),360,410);ctx.fillText('POT '+f.round.players.reduce((n,p)=>n+p.committed,0),360,460)
  const ended=f.street===3&&f.round.next<0&&f.round.players.filter(p=>!p.folded).length>=2
- f.round.players.forEach((p,i)=>{const a=(i-config.hero)*2*Math.PI/f.round.players.length,x=360-270*Math.sin(a),y=440+300*Math.cos(a);ctx.globalAlpha=p.folded?.45:1;ctx.fillStyle='#24343b';ctx.fillRect(x-64,y-32,128,64);ctx.fillStyle=i===f.round.next?'#ffe4a3':'white';ctx.font='18px sans-serif';ctx.fillText(positionName(config.seats.length,config.button,i),x,y-8);ctx.fillText(p.unknownStack?'?':String(p.stack),x,y+14);ctx.fillText(publicSeat(p,ended).cards?.join(' ')??'■ ■',x,y+48);ctx.globalAlpha=1})
+ f.round.players.forEach((p,i)=>{const a=(i-config.hero)*2*Math.PI/f.round.players.length,x=360-270*Math.sin(a),y=440+300*Math.cos(a);ctx.globalAlpha=p.folded?.45:1;ctx.fillStyle='#24343b';ctx.fillRect(x-64,y-32,128,64);ctx.fillStyle=i===f.round.next?'#ffe4a3':'white';ctx.font='18px sans-serif';ctx.fillText(positionName(config.seats.length,config.button,i),x,y-8);ctx.fillText(p.unknownStack?'?':String(p.stack),x,y+14);ctx.fillText(publicSeat(p,ended).cards?.join(' ')??'■ ■',x,y+48);ctx.globalAlpha=1;const amount=p.paid;const old=previous?.round.players[i]?.paid??0;if(amount>0){const t=amount>old?Math.min(1,progress*3):1;const cx=x+(360-x)*.35*t,cy=y+(440-y)*.35*t;ctx.fillStyle='#d9ad53';ctx.beginPath();ctx.arc(cx,cy,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.font='bold 16px sans-serif';ctx.fillText(String(amount),cx,cy+24)}if(old>0&&amount===0&&previous?.street!==f.street&&progress<.45){const t=progress/.45;ctx.globalAlpha=1-t;ctx.fillStyle='#d9ad53';ctx.beginPath();ctx.arc(x+(360-x)*(.35+.65*t),y+(440-y)*(.35+.65*t),12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}})
  if(includeNotes&&f.note){ctx.fillStyle='white';ctx.font='18px sans-serif';const chars=Array.from(f.note);for(let i=0;i<Math.min(chars.length,180);i+=30)ctx.fillText(chars.slice(i,i+30).join(''),360,820+i/30*22)}
  }
  draw(frames[0]);recorder.start()
- try{for(const f of frames){signal?.throwIfAborted();draw(f);await new Promise<void>(r=>setTimeout(r,1000));signal?.throwIfAborted();if(recorder.state!=='recording')break}}finally{if(recorder.state!=='inactive')recorder.stop()}
+ try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;draw(frames[i],frames[i-1],Math.min(1,elapsed/1000));if(elapsed>=1000)break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
  const blob=await done
  signal?.throwIfAborted()
  const bytes=new Uint8Array(await blob.slice(0,12).arrayBuffer())
