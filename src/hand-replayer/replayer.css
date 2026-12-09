@@ -61,3 +61,10 @@
 /* Stack winner amount under net result instead of widening seat across neighbours. */
 .hr-net{flex-direction:column;gap:1px;font-size:10px;line-height:1.15;padding:2px 4px;}
 .hr-net b{color:#ffe4a3;font-size:10px;white-space:nowrap;}
+
+/* Profile-inspired card faces, concealed cards remain distinct. */
+.hr-playing-card.hr-face{background:linear-gradient(155deg,#fff,#f6f7fa);border:1px solid #d8dce4;box-shadow:0 3px 7px #0008;border-radius:5px;font-weight:900}
+.hr-playing-card.hr-back{background:repeating-linear-gradient(135deg,#26394a 0 3px,#182633 3px 6px);border-color:#8194a4;color:#e5e7eb}
+.hr-table-shell{background:radial-gradient(ellipse at 50% 40%,#253b43,#10171f 78%);box-shadow:inset 0 1px 0 #ffffff20,0 8px 24px #0005;border:1px solid #35454e}
+.hr-felt{background:radial-gradient(ellipse at 50% 42%,#246650,#10392e 78%);border:5px solid #a58d62;box-shadow:inset 0 0 0 3px #ffffff18,inset 0 0 28px #0008,0 0 0 5px #20252b,0 8px 18px #0008}
+.hr-guide{background:linear-gradient(145deg,#20262d,#14191e);border-color:#38434d}
