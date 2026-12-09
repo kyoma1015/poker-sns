@@ -199,3 +199,25 @@ test('shared chip collection, award path and pot accounting',()=>{
  assert.equal(awardPoint(0,.5,130,175).y,87.5)
  assert.equal(awardPoint(0,1,130,175).y,175)
 })
+
+import {drawReplayTable,replayTableSummary,type ReplayTableModel} from '../../src/hand-replayer/replayTable'
+test('shared renderer draws identical commands from equivalent public and video models',()=>{
+ const model:ReplayTableModel={hero:0,button:0,bb:100,unit:'bb',street:3,board:['As','Kd','Qc','2s','3h'],next:-1,label:'CALL',players:[{stack:800,committed:200,paid:100,folded:false,cards:['Ah','Ad']},{stack:800,committed:200,paid:100,folded:false}],result:{awards:[400,0],refunds:[0,0],unresolved:0},collecting:false,paying:true,settled:false}
+ const commands=(m:ReplayTableModel)=>{
+ const out:unknown[][]=[]
+ const gradient={addColorStop:(...args:unknown[])=>out.push(['stop',...args])}
+ const ctx=new Proxy({}, {get:(_target,key)=> (...args:unknown[])=>{out.push([String(key),...args]);if(String(key).endsWith('Gradient'))return gradient},set:(_target,key,value)=>{out.push(['set',String(key),value===gradient?'gradient':value]);return true}}) as CanvasRenderingContext2D
+ drawReplayTable(ctx,m,.5);return out
+ }
+ assert.deepEqual(commands(model),commands(JSON.parse(JSON.stringify(model))))
+ assert.equal(replayTableSummary(model).pot,'4 BB')
+ assert.deepEqual(replayTableSummary(model).players[1].cards,[undefined,undefined])
+ const collected=replayTableSummary({...model,collecting:true,paying:false})
+ assert.equal(collected.pot,'2 BB')
+ assert.equal(collected.players[0].stack,'8 BB')
+ const settled=replayTableSummary({...model,paying:false,settled:true})
+ assert.equal(settled.pot,'0 BB')
+ assert.equal(settled.players[0].stack,'12 BB')
+ assert.equal(settled.players[0].net,200)
+ assert.equal(settled.players[1].net,-200)
+})
