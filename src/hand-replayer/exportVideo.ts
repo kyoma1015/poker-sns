@@ -26,33 +26,75 @@ export async function assertMp4(blob:Blob):Promise<void>{
 export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=false,signal?:AbortSignal,unit:ReplayUnit='bb',speed=1):Promise<Blob>{
  signal?.throwIfAborted()
  if(!frames.length||frames.length>500)throw Error('動画化できるハンドがありません')
- const canvas=document.createElement('canvas');canvas.width=720;canvas.height=960
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1440
  const ctx=canvas.getContext('2d')
  if(!ctx||typeof canvas.captureStream!=='function'||typeof MediaRecorder==='undefined')throw Error('この端末は動画生成に対応していません')
- const mime=['video/mp4;codecs=avc1.42001f','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))
+ const mime=['video/mp4;codecs=avc1.420028','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))
  if(!mime)throw Error('この端末はMP4録画に対応していません')
  const stream=canvas.captureStream(25)
  try{
- const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000})
+ const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000})
  const chunks:Blob[]=[]
  const done=new Promise<Blob>((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onerror=()=>reject(Error('動画生成に失敗しました'));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType}))})
  void done.catch(()=>{})
  const last=frames[frames.length-1]
  const settlement=last.round.next===-1&&(last.street===3||last.round.players.filter(p=>!p.folded).length===1)?finish(config,last):undefined
  const fmt=(n:number)=>formatReplayAmount(n,config.bb,unit)
- const drawCard=(c:string|undefined,x:number,y:number)=>{ctx.fillStyle=c?'#f6f7fa':'#26394a';ctx.beginPath();ctx.roundRect(x-18,y-25,36,50,5);ctx.fill();ctx.fillStyle=c?colors[c[1]]??'#222936':'#e5e7eb';ctx.font='bold 20px sans-serif';ctx.fillText(c?.[0]??'?',x,y-3);ctx.fillText(c?suits[c[1]]:'◆',x,y+18)}
- const draw=(f:Frame,previous?:Frame,progress=1)=>{
- ctx.fillStyle='#14232b';ctx.fillRect(0,0,720,960)
- ctx.fillStyle='#185542';ctx.beginPath();ctx.ellipse(360,440,275,330,0,0,Math.PI*2);ctx.fill()
- ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 30px sans-serif';ctx.fillText(streetNames[f.street],360,45)
- ctx.font='24px sans-serif';ctx.fillText(f.label,360,360);f.board.forEach((c,i)=>drawCard(c,360+(i-(f.board.length-1)/2)*42,410));ctx.fillText('POT '+fmt(f.round.players.reduce((n,p)=>n+p.committed,0)),360,460)
- const ended=f.street===3&&f.round.next<0&&f.round.players.filter(p=>!p.folded).length>=2
- f.round.players.forEach((p,i)=>{const a=seatAngle(i,config.hero,f.round.players.length),x=360-270*Math.sin(a),y=440+300*Math.cos(a);ctx.globalAlpha=p.folded?.45:1;ctx.fillStyle='#24343b';ctx.fillRect(x-64,y-32,128,64);ctx.fillStyle=i===f.round.next?'#ffe4a3':'white';ctx.font='18px sans-serif';ctx.fillText(positionName(config.seats.length,config.button,i),x,y-8);ctx.fillText(p.unknownStack?'?':fmt(p.stack),x,y+14);if(!p.folded){const cards=publicSeat(p,ended).cards;drawCard(cards?.[0],x-20,y+48);drawCard(cards?.[1],x+20,y+48)};ctx.globalAlpha=1;const amount=p.paid;const old=previous?.round.players[i]?.paid??0;if(amount>0){const t=amount>old?Math.min(1,progress*3):1;const cx=x+(360-x)*.35*t,cy=y+(440-y)*.35*t;ctx.fillStyle='#d9ad53';ctx.beginPath();ctx.arc(cx,cy,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.font='bold 16px sans-serif';ctx.fillText(fmt(amount),cx,cy+24)}if(old>0&&amount===0&&previous?.street!==f.street&&progress<.45){const t=progress/.45;ctx.globalAlpha=1-t;ctx.fillStyle='#d9ad53';ctx.beginPath();ctx.arc(x+(360-x)*(.35+.65*t),y+(440-y)*(.35+.65*t),12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}})
- if(f===last&&settlement){ctx.fillStyle='#ffe4a3';ctx.font='bold 20px sans-serif';const winners=settlement.awards.flatMap((amount,i)=>amount>0?[positionName(config.seats.length,config.button,i)+' +'+fmt(amount)]:[]);winners.forEach((label,i)=>ctx.fillText(label,360,495+i*22));if(settlement.unresolved>0){ctx.fillStyle='white';ctx.fillText('未確定ポット '+fmt(settlement.unresolved),360,495+winners.length*22)}}
- if(includeNotes&&f.note){ctx.fillStyle='white';ctx.font='18px sans-serif';const chars=Array.from(f.note);for(let i=0;i<Math.min(chars.length,180);i+=30)ctx.fillText(chars.slice(i,i+30).join(''),360,820+i/30*22)}
+ // Render in logical coordinates, independent of recording resolution.
+ const W=720,H=960,tableY=374
+ ctx.scale(canvas.width/W,canvas.height/H)
+ const rounded=(x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient,stroke?:string,line=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
+ const label=(value:string,x:number,y:number,size=18,color='#fff',maxWidth=680)=>{ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,x,y,maxWidth)}
+ const drawCard=(c:string|undefined,x:number,y:number)=>{
+  const g=ctx.createLinearGradient(x-18,y-25,x+18,y+25);g.addColorStop(0,c?'#fff':'#435a70');g.addColorStop(1,c?'#e4e9ef':'#1b2b3a')
+  rounded(x-18,y-25,36,50,5,g,c?'#c5ced5':'#8297aa',1)
+  label(c?.[0]??'?',x,y-9,19,c?colors[c[1]]??'#222936':'#e5e7eb');label(c?suits[c[1]]:'◆',x,y+12,20,c?colors[c[1]]??'#222936':'#e5e7eb')
  }
- draw(frames[0]);recorder.start()
- try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;draw(frames[i],frames[i-1],Math.min(1,elapsed/1000));if(elapsed>=(Math.max(i===frames.length-1&&settlement?3000:0,replayDelay(includeNotes?frames[i].note:'',speed,6,frames[i].label))))break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
+ // Wrap without dropping characters, including explicit newlines and long Japanese text.
+ const wrapNote=(note:string)=>{ctx.font='20px sans-serif';const lines:string[]=[];for(const paragraph of note.split(/\r?\n/)){let line='';for(const ch of Array.from(paragraph)){if(line&&ctx.measureText(line+ch).width>636){lines.push(line);line=''}line+=ch}lines.push(line)}return lines}
+ const notes=frames.map(f=>includeNotes&&f.note?wrapNote(f.note):[])
+ const linesPerPage=7
+ const notePages=notes.map(lines=>Math.max(1,Math.ceil(lines.length/linesPerPage)))
+ const duration=(i:number)=>Math.max(i===frames.length-1&&settlement?3000:0,replayDelay(includeNotes?frames[i].note:'',speed,6,frames[i].label),notes[i].length?notePages[i]*Math.max(2600,Math.ceil(Array.from(frames[i].note??'').length/notePages[i])*90):0)
+ const chip=(x:number,y:number,amount:number)=>{ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle='#bd3840';ctx.fill();ctx.strokeStyle='#f9e9cf';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);label(fmt(amount),x,y+24,15,'#fff',115)}
+ const draw=(f:Frame,previous?:Frame,progress=1,page=0,lines:string[]=[])=>{
+  const shell=ctx.createRadialGradient(360,tableY,60,360,tableY,580);shell.addColorStop(0,'#253b43');shell.addColorStop(1,'#10171f')
+  ctx.fillStyle=shell;ctx.fillRect(0,0,W,H)
+  const felt=ctx.createRadialGradient(360,tableY,20,360,tableY,330);felt.addColorStop(0,'#246650');felt.addColorStop(1,'#10392e')
+  ctx.beginPath();ctx.ellipse(360,tableY,266,280,0,0,Math.PI*2);ctx.fillStyle=felt;ctx.fill();ctx.strokeStyle='#a58d62';ctx.lineWidth=8;ctx.stroke()
+  const ended=f.street===3&&f.round.next<0&&f.round.players.filter(p=>!p.folded).length>=2
+  const settled=f===last&&settlement&&progress>=.85
+  const collecting=f.round.next<0&&!settled&&progress<.85
+  const pot=f.round.players.reduce((n,p)=>n+p.committed-((f.round.next>=0||collecting)?p.paid:0),0)
+  label(streetNames[f.street],360,tableY-85,19,'#d7e3df')
+  label('POT '+fmt(settled?settlement.unresolved:pot),360,tableY-53,25)
+  f.board.forEach((c,i)=>drawCard(c,360+(i-(f.board.length-1)/2)*42,tableY))
+  label(f.label,360,tableY+59,22,'#e2c38a')
+  f.round.players.forEach((p,i)=>{
+   const a=seatAngle(i,config.hero,f.round.players.length),x=360-263*Math.sin(a),y=tableY+247*Math.cos(a),hero=i===config.hero,active=i===f.round.next
+   ctx.globalAlpha=p.folded?.35:1
+   if(active){ctx.shadowColor='#facc15';ctx.shadowBlur=14}
+   rounded(x-66,y-30,132,57,9,'#24343b',hero?'#38bdf8':active?'#e2c38a':'#78918b',hero||active?3:1.5)
+   ctx.shadowBlur=0
+   label(positionName(config.seats.length,config.button,i)+(p.name?' · '+p.name:hero?' · HERO':''),x,y-13,15,'#fff',122)
+   label(p.unknownStack?'? BB':fmt(p.stack+(settled?settlement.awards[i]??0:0)),x,y+10,18,'#fff',122)
+   if(!p.folded){const cards=publicSeat(p,ended).cards;drawCard(cards?.[0],x-20,y+54);drawCard(cards?.[1],x+20,y+54)}
+   ctx.globalAlpha=1
+   if(settled&&settlement.awards[i]>0)label('WIN '+fmt(settlement.awards[i]),x,y+88,16,'#ffe4a3',140)
+   const amount=p.paid,old=previous?.round.players[i]?.paid??0
+   if(amount>0&&(f.round.next>=0||collecting)){
+    const t=collecting?.42+.58*Math.min(1,progress/.85):.42*(amount>old?Math.min(1,.4+progress*2):1)
+    chip(x+(360-x)*t,y+(tableY-y)*t,amount)
+   }
+  })
+  if(lines.length){
+   rounded(20,720,680,222,12,'#203239','#465a60')
+   ctx.textAlign='left';ctx.textBaseline='top';ctx.font='bold 18px sans-serif';ctx.fillStyle='#e2c38a';ctx.fillText('思考メモ'+(Math.ceil(lines.length/linesPerPage)>1?'  '+(page+1)+' / '+Math.ceil(lines.length/linesPerPage):''),40,733)
+   ctx.fillStyle='#fff';ctx.font='20px sans-serif';lines.slice(page*linesPerPage,(page+1)*linesPerPage).forEach((line,i)=>ctx.fillText(line,40,761+i*24))
+  }
+ }
+ draw(frames[0],undefined,0,0,notes[0]);recorder.start()
+ try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;const ms=duration(i);draw(frames[i],frames[i-1],Math.min(1,elapsed/1000),Math.min(notePages[i]-1,Math.floor(elapsed/ms*notePages[i])),notes[i]);if(elapsed>=ms)break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
  const blob=await done
  signal?.throwIfAborted()
  await assertMp4(blob)
