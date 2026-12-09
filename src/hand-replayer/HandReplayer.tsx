@@ -26,18 +26,23 @@ export default function HandReplayer(){
  const [title,setTitle]=useState('ハンド履歴')
  const [busy,setBusy]=useState(false)
  const [publishText,setPublishText]=useState(''),[publishedId,setPublishedId]=useState<string>()
+ const [authState,setAuthState]=useState<'checking'|'guest'|'signed-in'>('checking')
+ const isolated=import.meta.env.VITE_HAND_REPLAYER_ISOLATED==='true' && import.meta.env.VITE_SUPABASE_URL==='https://hbhyuotzginwysrineyo.supabase.co'
+ const preview=typeof location!=='undefined' && /^https:\/\/poker-[a-z0-9-]+-poker-sns\.vercel\.app$/.test(location.origin)
+ const cloudAllowed=(!preview||isolated)&&authState==='signed-in'
  const publishing=useRef(false)
  const generation=useRef(0)
  useEffect(()=>{
  let previous:string|undefined
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
  const current=session?.user.id
+ setAuthState(current?'signed-in':'guest')
  if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult('');setError('')}
  previous=current
  })
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
- const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
+ const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{if(!cloudAllowed){setError('保存・投稿にはログインと正しい接続先が必要です。');return}const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
  const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult('');setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
@@ -51,16 +56,16 @@ export default function HandReplayer(){
  const actor=f&&f.round.next>=0?f.round.players[f.round.next]:undefined
  const used=config.seats.flatMap(s=>s.cards??[])
  return <section style={{maxWidth:620,margin:'auto',padding:12,paddingBottom:'calc(110px + env(safe-area-inset-bottom, 0px))',minWidth:0}}>
- <h2>Hand Replayer</h2><button onClick={()=>setUnit(u=>u==='bb'?'chips':'bb')}>{unit==='bb'?'BB表示':'チップ表示'}</button>
- <details><summary>保存したハンド</summary><button disabled={busy} onClick={()=>void asyncRun(async valid=>{const rows=await store.list();if(valid())setSaved(rows)})}>一覧を取得</button>
+ <h2>Hand Replayer</h2>{preview&&<p role="status">{isolated?'隔離検証DB（設定確認済み）':'接続先未確認：保存・投稿停止'}</p>}<p>{authState==='checking'?'ログイン確認中':authState==='guest'?'未ログイン：作成・再生は利用可能。保存・SNS投稿にはログインが必要です。':'ログイン済み'}</p>{authState==='guest'&&<a href="/login" onClick={e=>{if(frames.length&&!window.confirm('未保存のハンドは失われます。ログインへ進みますか？'))e.preventDefault()}}>ログイン画面へ</a>}<button onClick={()=>setUnit(u=>u==='bb'?'chips':'bb')}>{unit==='bb'?'BB表示':'チップ表示'}</button>
+ <details><summary>保存したハンド</summary><button disabled={!cloudAllowed||busy} onClick={()=>void asyncRun(async valid=>{const rows=await store.list();if(valid())setSaved(rows)})}>一覧を取得</button>
  {saved.map(d=><div key={d.id}><button disabled={busy} onClick={()=>load(d)}>{d.title}</button><button disabled={busy} onClick={()=>{if(window.confirm('このハンドを削除しますか？'))void asyncRun(async valid=>{await store.remove(d.id);if(!valid())return;setSaved(s=>s.filter(x=>x.id!==d.id));if(draftId===d.id)setDraftId(undefined)})}}>削除</button></div>)}
  </details>
  <label>タイトル <input maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
- <button disabled={busy||!frames.length} onClick={()=>void asyncRun(async valid=>{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)])})}>保存</button>
+ <button disabled={!cloudAllowed||busy||!frames.length} onClick={()=>void asyncRun(async valid=>{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)])})}>保存</button>
  <details><summary>SNSにハンドを投稿</summary>
  <p>公開設定に従ってカードを表示します。思考メモは公開されません。</p>
  <textarea aria-label="投稿本文" maxLength={1000} value={publishText} onChange={e=>setPublishText(e.target.value)}/>
- <button disabled={busy||!ended||!!publishedId} onClick={()=>{if(publishing.current)return;if(!window.confirm('このハンドをSNSに公開しますか？'))return;publishing.current=true;void asyncRun(async valid=>{try{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)]);const {data,error}=await supabase.rpc('hand_replayer_publish',{p_draft_id:d.id,p_content:publishText});if(error)throw error;if(valid()&&typeof data==='string')setPublishedId(data)}finally{publishing.current=false}})}}>SNSに投稿</button>
+ <button disabled={!cloudAllowed||busy||!ended||!!publishedId} onClick={()=>{if(publishing.current)return;if(!window.confirm('このハンドをSNSに公開しますか？'))return;publishing.current=true;void asyncRun(async valid=>{try{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)]);const {data,error}=await supabase.rpc('hand_replayer_publish',{p_draft_id:d.id,p_content:publishText});if(error)throw error;if(valid()&&typeof data==='string')setPublishedId(data)}finally{publishing.current=false}})}}>SNSに投稿</button>
  {publishedId&&<a href={'/post/'+encodeURIComponent(publishedId)}>投稿を開く</a>}
  </details>
  <button disabled={busy} onClick={()=>{setPublishedId(undefined);setPublishText('');setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult('')}}>新規作成</button>
