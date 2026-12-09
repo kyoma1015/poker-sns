@@ -93,4 +93,22 @@ begin
 end $test$;
 reset role;
 
+
+-- Reject nested, string and null unknownStack values before public projection.
+set role authenticated;
+do $test$
+declare d jsonb; k uuid; bad jsonb;
+begin
+ select payload into d from public.hand_replayer_drafts where id='10000000-0000-0000-0000-000000000002';
+ for bad in select value from jsonb_array_elements('[{"secret":"hidden"},"false",null,1]'::jsonb) loop
+  k:=gen_random_uuid();
+  insert into public.hand_replayer_drafts(id,title,payload) values(k,'invalid type',jsonb_set(d,'{frames,0,round,players,0,unknownStack}',bad));
+  begin
+   perform public.hand_replayer_publish(k,'invalid');
+   raise exception 'unexpected invalid type success';
+  exception when raise_exception then if sqlerrm<>'invalid player values' then raise; end if; end;
+ end loop;
+end $test$;
+reset role;
+
 rollback;
