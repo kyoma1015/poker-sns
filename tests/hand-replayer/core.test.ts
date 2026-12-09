@@ -176,3 +176,6 @@ test('MP4 rejects empty file',async()=>{await assert.rejects(assertMp4(mp4Blob([
 test('MP4 rejects invalid box header',async()=>{const parts=mp4Fixture();new DataView(parts[0].buffer).setUint32(0,4);await assert.rejects(assertMp4(mp4Blob(parts)))})
 test('MP4 rejects truncated media box',async()=>{const blob=mp4Blob(mp4Fixture());await assert.rejects(assertMp4(blob.slice(0,blob.size-1,'video/mp4')))})
 test('MP4 rejects missing required boxes',async()=>{for(let i=0;i<3;i++)await assert.rejects(assertMp4(mp4Blob(mp4Fixture().filter((_,j)=>i!==j))))})
+
+import {formatReplayAmount,seatAngle,suits,colors,streetNames} from '../../src/hand-replayer/replayPresentation'
+test('shared replay presentation preserves BB units and card identity',()=>{assert.equal(formatReplayAmount(6500,1000,'bb'),'6.5 BB');assert.equal(formatReplayAmount(6500,1000,'chips'),(6500).toLocaleString()+' 点');assert.equal(seatAngle(2,2,6),0);assert.equal(suits.h,'♥');assert.equal(colors.d,'#2675d9');assert.equal(streetNames[0],'PREFLOP')})
