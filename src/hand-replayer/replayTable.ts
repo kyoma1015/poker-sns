@@ -2,7 +2,7 @@ import {formatReplayAmount,seatAngle,streetNames,suits,colors,tablePalette,seatT
 import {positionName} from './positions'
 export const TABLE_WIDTH=720
 export const TABLE_HEIGHT=720
-const cy=374
+const cy=354
 export type ReplayTablePlayer={stack:number;paid:number;committed:number;folded:boolean;unknownStack?:boolean;name?:string;cards?:string[]}
 export type ReplayTableResult={awards:number[];refunds:number[];unresolved:number}
 export type ReplayAction={seat:number;label:string;paid:number}
