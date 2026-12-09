@@ -49,14 +49,14 @@ export default function HandReplayer(){
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
  const current=session?.user.id
  setAuthState(current?'signed-in':'guest')
- if(previous!==current){generation.current++;exportController.current?.abort();setHistoryOwner(current);setBusy(false);setSaved([]);setPublishedId(undefined);setShareStatus('');setPublishText('');setPublishNotes(false);setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setError('')}
+ if(previous!==current){generation.current++;exportController.current?.abort();setHistoryOwner(current);setBusy(false);setSaved([]);setPublishedId(undefined);setShareStatus('');setPublishText('');setPublishNotes(true);setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setError('')}
  previous=current
  })
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
  const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{if(!cloudAllowed){setError('保存・投稿にはログインと正しい接続先が必要です。');return}const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
  useEffect(()=>{if(!cloudAllowed||!historyOwner)return;let active=true;const g=generation.current;void store.list().then(rows=>{if(active&&g===generation.current)setSaved(existing=>{const ids=new Set(existing.map(d=>d.id));return [...existing,...rows.filter(d=>!ids.has(d.id))]})}).catch(e=>{if(active&&g===generation.current)setError(e instanceof Error?e.message:String(e))});return()=>{active=false}},[cloudAllowed,historyOwner])
- const load=(d:SavedHand)=>{setPublishedId(undefined);setShareStatus('');setPublishText('');setPublishNotes(false);setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setBoard([]);setNote('')}
+ const load=(d:SavedHand)=>{setPublishedId(undefined);setShareStatus('');setPublishText('');setPublishNotes(true);setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
  const [raiseOpen,setRaiseOpen]=useState(false)
@@ -92,7 +92,7 @@ export default function HandReplayer(){
  <button disabled={!cloudAllowed||busy||paying||collecting||!ended||!!publishedId} onClick={()=>{if(publishing.current)return;if(!window.confirm(publishNotes?'思考メモを含めてタイムラインに投稿しますか？':'思考メモを含めずタイムラインに投稿しますか？'))return;publishing.current=true;void asyncRun(async valid=>{try{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)]);const {data,error}=await supabase.rpc('hand_replayer_publish',{p_draft_id:d.id,p_content:publishText,p_publish_notes:publishNotes});if(error)throw error;if(valid()&&typeof data==='string')setPublishedId(data)}finally{publishing.current=false}})}}>タイムラインに投稿</button>
  {publishedId&&<a href={'/post/'+encodeURIComponent(publishedId)}>投稿を開く</a>}
  </details>
- <button disabled={busy||paying||collecting} onClick={()=>{setPublishedId(undefined);setShareStatus('');setPublishText('');setPublishNotes(false);setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('')}}>新規作成</button>
+ <button disabled={busy||paying||collecting} onClick={()=>{setPublishedId(undefined);setShareStatus('');setPublishText('');setPublishNotes(true);setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('')}}>新規作成</button>
  {!frames.length?<><label>人数 <select value={config.seats.length} onChange={e=>setConfig(initial(+e.target.value))}>{Array.from({length:8},(_,i)=><option key={i}>{i+2}</option>)}</select></label>
  <label> Hero <select value={config.hero} onChange={e=>setConfig(c=>({...c,hero:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>{positionName(config.seats.length,config.button,i)}</option>)}</select></label>
  <label> BTN <select value={config.button} onChange={e=>setConfig(c=>({...c,button:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>{positionName(config.seats.length,config.button,i)}</option>)}</select></label>
