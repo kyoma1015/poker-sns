@@ -67,6 +67,7 @@ do $$ begin
  if pg_has_role('authenticated','hand_replayer_publisher','MEMBER') then raise exception 'client can assume publisher'; end if;
 end $$;
 
+begin;
 -- Numeric settlement projection: split winners, side-pot amounts, unresolved and invalid conservation.
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
@@ -91,3 +92,5 @@ begin
  end loop;
 end $test$;
 reset role;
+
+rollback;
