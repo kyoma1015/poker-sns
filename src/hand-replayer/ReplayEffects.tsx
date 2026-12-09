@@ -15,6 +15,6 @@ export function visiblePot(players:{paid:number;committed:number}[],next:number,
 export function useCollection(frame:object|undefined,pending:boolean){
  const [completed,setCompleted]=useState<object>()
  const collecting=!!frame&&pending&&completed!==frame
- useEffect(()=>{if(!collecting)return;const t=setTimeout(()=>setCompleted(frame),COLLECTION_MS);return()=>clearTimeout(t)},[frame,collecting])
+ useEffect(()=>{if(!pending){const t=setTimeout(()=>setCompleted(undefined),0);return()=>clearTimeout(t)}if(!collecting)return;const t=setTimeout(()=>setCompleted(frame),COLLECTION_MS);return()=>clearTimeout(t)},[frame,collecting,pending])
  return collecting
 }
