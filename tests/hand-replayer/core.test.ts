@@ -81,3 +81,7 @@ test('BB ante does not increase amount to call in heads-up',()=>{
  assert.equal(r.high-r.players[0].paid,1)
  assert.equal(r.players.reduce((n,p)=>n+p.stack+p.committed,0),200)
 })
+
+import {positionName} from '../../src/hand-replayer/positions'
+test('positions rotate with button for every table size',()=>{for(let n=2;n<=9;n++)for(let b=0;b<n;b++){const names=Array.from({length:n},(_,i)=>positionName(n,b,i));assert.equal(new Set(names).size,n);assert.equal(names[b],n===2?'BTN/SB':'BTN');assert.equal(names[(b+(n===2?1:2))%n],'BB');if(n>=4)assert.equal(names[(b+3)%n],'UTG')}})
+test('nine handed sequential folds, open and heads-up flop',()=>{const c={seats:Array.from({length:9},()=>seat()),button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const};let f=begin(c);assert.equal(f.round.next,3);f=move(f,'fold');assert.equal(f.round.next,4);f=move(f,'raise',6);for(const i of [5,6,7,8,0,1]){assert.equal(f.round.next,i);f=move(f,'fold')}assert.equal(f.round.next,2);f=move(f,'call');assert.equal(f.round.next,-1);f=deal(c,f,['As','Kd','2c']);assert.equal(f.round.next,2);f=move(f,'check');assert.equal(f.round.next,4);f=move(f,'check');assert.equal(f.round.next,-1)})
