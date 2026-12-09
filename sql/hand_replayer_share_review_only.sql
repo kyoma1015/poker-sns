@@ -79,8 +79,7 @@ begin
   n:=jsonb_array_length(last_frame->'players');
   if last_frame->>'next' <> '-1' or (last_frame->>'street' <> '3' and (select count(*) from jsonb_array_elements(last_frame->'players') p where p->>'folded'='false')<>1) then raise exception 'invalid settlement frame'; end if;
   if jsonb_typeof(settlement->'awards') is distinct from 'array' or jsonb_typeof(settlement->'refunds') is distinct from 'array' or jsonb_typeof(settlement->'unresolved') is distinct from 'number' then raise exception 'invalid settlement'; end if;
-  if jsonb_array_length(settlement->'awards')<>n or jsonb_array_length(settlement->'refunds')<>n or coalesce(settlement->>'unresolved','') !~ '^[0-9]{1,16} values(auth.uid(),left(coalesce(p_content,''),1000),'normal') returning id into v_published_post_id;
- insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
+  if jsonb_array_length(settlement->'awards')<>n or jsonb_array_length(settlement->'refunds')<>n or coalesce(settlement->>'unresolved','') !~ '^[0-9]{1,16}$' insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
  insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,v_published_post_id);
  return v_published_post_id;
 end $$;
@@ -109,8 +108,7 @@ grant execute on function public.hand_replayer_public_frames(uuid) to authentica
 -- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.
 commit;
  then raise exception 'invalid settlement size'; end if;
-  if exists(select 1 from jsonb_array_elements((settlement->'awards')||(settlement->'refunds')) v where jsonb_typeof(v)<>'number' or (v#>>'{}') !~ '^[0-9]{1,16} values(auth.uid(),left(coalesce(p_content,''),1000),'normal') returning id into v_published_post_id;
- insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
+  if exists(select 1 from jsonb_array_elements((settlement->'awards')||(settlement->'refunds')) v where jsonb_typeof(v)<>'number' or (v#>>'{}') !~ '^[0-9]{1,16}$' insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
  insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,v_published_post_id);
  return v_published_post_id;
 end $$;
