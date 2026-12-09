@@ -72,71 +72,15 @@ begin
  when d->'config'->'seats'->(j::int-1)->>'reveal'='showdown' and f->>'street'='3' and f->'round'->>'next'='-1' and p->>'folded'='false' and (select count(*) from jsonb_array_elements(f->'round'->'players') live where live->>'folded'='false')>=2 then jsonb_build_object('cards',d->'config'->'seats'->(j::int-1)->'cards') else '{}'::jsonb end order by j)
  from jsonb_array_elements(f->'round'->'players') with ordinality as players(p,j))
  ) order by i) into projected from jsonb_array_elements(d->'frames') with ordinality as frames(f,i);
- -- Author-recorded result, not a server-verified poker outcome. Only numeric allowlisted fields.
+ -- Numeric author-recorded settlement only.
  settlement:=d->'settlement';
  if settlement is not null then
   last_frame:=projected->(jsonb_array_length(projected)-1);
   n:=jsonb_array_length(last_frame->'players');
   if last_frame->>'next' <> '-1' or (last_frame->>'street' <> '3' and (select count(*) from jsonb_array_elements(last_frame->'players') p where p->>'folded'='false')<>1) then raise exception 'invalid settlement frame'; end if;
   if jsonb_typeof(settlement->'awards') is distinct from 'array' or jsonb_typeof(settlement->'refunds') is distinct from 'array' or jsonb_typeof(settlement->'unresolved') is distinct from 'number' then raise exception 'invalid settlement'; end if;
-  if jsonb_array_length(settlement->'awards')<>n or jsonb_array_length(settlement->'refunds')<>n or coalesce(settlement->>'unresolved','') !~ '^[0-9]{1,16}$' insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
- insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,v_published_post_id);
- return v_published_post_id;
-end $$;
--- Ownership transfer requires CREATE temporarily; no direct login or client membership.
-grant hand_replayer_publisher to current_user;
-grant create on schema public to hand_replayer_publisher;
-alter function public.hand_replayer_publish(uuid,text) owner to hand_replayer_publisher;
-revoke create on schema public from hand_replayer_publisher;
-revoke hand_replayer_publisher from current_user;
--- Batch attachment discovery, using the same post visibility RLS as playback.
-create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
-returns setof uuid language sql stable security invoker set search_path='' as $replay$
- select post_id from public.hand_replayer_public_payloads
- where pg_catalog.cardinality(p_post_ids) <= 200 and post_id=any(p_post_ids)
-$replay$;
-revoke all on function public.hand_replayer_attachment_ids(uuid[]) from public,anon;
-grant execute on function public.hand_replayer_attachment_ids(uuid[]) to authenticated;
-create function public.hand_replayer_public_frames(p_post_id uuid)
-returns jsonb language sql stable security invoker set search_path='' as $$
- select frames from public.hand_replayer_public_payloads where post_id=p_post_id
-$$;
-revoke all on function public.hand_replayer_publish(uuid,text) from public,anon;
-grant execute on function public.hand_replayer_publish(uuid,text) to authenticated;
-revoke all on function public.hand_replayer_public_frames(uuid) from public,anon;
-grant execute on function public.hand_replayer_public_frames(uuid) to authenticated;
--- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.
-commit;
- then raise exception 'invalid settlement size'; end if;
-  if exists(select 1 from jsonb_array_elements((settlement->'awards')||(settlement->'refunds')) v where jsonb_typeof(v)<>'number' or (v#>>'{}') !~ '^[0-9]{1,16}$' insert into public.hand_replayer_public_payloads(post_id,frames) values(v_published_post_id,projected);
- insert into public.hand_replayer_publication_keys(owner_id,draft_id,post_id) values(auth.uid(),p_draft_id,v_published_post_id);
- return v_published_post_id;
-end $$;
--- Ownership transfer requires CREATE temporarily; no direct login or client membership.
-grant hand_replayer_publisher to current_user;
-grant create on schema public to hand_replayer_publisher;
-alter function public.hand_replayer_publish(uuid,text) owner to hand_replayer_publisher;
-revoke create on schema public from hand_replayer_publisher;
-revoke hand_replayer_publisher from current_user;
--- Batch attachment discovery, using the same post visibility RLS as playback.
-create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
-returns setof uuid language sql stable security invoker set search_path='' as $replay$
- select post_id from public.hand_replayer_public_payloads
- where pg_catalog.cardinality(p_post_ids) <= 200 and post_id=any(p_post_ids)
-$replay$;
-revoke all on function public.hand_replayer_attachment_ids(uuid[]) from public,anon;
-grant execute on function public.hand_replayer_attachment_ids(uuid[]) to authenticated;
-create function public.hand_replayer_public_frames(p_post_id uuid)
-returns jsonb language sql stable security invoker set search_path='' as $$
- select frames from public.hand_replayer_public_payloads where post_id=p_post_id
-$$;
-revoke all on function public.hand_replayer_publish(uuid,text) from public,anon;
-grant execute on function public.hand_replayer_publish(uuid,text) to authenticated;
-revoke all on function public.hand_replayer_public_frames(uuid) from public,anon;
-grant execute on function public.hand_replayer_public_frames(uuid) to authenticated;
--- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.
-commit;
-) then raise exception 'invalid settlement amounts'; end if;
+  if jsonb_array_length(settlement->'awards')<>n or jsonb_array_length(settlement->'refunds')<>n or coalesce(settlement->>'unresolved','') !~ '^[0-9]{1,16}$' then raise exception 'invalid settlement size'; end if;
+  if exists(select 1 from jsonb_array_elements((settlement->'awards')||(settlement->'refunds')) v where jsonb_typeof(v)<>'number' or (v#>>'{}') !~ '^[0-9]{1,16}$') then raise exception 'invalid settlement amounts'; end if;
   if exists(select 1 from jsonb_array_elements(last_frame->'players') with ordinality as p(v,i) where (settlement->'refunds'->>(i::int-1))::numeric>(v->>'paid')::numeric or (settlement->'refunds'->>(i::int-1))::numeric>(v->>'committed')::numeric or (v->>'folded'='true' and (settlement->'awards'->>(i::int-1))::numeric>0)) then raise exception 'invalid recipient'; end if;
   if (select sum((v#>>'{}')::numeric) from jsonb_array_elements((settlement->'awards')||(settlement->'refunds')) v)+(settlement->>'unresolved')::numeric <> (select sum((v->>'committed')::numeric) from jsonb_array_elements(last_frame->'players') v) then raise exception 'settlement not conserved'; end if;
   projected:=jsonb_set(projected,array[(jsonb_array_length(projected)-1)::text,'settlement'],jsonb_build_object('awards',settlement->'awards','refunds',settlement->'refunds','unresolved',settlement->'unresolved'));
