@@ -19,3 +19,7 @@
 .hr-unit-input input {width:100%;min-width:0;box-sizing:border-box;}
 .hr-unit-input>span {flex-shrink:0;color:#ddd;}
 .hr-editor button[aria-pressed=true] {border-color:#38bdf8;background:#123344;color:#e0f2fe;}
+
+.hr-deck {display:flex;flex-direction:column;gap:8px;}
+.hr-suit {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.hr-editor .hr-confirm {background:#123344;border-color:#38bdf8;width:100%;}
