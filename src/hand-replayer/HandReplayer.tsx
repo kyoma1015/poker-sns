@@ -32,6 +32,7 @@ export default function HandReplayer(){
  const [busy,setBusy]=useState(false)
  const [publishNotes,setPublishNotes]=useState(false)
  const [publishText,setPublishText]=useState(''),[publishedId,setPublishedId]=useState<string>()
+ const [historyOwner,setHistoryOwner]=useState<string>()
  const [authState,setAuthState]=useState<'checking'|'guest'|'signed-in'>('checking')
  const isolated=import.meta.env.VITE_HAND_REPLAYER_ISOLATED==='true' && import.meta.env.VITE_SUPABASE_URL==='https://hbhyuotzginwysrineyo.supabase.co'
  const preview=typeof location!=='undefined' && /^https:\/\/poker-[a-z0-9-]+-poker-sns\.vercel\.app$/.test(location.origin)
@@ -43,13 +44,13 @@ export default function HandReplayer(){
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
  const current=session?.user.id
  setAuthState(current?'signed-in':'guest')
- if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setPublishNotes(false);setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setError('')}
+ if(previous!==current){generation.current++;setHistoryOwner(current);setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setPublishNotes(false);setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setError('')}
  previous=current
  })
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
  const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{if(!cloudAllowed){setError('保存・投稿にはログインと正しい接続先が必要です。');return}const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
- useEffect(()=>{if(!cloudAllowed)return;let active=true;const g=generation.current;void store.list().then(rows=>{if(active&&g===generation.current)setSaved(rows)}).catch(e=>{if(active&&g===generation.current)setError(e instanceof Error?e.message:String(e))});return()=>{active=false}},[cloudAllowed])
+ useEffect(()=>{if(!cloudAllowed||!historyOwner)return;let active=true;const g=generation.current;void store.list().then(rows=>{if(active&&g===generation.current)setSaved(existing=>{const ids=new Set(existing.map(d=>d.id));return [...existing,...rows.filter(d=>!ids.has(d.id))]})}).catch(e=>{if(active&&g===generation.current)setError(e instanceof Error?e.message:String(e))});return()=>{active=false}},[cloudAllowed,historyOwner])
  const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPublishNotes(false);setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
