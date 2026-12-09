@@ -15,7 +15,7 @@ create policy visible on public.posts for select to authenticated using (true);
 insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-insert into public.hand_replayer_drafts(id,title,payload) values ('10000000-0000-0000-0000-000000000001','test','{"config":{"hero":0,"button":0,"seats":[{"reveal":"never","cards":["As","Kd"]},{"reveal":"start","cards":["2s","3d"]}]},"frames":[{"street":0,"board":[],"label":"CALL","note":"SECRET","round":{"next":-1,"players":[{"stack":98,"committed":2,"paid":2,"folded":false},{"stack":98,"committed":2,"paid":2,"folded":false}]}}]}');
+insert into public.hand_replayer_drafts(id,title,payload) values ('10000000-0000-0000-0000-000000000001','test','{"config":{"bb":2,"hero":0,"button":0,"seats":[{"reveal":"never","cards":["As","Kd"]},{"reveal":"start","cards":["2s","3d"]}]},"frames":[{"street":0,"board":[],"label":"CALL","note":"SECRET","round":{"next":-1,"players":[{"stack":98,"committed":2,"paid":2,"folded":false},{"stack":98,"committed":2,"paid":2,"folded":false}]}}]}');
 update public.hand_replayer_drafts set title='updated';
 do $$ declare a uuid; b uuid; f jsonb; begin
  if (select title from public.hand_replayer_drafts) <> 'updated' then raise exception 'CRUD update'; end if;
@@ -23,6 +23,7 @@ do $$ declare a uuid; b uuid; f jsonb; begin
  b:=public.hand_replayer_publish('10000000-0000-0000-0000-000000000001','retry');
  if a<>b or (select count(*) from public.posts)<>1 then raise exception 'duplicate publication'; end if;
  f:=public.hand_replayer_public_frames(a);
+ if f->0->'bb' is distinct from '2'::jsonb then raise exception 'public BB missing'; end if;
  if f is null or f::text like '%As%' or f::text like '%Kd%' or f::text like '%SECRET%' or f->0->'players'->0 ? 'cards' then raise exception 'private data leaked'; end if;
  if f->0->'players'->1->'cards' is distinct from '["2s","3d"]'::jsonb then raise exception 'public cards missing'; end if;
 end $$;
@@ -45,7 +46,7 @@ end $$;
 -- Fresh draft for two independent psql sessions in the next CI step.
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-insert into public.hand_replayer_drafts(id,title,payload) values ('10000000-0000-0000-0000-000000000002','race','{"config":{"hero":0,"button":0,"seats":[{"reveal":"never"},{"reveal":"never"}]},"frames":[{"street":0,"board":[],"label":"CALL","round":{"next":-1,"players":[{"stack":98,"committed":2,"paid":2,"folded":false},{"stack":98,"committed":2,"paid":2,"folded":false}]}}]}');
+insert into public.hand_replayer_drafts(id,title,payload) values ('10000000-0000-0000-0000-000000000002','race','{"config":{"bb":2,"hero":0,"button":0,"seats":[{"reveal":"never"},{"reveal":"never"}]},"frames":[{"street":0,"board":[],"label":"CALL","round":{"next":-1,"players":[{"stack":98,"committed":2,"paid":2,"folded":false},{"stack":98,"committed":2,"paid":2,"folded":false}]}}]}');
 reset role;
 
 -- A restrictive normal SNS policy must also reject the atomic RPC.
