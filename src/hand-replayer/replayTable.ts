@@ -1,8 +1,20 @@
-import {formatReplayAmount,seatAngle,streetNames,suits,colors,tablePalette,seatTitle,awardPoint,visiblePot,type ReplayUnit} from './replayPresentation'
+import {formatReplayAmount,seatAngle,streetNames,suits,colors,tablePalette,seatTitle,visiblePot,type ReplayUnit} from './replayPresentation'
 import {positionName} from './positions'
 export const TABLE_WIDTH=720
 export const TABLE_HEIGHT=720
 const cy=354
+ // Reserve the entire seat, cards, and two result lines, including 9-max showdown.
+ const nineMax=[{x:360,y:600},{x:155,y:550},{x:85,y:380},{x:95,y:205},{x:245,y:100},{x:475,y:100},{x:625,y:205},{x:635,y:380},{x:565,y:550}]
+ export function replaySeatPoint(i:number,hero:number,count:number){
+  if(count===9)return nineMax[(i-hero+count)%count]
+  const angle=seatAngle(i,hero,count)
+  return {x:360-263*Math.sin(angle),y:cy+247*Math.cos(angle)}
+ }
+ export function replaySeatBounds(i:number,hero:number,count:number){
+  const {x,y}=replaySeatPoint(i,hero,count)
+  return {left:x-72,right:x+72,top:y-30,bottom:y+117}
+ }
+
 export type ReplayTablePlayer={stack:number;paid:number;committed:number;folded:boolean;unknownStack?:boolean;name?:string;cards?:string[]}
 export type ReplayTableResult={awards:number[];refunds:number[];unresolved:number}
 export type ReplayAction={seat:number;label:string;paid:number}
@@ -30,7 +42,7 @@ export function drawReplayTable(ctx:CanvasRenderingContext2D,m:ReplayTableModel,
  label(summary.action,360,cy+60,23,tablePalette.active,360)
  // Draw seats first so moving chips always remain on top.
  m.players.forEach((p,i)=>{
- const a=seatAngle(i,m.hero,m.players.length),x=360-263*Math.sin(a),y=cy+247*Math.cos(a),hero=i===m.hero,active=i===m.next,s=summary.players[i]
+ const {x,y}=replaySeatPoint(i,m.hero,m.players.length),hero=i===m.hero,active=i===m.next,s=summary.players[i]
  ctx.globalAlpha=p.folded?.35:1
  if(active){ctx.shadowColor='#facc15';ctx.shadowBlur=14}
  rounded(x-69,y-30,138,57,9,tablePalette.seat,hero?tablePalette.hero:active?tablePalette.active:tablePalette.inactive,hero||active?3:1.5);ctx.shadowBlur=0
@@ -39,9 +51,9 @@ export function drawReplayTable(ctx:CanvasRenderingContext2D,m:ReplayTableModel,
  if(s.net!==undefined){const net=(s.net>0?'+':'')+fmt(s.net);label(net,x,y+(p.folded?45:89),17,s.net>=0?'#79f2a5':'#ff9292',144);if(s.award>0)label('WIN '+fmt(s.award),x,y+(p.folded?65:108),17,'#ffe4a3',144)}
  })
  m.players.forEach((_p,i)=>{
- const a=seatAngle(i,m.hero,m.players.length),x=360-263*Math.sin(a),y=cy+247*Math.cos(a),s=summary.players[i]
+ const {x,y}=replaySeatPoint(i,m.hero,m.players.length),s=summary.players[i]
  if(s.paid>0){const travel=m.collecting?.42+.58*t:.42*(m.effect?.seat===i?Math.min(1,.4+t*2):1);chip(x+(360-x)*travel,y+(cy-y)*travel,s.paid)}
- if(m.paying&&(m.result?.awards[i]??0)>0){const pt=awardPoint(a,t,263,247);chip(360+pt.x,cy+pt.y,m.result!.awards[i])}
+ if(m.paying&&(m.result?.awards[i]??0)>0){chip(360+(x-360)*t,cy+(y-cy)*t,m.result!.awards[i])}
  })
  ctx.restore()
 }
