@@ -22,14 +22,14 @@ test('editor and public playback wait for collection and use shared pot projecti
  for(const file of ['HandReplayer.tsx','PublicReplay.tsx']){
   const source=readFileSync(new URL('../../src/hand-replayer/'+file,import.meta.url),'utf8')
   assert.match(source,/const collecting=useCollection/)
-  assert.match(source,/if\(!playing[^\n]*\|\|collecting\)return/)
+  assert.match(source,/if\(!playing[^\n]*\|\|collecting(?:\|\|paying)?\)return/)
   assert.match(source,/visiblePot\([^\n]*collecting\)/)
   assert.match(source,/collect=\{collecting\}/)
  }
  const editor=readFileSync(new URL('../../src/hand-replayer/HandReplayer.tsx',import.meta.url),'utf8')
  assert.match(editor,/!actor&&!ended&&!collecting/)
- assert.match(editor,/const run=\(fn:\(\)=>void\)=>\{if\(collecting\)return/)
- assert.match(editor,/disabled=\{busy\|\|collecting\}/)
+ assert.match(editor,/const run=\(fn:\(\)=>void\)=>\{if\(collecting\|\|paying\)return/)
+ assert.match(editor,/disabled=\{busy\|\|paying\|\|collecting\}/)
  const css=readFileSync(new URL('../../src/hand-replayer/replayer.css',import.meta.url),'utf8')
  assert.match(css,/hr-collect-chip \.55s \.3s/)
 })
@@ -76,4 +76,13 @@ test('collection hook delays pot credit and playback, cancels stale timers and s
  assert.equal(timers.size,0)
  assert.equal(collectionPending([{paid:0}],-1),false)
  assert.equal(collectionPending(players,0),false)
+})
+
+test('editor payout waits for collection and locks playback until awards settle',()=>{
+ const editor=readFileSync(new URL('../../src/hand-replayer/HandReplayer.tsx',import.meta.url),'utf8')
+ assert.match(editor,/const paying=useCollection\(f,!!result&&result.unresolved===0\)/)
+ assert.match(editor,/const settled=result\?\.unresolved===0&&!paying/)
+ assert.match(editor,/POT \{fmt\(settled\?0:pot\)\}/)
+ assert.match(editor,/paying&&result\?\.awards\.map/)
+ assert.match(editor,/disabled=\{paying\|\|collecting/)
 })
