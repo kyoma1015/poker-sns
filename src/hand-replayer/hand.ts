@@ -7,7 +7,8 @@ export type HandConfig={seats:Seat[];button:number;hero:number;sb:number;bb:numb
 export type Frame={round:Round;board:string[];street:number;label:string;note:string; winners?:Record<number,number[]>}
 export function begin(c:HandConfig):Frame{
  validateCards(c.seats,[])
- if(!Number.isInteger(c.hero)||c.hero<0||c.hero>=c.seats.length||c.seats.some(s=>s.committed!==0||s.folded||s.stack<=0))throw Error('Invalid starting seats')
+ if(c.seats[c.hero]?.unknownStack)throw Error('HEROの開始スタックを入力してください')
+ if(!Number.isInteger(c.hero)||c.hero<0||c.hero>=c.seats.length||c.seats.some(s=>s.committed!==0||s.folded||(!s.unknownStack&&s.stack<=0)))throw Error('Invalid starting seats')
  return {round:startRound(c.seats,c.button,c.sb,c.bb,c.ante,c.anteMode),board:[],street:0,label:'BLINDS / ANTE',note:''}
 }
 export function move(f:Frame,a:Action,target=0,note=''):Frame{
