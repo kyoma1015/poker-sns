@@ -1,4 +1,4 @@
-import {applyAction,startRound,resolveActorStack} from './betting'
+import {applyAction,startRound} from './betting'
 import type {Round,Action} from './betting'
 import {validateCards} from './core'
 import type {Seat} from './core'
@@ -37,15 +37,23 @@ export function finish(c:HandConfig,f:Frame){
 export function confirmStartingStack(c:HandConfig,frames:Frame[],initial:number):{config:HandConfig;frames:Frame[]}{
  const last=frames[frames.length-1],i=last?.round.next
  if(!last||i<0||!c.seats[i]?.unknownStack)throw Error('No unknown actor')
- const resolved=resolveActorStack(last.round,initial)
+ if(!Number.isSafeInteger(initial)||initial<=0)throw Error('Invalid starting stack')
  const config={...c,seats:c.seats.map((p,j)=>j===i?{...p,stack:initial,unknownStack:false}:p)}
- const updated=frames.map((f,k)=>{
-  if(k===frames.length-1)return {...f,round:resolved}
-  const p=f.round.players[i]
-  if(initial<p.committed)throw Error('Invalid historical stack')
-  const players=f.round.players.map((q,j)=>j===i?{...q,stack:initial-q.committed,unknownStack:false}:q)
-  const pending=f.round.pending.filter(j=>j!==i||players[i].stack>0)
-  return {...f,round:{...f.round,players,pending}}
- })
+ // Rebuild from actual forced payments; never patch historical accounting in place.
+ const updated:Frame[]=[begin(config)]
+ for(let k=1;k<frames.length;k++){
+  const before=frames[k-1],recorded=frames[k],current=updated[k-1]
+  let next:Frame
+  if(recorded.street===before.street+1){
+   next=deal(config,current,recorded.board.slice(before.board.length))
+  }else{
+   const actor=before.round.next
+   if(actor<0||current.round.next!==actor)throw Error('スタック確定で過去の行動順が変わります。設定に戻って開始スタックを入力してください')
+   const action=recorded.label.toLowerCase() as Action
+   next=move(current,action,recorded.round.players[actor].paid,recorded.note)
+   if(next.round.players[actor].paid!==recorded.round.players[actor].paid)throw Error('スタック確定で過去の支払い額が変わります')
+  }
+  updated.push({...next,note:recorded.note})
+ }
  return {config,frames:updated}
 }
