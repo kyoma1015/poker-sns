@@ -1,6 +1,6 @@
 // Integer-chip NLH accounting primitives. No UI or database dependencies.
 export type Reveal = 'start' | 'showdown' | 'never'
-export type Seat = { stack: number; committed: number; antePaid?: number; folded: boolean; cards?: string[]; reveal: Reveal }
+export type Seat = { stack: number; unknownStack?: boolean; name?: string; committed: number; antePaid?: number; folded: boolean; cards?: string[]; reveal: Reveal }
 export type Pot = { amount: number; eligible: number[] }
 export function sidePots(seats: readonly Seat[]): Pot[] {
   if (seats.length < 2 || seats.length > 9 || seats.some(s => !Number.isSafeInteger(s.committed) || s.committed < 0)) throw new Error('Invalid contributions')
@@ -32,12 +32,12 @@ export function refundUncalled(seats: readonly Seat[]): Seat[] {
   return result
 }
 export function publicSeat(seat: Seat, ended: boolean): Seat {
-  const {stack,committed,folded,reveal}=seat
-  return {stack,committed,folded,reveal,...(reveal==='start'||(reveal==='showdown'&&ended&&!folded)?{cards:seat.cards?.slice()}: {})}
+  const {stack,committed,folded,reveal,unknownStack,name}=seat
+  return {stack,committed,folded,reveal,unknownStack,name,...(reveal==='start'||(reveal==='showdown'&&ended&&!folded)?{cards:seat.cards?.slice()}: {})}
 }
-export function replayDelay(note: string, speed=1, charactersPerSecond=6): number {
+export function replayDelay(note: string, speed=1, charactersPerSecond=6, label=''): number {
   if(!Number.isFinite(speed)||speed<=0||!Number.isFinite(charactersPerSecond)||charactersPerSecond<=0) throw new Error('Invalid playback speed')
-  return (1400+Array.from(note.trim()).length*1000/charactersPerSecond)/speed
+  return ((label==='FOLD'?650:1400)+Array.from(note.trim()).length*1000/charactersPerSecond)/speed
 }
 export function validateCards(seats: readonly Seat[], board: readonly string[]): void {
   const cards=[...board,...seats.flatMap(s=>s.cards??[])]
