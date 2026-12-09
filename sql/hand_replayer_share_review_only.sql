@@ -30,7 +30,7 @@ grant insert on public.hand_replayer_public_payloads to hand_replayer_publisher;
 create policy replay_payload_insert on public.hand_replayer_public_payloads for insert to hand_replayer_publisher with check (exists(select 1 from public.posts p where p.id=post_id and p.user_id=auth.uid()));
 -- Only sanitized frames are stored on posts. Existing post SELECT RLS governs reads.
 -- Private drafts are never joined into a public response.
-create function public.hand_replayer_publish(p_draft_id uuid,p_content text)
+create function public.hand_replayer_publish(p_draft_id uuid,p_content text,p_publish_notes boolean default false)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare d jsonb; projected jsonb; v_published_post_id uuid; settlement jsonb; last_frame jsonb; n integer;
 begin
@@ -66,6 +66,7 @@ begin
  if exists(select 1 from jsonb_array_elements(d->'frames') f cross join lateral jsonb_array_elements(f->'round'->'players') p where jsonb_typeof(p->'folded') is distinct from 'boolean' or (p ? 'unknownStack' and jsonb_typeof(p->'unknownStack') is distinct from 'boolean') or exists(select 1 from unnest(array['stack','committed','paid']) as keys(k) where jsonb_typeof(p->k) is distinct from 'number' or coalesce(p->>k,'') !~ '^[0-9]{1,15}$')) then raise exception 'invalid player values'; end if;
  select jsonb_agg(jsonb_build_object(
  'bb',d->'config'->'bb','street',f->'street','board',f->'board','hero',d->'config'->'hero','button',d->'config'->'button',
+ 'note',case when p_publish_notes is true and jsonb_typeof(f->'note')='string' then left(f->>'note',500) else '' end,
  'next',f->'round'->'next','label',case when f->>'label' in ('BLINDS / ANTE','FOLD','CHECK','CALL','RAISE','ALL-IN','FLOP','TURN','RIVER') then f->>'label' else '' end,
  'players',(select jsonb_agg(jsonb_build_object('stack',p->'stack','committed',p->'committed','folded',p->'folded','paid',p->'paid','unknownStack',coalesce(p->'unknownStack','false'::jsonb),'name',left(case when jsonb_typeof(p->'name')='string' then p->>'name' else '' end,24)) ||
  case when d->'config'->'seats'->(j::int-1)->>'reveal'='start' then jsonb_build_object('cards',d->'config'->'seats'->(j::int-1)->'cards')
@@ -93,7 +94,7 @@ end $$;
 -- Ownership transfer requires CREATE temporarily; no direct login or client membership.
 grant hand_replayer_publisher to current_user;
 grant create on schema public to hand_replayer_publisher;
-alter function public.hand_replayer_publish(uuid,text) owner to hand_replayer_publisher;
+alter function public.hand_replayer_publish(uuid,text,boolean) owner to hand_replayer_publisher;
 revoke create on schema public from hand_replayer_publisher;
 revoke hand_replayer_publisher from current_user;
 -- Batch attachment discovery, using the same post visibility RLS as playback.
@@ -108,8 +109,8 @@ create function public.hand_replayer_public_frames(p_post_id uuid)
 returns jsonb language sql stable security invoker set search_path='' as $$
  select frames from public.hand_replayer_public_payloads where post_id=p_post_id
 $$;
-revoke all on function public.hand_replayer_publish(uuid,text) from public,anon;
-grant execute on function public.hand_replayer_publish(uuid,text) to authenticated;
+revoke all on function public.hand_replayer_publish(uuid,text,boolean) from public,anon;
+grant execute on function public.hand_replayer_publish(uuid,text,boolean) to authenticated;
 revoke all on function public.hand_replayer_public_frames(uuid) from public,anon;
 grant execute on function public.hand_replayer_public_frames(uuid) to authenticated;
 -- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.
