@@ -1,5 +1,5 @@
-import {formatReplayAmount,seatAngle,streetNames,suits,colors,type ReplayUnit} from './replayPresentation'
-import {finish,type Frame,type HandConfig} from './hand'
+import {formatReplayAmount,seatAngle,streetNames,suits,colors,type ReplayUnit,tablePalette,wrapReplayNote,visiblePot,collectionPending,COLLECTION_MS,seatTitle,awardPoint} from './replayPresentation'
+import {finish,closeStreet,type Frame,type HandConfig} from './hand'
 import {publicSeat,replayDelay} from './core'
 import {positionName} from './positions'
 // Validate container identity, not codec decodability.
@@ -51,36 +51,41 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
   label(c?.[0]??'?',x,y-9,19,c?colors[c[1]]??'#222936':'#e5e7eb');label(c?suits[c[1]]:'◆',x,y+12,20,c?colors[c[1]]??'#222936':'#e5e7eb')
  }
  // Wrap without dropping characters, including explicit newlines and long Japanese text.
- const wrapNote=(note:string)=>{ctx.font='20px sans-serif';const lines:string[]=[];for(const paragraph of note.split(/\r?\n/)){let line='';for(const ch of Array.from(paragraph)){if(line&&ctx.measureText(line+ch).width>636){lines.push(line);line=''}line+=ch}lines.push(line)}return lines}
+ const wrapNote=(note:string)=>{ctx.font='20px sans-serif';return wrapReplayNote(note,line=>ctx.measureText(line).width<=636)}
  const notes=frames.map(f=>includeNotes&&f.note?wrapNote(f.note):[])
  const linesPerPage=7
  const notePages=notes.map(lines=>Math.max(1,Math.ceil(lines.length/linesPerPage)))
  const duration=(i:number)=>Math.max(i===frames.length-1&&settlement?3000:0,replayDelay(includeNotes?frames[i].note:'',speed,6,frames[i].label),notes[i].length?notePages[i]*Math.max(2600,Math.ceil(Array.from(frames[i].note??'').length/notePages[i])*90):0)
- const chip=(x:number,y:number,amount:number)=>{ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle='#bd3840';ctx.fill();ctx.strokeStyle='#f9e9cf';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);label(fmt(amount),x,y+24,15,'#fff',115)}
+ const chip=(x:number,y:number,amount:number)=>{ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=tablePalette.chip;ctx.fill();ctx.strokeStyle='#f9e9cf';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);label(fmt(amount),x,y+24,15,'#fff',115)}
  const draw=(f:Frame,previous?:Frame,progress=1,page=0,lines:string[]=[])=>{
-  const shell=ctx.createRadialGradient(360,tableY,60,360,tableY,580);shell.addColorStop(0,'#253b43');shell.addColorStop(1,'#10171f')
+  const shell=ctx.createRadialGradient(360,tableY,60,360,tableY,580);shell.addColorStop(0,tablePalette.shellLight);shell.addColorStop(1,tablePalette.shellDark)
   ctx.fillStyle=shell;ctx.fillRect(0,0,W,H)
-  const felt=ctx.createRadialGradient(360,tableY,20,360,tableY,330);felt.addColorStop(0,'#246650');felt.addColorStop(1,'#10392e')
-  ctx.beginPath();ctx.ellipse(360,tableY,266,280,0,0,Math.PI*2);ctx.fillStyle=felt;ctx.fill();ctx.strokeStyle='#a58d62';ctx.lineWidth=8;ctx.stroke()
+  const felt=ctx.createRadialGradient(360,tableY,20,360,tableY,330);felt.addColorStop(0,tablePalette.feltLight);felt.addColorStop(1,tablePalette.feltDark)
+  ctx.beginPath();ctx.ellipse(360,tableY,266,280,0,0,Math.PI*2);ctx.fillStyle=felt;ctx.fill();ctx.strokeStyle=tablePalette.rail;ctx.lineWidth=8;ctx.stroke()
   const ended=f.street===3&&f.round.next<0&&f.round.players.filter(p=>!p.folded).length>=2
-  const settled=f===last&&settlement&&progress>=.85
-  const collecting=f.round.next<0&&!settled&&progress<.85
-  const pot=f.round.players.reduce((n,p)=>n+p.committed-((f.round.next>=0||collecting)?p.paid:0),0)
+  const result=f===last&&settlement&&settlement.unresolved===0?settlement:undefined
+  const collecting=collectionPending(f.round.players,f.round.next)&&progress<COLLECTION_MS/1000
+  const payoutStart=collectionPending(f.round.players,f.round.next)?COLLECTION_MS/1000:0
+  const paying=!!result&&progress>=payoutStart&&progress<payoutStart+COLLECTION_MS/1000
+  const settled=!!result&&progress>=payoutStart+COLLECTION_MS/1000
+  const pot=visiblePot(f.round.players,f.round.next,collecting)
+  const closed=result?closeStreet(f.round).players:undefined
   label(streetNames[f.street],360,tableY-85,19,'#d7e3df')
-  label('POT '+fmt(settled?settlement.unresolved:pot),360,tableY-53,25)
+  label('POT '+fmt(settled?0:pot),360,tableY-53,25)
   f.board.forEach((c,i)=>drawCard(c,360+(i-(f.board.length-1)/2)*42,tableY))
   label(f.label,360,tableY+59,22,'#e2c38a')
   f.round.players.forEach((p,i)=>{
    const a=seatAngle(i,config.hero,f.round.players.length),x=360-263*Math.sin(a),y=tableY+247*Math.cos(a),hero=i===config.hero,active=i===f.round.next
    ctx.globalAlpha=p.folded?.35:1
    if(active){ctx.shadowColor='#facc15';ctx.shadowBlur=14}
-   rounded(x-66,y-30,132,57,9,'#24343b',hero?'#38bdf8':active?'#e2c38a':'#78918b',hero||active?3:1.5)
+   rounded(x-66,y-30,132,57,9,tablePalette.seat,hero?tablePalette.hero:active?'#e2c38a':tablePalette.inactive,hero||active?3:1.5)
    ctx.shadowBlur=0
-   label(positionName(config.seats.length,config.button,i)+(p.name?' · '+p.name:hero?' · HERO':''),x,y-13,15,'#fff',122)
-   label(p.unknownStack?'? BB':fmt(p.stack+(settled?settlement.awards[i]??0:0)),x,y+10,18,'#fff',122)
+   label(seatTitle(positionName(config.seats.length,config.button,i),p.name,hero),x,y-13,15,'#fff',122)
+   label(p.unknownStack?'? BB':fmt(p.stack+(settled&&result&&closed?(result.awards[i]??0)+p.committed-closed[i].committed:0)),x,y+10,18,'#fff',122)
    if(!p.folded){const cards=publicSeat(p,ended).cards;drawCard(cards?.[0],x-20,y+54);drawCard(cards?.[1],x+20,y+54)}
    ctx.globalAlpha=1
-   if(settled&&settlement.awards[i]>0)label('WIN '+fmt(settlement.awards[i]),x,y+88,16,'#ffe4a3',140)
+   if(settled&&result&&result.awards[i]>0)label('WIN '+fmt(result.awards[i]),x,y+88,16,'#ffe4a3',140)
+   if(paying&&result&&result.awards[i]>0){const pt=awardPoint(a,(progress-payoutStart)/(COLLECTION_MS/1000),263,247);chip(360+pt.x,tableY+pt.y,result.awards[i])}
    const amount=p.paid,old=previous?.round.players[i]?.paid??0
    if(amount>0&&(f.round.next>=0||collecting)){
     const t=collecting?.42+.58*Math.min(1,progress/.85):.42*(amount>old?Math.min(1,.4+progress*2):1)
@@ -88,13 +93,13 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
    }
   })
   if(lines.length){
-   rounded(20,720,680,222,12,'#203239','#465a60')
+   rounded(20,720,680,222,12,tablePalette.note,'#465a60')
    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='bold 18px sans-serif';ctx.fillStyle='#e2c38a';ctx.fillText('思考メモ'+(Math.ceil(lines.length/linesPerPage)>1?'  '+(page+1)+' / '+Math.ceil(lines.length/linesPerPage):''),40,733)
    ctx.fillStyle='#fff';ctx.font='20px sans-serif';lines.slice(page*linesPerPage,(page+1)*linesPerPage).forEach((line,i)=>ctx.fillText(line,40,761+i*24))
   }
  }
  draw(frames[0],undefined,0,0,notes[0]);recorder.start()
- try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;const ms=duration(i);draw(frames[i],frames[i-1],Math.min(1,elapsed/1000),Math.min(notePages[i]-1,Math.floor(elapsed/ms*notePages[i])),notes[i]);if(elapsed>=ms)break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
+ try{for(let i=0;i<frames.length;i++){const start=performance.now();while(true){signal?.throwIfAborted();if(recorder.state!=='recording')throw Error('録画が中断されました');const elapsed=performance.now()-start;const ms=duration(i);draw(frames[i],frames[i-1],elapsed/1000,Math.min(notePages[i]-1,Math.floor(elapsed/ms*notePages[i])),notes[i]);if(elapsed>=ms)break;await new Promise<void>(r=>setTimeout(r,40))}}}finally{if(recorder.state!=='inactive')recorder.stop()}
  const blob=await done
  signal?.throwIfAborted()
  await assertMp4(blob)
