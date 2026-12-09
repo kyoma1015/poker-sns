@@ -43,10 +43,10 @@ test('collection hook delays pot credit and playback, cancels stale timers and s
  const exports={}
  vm.runInNewContext(js,{exports,require:name=>{if(name==='react')return react;if(name==='react/jsx-runtime')return {};throw Error(name)},setTimeout:(fn,ms)=>{timers.set(++seq,{fn,at:now+ms});return seq},clearTimeout:id=>timers.delete(id)})
  const advance=ms=>{now+=ms;for(const [id,t] of timers){if(t.at<=now){timers.delete(id);t.fn()}}}
- const {useCollection,collectionPending,visiblePot,COLLECTION_MS}=exports
+ const {useCollection:simulateCollection,collectionPending,visiblePot,COLLECTION_MS}=exports
  const players=[{paid:10,committed:30},{paid:10,committed:30},{paid:0,committed:5}]
  const frame={}, nextFrame={}
- const render=(f,next)=>{const locked=useCollection(f,collectionPending(players,next));return {locked,pot:visiblePot(players,next,locked),canAdvance:!locked}}
+ const render=(f,next)=>{const locked=simulateCollection(f,collectionPending(players,next));return {locked,pot:visiblePot(players,next,locked),canAdvance:!locked}}
  assert.equal(COLLECTION_MS,850)
  assert.deepEqual(render(frame,1),{locked:false,pot:45,canAdvance:true})
  assert.deepEqual(render(frame,-1),{locked:true,pot:45,canAdvance:false})
