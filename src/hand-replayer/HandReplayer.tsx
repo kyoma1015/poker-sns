@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import './replayer.css'
-import {ReplayCard,SeatEffect,actionEffect} from './ReplayEffects'
+import {ReplayCard,SeatEffect,actionEffect,TableChips} from './ReplayEffects'
 import {positionName} from './positions'
 import {supabase} from '../supabase'
 import {draftStore} from './persistence'
@@ -86,7 +86,7 @@ export default function HandReplayer(){
  <div className="hr-field">ハンド</div><div className="hr-card-row">{[0,1].map(j=><CardPicker key={j} label={'カード'+(j+1)} value={s.cards?.[j]} used={used} onChange={card=>{const a=[s.cards?.[0]??'',s.cards?.[1]??''];a[j]=card;patchSeat(i,{cards:a.filter(Boolean)})}}/>)}</div></fieldset>)}
  <button onClick={()=>run(()=>setFrames([begin(config)]))}>アクション入力へ</button></>:f&&<>
  <div style={{background:'#14232b',color:'white',borderRadius:18,padding:8,textAlign:'center'}}>
- <div style={{position:'relative',height:350,maxWidth:420,margin:'auto'}}>
+ <div style={{position:'relative',height:460,maxWidth:420,margin:'auto'}}>
  <div style={{position:'absolute',inset:'42px 28px 42px',borderRadius:'48%',background:'#174c40',border:'5px solid #a58d62',boxShadow:'inset 0 0 0 3px #ffffff18'}}/>
  {f.round.players.map((p,i)=>{
  const angle=(i-config.hero)*2*Math.PI/config.seats.length
@@ -94,9 +94,9 @@ export default function HandReplayer(){
  return <div key={i} style={{position:'absolute',left:(50-39*Math.sin(angle))+'%',top:(50+39*Math.cos(angle))+'%',transform:'translate(-50%,-50%)',opacity:p.folded?.35:1,transition:'opacity .25s',minWidth:62,zIndex:2}}>
  <div style={{background:'#24343b',border:hero?'2px solid #38bdf8':i===f.round.next?'2px solid #e2c38a':'1px solid #78918b',boxShadow:i===f.round.next?'0 0 0 2px #facc15, 0 0 14px #facc1599':undefined,borderRadius:8,padding:4,fontSize:11}}>{positionName(config.seats.length,config.button,i)+(hero?' · HERO':'')}{i===config.button?' · D':''}<br/>{fmt(p.stack)}</div>
  {!p.folded&&<div className="hr-card-pair">{[0,1].map(j=><Card key={j} card={(watch?publicSeat(p,ended):p).cards?.[j]}/>)}</div>}
- {effect?.seat===i&&<SeatEffect key={watch?index:frames.length-1} label={effect.label} paid={effect.paid} angle={angle} fmt={fmt}/>}{p.paid>0&&<small style={{color:'#e2c38a'}}>● {fmt(p.paid)}</small>}</div>
+ {effect?.seat===i&&<SeatEffect key={watch?index:frames.length-1} label={effect.label} paid={effect.paid} angle={angle} fmt={fmt}/>}<TableChips key={(watch?index:frames.length-1)+':'+i} paid={p.paid} angle={angle} collect={f.round.next<0} animate={effect?.seat===i} fmt={fmt}/></div>
  })}
- <div style={{position:'absolute',top:'39%',left:0,right:0}}><small>{['PREFLOP','FLOP','TURN','RIVER'][f.street]}</small><div style={{fontWeight:800}}>POT {fmt(pot)}</div><div key={f.board.join(',')} style={{display:'flex',justifyContent:'center',gap:2}}>{f.board.map(c=><Card key={c} card={c}/>)}</div><p style={{color:'#e2c38a'}}>{effect?positionName(config.seats.length,config.button,effect.seat)+' '+effect.label:f.label}</p></div>
+ <div style={{position:'absolute',top:'39%',left:0,right:0}}><small>{['PREFLOP','FLOP','TURN','RIVER'][f.street]}</small><div style={{fontWeight:800}}>POT {fmt(pot-(f.round.next>=0?f.round.players.reduce((n,p)=>n+p.paid,0):0))}</div><div key={f.board.join(',')} style={{display:'flex',justifyContent:'center',gap:2}}>{f.board.map(c=><Card key={c} card={c}/>)}</div><p style={{color:'#e2c38a'}}>{effect?positionName(config.seats.length,config.button,effect.seat)+' '+effect.label:f.label}</p></div>
  </div>
  {f.note&&<div style={{background:'#203239',padding:10,marginTop:8,whiteSpace:'pre-wrap',textAlign:'left'}}>💭 {f.note}</div>}</div>
  {watch?<><input aria-label="再生位置" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(+e.target.value)}}/><button onClick={()=>{if(index===frames.length-1)setIndex(0);setPlaying(p=>!p)}}>{playing?'停止':'再生'}</button><select value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,1,1.5,2,3].map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>{setPlaying(false);setWatch(false)}}>編集に戻る</button></>:<>
