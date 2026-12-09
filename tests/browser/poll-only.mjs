@@ -116,6 +116,19 @@ try {
     assert.equal(await page.getByRole('button',{name:'タイムラインに投稿',exact:true}).count(),0)
     assert.deepEqual(await page.evaluate(()=>window.qaRpcCalls),[])
   })
+  await check('native canvas playback and MP4 table pixels are identical', async () => {
+    await page.goto(base + '/__qa?case=replayer-parity')
+    await page.locator('canvas[data-video-reference][data-ready=true]').waitFor({state:'attached'})
+    await page.locator('canvas[role=img]').waitFor()
+    const comparison=await page.evaluate(()=>{
+      const view=document.querySelector('canvas[role=img]'),video=document.querySelector('canvas[data-video-reference]')
+      const a=view.getContext('2d').getImageData(0,0,1080,1080).data,b=video.getContext('2d').getImageData(0,0,1080,1080).data
+      let differences=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])differences++
+      return {differences,samples:a.length,viewWidth:view.width,viewHeight:view.height,videoWidth:video.width,videoHeight:video.height}
+    })
+    assert.deepEqual(comparison,{differences:0,samples:1080*1080*4,viewWidth:1080,viewHeight:1080,videoWidth:1080,videoHeight:1440})
+    assert.deepEqual(await page.evaluate(()=>window.qaRpcCalls),[])
+  })
   assert.deepEqual(errors, [])
   console.log(JSON.stringify({ verdict: 'PASS', tests: results.length, results, browser: await browser.version(), transport: 'in-memory mock; external requests blocked; no DB' }))
 } finally { await browser?.close(); await server.close() }
