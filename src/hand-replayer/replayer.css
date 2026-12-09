@@ -40,3 +40,8 @@
 @keyframes hr-place-chip {from{transform:translate(-50%,-50%);opacity:.2}to{transform:translate(-50%,-50%) translate(var(--front-x),var(--front-y));opacity:1}}
 @keyframes hr-collect-chip {from{transform:translate(-50%,-50%) translate(var(--front-x),var(--front-y));opacity:1}to{transform:translate(-50%,-50%) translate(var(--collect-x),var(--collect-y));opacity:0}}
 @media(prefers-reduced-motion:reduce){.hr-place,.hr-collect{animation:none}.hr-collect{visibility:hidden}}
+
+/* Keep action labels outside the seat's card and stack area. */
+.hr-seat-effect {left:auto;right:calc(100% + 4px);top:0;transform:none;}
+.hr-seat-effect .hr-action-label {transform:none;max-width:76px;white-space:normal;overflow-wrap:anywhere;}
+.hr-seat-effect.hr-effect-right {right:auto;left:calc(100% + 4px);}
