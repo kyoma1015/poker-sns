@@ -6,7 +6,7 @@ import {supabase} from '../supabase'
 import {draftStore} from './persistence'
 import type {SavedHand} from './persistence'
 const store=draftStore(supabase)
-import {begin,move,deal,finish} from './hand'
+import {begin,move,deal,finish,closeStreet} from './hand'
 import type {Frame,HandConfig} from './hand'
 import type {Action} from './betting'
 import type {Reveal} from './core'
@@ -24,7 +24,6 @@ export default function HandReplayer(){
  const [index,setIndex]=useState(0),[watch,setWatch]=useState(false),[playing,setPlaying]=useState(false)
  const [note,setNote]=useState(''),[amount,setAmount]=useState(2500),[board,setBoard]=useState<string[]>([]),[error,setError]=useState('')
  const [speed,setSpeed]=useState(1)
- const [result,setResult]=useState<{awards:number[];unresolved:number}|null>(null)
  const [saved,setSaved]=useState<SavedHand[]>([])
  const [draftId,setDraftId]=useState<string>()
  const [title,setTitle]=useState('ハンド履歴')
@@ -41,13 +40,13 @@ export default function HandReplayer(){
  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
  const current=session?.user.id
  setAuthState(current?'signed-in':'guest')
- if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setResult(null);setError('')}
+ if(previous!==current){generation.current++;setBusy(false);setSaved([]);setPublishedId(undefined);setPublishText('');setDraftId(undefined);setFrames([]);setConfig(initial());setTitle('ハンド履歴');setPlaying(false);setWatch(false);setNote('');setBoard([]);setError('')}
  previous=current
  })
  return ()=>{generation.current++;subscription.unsubscribe()}
  },[])
  const asyncRun=async(fn:(valid:()=>boolean)=>Promise<void>)=>{if(!cloudAllowed){setError('保存・投稿にはログインと正しい接続先が必要です。');return}const g=generation.current;const valid=()=>g===generation.current;setBusy(true);try{await fn(valid);if(valid())setError('')}catch(e){if(valid())setError(e instanceof Error?e.message:String(e))}finally{if(valid())setBusy(false)}}
- const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setResult(null);setBoard([]);setNote('')}
+ const load=(d:SavedHand)=>{setPublishedId(undefined);setPublishText('');setPlaying(false);setWatch(false);setIndex(0);setConfig(d.payload.config);setFrames(d.payload.frames);setDraftId(d.id);setTitle(d.title);setBoard([]);setNote('')}
 
  const [unit,setUnit]=useState<'bb'|'chips'>('bb')
  const [raiseOpen,setRaiseOpen]=useState(false)
@@ -60,6 +59,8 @@ export default function HandReplayer(){
  const patchSeat=(i:number,patch:Partial<HandConfig['seats'][number]>)=>setConfig(c=>({...c,seats:c.seats.map((s,j)=>i===j?{...s,...patch}:s)}))
  const pot=f?visiblePot(f.round.players,f.round.next,collecting):0
  const ended=!!f&&f.round.next<0&&(f.street===3||f.round.players.filter(p=>!p.folded).length===1)
+ const result=ended&&f&&!collecting?finish(config,f):null
+ const settled=result?.unresolved===0
  const previous=frames[(watch?index:frames.length-1)-1]
  const effect=f&&actionEffect(previous&&{...previous,next:previous.round.next,players:previous.round.players},{...f,next:f.round.next,players:f.round.players})
  const actor=f&&f.round.next>=0?f.round.players[f.round.next]:undefined
@@ -77,7 +78,7 @@ export default function HandReplayer(){
  <button disabled={!cloudAllowed||busy||collecting||!ended||!!publishedId} onClick={()=>{if(publishing.current)return;if(!window.confirm('このハンドをSNSに公開しますか？'))return;publishing.current=true;void asyncRun(async valid=>{try{const d=await store.save(title,{version:1,config,frames},draftId);if(!valid())return;setDraftId(d.id);setSaved(s=>[d,...s.filter(x=>x.id!==d.id)]);const {data,error}=await supabase.rpc('hand_replayer_publish',{p_draft_id:d.id,p_content:publishText});if(error)throw error;if(valid()&&typeof data==='string')setPublishedId(data)}finally{publishing.current=false}})}}>SNSに投稿</button>
  {publishedId&&<a href={'/post/'+encodeURIComponent(publishedId)}>投稿を開く</a>}
  </details>
- <button disabled={busy||collecting} onClick={()=>{setPublishedId(undefined);setPublishText('');setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('');setResult(null)}}>新規作成</button>
+ <button disabled={busy||collecting} onClick={()=>{setPublishedId(undefined);setPublishText('');setDraftId(undefined);setTitle('ハンド履歴');setFrames([]);setConfig(initial());setWatch(false);setPlaying(false);setBoard([]);setNote('')}}>新規作成</button>
  {!frames.length?<><label>人数 <select value={config.seats.length} onChange={e=>setConfig(initial(+e.target.value))}>{Array.from({length:8},(_,i)=><option key={i}>{i+2}</option>)}</select></label>
  <label> Hero <select value={config.hero} onChange={e=>setConfig(c=>({...c,hero:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>{positionName(config.seats.length,config.button,i)}</option>)}</select></label>
  <label> BTN <select value={config.button} onChange={e=>setConfig(c=>({...c,button:+e.target.value}))}>{config.seats.map((_,i)=><option key={i} value={i}>{positionName(config.seats.length,config.button,i)}</option>)}</select></label>
@@ -93,18 +94,18 @@ export default function HandReplayer(){
  const angle=(i-config.hero)*2*Math.PI/config.seats.length
  const hero=i===config.hero
  return <div key={i} style={{position:'absolute',left:(50-39*Math.sin(angle))+'%',top:(50+39*Math.cos(angle))+'%',transform:'translate(-50%,-50%)',opacity:p.folded?.35:1,transition:'opacity .25s',minWidth:62,zIndex:2}}>
- <div style={{background:'#24343b',border:hero?'2px solid #38bdf8':i===f.round.next?'2px solid #e2c38a':'1px solid #78918b',boxShadow:i===f.round.next?'0 0 0 2px #facc15, 0 0 14px #facc1599':undefined,borderRadius:8,padding:4,fontSize:11}}>{positionName(config.seats.length,config.button,i)+(hero?' · HERO':'')}{i===config.button?' · D':''}<br/>{fmt(p.stack)}</div>
+ <div style={{background:'#24343b',border:hero?'2px solid #38bdf8':i===f.round.next?'2px solid #e2c38a':'1px solid #78918b',boxShadow:i===f.round.next?'0 0 0 2px #facc15, 0 0 14px #facc1599':undefined,borderRadius:8,padding:4,fontSize:11}}>{positionName(config.seats.length,config.button,i)+(hero?' · HERO':'')}{i===config.button?' · D':''}<br/>{fmt(p.stack+(settled?(result?.awards[i]??0)+p.committed-closeStreet(f.round).players[i].committed:0))}</div>
  {!p.folded&&<div className="hr-card-pair">{[0,1].map(j=><Card key={j} card={(watch?publicSeat(p,ended):p).cards?.[j]}/>)}</div>}
- {effect?.seat===i&&<SeatEffect key={watch?index:frames.length-1} label={effect.label} paid={effect.paid} angle={angle} fmt={fmt}/>}<TableChips key={(watch?index:frames.length-1)+':'+i} paid={f.round.next<0&&!collecting?0:p.paid} angle={angle} collect={collecting} animate={effect?.seat===i} fmt={fmt}/></div>
+ {settled&&result&&<span className={'hr-net '+(result.awards[i]-closeStreet(f.round).players[i].committed>=0?'hr-positive':'hr-negative')}>{result.awards[i]-closeStreet(f.round).players[i].committed>0?'+':''}{Number(((result.awards[i]-closeStreet(f.round).players[i].committed)/config.bb).toFixed(2))} BB</span>}{effect?.seat===i&&!result&&<SeatEffect key={watch?index:frames.length-1} label={effect.label} paid={effect.paid} angle={angle} fmt={fmt}/>}<TableChips key={(watch?index:frames.length-1)+':'+i} paid={f.round.next<0&&!collecting?0:p.paid} angle={angle} collect={collecting} animate={effect?.seat===i} fmt={fmt}/></div>
  })}
- <div style={{position:'absolute',top:'39%',left:0,right:0}}><small>{['PREFLOP','FLOP','TURN','RIVER'][f.street]}</small><div style={{fontWeight:800}}>POT {fmt(pot)}</div><div key={f.board.join(',')} style={{display:'flex',justifyContent:'center',gap:2}}>{f.board.map(c=><Card key={c} card={c}/>)}</div><p style={{color:'#e2c38a'}}>{effect?positionName(config.seats.length,config.button,effect.seat)+' '+effect.label:f.label}</p></div>
+ <div style={{position:'absolute',top:'39%',left:0,right:0}}><small>{['PREFLOP','FLOP','TURN','RIVER'][f.street]}</small><div style={{fontWeight:800}}>POT {fmt(settled?0:pot)}</div><div key={f.board.join(',')} style={{display:'flex',justifyContent:'center',gap:2}}>{f.board.map(c=><Card key={c} card={c}/>)}</div><p style={{color:'#e2c38a'}}>{effect?positionName(config.seats.length,config.button,effect.seat)+' '+effect.label:f.label}</p></div>
  </div>
  {f.note&&<div style={{background:'#203239',padding:10,marginTop:8,whiteSpace:'pre-wrap',textAlign:'left'}}>💭 {f.note}</div>}</div>
  {collecting&&<p role="status">チップ回収中…</p>}{watch?<><input disabled={collecting} aria-label="再生位置" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(+e.target.value)}}/><button disabled={collecting} onClick={()=>{if(index===frames.length-1)setIndex(0);setPlaying(p=>!p)}}>{playing?'停止':'再生'}</button><select value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,1,1.5,2,3].map(v=><option key={v}>{v}</option>)}</select><button disabled={collecting} onClick={()=>{setPlaying(false);setWatch(false)}}>編集に戻る</button></>:<>
  {actor&&<><div className={'hr-guide '+(f.round.next===config.hero?'hr-hero':'')}><strong>{positionName(config.seats.length,config.button,f.round.next)+(f.round.next===config.hero?' · HERO（あなた）':'')} の番です</strong><p>コールに必要な額：{fmt(Math.max(0,f.round.high-actor.paid))}</p><p>次のアクションを選択してください。</p><button aria-expanded={raiseOpen} onClick={()=>{setAmount(Math.min(actor.paid+actor.stack,f.round.high+f.round.minRaise));setRaiseOpen(v=>!v)}}>{f.round.high===0?'BET（金額入力）':'RAISE（金額入力）'}</button>{raiseOpen&&<div><label className="hr-field">{f.round.high===0?'ベット額':'このストリートで出す合計額（レイズ先）'}<UnitInput label="レイズ先チップ額" value={amount} bb={config.bb} unit={unit} onChange={setAmount}/></label><button className="hr-confirm" disabled={(()=>{try{move(f,'raise',amount);return false}catch{return true}})()} onClick={()=>run(()=>{const next=move(f,'raise',amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>確定：{fmt(amount)}{f.round.high===0?' BET':' RAISE'}</button></div>}{f.round.next===config.hero&&<textarea placeholder="思考メモ（任意）" maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/>}<div>{(['fold','check','call','all-in'] as Action[]).map(a=><button key={a} disabled={(()=>{try{move(f,a,amount);return false}catch{return true}})()} onClick={()=>run(()=>{const next=move(f,a,amount,f.round.next===config.hero?note:'');setFrames(v=>[...v,next]);setNote('')})}>{a.toUpperCase()}</button>)}</div></div></>}
  {!actor&&!ended&&!collecting&&<><p>次のステップ：{f.street===0?'フロップ3枚':f.street===1?'ターン1枚':'リバー1枚'}を選択してください。</p><div className="hr-card-row">{Array.from({length:f.street===0?3:1},(_,i)=><CardPicker key={i} label={'ボードカード'+(i+1)} value={board[i]} used={[...used,...f.board,...board.filter((_,j)=>j!==i)]} onChange={card=>setBoard(b=>{const a=[...b];a[i]=card;return a})}/>)}</div><button disabled={Array.from({length:f.street===0?3:1},(_,i)=>board[i]).some(c=>!c)} onClick={()=>run(()=>{const next=deal(config,f,board);setFrames(v=>[...v,next]);setBoard([])})}>ボードに反映する</button></>}
- {ended&&!collecting&&<button onClick={()=>run(()=>{const r=finish(config,f);setResult({awards:r.awards,unresolved:r.unresolved})})}>結果計算</button>}
- <button disabled={collecting||frames.length<2} onClick={()=>{setFrames(v=>v.slice(0,-1));setResult(null)}}>戻す</button><button disabled={collecting} onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
- <button disabled={collecting} onClick={()=>{setPlaying(false);setFrames([]);setWatch(false);setResult(null);setBoard([]);setNote('')}}>設定に戻る</button></>}
- {ended&&!watch&&<p>{result&&('配分: '+result.awards.map(fmt).join(' / ')+' 未確定: '+fmt(result.unresolved))}</p>}<p role="status">{error}</p></section>
+
+ <button disabled={collecting||frames.length<2} onClick={()=>{setFrames(v=>v.slice(0,-1))}}>戻す</button><button disabled={collecting} onClick={()=>{setIndex(0);setWatch(true)}}>リプレイ</button></>}
+ <button disabled={collecting} onClick={()=>{setPlaying(false);setFrames([]);setWatch(false);setBoard([]);setNote('')}}>設定に戻る</button></>}
+ {result&&<div className="hr-guide"><strong>ハンド終了</strong><p>{result.unresolved>0?'未確定ポット: '+fmt(result.unresolved):'配分: '+result.awards.map(fmt).join(' / ')}</p><button disabled={busy||!cloudAllowed} onClick={()=>void asyncRun(async valid=>{const d=await store.save(title,{version:1,config,frames},draftId);if(valid()){setDraftId(d.id);setSaved(v=>[d,...v.filter(x=>x.id!==d.id)])}})}>ハンドを保存</button><button onClick={()=>{setIndex(0);setWatch(true);setPlaying(true)}}>もう一度再生</button><button onClick={()=>{setPlaying(false);setWatch(false)}}>編集</button>{publishedId&&<a href={'https://twitter.com/intent/tweet?url='+encodeURIComponent(new URL('/post/'+encodeURIComponent(publishedId),window.location.origin).href)} target="_blank" rel="noopener noreferrer">Xにシェア</a>}</div>}<p role="status">{error}</p></section>
 }
