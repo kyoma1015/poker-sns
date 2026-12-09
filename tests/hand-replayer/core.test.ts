@@ -104,3 +104,14 @@ test('manual final frame survives JSON save and repeated settlement',()=>{
  const saved=JSON.parse(JSON.stringify({config:c,frames:[f]}))
  for(let i=0;i<2;i++)assert.deepEqual(finish(saved.config,saved.frames[0]),{awards:[0,4],unresolved:0})
 })
+
+test('folded blind layers merge and short HU excess is returned',()=>{
+ const s=[seat(0,50),{...seat(99,1),folded:true},seat(0,20)]
+ const closed=refundUncalled(s)
+ assert.equal(closed[0].stack,30)
+ assert.deepEqual(sidePots(closed),[{amount:41,eligible:[0,2]}])
+})
+test('unknown opponent can fold but cannot participate without stack',()=>{
+ const c={seats:[seat(),{...seat(0),unknownStack:true}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const}
+ let f=begin(c);f=move(f,'call');assert.equal(f.round.players[1].committed,2);assert.throws(()=>move(f,'check'));assert.equal(move(f,'fold').round.next,-1)
+})
