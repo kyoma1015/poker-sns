@@ -148,3 +148,14 @@ test('short unknown BB preserves nominal bring-in and closes action',()=>{
  assert.equal(r.frames[0].round.players[1].paid,1)
  assert.equal(r.frames[1].round.next,-1)
 })
+
+test('forced-payment all-in confirmation does not permit a second action',()=>{
+ const c={seats:[seat(),{...seat(0),unknownStack:true}],button:0,hero:0,sb:1,bb:2,ante:2,anteMode:'bb' as const}
+ const first=begin(c),last=move(first,'call')
+ const resolved=confirmStartingStack(c,[first,last],4)
+ const current=resolved.frames[resolved.frames.length-1]
+ assert.equal(resolved.frames.length,2)
+ assert.equal(current.round.next,-1)
+ for(const action of ['fold','check','call','raise','all-in'] as const)assert.throws(()=>move(current,action,8))
+ assert.equal(current.round.players[1].committed,4)
+})
