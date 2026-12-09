@@ -57,7 +57,7 @@ export async function exportVideo(config:HandConfig,frames:Frame[],includeNotes=
   const effect=previous&&previous.street===f.street&&previous.round.next>=0&&['FOLD','CHECK','CALL','RAISE','BET','ALL-IN'].includes(f.label)?{seat:previous.round.next,label:f.label==='RAISE'&&previous.street>0&&previous.round.players.every(p=>p.paid===0)?'BET':f.label,paid:Math.max(0,f.round.players[previous.round.next].paid-previous.round.players[previous.round.next].paid)}:undefined
   const progress=collecting?elapsed/COLLECTION_MS:paying?(elapsed-collectMs)/COLLECTION_MS:elapsed/350
   ctx.fillStyle=tablePalette.shellDark;ctx.fillRect(0,0,W,H)
-  drawReplayTable(ctx,{players:f.round.players.map(p=>publicSeat(p,ended)),hero:config.hero,button:config.button,bb:config.bb,unit,street:f.street,board:f.board,next:f.round.next,label:f.label,effect,result,collecting,paying,settled},progress)
+  drawReplayTable(ctx,{players:f.round.players.map(p=>({...publicSeat(p,ended),paid:p.paid})),hero:config.hero,button:config.button,bb:config.bb,unit,street:f.street,board:f.board,next:f.round.next,label:f.label,effect,result,collecting,paying,settled},progress)
   if(lines.length){
    rounded(20,720,680,222,12,tablePalette.note,'#465a60')
    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='bold 18px sans-serif';ctx.fillStyle='#e2c38a';ctx.fillText('思考メモ'+(Math.ceil(lines.length/linesPerPage)>1?'  '+(page+1)+' / '+Math.ceil(lines.length/linesPerPage):''),40,733)
