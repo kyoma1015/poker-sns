@@ -57,3 +57,7 @@
 .hr-seat-effect .hr-action-label{white-space:nowrap;overflow-wrap:normal;word-break:normal;max-width:none;transform:none;font-size:10px;}
 .hr-table-chips svg,.hr-award svg{width:16px;height:16px;flex-shrink:0;}
 .hr-net{display:flex;gap:4px;align-items:center;}
+
+/* Stack winner amount under net result instead of widening seat across neighbours. */
+.hr-net{flex-direction:column;gap:1px;font-size:10px;line-height:1.15;padding:2px 4px;}
+.hr-net b{color:#ffe4a3;font-size:10px;white-space:nowrap;}
