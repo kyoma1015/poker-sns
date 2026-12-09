@@ -126,7 +126,7 @@ begin
  insert into public.hand_replayer_drafts(id,title,payload) values(k,'note test',d);
  a:=public.hand_replayer_publish(k,'note test',opt);
  f:=public.hand_replayer_public_frames(a);
- if f->0->>'note' is distinct from case when opt is true then repeat('N',500) else '' end then raise exception 'note projection mismatch'; end if;
+ if f->0->>'note' is distinct from (case when opt is true then repeat('N',500) else '' end) then raise exception 'note projection mismatch'; end if;
  end loop;
 end $test$;
 reset role;
