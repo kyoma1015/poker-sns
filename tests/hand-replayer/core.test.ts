@@ -85,3 +85,22 @@ test('BB ante does not increase amount to call in heads-up',()=>{
 import {positionName} from '../../src/hand-replayer/positions'
 test('positions rotate with button for every table size',()=>{for(let n=2;n<=9;n++)for(let b=0;b<n;b++){const names=Array.from({length:n},(_,i)=>positionName(n,b,i));assert.equal(new Set(names).size,n);assert.equal(names[b],n===2?'BTN/SB':'BTN');assert.equal(names[(b+(n===2?1:2))%n],'BB');if(n>=4)assert.equal(names[(b+3)%n],'UTG')}})
 test('nine handed sequential folds, open and heads-up flop',()=>{const c={seats:Array.from({length:9},()=>seat()),button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const};let f=begin(c);assert.equal(f.round.next,3);f=move(f,'fold');assert.equal(f.round.next,4);f=move(f,'raise',6);for(const i of [5,6,7,8,0,1]){assert.equal(f.round.next,i);f=move(f,'fold')}assert.equal(f.round.next,2);f=move(f,'call');assert.equal(f.round.next,-1);f=deal(c,f,['As','Kd','2c']);assert.equal(f.round.next,2);f=move(f,'check');assert.equal(f.round.next,4);f=move(f,'check');assert.equal(f.round.next,-1)})
+
+test('manual unknown winners, split main and separate side pot',()=>{
+ const s=[seat(0,20),seat(0,50),seat(0,50)]
+ assert.deepEqual(settlePots(s,[],0,{0:[0],1:[2]}),{awards:[60,0,60],unresolved:0})
+ assert.deepEqual(settlePots(s,[],0,{0:[0,1],1:[1,2]}),{awards:[30,60,30],unresolved:0})
+ assert.equal(settlePots(s,[],0,{0:[0]}).unresolved,60)
+ assert.throws(()=>settlePots(s,[],0,{1:[0]}))
+ assert.throws(()=>settlePots(s,[],0,{0:[1,1]}))
+ assert.throws(()=>settlePots([{...s[0],folded:true},s[1],s[2]],[],0,{0:[0]}))
+})
+test('manual final frame survives JSON save and repeated settlement',()=>{
+ const c={seats:[seat(),seat()],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const}
+ let f=begin(c);f=move(f,'call');f=move(f,'check')
+ for(const cards of [['As','Kd','2c'],['3h'],['9d']]){f=deal(c,f,cards);f=move(f,'check');f=move(f,'check')}
+ assert.equal(finish(c,f).unresolved,4)
+ f={...f,winners:{0:[1]}}
+ const saved=JSON.parse(JSON.stringify({config:c,frames:[f]}))
+ for(let i=0;i<2;i++)assert.deepEqual(finish(saved.config,saved.frames[0]),{awards:[0,4],unresolved:0})
+})
