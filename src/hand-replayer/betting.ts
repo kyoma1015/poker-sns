@@ -43,3 +43,11 @@ export function applyAction(old:Round,action:Action,target=0):Round{
  p.actedAt=s.high
  return advance(s,i)
 }
+
+ // Resolve an unknown actor without consuming a voluntary action.
+export function resolveActorStack(old:Round,initial:number):Round{
+ const i=old.next,p=old.players[i]
+ if(!p?.unknownStack||!Number.isSafeInteger(initial)||initial<=0||initial<p.committed)throw Error('Invalid starting stack')
+ const s:Round={...old,players:old.players.map((q,j)=>j===i?{...q,stack:initial-q.committed,unknownStack:false}:{...q}),pending:[...old.pending]}
+ return advance(s,(i+s.players.length-1)%s.players.length)
+}
