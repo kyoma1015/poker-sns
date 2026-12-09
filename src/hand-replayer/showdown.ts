@@ -25,20 +25,24 @@ export function rankSeven(cards: readonly string[]): number {
  return best
 }
 // Unknown contested pots remain unresolved; no fabricated result.
-export function settlePots(seats: readonly Seat[], board: readonly string[], button: number) {
+export function settlePots(seats: readonly Seat[], board: readonly string[], button: number, choices: Record<number,number[]> = {}) {
  if(!Number.isInteger(button)||button<0||button>=seats.length)throw new Error('Invalid button')
  const cards=[...board,...seats.flatMap(s=>s.cards??[])]
  if(new Set(cards).size!==cards.length||cards.some(c=>!/^[AKQJT2-9][shdc]$/.test(c)))throw new Error('Invalid cards')
  const awards=seats.map(()=>0)
  let unresolved=0
- for(const pot of sidePots(seats)){
+ for(const [potIndex,pot] of sidePots(seats).entries()){
   let winners=pot.eligible
   if(!winners.length){unresolved+=pot.amount;continue}
   if(winners.length>1){
-   if(board.length!==5||winners.some(i=>seats[i].cards?.length!==2)){unresolved+=pot.amount;continue}
+   if(board.length!==5||winners.some(i=>seats[i].cards?.length!==2)){
+    const selected=choices[potIndex];if(!selected?.length){unresolved+=pot.amount;continue}
+    if(new Set(selected).size!==selected.length||selected.some(i=>!winners.includes(i)))throw Error('Invalid manual winners');winners=[...selected]
+   }else{
    const scores=winners.map(i=>rankSeven([...board,...seats[i].cards!]))
    const best=Math.max(...scores)
    winners=winners.filter((_,i)=>scores[i]===best)
+   }
   }
   winners.sort((a,b)=>(a-button-1+seats.length)%seats.length-(b-button-1+seats.length)%seats.length)
   const share=Math.floor(pot.amount/winners.length)
