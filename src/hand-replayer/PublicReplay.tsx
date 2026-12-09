@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import './replayer.css'
 import {supabase} from '../supabase'
 type PublicFrame={street:number;board:string[];hero:number;button:number;next:number;players:{stack:number;committed:number;folded:boolean;paid:number;cards?:string[]}[];label:string}
 export default function PublicReplay({postId}:{postId:string}){
@@ -16,11 +17,11 @@ export default function PublicReplay({postId}:{postId:string}){
  useEffect(()=>{if(!playing)return;if(index>=frames.length-1){setPlaying(false);return}const t=setTimeout(()=>setIndex(i=>i+1),1100);return()=>clearTimeout(t)},[playing,index,frames.length])
  const f=frames[index]
  if(!f)return null
- const card=(c:string)=><span key={c} style={{background:'white',color:({s:'#20252d',h:'#dc3545',d:'#2463d9',c:'#16864b'} as Record<string,string>)[c[1]],padding:4,borderRadius:4,margin:2}}>{c[0]+({s:'♠',h:'♥',d:'♦',c:'♣'} as Record<string,string>)[c[1]]}</span>
- return <section aria-label="ハンドリプレイヤー" style={{background:'#174c40',color:'white',padding:12,borderRadius:16}}>
+ const card=(c:string)=><span key={c} style={{display:'inline-flex',whiteSpace:'nowrap',background:'#202020',border:'1px solid #444',color:({s:'#f5f5f5',h:'#ff777f',d:'#80b4ff',c:'#6bd69a'} as Record<string,string>)[c[1]],padding:4,borderRadius:4,margin:2}}>{c[0]+({s:'♠',h:'♥',d:'♦',c:'♣'} as Record<string,string>)[c[1]]}</span>
+ return <section className="hr-public" aria-label="ハンドリプレイヤー" style={{background:'#174c40',color:'white',padding:12,borderRadius:16}}>
  <strong>Hand Replayer · {['PRE','FLOP','TURN','RIVER'][f.street]}</strong>
  <p>POT {f.players.reduce((n,p)=>n+p.committed,0)}</p><div>{f.board.map(card)}</div>
- <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6}}>{f.players.map((p,i)=><div key={i} style={{opacity:p.folded?.4:1,border:i===f.next?'1px solid gold':'1px solid #ffffff44',padding:5,transition:'opacity 180ms ease, border-color 180ms ease'}}>{i===f.hero?'HERO':'Seat '+(i+1)} · {p.stack}<div>{p.cards?.map(card)??'🂠 🂠'}</div></div>)}</div>
+ <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6}}>{f.players.map((p,i)=><div key={i} style={{opacity:p.folded?.4:1,border:i===f.next?'1px solid gold':'1px solid #ffffff44',padding:5,transition:'opacity 180ms ease, border-color 180ms ease'}}>{i===f.hero?'HERO':'Seat '+(i+1)} · {p.stack}<div className="hr-card-pair">{p.cards?.map(card)??'🂠 🂠'}</div></div>)}</div>
  <p>{f.label}</p><input aria-label="再生位置" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(+e.target.value)}}/>
  <button onClick={()=>{if(index===frames.length-1)setIndex(0);setPlaying(p=>!p)}}>{playing?'停止':'再生'}</button>
  <button onClick={async()=>{const url=new URL('/post/'+encodeURIComponent(postId),window.location.origin).href;try{if(navigator.share){await navigator.share({title:'Hand Replayer',url});return}await navigator.clipboard.writeText(url);setShareStatus('リンクをコピーしました')}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))setShareStatus('共有できませんでした。投稿リンクをご利用ください。')}}}>共有</button>
