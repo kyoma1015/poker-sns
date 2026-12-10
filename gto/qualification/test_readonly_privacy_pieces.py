@@ -54,12 +54,7 @@ class PrivacyPieces(unittest.TestCase):
         self.assertEqual(w.count('vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha'),14)
         self.assertIn('needs: [collect]',w)
         from gto.qualification.fixed_eval_plan import matrix
-        self.assertEqual([dict(seed=int(s),task=t) for s,t in re.findall(r'^          - seed: (\d+)\n            task: ([\w-]+)
-        for i in range(4):
-            self.assertIn('needs.collect.outputs.receipts_'+str(i),w)
-        self.assertEqual(w.count('contents: write'),1)
-        self.assertEqual(w.count('GH_TOKEN:'),1)
-,w,re.M)],matrix())
+        self.assertEqual([dict(seed=int(s),task=t) for s,t in re.findall(r'^          - seed: (\d+)\n            task: ([\w-]+)$',w,re.M)],matrix())
         for i in range(4):
             self.assertIn('needs.collect.outputs.receipts_'+str(i),w)
         self.assertEqual(w.count('contents: write'),1)
