@@ -64,7 +64,7 @@ class ReadOnlyWorkflow(unittest.TestCase):
         with self.assertRaises(ValueError):f.evaluation_contexts('unknown')
     def test_wrong_branch_refused_before_transport(self):
         with patch.dict(os.environ,{'GITHUB_REPOSITORY':a.gate.REPO,'GITHUB_EVENT_NAME':'push',
-             'GITHUB_REF':'refs/heads/fix/gto-pr120-privacy-isolated-20261211','GITHUB_SHA':'a'*40',
+             'GITHUB_REF':'refs/heads/fix/gto-pr120-privacy-isolated-20261211','GITHUB_SHA':'a'*40,
              'GTO_PR120_APPROVED_READ_SHA':'a'*40,'GH_TOKEN':'test-only'},clear=True),patch.object(a,'ReadOnlyTransport') as transport:
             with self.assertRaises(Blocked):a.run(17120101,'all')
             transport.assert_not_called()
