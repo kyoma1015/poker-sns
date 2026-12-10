@@ -1,0 +1,37 @@
+name: GTO PR120 fixed precision expansion
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-fixed-expansion.yml'
+      - 'gto/qualification/fixed_ev_expansion.py'
+permissions:
+  contents: read
+jobs:
+  expansion:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/fix/gto-pr120-privacy-isolated-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [17120101, 17120102]
+        shard: [0, 1]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+            docs/qa/br-adaptive-20261128/17120101/warm/EV
+            docs/qa/br-adaptive-20261128/17120102/warm/EV
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: New fixed precision cells only
+        run: python -B -m gto.qualification.fixed_ev_expansion ${{ matrix.seed }} ${{ matrix.shard }}
