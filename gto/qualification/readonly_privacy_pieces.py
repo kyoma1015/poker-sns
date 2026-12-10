@@ -25,7 +25,7 @@ def verify(i,j):
     _,target,_,pieces=layout()
     records=pieces[i][j][2]
     targets=[dict(target,asset_id=a['id'],browser_url=a['browser_download_url']) for a in records]
-    proofs=list(gate.observe_many(targets))
+    proofs=list(gate.observe_many(targets,wait_budget_seconds=3700))
     if len(proofs)!=len(records):raise gate.Blocked('incomplete independent piece')
     out=[]
     for asset,proof in zip(records,proofs):
