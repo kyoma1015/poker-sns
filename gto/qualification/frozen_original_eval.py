@@ -59,12 +59,14 @@ def extract_delta(path,dest):
             with (dest/m.name).open('xb') as f:
                 shutil.copyfileobj(tar.extractfile(m),f,65536)
 
-def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0):
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
     if context not in CONTEXTS or type(br_n) is not int or not 0<=br_n<=128:
         raise ValueError('bounded original-policy evaluation request')
+    if type(jam_n) is not int or jam_n<0 or (jam_n and (context not in ('rfi','vs_open3p5','vs_3bet10p5') or not labels or type(jam_max_samples) is not int or not 2<=jam_n<=2**25 or jam_n*len(labels)>jam_max_samples)):
+        raise ValueError('explicit bounded jam evaluation budget')
     selected,paths,previous=select_inputs(folder,seed)
     if shutil.disk_usage(tempfile.gettempdir()).free<3*1024**3:
         raise ValueError('temporary isolated restore disk reserve')
@@ -97,6 +99,10 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0):
             raise ValueError('exact original selected policy digest required')
         result=ev.evaluate_policy(native,game,policy,expected_digest=selected['policy_digest'],
                     contexts={context:CONTEXTS[context]},n=n,seed=seed+202612110000,max_paths=max_paths,labels=labels)
+        jam=None
+        if jam_n:
+            from gto.qualification import joint_jam_ev
+            jam=joint_jam_ev.evaluate(native,game,policy,expected_digest=selected['policy_digest'],context=context,labels=labels,n=jam_n,seed=seed+202612130000,max_samples=jam_max_samples)
         bounds=[]
         if br_n:
             for owner in (0,1):
@@ -104,6 +110,6 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0):
                     n=br_n,seed=seed+202612120000+owner,depth=2,max_nodes=1000,delta=.0005))
         if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate():
             raise ValueError('read-only evaluator changed optimizer or RNG')
-        return dict(action_ev=result,br=bounds,selected_policy_digest=policy.policy_digest,
+        return dict(action_ev=result,jam_ev=jam,br=bounds,selected_policy_digest=policy.policy_digest,
                     optimizer_unchanged=True,learning_updates=0,formal_pass=False,
                     scope='pinned capacity-selected predecessor of acceleration; no newer-policy claim')
