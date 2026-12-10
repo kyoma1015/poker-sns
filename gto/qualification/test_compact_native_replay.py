@@ -76,3 +76,21 @@ class NativeCandidate(unittest.TestCase):
                 before=blocked.state()
                 with self.assertRaisesRegex(ValueError,'row byte budget'):blocked.step()
                 self.assertEqual(blocked.state(),before)
+
+
+class TransientRollback(unittest.TestCase):
+    def test_failed_parent_batch_preserves_transient_state(self):
+        from gto.qualification.compact_nine import CompactLazyMixin
+        class Parent:
+            def step(self):
+                self.batch = ['new chance batch']
+                raise ValueError('compact row byte budget; incompletebatch')
+        class Fixture(CompactLazyMixin, Parent):
+            pass
+        q=object.__new__(Fixture)
+        q.batch=['previous chance batch'];before=q.batch
+        q._compact_step=False;q.row_budget_bytes=1;q.max_infosets=20000
+        q.identity={'compact_candidate':{'row_budget_bytes':1,'max_infosets':20000}}
+        with self.assertRaisesRegex(ValueError,'row byte budget'):q.step()
+        self.assertIs(q.batch,before)
+        self.assertFalse(q._compact_step)
