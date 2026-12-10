@@ -11,7 +11,7 @@ class PhysicalLaw(unittest.TestCase):
         self.assertEqual(r['status'],'UNKNOWN_ZERO_RANGE')
     def test_exact_nonuniform_joint_call_mass_and_grid(self):
         group=[(0,1),(2,3)];pairs=[(0,4),(1,5),(2,5),(6,7)]
-        r=j.cell(group,pairs,[3,5,7,11],[F(1,8),0,F(1,4),F(1,16)],F(7,2),n=2**18,seed=1202026121101)
+        r=j.cell(group,pairs,[3,5,7,11],[F(1,8),0,F(1,4),F(1,16)],F(7,2),n=2**19,seed=1202026121101)
         # hero (0,1): mass7+11; hero(2,3): mass3+5+11.
         # call mass 7/4 + 3/8 + 22/16 = 3.5 / 37.
         self.assertEqual(r['call_mass'],float(F(7,74)))
