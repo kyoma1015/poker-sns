@@ -1,0 +1,109 @@
+"""Read-only evaluator for existing, owner-approved materialized checkpoint bytes.
+Uses pinned capacity-selected pre-acceleration parent chain, NOT a claim about
+a newer policy. No HTTP, upload, download, training, or optimizer next-step.
+This entrypoint requires a credential-free isolated process and local files
+whose complete bytes match the existing approved restore plan.
+"""
+from pathlib import Path
+import hashlib,json,os,shutil,tarfile,tempfile
+from gto.qualification import frozen_all_action_ev as ev, frozen_native_br as br
+
+PLAN=Path(__file__).with_name('acceleration_restore_pins.json')
+CONTEXTS={'rfi':(), 'vs_open3p5':(9,), 'vs_3bet10p5':(8,23), 'vs_4bet_jam':(8,23,102)}
+
+def hash_file(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for b in iter(lambda:f.read(1024**2),b''):h.update(b)
+    return h.hexdigest()
+
+def verified_file(folder,name,size,digest):
+    if Path(name).name!=name or type(size) is not int or size<=0:
+        raise ValueError('pinned local filename and size required')
+    p=Path(folder)/name
+    if not p.is_file() or p.is_symlink() or p.stat().st_size!=size or hash_file(p)!=digest.removeprefix('sha256:'):
+        raise ValueError('local pinned asset identity mismatch: '+name)
+    return p
+
+def select_inputs(folder,seed):
+    plan=json.loads(PLAN.read_text())
+    if plan['draft_release_ID']!=470806129 or plan['release_draft'] is not True:
+        raise ValueError('approved draft restore plan required')
+    selected=next((x for x in plan['seeds'] if x['seed']==seed),None)
+    if selected is None or not selected['selected_numeric_report']:
+        raise ValueError('pinned selected report required')
+    chain=selected['numeric_restore_order']
+    if not 2<=len(chain)<=4 or len(chain)!=1+selected['actual_XOR_depth']:
+        raise ValueError('bounded original numeric chain required')
+    paths=[verified_file(folder,r['name'],r['size'],r['digest']) for r in chain]
+    creator=selected['policy_creator_source']
+    verified_file(folder,creator['name'],creator['size'],creator['digest'])
+    r=selected['report_asset']
+    # The approved metadata identifies the report by immutable asset ID.
+    report=verified_file(folder,str(r['id'])+'.json',r['bytes'],r['SHA'])
+    previous=json.loads(report.read_text())
+    last=chain[-1]
+    if (previous['digest']!=selected['policy_digest'] or previous['mode']!=selected['mode']
+        or previous['selected_numeric_asset']['id']!=last['id']
+        or previous['new_numeric_asset']['sha256']!=last['digest'].removeprefix('sha256:')
+        or previous['source_sha']!=creator['digest'].removeprefix('sha256:')):
+        raise ValueError('selected report / creator / numeric identity mismatch')
+    return selected,paths,previous
+
+def extract_delta(path,dest):
+    dest.mkdir()
+    with tarfile.open(path,'r|') as tar:
+        for m in tar:
+            if not m.isfile() or Path(m.name).name!=m.name or m.size>16777216:
+                raise ValueError('bounded pinned numeric members only')
+            with (dest/m.name).open('xb') as f:
+                shutil.copyfileobj(tar.extractfile(m),f,65536)
+
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0):
+    # No credential-bearing CI context or implicit transfer.
+    if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
+        raise ValueError('credential-free isolated local process required')
+    if context not in CONTEXTS or type(br_n) is not int or not 0<=br_n<=128:
+        raise ValueError('bounded original-policy evaluation request')
+    selected,paths,previous=select_inputs(folder,seed)
+    if shutil.disk_usage(tempfile.gettempdir()).free<3*1024**3:
+        raise ValueError('temporary isolated restore disk reserve')
+    from gto.qualification import frozen_snapshot as bundle,stream_numeric,cf_refine as cf,expanded_average as av,aligned_policy,nut_completion
+    from gto.qualification.public_stream_study import freeze
+    from gto.qualification.snapshot_learning import restore_parents
+    from gto.native.training import NativeGame
+    with tempfile.TemporaryDirectory(prefix='gto-readonly-eval-') as tmp:
+        root=Path(tmp)/'restore';chain=selected['numeric_restore_order']
+        with paths[0].open('rb') as f:manifest=bundle.extract(f,root,chain[0]['digest'].removeprefix('sha256:'))
+        loader=bundle.Loader(root,manifest);q,graph,rng=loader.restore()
+        parent=graph['parent'];native=graph['policy'].native;loader.module('pokerid_rules')
+        steps=[]
+        for i,(path,record) in enumerate(zip(paths[1:],chain[1:])):
+            name=f'parent-{i}';extract_delta(path,root/name)
+            steps.append(dict(directory=name,id=record['id'],SHA=record['digest']))
+        config=dict(restore_steps=steps,baseline_asset=chain[0]['id'],baseline_SHA=chain[0]['digest'],
+                    previous_delta_asset=chain[-1]['id'],previous_delta_SHA=chain[-1]['digest'])
+        q,rng=restore_parents(root,config,q);loader.q=q
+        before={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}
+        rng_before=rng.getstate()
+        if before!=previous['selected_array_SHA'] or rng_before!=freeze(previous['selected_rng']):
+            raise ValueError('exact selected optimizer arrays and RNG required')
+        mode=previous['mode'];view=q if mode=='historical' else av.View(q,q.R)
+        ident=dict(schema='approved-snapshot-pure-learning-v1',source=previous.get('policy_source_sha',previous['source_sha']),
+                   seed=seed,mode=mode,arrays=before,fallback=chain[0]['digest'])
+        game=NativeGame([100,100])
+        policy=nut_completion.Policy(aligned_policy.Policy(cf.Policy(view,parent,ident)),game,native=native)
+        if policy.policy_digest!=selected['policy_digest']:
+            raise ValueError('exact original selected policy digest required')
+        result=ev.evaluate_policy(native,game,policy,expected_digest=selected['policy_digest'],
+                    contexts={context:CONTEXTS[context]},n=n,seed=seed+202612110000,max_paths=max_paths,labels=labels)
+        bounds=[]
+        if br_n:
+            for owner in (0,1):
+                bounds.append(br.evaluate(native,game,policy,expected_digest=selected['policy_digest'],owner=owner,
+                    n=br_n,seed=seed+202612120000+owner,depth=2,max_nodes=1000,delta=.0005))
+        if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate():
+            raise ValueError('read-only evaluator changed optimizer or RNG')
+        return dict(action_ev=result,br=bounds,selected_policy_digest=policy.policy_digest,
+                    optimizer_unchanged=True,learning_updates=0,formal_pass=False,
+                    scope='pinned capacity-selected predecessor of acceleration; no newer-policy claim')
