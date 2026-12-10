@@ -1,4 +1,4 @@
-import {formatReplayAmount,seatAngle,streetNames,suits,colors,tablePalette,seatTitle,visiblePot,type ReplayUnit} from './replayPresentation'
+import {formatReplayAmount,seatAngle,streetNames,suitGeometry,colors,tablePalette,seatTitle,visiblePot,type ReplayUnit} from './replayPresentation'
 import {positionName} from './positions'
 export const TABLE_WIDTH=720
 export const TABLE_HEIGHT=720
@@ -28,20 +28,46 @@ export function replayTableSummary(m:ReplayTableModel){
  return {title:seatTitle(positionName(m.players.length,m.button,i),p.name,i===m.hero),stack:p.unknownStack?'? BB':fmt(p.stack+award+refund),cards:p.folded?[]:[p.cards?.[0],p.cards?.[1]],net:result?award+refund-p.committed:undefined,award,paid:m.next>=0||m.collecting?p.paid:0}
  })}
 }
+export function drawReplaySuit(ctx:CanvasRenderingContext2D,suit:string,x:number,y:number){
+ const commands=suitGeometry[suit];if(!commands)return
+ ctx.save();ctx.translate(x,y);ctx.beginPath()
+ for(const c of commands){
+  if(c[0]==='M')ctx.moveTo(c[1],c[2])
+  else if(c[0]==='L')ctx.lineTo(c[1],c[2])
+  else if(c[0]==='C')ctx.bezierCurveTo(c[1],c[2],c[3],c[4],c[5],c[6])
+  else ctx.closePath()
+ }
+ ctx.fillStyle=colors[suit];ctx.fill();ctx.restore()
+}
 export function drawReplayTable(ctx:CanvasRenderingContext2D,m:ReplayTableModel,progress=1){
  const t=Math.max(0,Math.min(1,progress)),fmt=(n:number)=>formatReplayAmount(n,m.bb,m.unit),summary=replayTableSummary(m)
  ctx.save()
  const rounded=(x:number,y:number,w:number,h:number,r:number,fill:string|CanvasGradient,stroke?:string,line=1)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
  const label=(value:string,x:number,y:number,size=20,color='#fff',maxWidth=680)=>{ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,x,y,maxWidth)}
- const card=(c:string|undefined,x:number,y:number)=>{const g=ctx.createLinearGradient(x-20,y-27,x+20,y+27);g.addColorStop(0,c?'#fff':'#435a70');g.addColorStop(1,c?'#f6f7fa':'#1b2b3a');rounded(x-20,y-27,40,54,6,g,c?'#d8dce4':'#8194a4');const color=c?colors[c[1]]??'#222936':'#e5e7eb';label(c?.[0]??'?',x,y-10,23,color);label(c?suits[c[1]]??'': '◆',x,y+13,23,color)}
- // Restore the original TableChips SVG casino-chip artwork in the shared canvas.
+ const card=(c:string|undefined,x:number,y:number)=>{const g=ctx.createLinearGradient(x-20,y-27,x+20,y+27);g.addColorStop(0,c?'#fff':'#435a70');g.addColorStop(1,c?'#f6f7fa':'#1b2b3a');rounded(x-20,y-27,40,54,6,g,c?'#d8dce4':'#8194a4');const color=c?colors[c[1]]??'#222936':'#e5e7eb';label(c?.[0]??'?',x,y-10,23,color);if(c)drawReplaySuit(ctx,c[1],x,y+13);else label('◆',x,y+13,23,color)}
+ // Casino-style stacked clay chips, with bevels, cream edge inlays and a metallic centre ring.
+ // The stack is illustrative; the amount badge remains the authoritative wager.
  const chip=(x:number,y:number,amount:number)=>{
   ctx.save()
-  const circle=(cx:number,cy:number,r:number,fill?:string,stroke?:string,width=1,dash:number[]=[] )=>{ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}}
-  ctx.beginPath();ctx.ellipse(x,y+3,14,13,0,0,Math.PI*2);ctx.fillStyle='#74252e';ctx.fill()
-  circle(x,y,14,tablePalette.chip,'#f8e9df')
-  circle(x,y,11.5,undefined,'#fff4e5',4,[6,6])
-  circle(x,y,8,undefined,'#f8e9df')
+  const ellipse=(cx:number,cy:number,rx:number,ry:number,fill:string|CanvasGradient,stroke?:string,width=1)=>{ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+  ellipse(x+1,y+13,23,9,'#061b18a0')
+  for(let layer=0;layer<3;layer++){
+   const top=y+5-layer*6
+   const edge=ctx.createLinearGradient(x-21,top,x+21,top+7);edge.addColorStop(0,'#54121c');edge.addColorStop(.45,'#a32a39');edge.addColorStop(1,'#461019')
+   ellipse(x,top+4,21,11,edge,'#301018',1)
+   for(const dx of [-15,-5,5,15]){
+    const dy=top+4+Math.sqrt(1-(dx/21)**2)*7
+    rounded(x+dx-2,dy-3,4,4,1,'#eee4c9')
+   }
+   const face=ctx.createRadialGradient(x-6,top-5,1,x,top,23);face.addColorStop(0,'#e16465');face.addColorStop(.55,'#b73343');face.addColorStop(1,'#801c2d')
+   ellipse(x,top,21,11,face,'#f3d9b4',1.2)
+   for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,b=a+.29
+    ctx.beginPath();ctx.moveTo(x+Math.cos(a)*20,top+Math.sin(a)*10);ctx.lineTo(x+Math.cos(b)*20,top+Math.sin(b)*10);ctx.lineTo(x+Math.cos(b)*15,top+Math.sin(b)*7);ctx.lineTo(x+Math.cos(a)*15,top+Math.sin(a)*7);ctx.closePath();ctx.fillStyle='#fff0d4';ctx.fill()
+   }
+   ellipse(x,top,13,6.6,'#a12335','#e9c78e',1)
+   if(layer===2){ellipse(x,top,9,4.7,'#762033','#f2d5a5',.8);ctx.beginPath();ctx.moveTo(x,top-3);ctx.lineTo(x+4,top);ctx.lineTo(x,top+3);ctx.lineTo(x-4,top);ctx.closePath();ctx.fillStyle='#f0d7a4';ctx.fill()}
+  }
   rounded(x-53,y+19,106,25,5,'#14232b','#ffffff24')
   label(fmt(amount),x,y+31.5,17,'#ffe4a3',100)
   ctx.restore()

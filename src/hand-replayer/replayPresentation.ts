@@ -17,3 +17,13 @@ export function wrapReplayNote(note:string,fits:(line:string)=>boolean):string[]
  return lines
 }
 export function awardPoint(angle:number,progress:number,radiusX:number,radiusY:number){const t=Math.max(0,Math.min(1,progress));return {x:-Math.sin(angle)*radiusX*t,y:Math.cos(angle)*radiusY*t}}
+
+/** Font-independent suit outlines, in a 20×20 coordinate space centred on the suit. */
+export type SuitCommand=['M'|'L',number,number]|['C',number,number,number,number,number,number]|['Z']
+export const suitGeometry:Record<string,SuitCommand[]>={
+ s:[['M',0,-10],['C',-2,-6,-10,-2,-10,3],['C',-10,9,-3,10,0,5],['C',0,8,-2,10,-4,10],['L',4,10],['C',2,10,0,8,0,5],['C',3,10,10,9,10,3],['C',10,-2,2,-6,0,-10],['Z']],
+ h:[['M',0,10],['C',-3,6,-10,2,-10,-3],['C',-10,-9,-3,-12,0,-5],['C',3,-12,10,-9,10,-3],['C',10,2,3,6,0,10],['Z']],
+ d:[['M',0,-10],['L',9,0],['L',0,10],['L',-9,0],['Z']],
+ c:[['M',0,-10],['C',-6,-10,-8,-3,-4,-1],['C',-11,-4,-13,7,-6,8],['C',-3,9,-1,7,0,4],['C',0,7,-2,10,-4,10],['L',4,10],['C',2,10,0,7,0,4],['C',1,7,3,9,6,8],['C',13,7,11,-4,4,-1],['C',8,-3,6,-10,0,-10],['Z']]
+}
+export function suitPathD(suit:string){return (suitGeometry[suit]??[]).map(c=>c.join(' ')).join(' ')}

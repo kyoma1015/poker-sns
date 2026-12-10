@@ -244,3 +244,26 @@ test('ring game without ante charges only blinds for either persisted ante mode'
   assert.equal(f.round.players.reduce((n,p)=>n+p.stack+p.committed,0),600)
  }
 })
+
+import {setupSeatOrder,positionName as setupPositionName} from '../../src/hand-replayer/positions'
+import {drawReplaySuit} from '../../src/hand-replayer/replayTable'
+test('setup lists HERO first, then preflop position order without moving seat identities',()=>{
+ for(let n=2;n<=9;n++)for(let button=0;button<n;button++){
+  const order=setupSeatOrder(n,button)
+  assert.equal(new Set(order).size,n)
+  assert.equal(setupPositionName(n,button,order[0]),n===2?'BTN/SB':n===3?'BTN':'UTG')
+  for(let hero=0;hero<n;hero++)assert.deepEqual(setupSeatOrder(n,button,hero),[hero,...order.filter(i=>i!==hero)])
+ }
+ assert.deepEqual(setupSeatOrder(9,0,7).map(i=>setupPositionName(9,0,i)),['HJ','UTG','UTG+1','UTG+2','LJ','CO','BTN','SB','BB'])
+})
+test('all four suit marks use vector paths and the same four-colour palette as ranks',()=>{
+ for(const suit of ['s','h','d','c']){
+  const commands:unknown[][]=[]
+  const ctx=new Proxy({}, {get:(_target,key)=>(...args:unknown[])=>{commands.push([String(key),...args])},set:(_target,key,value)=>{commands.push(['set',key,value]);return true}}) as CanvasRenderingContext2D
+  drawReplaySuit(ctx,suit,10,20)
+  assert.ok(commands.some(c=>c[0]==='moveTo'))
+  assert.ok(commands.some(c=>c[0]==='fill'))
+  assert.ok(commands.some(c=>c[0]==='set'&&c[1]==='fillStyle'&&c[2]===colors[suit]))
+  assert.ok(!commands.some(c=>c[0]==='fillText'))
+ }
+})
