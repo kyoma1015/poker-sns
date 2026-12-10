@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import App from '../../src/App'
 import Timeline from '../../src/Timeline'
 import HandReplayer from '../../src/hand-replayer/HandReplayer'
+import PublicReplay from '../../src/hand-replayer/PublicReplay'
 import {ReplayTableView} from '../../src/hand-replayer/ReplayTableView'
 import {drawReplayVideoTable} from '../../src/hand-replayer/exportVideo'
 import type {ReplayTableModel} from '../../src/hand-replayer/replayTable'
@@ -22,7 +23,7 @@ function ReplayParityFixture(){
 }
 
 if(kind==='replayer') history.replaceState({}, '', '/tools/hand-replayer')
-createRoot(document.getElementById('root')!).render(kind==='replayer-parity' ? <ReplayParityFixture/> : kind==='replayer' ? <App/> : kind==='replayer-post'?<MemoryRouter><HandReplayer/></MemoryRouter>: <MemoryRouter>
+createRoot(document.getElementById('root')!).render(kind==='replayer-parity' ? <ReplayParityFixture/> : kind==='replayer' ? <App/> : kind?.startsWith('public-replay')?<div style={{width:240}}><PublicReplay postId="qa-replay-post"/></div>:kind==='replayer-post'?<MemoryRouter><HandReplayer/></MemoryRouter>: <MemoryRouter>
   {kind === 'anonymous' || kind === 'named' || kind === 'question'
     ? <InteractiveCard item={kind === 'question' ? { ...item, kind: 'question' } : item} result={result} onUpdated={updated} isOwner />
     : kind === 'standalone' ? <InteractiveComposer onCreated={updated} /> : <Timeline />}

@@ -2,7 +2,7 @@ import type {SupabaseClient} from '@supabase/supabase-js'
 import {finish,closeStreet} from './hand'
 import type {Frame,HandConfig} from './hand'
 import {publicSeat} from './core'
-export type DraftPayload={version:1;config:HandConfig;frames:Frame[]}
+export type DraftPayload={version:1;config:HandConfig;frames:Frame[];unit?:'bb'|'chips'}
 export type SavedHand={id:string;title:string;payload:DraftPayload;updated_at:string}
 export function projectFrame(f:Frame,hero:number,button:number,includeNote=false){
  const ended=f.round.next<0&&(f.street===3||f.round.players.filter(p=>!p.folded).length===1)

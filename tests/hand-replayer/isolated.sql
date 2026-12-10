@@ -28,6 +28,7 @@ do $$ declare a uuid; b uuid; f jsonb; begin
  if a<>b or (select count(*) from public.posts)<>1 then raise exception 'duplicate publication'; end if;
  f:=public.hand_replayer_public_frames(a);
  if f->0->'bb' is distinct from '2'::jsonb then raise exception 'public BB missing'; end if;
+ if f->0->>'unit' is distinct from 'bb' then raise exception 'legacy unit fallback missing'; end if;
  if f is null or f::text like '%As%' or f::text like '%Kd%' or f::text like '%SECRET%' or f->0->'players'->0 ? 'cards' then raise exception 'private data leaked'; end if;
  if f->0->'players'->1->'cards' is distinct from '["2s","3d"]'::jsonb then raise exception 'public cards missing'; end if;
 end $$;
@@ -147,6 +148,24 @@ begin
  if (select title from public.hand_replayer_drafts where id=a)<>'ハンド履歴' or (select title from public.hand_replayer_drafts where id=b)<>'ハンド履歴2' or (select title from public.hand_replayer_drafts where id=c)<>'ハンド履歴3' then raise exception 'automatic title numbering failed'; end if;
  update public.hand_replayer_drafts set title='ハンド履歴2' where id=b;
  if (select title from public.hand_replayer_drafts where id=b)<>'ハンド履歴2' then raise exception 'self title changed'; end if;
+end $test$;
+reset role;
+rollback;
+
+begin;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $test$
+declare d jsonb; k uuid; a uuid; f jsonb; opt text;
+begin
+ select payload into d from public.hand_replayer_drafts where id='10000000-0000-0000-0000-000000000002';
+ foreach opt in array array['chips','bb','invalid'] loop
+ k:=gen_random_uuid();
+ insert into public.hand_replayer_drafts(id,title,payload) values(k,'unit test',jsonb_set(d,'{unit}',to_jsonb(opt)));
+ a:=public.hand_replayer_publish(k,'unit test',false);
+ f:=public.hand_replayer_public_frames(a);
+ if f->0->>'unit' is distinct from (case when opt='chips' then 'chips' else 'bb' end) then raise exception 'published unit mismatch'; end if;
+ end loop;
 end $test$;
 reset role;
 rollback;
