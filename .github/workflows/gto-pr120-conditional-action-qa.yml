@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/gto-pr120-conditional-action-qa.yml'
       - 'gto/qualification/test_conditional_action_envelope.py'
+      - 'gto/qualification/test_readonly_privacy_pieces.py'
 permissions:
   contents: read
 jobs:
