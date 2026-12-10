@@ -267,9 +267,27 @@ def read_release_inventory(target):
 
 
 if __name__=='__main__':
-    import json,sys
+    import json,sys,os
     from pathlib import Path
     target=json.loads(Path(__file__).with_name('draft_storage_target.json').read_text())
+    if '--aggregate-forwarded-assets' in sys.argv or ('--verify-forwarded-assets' in sys.argv and 'PRIVACY_SHARD' in os.environ):
+        import os
+        groups=[json.loads(os.environ[f'APPROVED_ASSETS_{seed}']) for seed in SEEDS]
+        shards=verification_shards(groups,target,json.loads(os.environ['TRUSTED_PROBE_EVIDENCE']))
+        if '--verify-forwarded-assets' in sys.argv:
+            index=int(os.environ['PRIVACY_SHARD'])
+            receipts=verify_shard(shards,index,target)
+            for proof in receipts:anonymous(proof['evidence'],require_asset=True)
+            with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+                output.write('receipts='+json.dumps(receipts,separators=(',',':'))+'\n')
+        else:
+            receipts=[json.loads(os.environ[f'PRIVACY_RECEIPTS_{i}']) for i in range(SHARDS)]
+            combined=aggregate_shards(shards,receipts,target,read_release_inventory(target))
+            for proof in combined:
+                asset=proof['asset']
+                print('ACTUAL_SNAPSHOT_ANONYMOUS_DENIAL='+json.dumps(dict(asset_id=asset['id'],bytes=asset['size'],SHA=asset['digest'],evidence=proof['evidence']),sort_keys=True),flush=True)
+            print('ALL_DRAFT_ASSETS_ANONYMOUS_DENIAL='+json.dumps(dict(count=len(combined),bytes=sum(p['asset']['size'] for p in combined),release_id=target['release_id']),sort_keys=True),flush=True)
+        sys.exit(0)
     if '--verify-forwarded-assets' in sys.argv:
         import os
         records=forwarded_records([json.loads(os.environ[f'APPROVED_ASSETS_{seed}']) for seed in SEEDS],target)
