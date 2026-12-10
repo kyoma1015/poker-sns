@@ -84,8 +84,108 @@ jobs:
         env:
           GH_TOKEN: '${{ github.token }}'
         run: python3 -B -m gto.qualification.draft_storage_gate --probe
+  approved-privacy-shard-0:
+    needs: [approved-independent-snapshot, approved-draft-access-probe]
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gto/qualification/draft_storage_gate.py
+            /gto/qualification/draft_storage_target.json
+      - name: Independent anonymous denial shard 0
+        id: verify
+        env:
+          APPROVED_ASSETS_17120101: '${{ needs.approved-independent-snapshot.outputs.seed1 }}'
+          APPROVED_ASSETS_17120102: '${{ needs.approved-independent-snapshot.outputs.seed2 }}'
+          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
+          PRIVACY_SHARD: '0'
+        run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
+  approved-privacy-shard-1:
+    needs: [approved-independent-snapshot, approved-draft-access-probe]
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gto/qualification/draft_storage_gate.py
+            /gto/qualification/draft_storage_target.json
+      - name: Independent anonymous denial shard 1
+        id: verify
+        env:
+          APPROVED_ASSETS_17120101: '${{ needs.approved-independent-snapshot.outputs.seed1 }}'
+          APPROVED_ASSETS_17120102: '${{ needs.approved-independent-snapshot.outputs.seed2 }}'
+          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
+          PRIVACY_SHARD: '1'
+        run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
+  approved-privacy-shard-2:
+    needs: [approved-independent-snapshot, approved-draft-access-probe]
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gto/qualification/draft_storage_gate.py
+            /gto/qualification/draft_storage_target.json
+      - name: Independent anonymous denial shard 2
+        id: verify
+        env:
+          APPROVED_ASSETS_17120101: '${{ needs.approved-independent-snapshot.outputs.seed1 }}'
+          APPROVED_ASSETS_17120102: '${{ needs.approved-independent-snapshot.outputs.seed2 }}'
+          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
+          PRIVACY_SHARD: '2'
+        run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
+  approved-privacy-shard-3:
+    needs: [approved-independent-snapshot, approved-draft-access-probe]
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /gto/qualification/draft_storage_gate.py
+            /gto/qualification/draft_storage_target.json
+      - name: Independent anonymous denial shard 3
+        id: verify
+        env:
+          APPROVED_ASSETS_17120101: '${{ needs.approved-independent-snapshot.outputs.seed1 }}'
+          APPROVED_ASSETS_17120102: '${{ needs.approved-independent-snapshot.outputs.seed2 }}'
+          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
+          PRIVACY_SHARD: '3'
+        run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
   approved-snapshot-privacy-final:
-    needs: approved-independent-snapshot
+    needs: [approved-independent-snapshot, approved-draft-access-probe, approved-privacy-shard-0, approved-privacy-shard-1, approved-privacy-shard-2, approved-privacy-shard-3]
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -99,11 +199,17 @@ jobs:
           sparse-checkout: |
             /gto/qualification/draft_storage_gate.py
             /gto/qualification/draft_storage_target.json
-      - name: Independent anonymous denial for BOTH actual numeric and fallback bundles
+      - name: Read-only release inventory and exact all-asset privacy evidence aggregation
         env:
           APPROVED_ASSETS_17120101: '${{ needs.approved-independent-snapshot.outputs.seed1 }}'
           APPROVED_ASSETS_17120102: '${{ needs.approved-independent-snapshot.outputs.seed2 }}'
-        run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
+          TRUSTED_PROBE_EVIDENCE: '${{ needs.approved-draft-access-probe.outputs.evidence }}'
+          GH_TOKEN: '${{ github.token }}'
+          PRIVACY_RECEIPTS_0: '${{ needs.approved-privacy-shard-0.outputs.receipts }}'
+          PRIVACY_RECEIPTS_1: '${{ needs.approved-privacy-shard-1.outputs.receipts }}'
+          PRIVACY_RECEIPTS_2: '${{ needs.approved-privacy-shard-2.outputs.receipts }}'
+          PRIVACY_RECEIPTS_3: '${{ needs.approved-privacy-shard-3.outputs.receipts }}'
+        run: python3 -B -m gto.qualification.draft_storage_gate --aggregate-forwarded-assets
   independent-native-replay:
     runs-on: ubuntu-latest
     timeout-minutes: 8
