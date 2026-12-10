@@ -40,3 +40,18 @@ export function draftStore(client:SupabaseClient){
  }
  }
 }
+
+// Both entry points use the same owner-only draft RPC; no client-supplied public frames.
+export function isFinishedHand(payload:DraftPayload):boolean{
+ try{const last=payload.frames[payload.frames.length-1];return !!last&&last.round.next===-1&&(last.street===3||last.round.players.filter(p=>!p.folded).length===1)&&finish(payload.config,last).unresolved===0}catch{return false}
+}
+export function replayCloudAllowed(origin:string,env:{VITE_HAND_REPLAYER_ISOLATED?:string;VITE_SUPABASE_URL?:string}):boolean{
+ return !/^https:\/\/poker-[a-z0-9-]+-poker-sns\.vercel\.app$/.test(origin)||(env.VITE_HAND_REPLAYER_ISOLATED==='true'&&env.VITE_SUPABASE_URL==='https://hbhyuotzginwysrineyo.supabase.co')
+}
+export async function publishSavedHand(client:SupabaseClient,id:string,content:string,publishNotes:boolean):Promise<string>{
+ if(content.length>500)throw Error('投稿文は500文字以内にしてください。')
+ const {data,error}=await client.rpc('hand_replayer_publish',{p_draft_id:id,p_content:content.trim(),p_publish_notes:publishNotes})
+ if(error)throw error
+ if(typeof data!=='string'||!data)throw Error('投稿結果を確認できませんでした。')
+ return data
+}
