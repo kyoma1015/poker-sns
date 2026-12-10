@@ -10,7 +10,8 @@ class RecoveredSpec(unittest.TestCase):
         self.assertEqual(list(map(len,s.targets())),[5,30,150])
         self.assertEqual(len(set(s.RAKE)),7)
         bb=s.minimum_exact_bb_chips()
-        self.assertEqual(bb,40)
+        self.assertEqual(bb,80)
+        self.assertIn(F('17.1875'),s.targets()[2])
         for stage in s.targets():
             for x in stage:self.assertEqual(F(s.target_action(x,bb)-2,bb),x)
         with self.assertRaisesRegex(ValueError,'fractional chip'):s.target_action(F('2.2'),2)
