@@ -299,11 +299,113 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
-        # Seed 17120102 completed successfully in run 48624415361,
-        # job 149431534244 (attempt 2); do not repeat its evaluation.
-        seed: [17120101]
+        include:
+          - seed: 17120101
+            task: jam-rfi-0
+          - seed: 17120101
+            task: jam-rfi-1
+          - seed: 17120101
+            task: jam-rfi-2
+          - seed: 17120101
+            task: jam-rfi-3
+          - seed: 17120101
+            task: jam-vs_open3p5-0
+          - seed: 17120101
+            task: jam-vs_open3p5-1
+          - seed: 17120101
+            task: jam-vs_open3p5-2
+          - seed: 17120101
+            task: jam-vs_open3p5-3
+          - seed: 17120101
+            task: jam-vs_3bet10p5-0
+          - seed: 17120101
+            task: jam-vs_3bet10p5-1
+          - seed: 17120101
+            task: jam-vs_3bet10p5-2
+          - seed: 17120101
+            task: jam-vs_3bet10p5-3
+          - seed: 17120101
+            task: action-rfi-0
+          - seed: 17120101
+            task: action-rfi-1
+          - seed: 17120101
+            task: action-rfi-2
+          - seed: 17120101
+            task: action-rfi-3
+          - seed: 17120101
+            task: action-vs_open3p5-0
+          - seed: 17120101
+            task: action-vs_open3p5-1
+          - seed: 17120101
+            task: action-vs_open3p5-2
+          - seed: 17120101
+            task: action-vs_open3p5-3
+          - seed: 17120101
+            task: action-vs_3bet10p5-0
+          - seed: 17120101
+            task: action-vs_3bet10p5-1
+          - seed: 17120101
+            task: action-vs_3bet10p5-2
+          - seed: 17120101
+            task: action-vs_3bet10p5-3
+          - seed: 17120101
+            task: br-0
+          - seed: 17120101
+            task: br-1
+          - seed: 17120102
+            task: jam-rfi-0
+          - seed: 17120102
+            task: jam-rfi-1
+          - seed: 17120102
+            task: jam-rfi-2
+          - seed: 17120102
+            task: jam-rfi-3
+          - seed: 17120102
+            task: jam-vs_open3p5-0
+          - seed: 17120102
+            task: jam-vs_open3p5-1
+          - seed: 17120102
+            task: jam-vs_open3p5-2
+          - seed: 17120102
+            task: jam-vs_open3p5-3
+          - seed: 17120102
+            task: jam-vs_3bet10p5-0
+          - seed: 17120102
+            task: jam-vs_3bet10p5-1
+          - seed: 17120102
+            task: jam-vs_3bet10p5-2
+          - seed: 17120102
+            task: jam-vs_3bet10p5-3
+          - seed: 17120102
+            task: action-rfi-0
+          - seed: 17120102
+            task: action-rfi-1
+          - seed: 17120102
+            task: action-rfi-2
+          - seed: 17120102
+            task: action-rfi-3
+          - seed: 17120102
+            task: action-vs_open3p5-0
+          - seed: 17120102
+            task: action-vs_open3p5-1
+          - seed: 17120102
+            task: action-vs_open3p5-2
+          - seed: 17120102
+            task: action-vs_open3p5-3
+          - seed: 17120102
+            task: action-vs_3bet10p5-0
+          - seed: 17120102
+            task: action-vs_3bet10p5-1
+          - seed: 17120102
+            task: action-vs_3bet10p5-2
+          - seed: 17120102
+            task: action-vs_3bet10p5-3
+          - seed: 17120102
+            task: br-0
+          - seed: 17120102
+            task: br-1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -326,4 +428,4 @@ jobs:
           READONLY_PRIVACY_RECEIPTS_1: '${{ needs.collect.outputs.receipts_1 }}'
           READONLY_PRIVACY_RECEIPTS_2: '${{ needs.collect.outputs.receipts_2 }}'
           READONLY_PRIVACY_RECEIPTS_3: '${{ needs.collect.outputs.receipts_3 }}'
-        run: python -B -m gto.qualification.approved_readonly_eval ${{ matrix.seed }} all
+        run: python -B -m gto.qualification.approved_readonly_eval ${{ matrix.seed }} ${{ matrix.task }}
