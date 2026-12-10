@@ -78,7 +78,10 @@ def evaluate(native,game,policy,*,expected_digest,owner,n,seed,max_expansions,ma
         deck=rng.sample(range(52),52);tape=rng.getrandbits(128)
         _,u,c=upper_deal(native,game,policy,deck,owner,max_expansions=max_expansions,max_edges=max_edges)
         v=b.baseline_deal(native,game,policy,deck,owner,tape)
-        if v>u:raise ValueError('fixed profile exceeds full-action relaxation')
+        # u bounds the conditional EXPECTED clairvoyant response, not every
+        # realization of the stochastic profile. A favorable opponent draw
+        # can produce v > u without violating any BR inequality.
+        if not lo<=u<=hi or not lo<=v<=hi:raise ValueError('physical sample support')
         uppers.append(u);negbase.append(-v)
         for k,x in c.items():counts[k]=counts.get(k,0)+x
     if policy.policy_digest!=expected_digest:raise ValueError('frozen policy changed')
