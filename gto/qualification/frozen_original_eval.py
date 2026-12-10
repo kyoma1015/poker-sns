@@ -59,14 +59,27 @@ def extract_delta(path,dest):
             with (dest/m.name).open('xb') as f:
                 shutil.copyfileobj(tar.extractfile(m),f,65536)
 
+def evaluation_contexts(context):
+    if context=='all':
+        return {k:CONTEXTS[k] for k in ('rfi','vs_open3p5','vs_3bet10p5')}
+    if context not in CONTEXTS:raise ValueError('declared original-policy context required')
+    return {context:CONTEXTS[context]}
+
+def jam_budget(contexts,labels,n,max_samples):
+    if type(n) is not int or n<0:raise ValueError('explicit bounded jam evaluation budget')
+    if not n:return
+    if (not set(contexts)<=set(('rfi','vs_open3p5','vs_3bet10p5')) or not labels
+        or type(max_samples) is not int or not 2<=n<=2**25 or n*len(labels)*len(contexts)>max_samples):
+        raise ValueError('explicit bounded jam evaluation budget')
+
 def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
-    if context not in CONTEXTS or type(br_n) is not int or not 0<=br_n<=128:
+    contexts=evaluation_contexts(context)
+    if type(br_n) is not int or not 0<=br_n<=128:
         raise ValueError('bounded original-policy evaluation request')
-    if type(jam_n) is not int or jam_n<0 or (jam_n and (context not in ('rfi','vs_open3p5','vs_3bet10p5') or not labels or type(jam_max_samples) is not int or not 2<=jam_n<=2**25 or jam_n*len(labels)>jam_max_samples)):
-        raise ValueError('explicit bounded jam evaluation budget')
+    jam_budget(contexts,labels,jam_n,jam_max_samples)
     if type(br_expansions) is not int or type(br_edges) is not int or not 0<=br_expansions<=20000 or not 0<=br_edges<=100000 or bool(br_expansions)!=bool(br_edges):
         raise ValueError('explicit bounded BR refinement')
     selected,paths,previous=select_inputs(folder,seed)
@@ -103,11 +116,13 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
         if policy.policy_digest!=selected['policy_digest']:
             raise ValueError('exact original selected policy digest required')
         result=ev.evaluate_policy(native,game,policy,expected_digest=selected['policy_digest'],
-                    contexts={context:CONTEXTS[context]},n=n,seed=seed+202612110000,max_paths=max_paths,labels=labels)
+                    contexts=contexts,n=n,seed=seed+202612110000,max_paths=max_paths,labels=labels)
         jam=None
         if jam_n:
             from gto.qualification import joint_jam_ev
-            jam=joint_jam_ev.evaluate(native,game,policy,expected_digest=selected['policy_digest'],context=context,labels=labels,n=jam_n,seed=seed+202612130000,max_samples=jam_max_samples)
+            parts={name:joint_jam_ev.evaluate(native,game,policy,expected_digest=selected['policy_digest'],context=name,labels=labels,n=jam_n,seed=seed+202612130000,max_samples=jam_n*len(labels)) for name in contexts}
+            jam=dict(contexts=parts,samples=sum(p['samples'] for p in parts.values()),precision_cells=sum(p['precision_cells'] for p in parts.values()))
+            if jam['samples']>jam_max_samples:raise ValueError('actual joint sample budget exceeded')
         bounds=[]
         if br_n:
             for owner in (0,1):
