@@ -100,7 +100,9 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        seed: [17120101, 17120102]
+        # Seed 17120102 completed successfully in run 48624415361,
+        # job 149431534244 (attempt 2); do not repeat its evaluation.
+        seed: [17120101]
     steps:
       - uses: actions/checkout@v4
         with:
