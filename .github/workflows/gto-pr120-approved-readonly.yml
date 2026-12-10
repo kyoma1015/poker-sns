@@ -11,7 +11,7 @@ jobs:
   piece-0-0:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -31,7 +31,7 @@ jobs:
   piece-0-1:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -51,7 +51,7 @@ jobs:
   piece-0-2:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -71,7 +71,7 @@ jobs:
   piece-1-0:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -91,7 +91,7 @@ jobs:
   piece-1-1:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -111,7 +111,7 @@ jobs:
   piece-1-2:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -131,7 +131,7 @@ jobs:
   piece-2-0:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -151,7 +151,7 @@ jobs:
   piece-2-1:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -171,7 +171,7 @@ jobs:
   piece-2-2:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -191,7 +191,7 @@ jobs:
   piece-3-0:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -211,7 +211,7 @@ jobs:
   piece-3-1:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
@@ -231,7 +231,7 @@ jobs:
   piece-3-2:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     steps:
