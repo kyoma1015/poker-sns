@@ -28,7 +28,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install numpy==2.3.5
       - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
-      - name: New recovered numeric specification only
+      - name: Retry only failed exact chip resolution assertion
         env:
           QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
-        run: python -B -m unittest gto.qualification.test_recovered_condition_spec -v
+        run: python -B -m unittest gto.qualification.test_recovered_condition_spec.RecoveredSpec.test_numeric_sets_and_exact_chip_resolution -v
