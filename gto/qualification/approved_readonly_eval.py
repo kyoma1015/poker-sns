@@ -23,15 +23,13 @@ def authorize(env):
     if not env.get('GH_TOKEN'):
         raise gate.Blocked('existing authorized read credential required')
 
-class ReadOnlyTransport(old.Transport):
+from gto.qualification.exact_draft_get import ExactDraftGET
+
+class ReadOnlyTransport(ExactDraftGET):
     def __init__(self):
-        authorize(os.environ);super().__init__()
-    def request(self,url,*,method='GET',data=None,length=None,accept='application/vnd.github+json'):
-        if method!='GET' or data is not None or length is not None or not url.startswith('https://api.github.com/repos/'+gate.REPO+'/releases/'):
-            raise gate.Blocked('read-only approved release GET')
-        return super().request(url,method='GET',accept=accept)
-    def upload(self,*args,**kwargs):
-        raise gate.Blocked('read-only worker cannot publish assets')
+        authorize(os.environ)
+        pin,_,_=privacy.pinned()
+        super().__init__(pin['assets'])
 
 def inputs(seed):
     if seed not in gate.SEEDS:raise gate.Blocked('approved seed only')
