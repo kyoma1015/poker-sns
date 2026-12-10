@@ -10,7 +10,8 @@ import numpy as np
 class FrozenRegretView(Mapping):
     """Normalize only when read, while the parent step owns the regret table."""
     def __init__(self, rows):
-        self.rows = rows
+        # Parent SparseJoint replaces arrays at commit; retain pre-step array references.
+        self.rows = dict(rows)
     def __iter__(self):
         return iter(self.rows)
     def __len__(self):
