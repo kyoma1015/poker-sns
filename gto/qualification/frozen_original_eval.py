@@ -92,6 +92,9 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
     with tempfile.TemporaryDirectory(prefix='gto-readonly-eval-') as tmp, contextlib.ExitStack() as cleanup:
         root=Path(tmp)/'restore';chain=selected['numeric_restore_order']
         with paths[0].open('rb') as f:manifest=bundle.extract(f,root,chain[0]['digest'].removeprefix('sha256:'))
+        # Numeric metadata pins relative sources/ paths. Match the original
+        # successful snapshot worker; keep the directory until all checks finish.
+        cleanup.enter_context(contextlib.chdir(root.resolve()))
         # Exact bundled top-level rules/controller fallback, as in the
         # existing approved worker. The current checked-out evaluator stays first.
         source_path=str(root/'sources');sys.path.append(source_path);cleanup.callback(sys.path.remove,source_path)
