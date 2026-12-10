@@ -118,14 +118,23 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
         policy=nut_completion.Policy(aligned_policy.Policy(cf.Policy(view,parent,ident)),game,native=native)
         if policy.policy_digest!=selected['policy_digest']:
             raise ValueError('exact original selected policy digest required')
+        from gto.qualification.readonly_stage_receipt import emit
+        def checked_stage(stage,**payload):
+            if (before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS}
+                or rng_before!=rng.getstate() or policy.policy_digest!=selected['policy_digest']):
+                raise ValueError('read-only evaluation changed frozen optimizer or identity')
+            emit(seed,policy.policy_digest,stage,**payload)
+        checked_stage('restore')
         result=ev.evaluate_policy(native,game,policy,expected_digest=selected['policy_digest'],
                     contexts=contexts,n=n,seed=seed+202612110000,max_paths=max_paths,labels=labels)
+        checked_stage('action',action=result)
         jam=None
         if jam_n:
             from gto.qualification import joint_jam_ev
             parts={name:joint_jam_ev.evaluate(native,game,policy,expected_digest=selected['policy_digest'],context=name,labels=labels,n=jam_n,seed=seed+202612130000,max_samples=jam_n*len(labels)) for name in contexts}
             jam=dict(contexts=parts,samples=sum(p['samples'] for p in parts.values()),precision_cells=sum(p['precision_cells'] for p in parts.values()))
             if jam['samples']>jam_max_samples:raise ValueError('actual joint sample budget exceeded')
+            checked_stage('jam',jam=jam)
         bounds=[]
         if br_n:
             for owner in (0,1):
@@ -136,6 +145,7 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
                 else:
                     bounds.append(br.evaluate(native,game,policy,expected_digest=selected['policy_digest'],owner=owner,
                         n=br_n,seed=seed+202612120000+owner,depth=2,max_nodes=1000,delta=.0005))
+                checked_stage('br',br=bounds[-1])
         if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate():
             raise ValueError('read-only evaluator changed optimizer or RNG')
         return dict(action_ev=result,jam_ev=jam,br=bounds,selected_policy_digest=policy.policy_digest,
