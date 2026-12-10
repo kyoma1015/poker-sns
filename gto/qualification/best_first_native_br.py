@@ -13,6 +13,7 @@ from gto.qualification.measured_ev import outward
 class Node:
     def __init__(self,state,parent,lo,hi):
         self.state=state;self.parent=parent;self.lo=lo;self.hi=hi
+        self.depth=0 if parent is None else parent.depth+1
         self.children=None;self.owner=False;self.blocked=False
         self.target=self if lo<hi else None;self.score=hi-lo
 
@@ -29,7 +30,7 @@ def refresh(node):
         node.lo=sum(w*c.lo for w,c in node.children);node.hi=sum(w*c.hi for w,c in node.children)
         pool=[(w*c.score,c.target) for w,c in node.children if c.target is not None]
     if not oldlo<=node.lo<=node.hi<=oldhi:raise ValueError('BR envelope not monotone')
-    node.score,node.target=max(pool,key=lambda x:x[0]) if pool and node.lo<node.hi else (F(0),None)
+    node.score,node.target=max(pool,key=lambda x:(x[0],-x[1].depth)) if pool and node.lo<node.hi else (F(0),None)
 
 def propagate(node):
     while node is not None:
