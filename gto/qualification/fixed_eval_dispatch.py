@@ -26,13 +26,20 @@ def run(native,game,policy,seed,task,checked_stage):
         ctx=unit['context'];rows=r['contexts'][ctx]['rows']
         if set(rows)!=set(unit['labels']) or r['paths']>unit['max_paths']:
             raise ValueError('fixed action coverage or path budget')
+        actions=r['contexts'][ctx]['legal_actions']
+        native=tuple(a for a in actions if a not in (0,102))
+        expected={str(native[i]) for i in unit['action_indices']}
+        if (len(actions)!=plan.ACTIONS[ctx] or len(set(actions))!=len(actions) or 0 not in actions or 102 not in actions
+            or r['response_rows']>unit['max_response_rows']):
+            raise ValueError('fixed native response coverage or budget')
         for label,row in rows.items():
             cells=row['EVs']
-            if cells is not None and ('102' in cells or ('0' in cells)!=(label in unit['fold_labels'])):
-                raise ValueError('successful prior cells repeated')
+            if cells is not None and set(cells)!=(expected|({'0'} if label in unit['fold_labels'] else set())):
+                raise ValueError('missing or repeated native action cell')
         checked_stage('action',action=r)
         values=[x for row in rows.values() for x in (row['EVs'] or {}).values()]
-        result.update(context=ctx,requested_classes=len(unit['labels']),cells=len(values),paths=r['paths'],
+        result.update(context=ctx,requested_classes=len(unit['labels']),cells=len(values),paths=r['paths'],response_rows=r['response_rows'],
+            precision_nonfold_cells=sum(x['proposal_precision_pass'] for row in rows.values() for k,x in (row['EVs'] or {}).items() if k!='0'),
             precision_cells=sum(x['proposal_precision_pass'] for x in values),
             exact_fold_cells=sum('0' in (r['EVs'] or {}) for r in rows.values()),
             unknown_classes=sum(r['EVs'] is None for r in rows.values()))
