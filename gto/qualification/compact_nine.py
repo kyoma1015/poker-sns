@@ -104,9 +104,15 @@ class CompactLazyMixin:
     def step(self):
         if self.identity['compact_candidate']['row_budget_bytes'] != self.row_budget_bytes or self.identity['compact_candidate']['max_infosets'] != self.max_infosets:
             raise ValueError('compact capacity identity changed')
+        # Parent restores RNG on pre-commit failure. Its chance batch is
+        # transient (not in state()), but must also survive a rejected step.
+        previous_batch = self.batch
         self._compact_step = True
         try:
             return super().step()
+        except Exception:
+            self.batch = previous_batch
+            raise
         finally:
             self._compact_step = False
     def restore(self, state):
