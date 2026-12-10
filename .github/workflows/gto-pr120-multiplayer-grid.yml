@@ -1,0 +1,43 @@
+name: GTO PR120 recovered multiplayer grid
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-multiplayer-grid.yml'
+      - 'gto/qualification/recovered_multiplayer_grid.py'
+      - 'gto/qualification/latest_frozen_receipt.py'
+      - 'gto/qualification/test_recovered_multiplayer_grid.py'
+permissions:
+  contents: read
+jobs:
+  grid:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/fix/gto-pr120-privacy-isolated-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        players: [2,3,4,5,6,7,8,9]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: Latest report gate unit tests once
+        if: matrix.players == 2
+        run: python -B -m unittest gto.qualification.test_recovered_multiplayer_grid.LatestReceipt -v
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: New recovered-condition native grid
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+        run: python -B -m gto.qualification.test_recovered_multiplayer_grid ${{ matrix.players }}
