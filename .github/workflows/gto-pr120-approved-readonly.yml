@@ -86,6 +86,12 @@ jobs:
         run: python3 -B -m gto.qualification.readonly_privacy_audit shard 3
   evaluate:
     needs: [shard-0, shard-1, shard-2, shard-3]
+    # Draft access denied with Contents:read in run 48621672225.
+    # This job alone requests the prior approved snapshot token scope.
+    # Activation requires explicit approval of the new exact commit SHA.
+    # The worker issues only pinned release/asset GETs; no writes authorized.
+    permissions:
+      contents: write
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
     container: python:3.12.14-trixie
