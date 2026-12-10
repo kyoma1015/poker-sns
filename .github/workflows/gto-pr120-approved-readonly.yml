@@ -117,4 +117,4 @@ jobs:
           READONLY_PRIVACY_RECEIPTS_1: '${{ needs.shard-1.outputs.receipts }}'
           READONLY_PRIVACY_RECEIPTS_2: '${{ needs.shard-2.outputs.receipts }}'
           READONLY_PRIVACY_RECEIPTS_3: '${{ needs.shard-3.outputs.receipts }}'
-        run: python -B -m gto.qualification.approved_readonly_eval ${{ matrix.seed }} rfi
+        run: python -B -m gto.qualification.approved_readonly_eval ${{ matrix.seed }} all
