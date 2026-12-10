@@ -1,6 +1,9 @@
 \set ON_ERROR_STOP on
 create role anon;
 create role authenticated;
+create role service_role;
+-- Mirror Supabase's explicit default function grants in addition to PUBLIC.
+alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;
 create schema auth;
 create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
@@ -41,7 +44,7 @@ delete from public.hand_replayer_drafts;
 do $$ begin if exists(select 1 from public.hand_replayer_drafts) then raise exception 'delete failed'; end if; end $$;
 reset role;
 do $$ begin
- if has_function_privilege('anon','public.hand_replayer_publish(uuid,text,boolean)','execute') or has_table_privilege('anon','public.hand_replayer_drafts','select') or has_table_privilege('authenticated','public.hand_replayer_publication_keys','select') then raise exception 'privilege leak'; end if;
+ if has_function_privilege('service_role','public.hand_replayer_publish(uuid,text,boolean)','execute') or has_function_privilege('anon','public.hand_replayer_publish(uuid,text,boolean)','execute') or has_table_privilege('anon','public.hand_replayer_drafts','select') or has_table_privilege('authenticated','public.hand_replayer_publication_keys','select') then raise exception 'privilege leak'; end if;
 end $$;
 
 -- Fresh draft for two independent psql sessions in the next CI step.
