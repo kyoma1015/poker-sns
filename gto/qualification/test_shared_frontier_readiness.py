@@ -14,7 +14,7 @@ class SharedVector(unittest.TestCase):
         cid,L,den,bias=v.inputs(v.source.load_frequency(17120101))
         board=[0,5,10,15,20];remaining=[c for c in range(52) if c not in board]
         import itertools
-        hands=[(a,b,int(native.rank7([a,b]+board)),int(cid[a,b])) for a,b in itertools.combinations(remaining,2)]
+        hands=[(a,b,tuple(native.rank7([a,b]+board)),int(cid[a,b])) for a,b in itertools.combinations(remaining,2)]
         result=v.board(board,cid,L)
         for label in ('AA','AQs','72o','KK'):
             i=CLASSES.index(label);expected=0
