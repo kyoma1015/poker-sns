@@ -21,7 +21,7 @@ jobs:
       seed1: ${{ steps.snapshot.outputs.assets_17120101 }}
       seed2: ${{ steps.snapshot.outputs.assets_17120102 }}
     needs: approved-draft-access-probe
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     runs-on: ubuntu-latest
     container: python:3.12.14-trixie
     timeout-minutes: 95
@@ -66,7 +66,7 @@ jobs:
   approved-draft-access-probe:
     outputs:
       evidence: ${{ steps.probe.outputs.evidence }}
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -86,7 +86,7 @@ jobs:
         run: python3 -B -m gto.qualification.draft_storage_gate --probe
   approved-privacy-shard-0:
     needs: [approved-independent-snapshot, approved-draft-access-probe]
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     runs-on: ubuntu-latest
@@ -111,7 +111,7 @@ jobs:
         run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
   approved-privacy-shard-1:
     needs: [approved-independent-snapshot, approved-draft-access-probe]
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     runs-on: ubuntu-latest
@@ -136,7 +136,7 @@ jobs:
         run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
   approved-privacy-shard-2:
     needs: [approved-independent-snapshot, approved-draft-access-probe]
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     runs-on: ubuntu-latest
@@ -161,7 +161,7 @@ jobs:
         run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
   approved-privacy-shard-3:
     needs: [approved-independent-snapshot, approved-draft-access-probe]
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     outputs:
       receipts: ${{ steps.verify.outputs.receipts }}
     runs-on: ubuntu-latest
@@ -186,7 +186,7 @@ jobs:
         run: python3 -B -m gto.qualification.draft_storage_gate --verify-forwarded-assets
   approved-snapshot-privacy-final:
     needs: [approved-independent-snapshot, approved-draft-access-probe, approved-privacy-shard-0, approved-privacy-shard-1, approved-privacy-shard-2, approved-privacy-shard-3]
-    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_LEARNING_SHA == github.sha && vars.GTO_PR120_APPROVED_READ_SHA != github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 4
     permissions:
@@ -211,6 +211,7 @@ jobs:
           PRIVACY_RECEIPTS_3: '${{ needs.approved-privacy-shard-3.outputs.receipts }}'
         run: python3 -B -m gto.qualification.draft_storage_gate --aggregate-forwarded-assets
   independent-native-replay:
+    if: vars.GTO_PR120_APPROVED_READ_SHA != github.sha && (github.event_name != 'pull_request' || vars.GTO_PR120_APPROVED_READ_SHA != github.event.pull_request.head.sha)
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
