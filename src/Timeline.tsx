@@ -2913,13 +2913,13 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
             {[
-              { label: 'TDAクイズ', sub: '裁定を学ぶ', icon: '♠', url: '/tda' },
+              { label: 'ハンドリプレイヤー', sub: 'ハンドを再現', icon: '▶', url: '/tools/hand-replayer' },
               { label: 'TDA検索', sub: 'ルールを調べる', icon: '⌕', url: '/tda' },
               { label: '実戦記録', sub: '今日の成績', icon: '▥', url: '/results' },
             ].map((tool) => (
               <button key={tool.label} type="button" onClick={() => navigate(tool.url)} style={{ minWidth: 0, padding: '11px 3px 9px', border: '1px solid #2c2c2c', borderRadius: 12, background: '#151515', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
                 <span style={{ fontSize: 21, lineHeight: 1.1 }}>{tool.icon}</span>
-                <span style={{ fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap' }}>{tool.label}</span>
+                <span style={{ fontSize: tool.url === '/tools/hand-replayer' ? 11 : 12, fontWeight: 800, whiteSpace: tool.url === '/tools/hand-replayer' ? 'normal' : 'nowrap', overflowWrap: 'anywhere' }}>{tool.label}</span>
                 <span style={{ fontSize: 10, color: '#999', whiteSpace: 'nowrap' }}>{tool.sub}</span>
               </button>
             ))}
