@@ -62,12 +62,64 @@ def rebind(state, identity, *, allow_rebuilt_native=False):
     return {**rebound, 'digest':digest(rebound)}, exact
 
 
+
+PARENT_ROOT = Path('docs/qa/integrated-audit-20261126/multiplayer')
+PARENT_ARCHIVES = {
+    17124101: (2742218, 'e5b258305028b95ed064075726a70b5b4f9c6086'),
+    17124102: (2706999, '82c5b35eb0ab0967a0f7170aa8988e0238ad7218'),
+}
+
+
+def historical_migration(seed, identity, root=PARENT_ROOT):
+    """Authenticate ancestry only; never reinterpret an obsolete optimizer."""
+    size, blob = PARENT_ARCHIVES[seed]
+    path = Path(root) / f'9max-{seed}-iid.json.gz'
+    with path.open('rb') as f:
+        raw = f.read(size + 1)
+    parent = decode_archive(raw, size=size, blob_sha=blob)
+    if parent['identity']['config'] != identity['config'] or parent['identity']['seed'] != identity['seed']:
+        raise ValueError('historical migration game or seed mismatch')
+    expected = dict(old_archive_sha256=hashlib.sha256(raw).hexdigest(),
+                    old_identity_digest=digest(parent['identity']),
+                    target_game_unchanged=True, optimizer_R_A_RNG_unchanged=True)
+    if identity.get('migration') != expected:
+        raise ValueError('historical migration receipt mismatch')
+    return expected
+
+
+def fresh_reference(native, seed, mode, identity):
+    """Construct the latest archive's game; do not restore the older parent."""
+    from fractions import Fraction
+    from gto.native.training import NativeGame
+    from gto.qualification.integrated_solver import Multiplayer
+    from gto.qualification.stream_multiplayer import Stratified
+    if mode not in ('iid', 'stratified') or identity.get('seed') != seed:
+        raise ValueError('latest archive seed/proposal mismatch')
+    config = identity['config']
+    rules = config['rules']
+    rate = Fraction(rules['rake_rate'])
+    game = NativeGame(config['stacks'], bb=rules['bb'], bba=rules['bba'],
+                      rake_num=rate.numerator, rake_den=rate.denominator,
+                      rake_cap=rules['rake_cap'])
+    if game.num_players() != 9:
+        raise ValueError('latest archive must be nine-seat')
+    cls = Multiplayer if mode == 'iid' else Stratified
+    old = cls(native, game, seed=seed, chance_batch=2, average_mode='lazy',
+              max_nodes=20000, max_seconds=5, max_infosets=20000)
+    old.identity['migration'] = historical_migration(seed, identity)
+    return old, game
+
+
 def restore_pair(native, seed, mode, *, max_infosets, row_budget_bytes, allow_rebuilt_native=False):
     """Restore newest archive into both solvers; never call step or write bytes."""
-    from gto.qualification.stream_multiplayer_study import migrated
     from gto.qualification.compact_nine import candidate_class
     archived = load_archive(seed, mode)
-    old, game = migrated(native, 9, seed, mode)
+    old, game = fresh_reference(native, seed, mode, archived['identity'])
+    # Report mismatched identity field names, never dump policy rows.
+    changed = sorted(k for k in set(archived['identity']) | set(old.identity)
+                     if k != 'native_binary_sha256' and archived['identity'].get(k) != old.identity.get(k))
+    if changed:
+        raise ValueError('latest checkpoint identity fields differ: ' + ','.join(changed))
     rebound, binary_exact = rebind(archived, old.identity, allow_rebuilt_native=allow_rebuilt_native)
     old.restore(rebound)
     cls = candidate_class(mode)
