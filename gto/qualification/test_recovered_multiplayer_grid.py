@@ -27,6 +27,6 @@ def run(players):
     from gto.qualification.build import load
     from gto.qualification.recovered_multiplayer_grid import run
     _,native=load(os.environ['QUALIFICATION_BUILD'])
-    print('MULTIPLAYER_GRID_QA',json.dumps(run(players),sort_keys=True),flush=True)
+    print('MULTIPLAYER_GRID_QA',json.dumps(run(native,players),sort_keys=True),flush=True)
 
 if __name__=='__main__':run(int(sys.argv[1]))
