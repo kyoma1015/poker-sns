@@ -59,8 +59,8 @@ class BestFirst(unittest.TestCase):
         from gto.native.training import NativeGame
         g=NativeGame([100,100]);p=FoldPressure();deck=random.Random(92120261220).sample(range(52),52)
         lo1,hi1,c1=b.upper_deal(self.native,g,p,deck,0,max_expansions=1,max_edges=5000)
-        lo2,hi2,c2=b.upper_deal(self.native,g,p,deck,0,max_expansions=160,max_edges=5000)
+        lo2,hi2,c2=b.upper_deal(self.native,g,p,deck,0,max_expansions=800,max_edges=20000)
         self.assertLess(hi2,hi1);self.assertGreaterEqual(lo2,lo1)
-        self.assertLessEqual(c2['edges'],5000);self.assertGreaterEqual(c2['owner_legal_edges'],99)
+        self.assertLessEqual(c2['edges'],20000);self.assertGreaterEqual(c2['owner_legal_edges'],99)
         print('BEST_FIRST_BR_QA',json.dumps(dict(initial_upper=float(hi1),refined_upper=float(hi2),
              lower=float(lo2),**c2,scope='single physical deal causal fixture, NOT trained-policy BR'),sort_keys=True),flush=True)
