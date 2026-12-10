@@ -27,7 +27,7 @@ def anonymous(evidence,*,require_asset):
     if evidence.get('public_control_http')!=200:
         raise Blocked('anonymous positive network control must succeed')
     required=['release_api_http']+(['asset_api_http','asset_browser_http'] if require_asset else [])
-    if any(evidence.get(k) not in (401,403,404) for k in required):
+    if any(evidence.get(k) not in (401,404) for k in required):
         raise Blocked('unauthorized metadata/asset disclosure or missing denied-access evidence')
 
 def probe(evidence):
@@ -86,8 +86,14 @@ def observe_many(targets):
                     time.sleep(wait);continue
                 return error.code,b''
     root=f'https://api.github.com/repos/{REPO}'
-    control,_=get(root);rate_status,rate=get('https://api.github.com/rate_limit')
+    rate_status,rate=get('https://api.github.com/rate_limit')
     limit=json.loads(rate).get('resources',{}).get('core',{}).get('limit') if rate_status==200 else None
+    remaining=json.loads(rate).get('resources',{}).get('core',{}).get('remaining') if rate_status==200 else None
+    if type(remaining) is not int or limit!=60 or not 0<=remaining<=limit:
+        raise Blocked('unverified anonymous rate budget')
+    if remaining < 4+2*sum(bool(t.get('asset_id')) for t in targets):
+        raise Blocked('insufficient anonymous budget; split verification into independent batches')
+    control,_=get(root)
     status,_=get(root+f'/releases/{rid}')
     evidence=dict(public_control_http=control,release_api_http=status,core_rate_limit=limit,
         independently_unauthenticated=(limit==60 and not proxies),request_authorization=False,cookie_jar=False,
