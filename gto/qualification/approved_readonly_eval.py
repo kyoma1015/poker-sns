@@ -9,6 +9,7 @@ from pathlib import Path
 if __name__=='__main__':sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from gto.qualification import draft_storage_gate as gate, snapshot_worker as old
 from gto.qualification.latest_frozen_receipt import LATEST
+from gto.qualification import readonly_privacy_audit as privacy
 from gto.qualification.frozen_original_eval import PLAN
 
 def authorize(env):
@@ -16,7 +17,8 @@ def authorize(env):
     if (env.get('GITHUB_REPOSITORY')!=gate.REPO or env.get('GITHUB_EVENT_NAME')!='push'
         or env.get('GITHUB_REF')!='refs/heads/codex/c-native-hand169-bridge-20261023'
         or len(sha)!=40 or any(c not in '0123456789abcdef' for c in sha)
-        or env.get('GTO_PR120_APPROVED_READ_SHA')!=sha):
+        or env.get('GTO_PR120_APPROVED_READ_SHA')!=sha
+        or env.get('GTO_PR120_APPROVED_LEARNING_SHA')==sha):
         raise gate.Blocked('exact dedicated-branch read-only SHA approval required')
     if not env.get('GH_TOKEN'):
         raise gate.Blocked('existing authorized read credential required')
@@ -50,11 +52,8 @@ def inputs(seed):
 
 def inventory_guard(meta,env,seed):
     gate.release(meta,approved_id=old.RID,target=old.TARGET)
-    target=json.loads(Path(gate.__file__).with_name('draft_storage_target.json').read_text())
-    groups=[json.loads(env[f'APPROVED_ASSETS_{s}']) for s in gate.SEEDS]
-    shards=gate.verification_shards(groups,target,json.loads(env['TRUSTED_PROBE_EVIDENCE']))
-    receipts=[json.loads(env[f'PRIVACY_RECEIPTS_{i}']) for i in range(gate.SHARDS)]
-    combined=gate.aggregate_shards(shards,receipts,target,meta['assets'])
+    receipts=[json.loads(env[f'READONLY_PRIVACY_RECEIPTS_{i}']) for i in range(gate.SHARDS)]
+    combined=privacy.combined(receipts,meta['assets'])
     by_id={a['id']:a for a in meta['assets']}
     if len(combined)!=len(by_id) or len(by_id)!=len(meta['assets']):
         raise gate.Blocked('all current privacy receipts required')
@@ -77,8 +76,18 @@ def run(seed,context):
         raise gate.Blocked('bounded declared original policy evaluation')
     if shutil.disk_usage(tempfile.gettempdir()).free<4*1024**3:
         raise gate.Blocked('temporary read/restore workspace')
-    client=ReadOnlyTransport();old.observe_probe(client)
-    planned=inventory_guard(client.metadata(),os.environ,seed)
+    client=ReadOnlyTransport();meta=client.metadata()
+    planned=inventory_guard(meta,os.environ,seed)
+    # First re-read only the existing harmless probe, never create one.
+    proof=next(a for a in meta['assets'] if a['id']==839072629)
+    fd=os.memfd_create('read-only-existing-probe',os.MFD_CLOEXEC)
+    try:
+        if client.download(proof,fd)!='227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215':
+            raise gate.Blocked('existing probe readback SHA')
+    finally:os.close(fd)
+    print('READONLY_LIVE_INVENTORY='+json.dumps(dict(count=len(meta['assets']),
+        bytes=sum(a['size'] for a in meta['assets']),probe_SHA_exact=True,
+        all_asset_privacy_exact=True),sort_keys=True),flush=True)
     with tempfile.TemporaryDirectory(prefix='gto-approved-read-') as tmp:
         folder=Path(tmp)
         for record,asset in planned:
