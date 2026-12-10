@@ -1,3 +1,6 @@
+import PublicReplay from './hand-replayer/PublicReplay'
+import HandAttachmentPreview from './hand-replayer/HandAttachmentPreview'
+import {draftStore,isFinishedHand,publishSavedHand,replayCloudAllowed,type SavedHand} from './hand-replayer/persistence'
 import { isProvenPublishedVideoRecovery, matchesPendingVideoRecovery } from './videoRecoveryProof'
 import { withVideoRecoveryDeadline } from './videoRecoveryDeadline'
 import { VIDEO_RECOVERY_CANDIDATE_ENABLED, inspectVideoRecoveryCandidate, finalizeRecoveredVideoCandidate } from './videoRecoveryCandidate'
@@ -168,10 +171,14 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
   const [pollHours, setPollHours] = useState(24)
   const [pollAnonymous, setPollAnonymous] = useState(false)
   const [attachmentsOpen, setAttachmentsOpen] = useState(false)
-  const [attachmentScreen, setAttachmentScreen] = useState<'menu' | 'results' | 'tournament' | 'amusement' | 'cash' | 'diagnosis'>('menu')
+  const [attachmentScreen, setAttachmentScreen] = useState<'menu' | 'results' | 'tournament' | 'amusement' | 'cash' | 'diagnosis' | 'replay'>('menu')
   const [selectedResult, setSelectedResult] = useState<{id:string; type:'tournament'|'amusement'|'cash'; label:string; playedAt:string; data:any}|null>(null)
   const [availableResults, setAvailableResults] = useState<{id:string; type:'tournament'|'amusement'|'cash'; label:string; playedAt:string; data:any}[]>([])
   const [resultsLoading, setResultsLoading] = useState(false)
+  const [availableHands,setAvailableHands]=useState<SavedHand[]>([])
+  const [selectedHand,setSelectedHand]=useState<SavedHand|null>(null)
+  const [replayNotes,setReplayNotes]=useState(true)
+  const [replayPostLink,setReplayPostLink]=useState<string|null>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
   const [movPlayback, setMovPlayback] = useState<{label: string; diagnostic: string; start: () => void} | null>(null)
@@ -461,6 +468,25 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
   useEffect(() => { const urls = imageFiles.map(file => URL.createObjectURL(file)); setImagePreviews(urls); return () => urls.forEach(url => URL.revokeObjectURL(url)) }, [imageFiles])
 
   const [currentUserId, setCurrentUserId] = useState('')
+  const [replayAttachments, setReplayAttachments] = useState<{owner:string;ids:Set<string>}>({owner:'',ids:new Set()})
+  const replayPostIds = [...new Set(posts.map(p=>p.id))].sort().join(',')
+  useEffect(()=>{
+    let active=true
+    setReplayAttachments({owner:'',ids:new Set()})
+    if(!currentUserId||!replayPostIds)return
+    const ids=replayPostIds.split(',')
+    void (async()=>{
+      const found=new Set<string>()
+      for(let i=0;i<ids.length;i+=200){
+        const {data,error}=await supabase.rpc('hand_replayer_attachment_ids',{p_post_ids:ids.slice(i,i+200)})
+        if(!active||error||!Array.isArray(data))return
+        for(const id of data)if(typeof id==='string')found.add(id)
+      }
+      if(active)setReplayAttachments({owner:currentUserId,ids:found})
+    })().catch(()=>{})
+    return()=>{active=false}
+  },[currentUserId,replayPostIds])
+
 
   const [message, setMessage] = useState('')
   const [postMenuId, setPostMenuId] = useState<string | null>(null)
@@ -1035,6 +1061,10 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
         setSelectedDiagnosis(null)
         setStyleSnapshot(null)
         setAvailableResults([])
+        setAvailableHands([])
+        setSelectedHand(null)
+        setReplayNotes(true)
+        setReplayPostLink(null)
         setDiagnoses([])
         setContent('')
         pendingVideoRef.current = null
@@ -1065,11 +1095,32 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
   }
 
   const canChooseNonVideo = () => {
+    if(selectedHand){setMessage('ハンドヒストリーを解除してから別の添付を選択してください。');return false}
     if (videoFile || pendingVideoRef.current || videoSubmitInFlightRef.current) {
       setMessage('動画を添付中です。別の添付を選ぶには先に動画を解除してください。')
       return false
     }
     return true
+  }
+
+  const canChooseReplay = () => {
+    if(!replayCloudAllowed(window.location.origin,import.meta.env)){setMessage('この検証環境ではハンドヒストリーを添付できません。');return false}
+    if(videoRecoveryBlocked||videoFile||pendingVideoRef.current||videoSubmitInFlightRef.current||imageFiles.length||selectedResult||selectedDiagnosis||styleSnapshot||interactiveMode!=='normal'){setMessage('ハンドヒストリーは他の添付・アンケートと同時に投稿できません。');return false}
+    return true
+  }
+  const loadShareableHands=async()=>{
+    if(!canChooseReplay()||isPosting||postSubmitInFlightRef.current)return
+    const request=beginAttachmentSelection(),lifetime=composerLifetimeRef.current
+    setAvailableHands([]);setAttachmentScreen('replay');setAttachmentBusy(true)
+    const valid=()=>request===videoSelectionRef.current&&lifetime===composerLifetimeRef.current
+    try{
+      const {data:{user},error}=await supabase.auth.getUser()
+      if(!valid())return
+      if(error||!user||composerIdentityRef.current!==user.id)throw Error('ログイン情報を確認してください。')
+      const hands=await draftStore(supabase).list()
+      if(valid())setAvailableHands(hands.filter(h=>isFinishedHand(h.payload)))
+    }catch{if(valid())setMessage('ハンドヒストリーを取得できませんでした。')}
+    finally{if(valid())setAttachmentBusy(false)}
   }
 
   const loadShareableResults = async () => {
@@ -1122,6 +1173,11 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
         <button type="button" style={optionStyle} onClick={() => { void loadDiagnoses() }}>♧　自己診断を添付　›</button>
         <button type="button" style={optionStyle} onClick={() => { void loadStyleSnapshot() }}>♙　自分への他者評価を添付（3人以上）</button>
         <button type="button" style={optionStyle} onClick={() => setAttachmentScreen('results')}>♠　戦績を添付　›</button>
+        <button type="button" style={optionStyle} onClick={()=>void loadShareableHands()}>♠　ハンドヒストリーを添付　›</button>
+      </> : attachmentScreen === 'replay' ? <>
+        {backButton('menu')}
+        <div style={{fontSize:12,color:'#aaa',marginBottom:10}}>保存済みの完了ハンドを選択</div>
+        {attachmentBusy?<p>読み込み中...</p>:availableHands.length===0?<><p>添付できるハンドヒストリーがありません。</p><button type="button" style={optionStyle} onClick={()=>{if(content.trim()&&!window.confirm('入力中の投稿文を破棄してハンドを作成しますか？'))return;navigate('/tools/hand-replayer')}}>ハンドリプレイヤーを開く　›</button></>:availableHands.map(hand=><button type="button" key={hand.id} style={optionStyle} disabled={isPosting} onClick={()=>{if(!canChooseReplay()||postSubmitInFlightRef.current)return;beginAttachmentSelection();setSelectedHand(hand);setReplayNotes(true);setReplayPostLink(null);setAttachmentsOpen(false);setAttachmentScreen('menu')}}><strong>{hand.title}</strong><span style={{display:'block',color:'#aaa',fontSize:12,marginTop:4}}>{hand.updated_at?.slice(0,10)} · {hand.payload.frames.length}アクション記録</span></button>)}
       </> : attachmentScreen === 'diagnosis' ? <>
         {backButton('menu')}
         <div style={{ fontSize: 12, color: '#aaa', marginBottom: 10 }}>保存済みの自己診断を選択</div>
@@ -1192,7 +1248,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
     if (videoRecoveryBlocked) { setMessage(VIDEO_TRANSFER_RECOVERY_MESSAGE); return }
     const selection = beginAttachmentSelection()
     if (pendingVideoRef.current || videoSubmitInFlightRef.current) { setMessage('保留中の動画を先に再試行してください。'); return }
-    if (imageFiles.length || selectedResult || selectedDiagnosis || styleSnapshot || interactiveMode !== 'normal') { setMessage('動画は画像・戦績・診断・アンケートと同時に添付できません。'); return }
+    if (selectedHand || imageFiles.length || selectedResult || selectedDiagnosis || styleSnapshot || interactiveMode !== 'normal') { setMessage('動画は画像・戦績・診断・アンケートと同時に添付できません。'); return }
     let selectedFile = file
     const conversion = new AbortController()
     videoConversionAbortRef.current = conversion
@@ -1239,6 +1295,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
   }
 
   const chooseImages = (files: FileList | null) => {
+    if(selectedHand){setMessage('ハンドヒストリーを解除してから画像を添付してください。');return}
     if (videoFile || pendingVideoRef.current) { setMessage('動画と画像は同時に添付できません。'); return }
 
     if (!files) return
@@ -1252,7 +1309,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
   }
 
   const choosePostMode = (mode: 'normal'|'poll') => {
-    if (mode !== 'normal' && (imageFiles.length || videoFile || pendingVideoRef.current || selectedResult || selectedDiagnosis || styleSnapshot)) {
+    if (mode !== 'normal' && (selectedHand || imageFiles.length || videoFile || pendingVideoRef.current || selectedResult || selectedDiagnosis || styleSnapshot)) {
       setMessage('添付を外してからアンケートに切り替えてください。')
       return
     }
@@ -1281,11 +1338,11 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
     </div>
   ) : null
 
-  const canSubmitPost = Boolean(content.trim() || (interactiveMode==='normal' && (selectedResult || selectedDiagnosis || styleSnapshot || imageFiles.length || videoFile || pendingVideo)))
+  const canSubmitPost = Boolean(content.trim() || (interactiveMode==='normal' && (selectedHand || selectedResult || selectedDiagnosis || styleSnapshot || imageFiles.length || videoFile || pendingVideo)))
     && (interactiveMode!=='poll'||(pollOptions.every(o=>o.trim()) && new Set(pollOptions.map(o=>o.trim().toLowerCase())).size===pollOptions.length))
 
   const videoSubmitBlocked = Boolean(videoFile || pendingVideo) && (!VIDEO_SERVER_ENABLED || videoRecoveryBlocked)
-  const submitDisabled = isPosting || !canSubmitPost || videoSubmitBlocked
+  const submitDisabled = isPosting || !canSubmitPost || videoSubmitBlocked || Boolean(selectedHand&&videoRecoveryBlocked)
   const submitLabel = isPosting ? '投稿中...' : videoSubmitBlocked ?
     (videoRecoveryBlocked ? '前回の投稿を確認してください' : 'この環境では動画を投稿できません') : null
 
@@ -1312,6 +1369,22 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
 
   const submitPost = async () => {
     const publicationLifetime = composerLifetimeRef.current
+
+    if(selectedHand){
+      if(isPosting||!canChooseReplay()||!isFinishedHand(selectedHand.payload))return
+      beginAttachmentSelection();setIsPosting(true);setMessage('')
+      const {data:{user},error}=await supabase.auth.getUser()
+      if(publicationLifetime!==composerLifetimeRef.current)return
+      if(error||!user||composerIdentityRef.current!==user.id)throw Error('ログイン情報を確認してください。')
+      let id:string
+      try{id=await publishSavedHand(supabase,selectedHand.id,content,replayNotes)}catch(e){if(publicationLifetime===composerLifetimeRef.current)setMessage(e instanceof Error?e.message:'ハンドを投稿できませんでした。');return}
+      if(publicationLifetime!==composerLifetimeRef.current)return
+      setContent('');setSelectedHand(null);setAvailableHands([]);setReplayNotes(true)
+      setComposeOpen(false);setAttachmentsOpen(false);setAttachmentScreen('menu');setReplayPostLink(id)
+      try{await loadPosts()}catch{/* publication already confirmed */}
+      if(publicationLifetime===composerLifetimeRef.current)setMessage('ハンドヒストリーの投稿を確認しました。同じハンドは重複投稿されません。')
+      return
+    }
 
     if (interactiveMode !== 'normal') {
       if (isPosting) return
@@ -2755,7 +2828,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
 
   const renderSelectedResultPreview = () => {
     if (videoRecoveryBlocked) return <p role="status" style={{ padding: 12, border: '1px solid #675331', borderRadius: 10, color: '#e6c27a', fontSize: 13 }}>{VIDEO_TRANSFER_RECOVERY_MESSAGE}</p>
-    if (!selectedResult && !selectedDiagnosis && !styleSnapshot && imageFiles.length === 0 && !videoFile && !pendingVideo) return null
+    if (!selectedHand && !selectedResult && !selectedDiagnosis && !styleSnapshot && imageFiles.length === 0 && !videoFile && !pendingVideo) return null
     const previewPost = {
       resultData: selectedResult?.type === 'tournament' ? selectedResult?.data : null,
       amusementResultData: selectedResult?.type === 'amusement' ? selectedResult?.data : null,
@@ -2764,8 +2837,9 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
     return <div style={{ marginTop: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 7 }}>
         <span style={{ fontSize: 12, color: '#aaa', fontWeight: 700 }}>添付プレビュー（投稿時の表示）</span>
-        <button type="button" disabled={isPosting || Boolean(pendingVideo)} onClick={() => { if (videoSubmitInFlightRef.current || pendingVideoRef.current) return; beginAttachmentSelection(); setSelectedResult(null); setSelectedDiagnosis(null); setStyleSnapshot(null); setImageFiles([]); setVideoFile(null) }} aria-label="添付を解除" style={{ width: 'auto', padding: '4px 9px', background: '#292929', border: '1px solid #444', borderRadius: 8, color: '#ddd', fontSize: 12 }}>× 解除</button>
+        <button type="button" disabled={isPosting || Boolean(pendingVideo)} onClick={() => { if (videoSubmitInFlightRef.current || pendingVideoRef.current) return; beginAttachmentSelection(); setSelectedHand(null); setReplayNotes(true); setSelectedResult(null); setSelectedDiagnosis(null); setStyleSnapshot(null); setImageFiles([]); setVideoFile(null) }} aria-label="添付を解除" style={{ width: 'auto', padding: '4px 9px', background: '#292929', border: '1px solid #444', borderRadius: 8, color: '#ddd', fontSize: 12 }}>× 解除</button>
       </div>
+      {selectedHand&&<div style={{padding:14,border:'1px solid #555',borderRadius:12,background:'#171717'}}><strong>♠ ハンドヒストリー</strong><p>{selectedHand.title}</p><HandAttachmentPreview key={selectedHand.id} payload={selectedHand.payload}/><label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" checked={replayNotes} disabled={isPosting} onChange={e=>setReplayNotes(e.target.checked)} style={{width:18,height:18,flex:'0 0 18px'}}/>思考メモを公開する</label><small style={{color:'#aaa'}}>同じハンドの再送信では既存の投稿を返します。</small></div>}
       {selectedResult?.type === 'tournament' && renderTournamentResultCard(previewPost)}
       {selectedResult?.type === 'amusement' && renderAmusementResultCard(previewPost)}
       {selectedResult?.type === 'cash' && renderCashResultCard(previewPost)}
@@ -3287,6 +3361,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
 
           </div>
         </div>}
+        {replayPostLink&&<div role="status" style={{padding:12,border:'1px solid #444',borderRadius:10,marginBottom:8}}>ハンドヒストリーの投稿を確認しました。 <button type="button" onClick={()=>{navigate('/post/'+encodeURIComponent(replayPostLink));setReplayPostLink(null)}}>投稿を見る</button><button type="button" onClick={()=>setReplayPostLink(null)}>閉じる</button></div>}
         {/* 投稿一覧 */}
 
         <section
@@ -3863,6 +3938,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
 
                     {post.style_snapshot && renderStyleSnapshot(post.style_snapshot)}
                     {post.video_path && <PostVideo postId={post.id} videoPath={post.video_path} />}
+                    {replayAttachments.owner === currentUserId && replayAttachments.ids.has(post.id) && <PublicReplay postId={post.id} />}
                     {Array.isArray(post.image_urls) && post.image_urls.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: post.image_urls.length > 1 ? 'repeat(2,minmax(0,1fr))' : '1fr', gap: 5, margin: '10px 0 14px' }}>{post.image_urls.map((url, i) => <a key={`${post.id}-${i}`} href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`投稿画像${i+1}`} loading="lazy" style={{ width: '100%', maxHeight: 460, objectFit: 'cover', borderRadius: 10 }}/></a>)}</div>}
                     {/* アクション */}
                       <style>{`
