@@ -8,7 +8,7 @@ concurrency:
   group: gto-pr120-approved-draft-readonly
   cancel-in-progress: false
 jobs:
-  shard-0:
+  piece-0-0:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -23,11 +23,12 @@ jobs:
             gto/qualification/draft_storage_target.json
             gto/qualification/readonly_inventory_pins.json
             gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
           sparse-checkout-cone-mode: false
-      - name: Independent anonymous shard 0
+      - name: Independent anonymous piece 0-0
         id: verify
-        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 0
-  shard-1:
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 0 0
+  piece-0-1:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -42,11 +43,12 @@ jobs:
             gto/qualification/draft_storage_target.json
             gto/qualification/readonly_inventory_pins.json
             gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
           sparse-checkout-cone-mode: false
-      - name: Independent anonymous shard 1
+      - name: Independent anonymous piece 0-1
         id: verify
-        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 1
-  shard-2:
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 0 1
+  piece-0-2:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -61,11 +63,12 @@ jobs:
             gto/qualification/draft_storage_target.json
             gto/qualification/readonly_inventory_pins.json
             gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
           sparse-checkout-cone-mode: false
-      - name: Independent anonymous shard 2
+      - name: Independent anonymous piece 0-2
         id: verify
-        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 2
-  shard-3:
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 0 2
+  piece-1-0:
     if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
     runs-on: ubuntu-latest
     timeout-minutes: 4
@@ -80,12 +83,210 @@ jobs:
             gto/qualification/draft_storage_target.json
             gto/qualification/readonly_inventory_pins.json
             gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
           sparse-checkout-cone-mode: false
-      - name: Independent anonymous shard 3
+      - name: Independent anonymous piece 1-0
         id: verify
-        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 3
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 1 0
+  piece-1-1:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 1-1
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 1 1
+  piece-1-2:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 1-2
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 1 2
+  piece-2-0:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 2-0
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 2 0
+  piece-2-1:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 2-1
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 2 1
+  piece-2-2:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 2-2
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 2 2
+  piece-3-0:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 3-0
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 3 0
+  piece-3-1:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 3-1
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 3 1
+  piece-3-2:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous piece 3-2
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces piece 3 2
+  collect:
+    needs: [piece-0-0, piece-0-1, piece-0-2, piece-1-0, piece-1-1, piece-1-2, piece-2-0, piece-2-1, piece-2-2, piece-3-0, piece-3-1, piece-3-2]
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/codex/c-native-hand169-bridge-20261023' && vars.GTO_PR120_APPROVED_READ_SHA == github.sha && vars.GTO_PR120_APPROVED_LEARNING_SHA != github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      receipts_0: ${{ steps.collect.outputs.receipts_0 }}
+      receipts_1: ${{ steps.collect.outputs.receipts_1 }}
+      receipts_2: ${{ steps.collect.outputs.receipts_2 }}
+      receipts_3: ${{ steps.collect.outputs.receipts_3 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - name: Exact complete 36-asset receipt assembly
+        id: collect
+        env:
+          READONLY_PRIVACY_PIECE_0_0: '${{ needs.piece-0-0.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_0_1: '${{ needs.piece-0-1.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_0_2: '${{ needs.piece-0-2.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_1_0: '${{ needs.piece-1-0.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_1_1: '${{ needs.piece-1-1.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_1_2: '${{ needs.piece-1-2.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_2_0: '${{ needs.piece-2-0.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_2_1: '${{ needs.piece-2-1.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_2_2: '${{ needs.piece-2-2.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_3_0: '${{ needs.piece-3-0.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_3_1: '${{ needs.piece-3-1.outputs.receipts }}'
+          READONLY_PRIVACY_PIECE_3_2: '${{ needs.piece-3-2.outputs.receipts }}'
+        run: python3 -B -m gto.qualification.readonly_privacy_pieces collect
   evaluate:
-    needs: [shard-0, shard-1, shard-2, shard-3]
+    needs: [collect]
     # Draft access denied with Contents:read in run 48621672225.
     # This job alone requests the prior approved snapshot token scope.
     # Activation requires explicit approval of the new exact commit SHA.
@@ -121,8 +322,8 @@ jobs:
           GTO_PR120_APPROVED_LEARNING_SHA: '${{ vars.GTO_PR120_APPROVED_LEARNING_SHA }}'
           OPENBLAS_NUM_THREADS: '1'
           PYTHONDONTWRITEBYTECODE: '1'
-          READONLY_PRIVACY_RECEIPTS_0: '${{ needs.shard-0.outputs.receipts }}'
-          READONLY_PRIVACY_RECEIPTS_1: '${{ needs.shard-1.outputs.receipts }}'
-          READONLY_PRIVACY_RECEIPTS_2: '${{ needs.shard-2.outputs.receipts }}'
-          READONLY_PRIVACY_RECEIPTS_3: '${{ needs.shard-3.outputs.receipts }}'
+          READONLY_PRIVACY_RECEIPTS_0: '${{ needs.collect.outputs.receipts_0 }}'
+          READONLY_PRIVACY_RECEIPTS_1: '${{ needs.collect.outputs.receipts_1 }}'
+          READONLY_PRIVACY_RECEIPTS_2: '${{ needs.collect.outputs.receipts_2 }}'
+          READONLY_PRIVACY_RECEIPTS_3: '${{ needs.collect.outputs.receipts_3 }}'
         run: python -B -m gto.qualification.approved_readonly_eval ${{ matrix.seed }} all
