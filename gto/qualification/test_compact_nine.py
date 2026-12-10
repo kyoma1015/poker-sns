@@ -47,3 +47,7 @@ class CompactNine(unittest.TestCase):
         self.assertIsNone(p.get('missing'))
     def test_charge_counts_history(self):
         self.assertGreater(row_accounting({'a':(0,1)},{'a':[(1,[.5,.5])]}),row_accounting({'a':(0,1)},{}))
+    def test_pre_step_view_survives_parent_row_replacement(self):
+        rows={'a':np.array([1.,3.])};p=FrozenRegretView(rows)
+        rows['a']=np.array([4.,0.]);rows['new']=np.zeros(2)
+        np.testing.assert_array_equal(p['a'],[.25,.75]);self.assertNotIn('new',p)
