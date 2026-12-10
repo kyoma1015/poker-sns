@@ -4,7 +4,7 @@ Object.assign(window, { qaRpcCalls: calls })
 import {begin,move,type HandConfig} from '../../src/hand-replayer/hand'
 const user = { id: 'qa-user' }
 const scenario=new URLSearchParams(location.search).get('case')
-const config:HandConfig={seats:[{stack:100,committed:0,folded:false,reveal:'start'},{stack:100,committed:0,folded:false,reveal:'never'}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb'}
+const config:HandConfig={seats:[{stack:100,committed:0,folded:false,reveal:'start',cards:['As','Kd']},{stack:100,committed:0,folded:false,reveal:'never'}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb'}
 const first=begin(config)
 const saved={id:'qa-hand',title:'QA保存ハンド',payload:{version:1,config,frames:[first,move(first,'fold',0,'private thought')]},updated_at:'2026-12-10T00:00:00Z'}
 const incomplete={...saved,id:'qa-incomplete',title:'QA未完了ハンド',payload:{...saved.payload,frames:[first]}}
