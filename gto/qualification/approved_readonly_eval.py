@@ -70,8 +70,10 @@ def inventory_guard(meta,env,seed):
 
 def run(seed,context):
     authorize(os.environ)
-    if context not in ('all','rfi','vs_open3p5','vs_3bet10p5'):
-        raise gate.Blocked('bounded declared original policy evaluation')
+    from gto.qualification.fixed_eval_plan import unit
+    # Retire the completed initial evaluation from the remote entrypoint.
+    # This approved program accepts only the new finite disjoint task set.
+    unit(seed,context)
     if shutil.disk_usage(tempfile.gettempdir()).free<4*1024**3:
         raise gate.Blocked('temporary read/restore workspace')
     client=ReadOnlyTransport();meta=client.metadata()
@@ -106,20 +108,15 @@ def offline(folder,seed,context):
         if event.startswith('socket.') and event!='socket.__new__':
             raise PermissionError('evaluation network disabled')
     sys.addaudithook(audit)
-    from gto.qualification.frozen_original_eval import evaluation_contexts
-    labels=['AA','AQs','72o'];contexts=evaluation_contexts(context)
-    report=evaluate(folder,seed,context=context,labels=labels,n=2,max_paths=3000,
-                    jam_n=2**25,jam_max_samples=len(contexts)*len(labels)*2**25,br_n=16,br_expansions=800,br_edges=20000)
-    ev=report['evaluation'];jam=ev['jam_ev'];rows=ev['action_ev']['contexts']
-    print('APPROVED_READONLY_EVAL='+json.dumps(dict(seed=seed,context=context,latest=report['latest'],
-        original_policy_digest=ev['selected_policy_digest'],arrays_RNG_unchanged=ev['optimizer_unchanged'],
-        action_cells=sum(len(r['EVs'] or {}) for ctx in rows.values() for r in ctx['rows'].values()),jam_samples=jam['samples'],
-        context_counts={name:dict(actions=len(ctx['legal_actions']),evaluated_classes=sum(r['EVs'] is not None for r in ctx['rows'].values()),
-            precision_cells=sum(x['proposal_precision_pass'] for r in ctx['rows'].values() for x in (r['EVs'] or {}).values()),
-            jam_precision=jam['contexts'][name]['precision_cells'],
-            jam_max_halfwidth=max((r['halfwidth'] for r in jam['contexts'][name]['rows'].values() if 'halfwidth' in r),default=None)) for name,ctx in rows.items()},
-        jam_precision_cells=jam['precision_cells'],BR_gain_upper=[b['gain_upper'] for b in ev['br']],
-        learning_updates=0,uploaded_assets=0,formal_pass=False),sort_keys=True),flush=True)
+    from gto.qualification.fixed_eval_plan import unit
+    expected=unit(seed,context)
+    report=evaluate(folder,seed,context='all',labels=(),n=0,max_paths=0,fixed_task=context)
+    ev=report['evaluation'];receipt=ev['fixed_unit']
+    if (receipt['seed']!=seed or receipt['task']!=context or receipt['policy_digest']!=expected['policy_digest']
+        or ev['optimizer_unchanged'] is not True or report['latest']['actual_restore_verified'] is not True):
+        raise gate.Blocked('fixed unit restore and identity proof')
+    print('APPROVED_FIXED_UNIT='+json.dumps(dict(receipt,actual_restore_verified=True,
+        arrays_RNG_unchanged=True,uploaded_assets=0),sort_keys=True,allow_nan=False),flush=True)
 
 if __name__=='__main__':
     # Isolated Python -I removes the checkout from import path. The guarded
