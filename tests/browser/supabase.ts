@@ -4,6 +4,8 @@ Object.assign(window, { qaRpcCalls: calls })
 import {projectFrame} from '../../src/hand-replayer/persistence'
 import {begin,move,type HandConfig} from '../../src/hand-replayer/hand'
 const user = { id: 'qa-user' }
+const authListeners=new Set<(event:string,session:{user:typeof user}|null)=>void>()
+Object.assign(window,{qaReplayAuthEvent:(event:string)=>{for(const cb of authListeners)cb(event,event==='SIGNED_OUT'?null:{user})}})
 const scenario=new URLSearchParams(location.search).get('case')
 const config:HandConfig={seats:[{stack:100,committed:0,folded:false,reveal:'start',cards:['As','Kd']},{stack:100,committed:0,folded:false,reveal:'never'}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb'}
 const first=begin(config)
@@ -16,8 +18,9 @@ export const supabase = {
   auth: {
     onAuthStateChange: (callback: (event: string, session: { user: typeof user } | null) => void) => {
       let active = true
+      authListeners.add(callback)
       queueMicrotask(() => { if (active) callback('INITIAL_SESSION', guest ? null : { user }) })
-      return { data: { subscription: { unsubscribe: () => { active = false } } } }
+      return { data: { subscription: { unsubscribe: () => { active = false;authListeners.delete(callback) } } } }
     },
     getUser: async () => ({ data: { user: guest ? null : user }, error: null }),
     getSession: async () => ({ data: { session: guest ? null : { user } }, error: null }),
@@ -33,5 +36,5 @@ export const supabase = {
       : () => query })
     return query
   },
-  rpc: async (name: string, args: unknown) => { calls.push({ name, args }); return { data: name==='hand_replayer_publish'?'qa-replay-post':name==='hand_replayer_public_frames'&&scenario?.startsWith('public-replay')?saved.payload.frames.map(f=>({...projectFrame(f,config.hero,config.button,true),bb:config.bb,...(scenario==='public-replay-legacy'?{}:{unit:scenario==='public-replay-bb'?'bb':'chips'})})):[], error: null } },
+  rpc: async (name: string, args: unknown) => { calls.push({ name, args }); return { data: name==='hand_replayer_publish'?'qa-replay-post':name==='hand_replayer_list_drafts'&&replayScenario?[saved,incomplete]:name==='hand_replayer_save_draft'&&replayScenario?saved:name==='hand_replayer_public_frames'&&scenario?.startsWith('public-replay')?saved.payload.frames.map(f=>({...projectFrame(f,config.hero,config.button,true),bb:config.bb,...(scenario==='public-replay-legacy'?{}:{unit:scenario==='public-replay-bb'?'bb':'chips'})})):[], error: null } },
 }

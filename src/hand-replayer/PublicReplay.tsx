@@ -14,11 +14,11 @@ export default function PublicReplay({postId}:{postId:string}){
  const [frames,setFrames]=useState<PublicFrame[]>([])
  const [index,setIndex]=useState(0),[playing,setPlaying]=useState(false)
  useEffect(()=>{
- let generation=0,active=true
+ let generation=0,active=true,owner:string|null|undefined=undefined
  const load=async()=>{const g=++generation;setFrames([]);setIndex(0);setPlaying(false);setExpanded(false)
  const {data,error}=await supabase.rpc('hand_replayer_public_frames',{p_post_id:postId})
  if(active&&g===generation&&!error&&Array.isArray(data))setFrames(data as PublicFrame[])}
- const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{generation++;setFrames([]);setIndex(0);setPlaying(false);setExpanded(false);setTimeout(()=>{if(active)void load()},0)})
+ const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{const next=session?.user.id??null;if(next===owner&&event!=='USER_UPDATED'&&event!=='SIGNED_OUT')return;owner=next;const g=++generation;setFrames([]);setIndex(0);setPlaying(false);setExpanded(false);if(next)setTimeout(()=>{if(active&&g===generation)void load()},0)})
  return()=>{active=false;generation++;subscription.unsubscribe()}
  },[postId])
  const f=frames[index]

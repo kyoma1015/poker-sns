@@ -212,7 +212,11 @@ try {
       await dialog.waitFor({state:'hidden'})
       await canvas.waitFor()
       assert.equal(await canvas.count(),1)
+      await page.evaluate(()=>{window.qaReplayAuthEvent('TOKEN_REFRESHED');window.qaReplayAuthEvent('SIGNED_IN')})
+      await page.waitForTimeout(100)
       assert.equal(await page.evaluate(()=>window.qaRpcCalls.filter(c=>c.name==='hand_replayer_public_frames').length),1)
+      await page.evaluate(()=>window.qaReplayAuthEvent('SIGNED_OUT'))
+      await canvas.waitFor({state:'hidden'})
     }
   })
   assert.deepEqual(errors, [])

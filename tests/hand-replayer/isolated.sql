@@ -169,3 +169,67 @@ begin
 end $test$;
 reset role;
 rollback;
+
+-- Apply the exact release safety migration after legacy compatibility checks.
+\ir ../../sql/hand_replayer_safety_review_only.sql
+do $$ begin
+ if (select enabled from hand_replayer_private.settings) then raise exception 'not fail closed';end if;
+ if has_table_privilege('authenticated','public.hand_replayer_drafts','select') or has_table_privilege('authenticated','public.hand_replayer_public_payloads','select') or has_table_privilege('authenticated','public.hand_replayer_drafts','insert') or has_function_privilege('anon','public.hand_replayer_public_frames(uuid)','execute') or has_function_privilege('service_role','public.hand_replayer_list_drafts()','execute') then raise exception 'direct bypass';end if;
+end $$;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ begin perform public.hand_replayer_list_drafts();raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer stopped' then raise;end if;end;
+ begin perform public.hand_replayer_publish('10000000-0000-0000-0000-000000000002','stopped');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer stopped' then raise;end if;end;
+ begin perform public.hand_replayer_public_frames(gen_random_uuid());raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer stopped' then raise;end if;end;
+end $$;
+reset role;
+rollback;
+update hand_replayer_private.settings set enabled=true;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $test$
+declare d jsonb;k uuid;p uuid;f jsonb;
+begin
+ d:=public.hand_replayer_list_drafts()->0->'payload';
+ k:=(public.hand_replayer_save_draft(null,'quota test',d)->>'id')::uuid;
+ p:=public.hand_replayer_publish(k,'quota test');
+ if public.hand_replayer_publish(k,'retry')<>p then raise exception 'retry changed';end if;
+ f:=public.hand_replayer_public_frames(p);
+ if f is null or not exists(select 1 from public.hand_replayer_attachment_ids(array[p]) a where a=p) then raise exception 'read missing';end if;
+ perform public.hand_replayer_remove_draft(k);
+ if public.hand_replayer_public_frames(p) is null then raise exception 'delete affected public replay';end if;
+end $test$;
+reset role;
+do $$ begin
+ if (select posts from hand_replayer_private.daily where owner_id='00000000-0000-0000-0000-000000000001')<>1 then raise exception 'retry charged a new publication';end if;
+ if (select month_calls from hand_replayer_private.settings)<>7 then raise exception 'read accounting mismatch';end if;
+end $$;
+rollback;
+begin;
+update hand_replayer_private.settings set max_drafts_per_owner=1,max_daily_posts=1,max_monthly_bytes=1024;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ begin perform public.hand_replayer_list_drafts();raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer quota exceeded' then raise;end if;end;
+ begin perform public.hand_replayer_save_draft(null,'over limit','{"frames":[]}');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer storage quota exceeded' then raise;end if;end;
+end $$;
+reset role;
+rollback;
+-- Verify daily publication boundary independently of response budget.
+begin;
+update hand_replayer_private.settings set max_daily_posts=1;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ declare d jsonb;k uuid;j uuid;p uuid;begin
+ d:=public.hand_replayer_list_drafts()->0->'payload';
+ k:=(public.hand_replayer_save_draft(null,'rate A',d)->>'id')::uuid;
+ j:=(public.hand_replayer_save_draft(null,'rate B',d)->>'id')::uuid;
+ p:=public.hand_replayer_publish(k,'first');
+ if public.hand_replayer_publish(k,'retry')<>p then raise exception 'retry mismatch';end if;
+ begin perform public.hand_replayer_publish(j,'second');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer quota exceeded' then raise;end if;end;
+end $$;
+reset role;
+rollback;

@@ -12,10 +12,9 @@ export function projectFrame(f:Frame,hero:number,button:number,includeNote=false
 }
 // Owner-only CRUD. RLS is authoritative; never accept an owner ID from callers.
 export function draftStore(client:SupabaseClient){
- const table=()=>client.from('hand_replayer_drafts')
  return {
  async list():Promise<SavedHand[]>{
- const {data,error}=await table().select('id,title,payload,updated_at').order('updated_at',{ascending:false}).limit(100)
+ const {data,error}=await client.rpc('hand_replayer_list_drafts')
  if(error)throw error
  return data as SavedHand[]
  },
@@ -28,15 +27,13 @@ export function draftStore(client:SupabaseClient){
  const closed=closeStreet(last.round)
  settlement={...result,refunds:last.round.players.map((p,i)=>p.committed-closed.players[i].committed)}
  }
- const row={title:title.trim(),payload:{...payload,settlement},updated_at:new Date().toISOString()}
- const query=id?table().update(row).eq('id',id):table().insert(row)
- const {data,error}=await query.select('id,title,payload,updated_at').single()
+ const {data,error}=await client.rpc('hand_replayer_save_draft',{p_id:id??null,p_title:title.trim(),p_payload:{...payload,settlement}})
  if(error)throw error
  return data as SavedHand
  },
  async remove(id:string){
- const {data,error}=await table().delete().eq('id',id).select('id').single()
- if(error||!data)throw error??Error('Draft not found')
+ const {data,error}=await client.rpc('hand_replayer_remove_draft',{p_id:id})
+ if(error||data!==id)throw error??Error('Draft not found')
  }
  }
 }
