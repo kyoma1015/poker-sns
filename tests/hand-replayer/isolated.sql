@@ -205,7 +205,7 @@ end $test$;
 reset role;
 do $$ begin
  if (select posts from hand_replayer_private.daily where owner_id='00000000-0000-0000-0000-000000000001')<>1 then raise exception 'retry charged a new publication';end if;
- if (select month_calls from hand_replayer_private.settings)<>7 then raise exception 'read accounting mismatch';end if;
+ if (select month_calls from hand_replayer_private.settings)<>8 then raise exception 'read accounting mismatch';end if;
 end $$;
 rollback;
 begin;
@@ -232,4 +232,39 @@ do $$ declare d jsonb;k uuid;j uuid;p uuid;begin
  begin perform public.hand_replayer_publish(j,'second');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer quota exceeded' then raise;end if;end;
 end $$;
 reset role;
+rollback;
+
+-- Existing data survives disable/enable; owner-only RPCs and global counters are enforced.
+begin;
+update hand_replayer_private.settings set enabled=false;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+do $$ begin
+ begin perform public.hand_replayer_remove_draft('10000000-0000-0000-0000-000000000002');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'hand replayer stopped' then raise;end if;end;
+end $$;
+reset role;
+update hand_replayer_private.settings set enabled=true;
+set local role authenticated;
+do $$ declare p uuid;begin
+ if public.hand_replayer_list_drafts()->0->>'id'<>'10000000-0000-0000-0000-000000000002' then raise exception 'draft lost on resume';end if;
+ select id into p from public.posts limit 1;
+ if public.hand_replayer_public_frames(p) is null then raise exception 'public replay lost on resume';end if;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $$ begin
+ if public.hand_replayer_list_drafts()<>'[]'::jsonb then raise exception 'cross owner read';end if;
+ begin perform public.hand_replayer_save_draft('10000000-0000-0000-0000-000000000002','attack','{"frames":[]}');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'draft not found' then raise;end if;end;
+ begin perform public.hand_replayer_remove_draft('10000000-0000-0000-0000-000000000002');raise exception 'unexpected success';exception when raise_exception then if sqlerrm<>'draft not found' then raise;end if;end;
+end $$;
+reset role;
+rollback;
+begin;
+update hand_replayer_private.settings set month_key=date '2000-01-01',month_bytes=max_monthly_bytes,month_calls=max_monthly_calls;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.hand_replayer_list_drafts() is not null;
+reset role;
+do $$ begin
+ if (select month_calls from hand_replayer_private.settings)<>1 or (select month_key from hand_replayer_private.settings)<>date_trunc('month',timezone('UTC',now()))::date then raise exception 'monthly reset failed';end if;
+end $$;
 rollback;
