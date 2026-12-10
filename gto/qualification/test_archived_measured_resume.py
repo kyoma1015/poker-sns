@@ -53,7 +53,7 @@ class ArchivedInputs(unittest.TestCase):
                     self.assertEqual(len(pairs),1225);self.assertLess(tv,1e-12)
                     self.assertTrue(all(not set(own)&set(p) for p in pairs))
             with self.assertRaisesRegex(ValueError,'sample budget'):
-                am.evaluate(seed,labels=['AA'],max_power=18,max_total_samples=1,archive=a)
+                am.evaluate(seed,labels=['AA'],max_power=18,max_total_samples=1)
     def test_measured_nontrivial_archived_range(self):
         # Predeclared classes span pair, high offsuit and low offsuit.
         for seed in am.PINS:
