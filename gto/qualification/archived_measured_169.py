@@ -64,11 +64,11 @@ def prepare(archive):
         cells[label]=(own,pairs,weights,bridge_tv)
     return cells
 
-def evaluate(seed,*,labels,max_power,max_total_samples,family_delta=.000125,sampler=None,archive=None):
+def evaluate(seed,*,labels,max_power,max_total_samples,family_delta=.000125):
     if (type(max_power) is not int or not 18<=max_power<=25 or type(max_total_samples) is not int
         or max_total_samples<1 or not 0<family_delta<=.000125):
         raise ValueError('explicit bounded independent evaluation family')
-    data=load_frequency(seed) if archive is None else archive
+    data=load_frequency(seed)
     if data['policy_digest']!=PINS[seed][2]:raise ValueError('pinned policy digest')
     cells=prepare(data)
     labels=tuple(labels)
@@ -85,7 +85,7 @@ def evaluate(seed,*,labels,max_power,max_total_samples,family_delta=.000125,samp
         if cells[label] is None:continue
         own,pairs,weights,tv=cells[label]
         cell_seed=int.from_bytes(hashlib.sha256(f'archived-measured-v1:{seed}:{label}'.encode()).digest()[:8],'big')
-        r=ev.cell(own,pairs,weights,[1.]*len(pairs),50.,delta=delta,seed=cell_seed,max_power=max_power,sampler=sampler)
+        r=ev.cell(own,pairs,weights,[1.]*len(pairs),50.,delta=delta,seed=cell_seed,max_power=max_power)
         lo,hi=r['interval'];lo=ev.outward(max(F(-50),F(lo)-100*tv),False);hi=ev.outward(min(F(50),F(hi)+100*tv),True)
         mid=lo+(hi-lo)/2;hw=math.nextafter(max(mid-lo,hi-mid),math.inf)
         used+=r['n']
