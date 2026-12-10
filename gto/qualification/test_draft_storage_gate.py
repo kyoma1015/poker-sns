@@ -147,3 +147,55 @@ class DraftStorageGate(unittest.TestCase):
         with patch.dict('os.environ',{},clear=True),patch('urllib.request.build_opener',return_value=Opener()):
             with self.assertRaisesRegex(gate.Blocked,'insufficient anonymous budget'):
                 list(gate.observe_many([target]))
+
+
+class SplitTests(unittest.TestCase):
+    def setUp(self):
+        import hashlib,json
+        self.target={'release_id':470806129,'baselines':[]}
+        self.proof=dict(independently_unauthenticated=True,public_control_http=200,release_api_http=404,asset_api_http=404,asset_browser_http=404,core_rate_limit=60,request_authorization=False,cookie_jar=False)
+        raw=json.dumps({'kind':'non-sensitive access-control probe; NOT a strategy','repo':gate.REPO,'approved_release':gate.TAG},sort_keys=True).encode()+b'\n'
+        self.probe=dict(self.proof,authenticated_download_http=200,authenticated_upload_http=None,existing_probe_reused=True,readback_SHA_exact=True,probe_bytes=len(raw),probe_sha256=hashlib.sha256(raw).hexdigest(),probe_asset_id=999,browser_url=f'https://github.com/{gate.REPO}/releases/download/draft/probe')
+
+    def build(self,n):
+        from unittest.mock import patch
+        groups=[[dict(id=i+1+j*100,name=f'seed-{s}-{i}',size=1,digest='sha256:'+'a'*64,browser_download_url=f'https://github.com/{gate.REPO}/releases/download/draft/{s}-{i}') for i in range(n)] for j,s in enumerate(gate.SEEDS)]
+        shards=gate.verification_shards(groups,self.target,self.probe)
+        with patch.object(gate,'observe_many',side_effect=lambda targets: iter([dict(self.proof) for t in targets])) as observe:
+            receipts=[gate.verify_shard(shards,i,self.target) for i in range(gate.SHARDS)]
+            self.assertEqual(observe.call_count,sum(bool(s) for s in shards))
+        return shards,receipts,[a for s in shards for a in s]
+
+    def test_all_assets_and_caps(self):
+        for n in (1,18,47):
+            s,r,a=self.build(n)
+            self.assertLessEqual(max(map(len,s)),24)
+            self.assertEqual(len(gate.aggregate_shards(s,r,self.target,a)),2*n+1)
+        with self.assertRaises(gate.Blocked):self.build(48)
+
+    def test_fail_closed(self):
+        import copy
+        s,r,a=self.build(18)
+        for mutation in ('missing','duplicate','wrong_asset','wrong_release','403','credential','inventory_missing','inventory_extra','missing_shard','reordered'):
+            x,y=copy.deepcopy(r),copy.deepcopy(a)
+            if mutation=='missing':x[0].pop()
+            elif mutation=='duplicate':x[0][1]=x[0][0]
+            elif mutation=='wrong_asset':x[0][0]['asset']['digest']='sha256:'+'b'*64
+            elif mutation=='wrong_release':x[0][0]['release_id']=0
+            elif mutation=='403':x[0][0]['evidence']['asset_browser_http']=403
+            elif mutation=='credential':x[0][0]['evidence']['request_authorization']=True
+            elif mutation=='inventory_missing':y.pop()
+            elif mutation=='inventory_extra':y.append(y[0])
+            elif mutation=='missing_shard':x.pop()
+            elif mutation=='reordered':x[0].reverse()
+            with self.subTest(mutation=mutation),self.assertRaises(gate.Blocked):gate.aggregate_shards(s,x,self.target,y)
+
+    def test_short_observer(self):
+        from unittest.mock import patch
+        s,_,_=self.build(1)
+        with patch.object(gate,'observe_many',return_value=iter([])):
+            with self.assertRaises(gate.Blocked):gate.verify_shard(s,0,self.target)
+
+    def test_bad_probe(self):
+        for k,v in [('readback_SHA_exact',False),('probe_sha256','bad'),('asset_api_http',200),('probe_bytes',1)]:
+            with self.subTest(k=k),self.assertRaises(gate.Blocked):gate.probe_record(dict(self.probe,**{k:v}))
