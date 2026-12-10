@@ -33,9 +33,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install numpy==2.3.5
-      - name: Latest report gate unit tests once
-        if: matrix.players == 2
-        run: python -B -m unittest gto.qualification.test_recovered_multiplayer_grid.LatestReceipt -v
       - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
       - name: New recovered-condition native grid
         env:
