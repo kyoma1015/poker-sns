@@ -59,6 +59,17 @@ def build():
 def native_counts(own,pairs,cdf,n,seed,prefix=()):
     if type(n) is not int or not 1<=n<=2**25 or type(seed) is not int or not 0<=seed<2**64:
         raise ValueError('bounded count and seed required')
+    own,prefix=tuple(own),tuple(prefix)
+    pairs=tuple(tuple(p) for p in pairs);cdf=tuple(cdf)
+    known=own+prefix
+    if (len(own)!=2 or len(prefix) not in (0,3,4,5)
+        or any(type(x) is not int or not 0<=x<52 for x in known)
+        or len(set(known))!=len(known) or not pairs or len(pairs)!=len(cdf)
+        or any(len(p)!=2 or p[0]==p[1] or any(type(x) is not int or not 0<=x<52 or x in known for x in p) for p in pairs)
+        or len({tuple(sorted(p)) for p in pairs})!=len(pairs)
+        or any(not math.isfinite(x) or not 0<=x<=1 for x in cdf)
+        or any(a>b for a,b in zip(cdf,cdf[1:])) or cdf[-1]!=1.):
+        raise ValueError('invalid physical cards or conditional CDF')
     own=(C.c_int*2)(*own);prefix=(C.c_int*len(prefix))(*prefix)
     cards=np.ascontiguousarray(pairs,dtype=np.int32).ravel()
     cdf=(C.c_double*len(cdf))(*cdf);out=(C.c_uint64*2)()
