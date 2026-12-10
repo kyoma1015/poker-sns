@@ -29,7 +29,7 @@ def exact_fold(native,game,prefix,hero):
 def evaluate(native,game,policy,unit):
     from gto.abstract.model import CLASSES,classes
     seed=unit['seed'];name=unit['context'];prefix=plan.CONTEXTS[name]
-    if unit!=plan.unit(seed,unit['task']) or unit['kind']!='cells' or policy.policy_digest!=unit['policy_digest']:
+    if unit!=plan.unit(seed,unit['task']) or unit['kind']!='action' or policy.policy_digest!=unit['policy_digest']:
         raise ValueError('exact frozen unit required')
     hero,acts,pairs,weights=base.posterior(native,game,policy,prefix)
     if len(acts)!=plan.ACTIONS[name] or 0 not in acts or 102 not in acts:
