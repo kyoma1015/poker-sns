@@ -88,7 +88,9 @@ def evaluate(native,game,policy,*,expected_digest,owner,n,seed,depth,max_nodes,d
         deck=rng.sample(range(52),52);tape=rng.getrandbits(128)
         _,u,c=upper_deal(native,game,policy,deck,owner,depth=depth,max_nodes=max_nodes)
         v=baseline_deal(native,game,policy,deck,owner,tape)
-        if v>u:raise ValueError('profile exceeds clairvoyant upper')
+        # A realized payoff need not be below its conditional expectation.
+        # The two expected values are bounded separately with a union bound.
+        if not lo<=u<=hi or not lo<=v<=hi:raise ValueError('physical sample support')
         uppers.append(u);negbase.append(-v)
         for k,x in c.items():counts[k]=counts.get(k,0)+x
     if policy.policy_digest!=expected_digest:raise ValueError('frozen policy changed')
