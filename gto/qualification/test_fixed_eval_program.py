@@ -13,7 +13,8 @@ class FixedPlan(unittest.TestCase):
         self.assertEqual(r['fresh_nonfold_nonjam_cells'],84838)
         self.assertEqual(r['br_decks'],512)
         self.assertEqual(r['max_jam_samples'],996*2**25)
-        self.assertEqual(r['max_action_paths'],84838*8)
+        self.assertEqual(r['max_action_paths'],24*32768)
+        self.assertEqual(r['max_response_rows'],2*1326*251)
         root=Path(__file__).resolve().parents[2]
         w=(root/'.github/workflows/gto-pr120-approved-readonly.yml').read_text()
         pairs=[dict(seed=int(s),task=t) for s,t in re.findall(r'^          - seed: (\d+)\n            task: ([\w-]+)$',w,re.M)]
@@ -45,8 +46,8 @@ class FixedPlan(unittest.TestCase):
     def test_action_dispatch_rejects_repeated_jam(self):
         seed=17120102;task='action-rfi-0';u=p.unit(seed,task);policy=SimpleNamespace(policy_digest=u['policy_digest'])
         rows={k:dict(EVs={'102':{'proposal_precision_pass':True}}) for k in u['labels']}
-        with patch.object(a,'evaluate',return_value=dict(contexts={'rfi':{'rows':rows}},paths=0)):
-            with self.assertRaisesRegex(ValueError,'prior cells repeated'):d.run(None,None,policy,seed,task,Mock())
+        with patch.object(a,'evaluate',return_value=dict(contexts={'rfi':{'rows':rows,'legal_actions':list(range(98))+[102]}},paths=0,response_rows=0)):
+            with self.assertRaisesRegex(ValueError,'missing or repeated native action cell'):d.run(None,None,policy,seed,task,Mock())
     def test_br_dispatch_uses_new_method_only(self):
         seed=17120102;task='br-1';u=p.unit(seed,task);policy=SimpleNamespace(policy_digest=u['policy_digest'])
         from gto.qualification import paired_native_br
@@ -60,24 +61,25 @@ class FixedPlan(unittest.TestCase):
         seed=17120101;task='action-rfi-0';u=p.unit(seed,task)
         policy=SimpleNamespace(policy_digest=u['policy_digest'])
         acts=list(range(98))+[102]
+        pairs=[(0,1),(2,3)];weights=[3,5]
+        from fractions import Fraction as F
         from gto.abstract.model import CLASSES,classes
         groups=dict(zip(CLASSES,classes()))
-        # Reduce fixture work by returning zero range for all except one class.
-        label=u['labels'][0];group=groups[label]
-        def conditioned(h,*args):return ([1],[1],1) if h==group else ([],[],0)
-        with patch.object(a.base,'posterior',return_value=(0,acts,[],[])), \
+        expected=a.compatible(groups,pairs,weights)
+        with patch.object(a.base,'posterior',return_value=(0,acts,pairs,weights)), \
              patch.object(a,'exact_fold',return_value=dict(proposal_precision_pass=True)), \
-             patch.object(a.base,'conditioned_group',side_effect=conditioned), \
-             patch.object(a.base,'sample_deal',return_value=list(range(9))), \
-             patch.object(a.base,'action_value',return_value=0) as rollout:
+             patch.object(a,'response_table',return_value=(F(1),[F(1),F(1)],2)) as table, \
+             patch.object(a,'residual_value') as rollout:
             r=a.evaluate(None,None,policy,u)
-        self.assertEqual(rollout.call_count,8*97)
-        self.assertTrue(all(c.args[5] not in (0,102) for c in rollout.call_args_list))
-        self.assertEqual(r['paths'],8*97)
-        values=r['contexts']['rfi']['rows'][label]['EVs']
-        self.assertNotIn('102',values)
-        self.assertEqual('0' in values,label in u['fold_labels'])
-        self.assertFalse(any(v['proposal_precision_pass'] for k,v in values.items() if k!='0'))
+        self.assertEqual(r['paths'],0);rollout.assert_not_called()
+        self.assertEqual(table.call_count,len(u['action_indices']))
+        selected={str(tuple(x for x in acts if x not in (0,102))[i]) for i in u['action_indices']}
+        self.assertTrue(all(c.args[4] not in (0,102) for c in table.call_args_list))
+        for label,row in r['contexts']['rfi']['rows'].items():
+            values=row['EVs']
+            if not expected[label]:self.assertIsNone(values);continue
+            self.assertEqual(set(values),selected|({'0'} if label in u['fold_labels'] else set()))
+            self.assertTrue(all(x['proposal_precision_pass'] for x in values.values()))
     def test_modified_entrypoints_compile(self):
         root=Path(__file__).resolve().parent
         for f in ('approved_readonly_eval.py','frozen_original_eval.py','fixed_eval_plan.py','fixed_eval_dispatch.py','fixed_action_ev.py'):
