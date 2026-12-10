@@ -1,7 +1,7 @@
 """Immutable bounded HU50 qualification work units.
 
 Historical successful jam and fold cells are excluded. Remaining native
-actions receive exact fold EV or fixed-size diagnostic intervals, never a
+actions receive exact fold EV or blocker-corrected continuation envelopes, never a
 precision claim merely because a rollout ran. No external task input beyond
 one exact allowlisted seed/task pair. No credentials or remote writes.
 """
@@ -19,7 +19,8 @@ DONE=('AA','AQs','72o')
 # run 48624415361/job 149431534244. Each 9 jam + 9 exact fold cells.
 REMAINING=tuple(x for x in CLASSES if x not in DONE)
 SHARDS=4
-N=8
+RESIDUAL_MAX_N=4096
+RESIDUAL_PATHS_PER_UNIT=32768
 BR_N=128
 BR_EXPANSIONS=1200
 BR_EDGES=30000
@@ -41,8 +42,13 @@ def unit(seed,task):
     remaining=tuple(x for x in labels if x not in DONE)
     if kind=='jam':
         return dict(d,kind=kind,context=name,jam_labels=remaining,max_samples=len(remaining)*2**25)
-    return dict(d,kind=kind,context=name,labels=labels,fold_labels=remaining,
-                action_n=N,max_paths=N*len(labels)*(ACTIONS[name]-2))
+    # Partition actions instead of hands: one exact opponent-response table
+    # serves all 169 classes with blocker removal. No duplicated row tables.
+    indices=tuple(range(i,ACTIONS[name]-2,SHARDS))
+    return dict(d,kind=kind,context=name,labels=tuple(CLASSES),
+                fold_labels=REMAINING if i==0 else (),action_indices=indices,
+                max_residual_n=RESIDUAL_MAX_N,max_paths=RESIDUAL_PATHS_PER_UNIT,
+                max_response_rows=1326*len(indices))
 
 def matrix():
     return [dict(seed=s,task=t) for s in SEEDS for t in tasks()]
@@ -54,7 +60,7 @@ def identity():
 def validate_coverage():
     for s in SEEDS:
         for name in CONTEXTS:
-            for kind,key,expected in [('action','labels',CLASSES),('jam','jam_labels',REMAINING),('action','fold_labels',REMAINING)]:
+            for kind,key,expected in [('action','action_indices',tuple(range(ACTIONS[name]-2))),('jam','jam_labels',REMAINING),('action','fold_labels',REMAINING)]:
                 rows=[unit(s,f'{kind}-{name}-{i}') for i in range(SHARDS)]
                 flat=[x for r in rows for x in r[key]]
                 if len(flat)!=len(expected) or set(flat)!=set(expected):
@@ -63,4 +69,5 @@ def validate_coverage():
         fresh_nonfold_nonjam_cells=2*169*sum(n-2 for n in ACTIONS.values()),
         max_jam_samples=sum(unit(x['seed'],x['task']).get('max_samples',0) for x in matrix()),
         max_action_paths=sum(unit(x['seed'],x['task']).get('max_paths',0) for x in matrix()),
+        max_response_rows=sum(unit(x['seed'],x['task']).get('max_response_rows',0) for x in matrix()),
         br_decks=4*BR_N,plan_sha256=identity())
