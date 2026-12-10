@@ -57,7 +57,7 @@ def complete(receipt):
     if any(receipt.get(k) is not True for k in required):
         raise Blocked('upload success or numeric-only reconstruction is not complete independent recovery')
 
-def observe_many(targets):
+def observe_many(targets,*,wait_budget_seconds=0):
     """Read-only neutral runner evidence; refuse credential-injecting proxies.
 
     Intended for the existing GitHub-hosted qualification job, not Cloud. urllib
@@ -65,6 +65,14 @@ def observe_many(targets):
     A successful public control and anonymous core limit60 are both required.
     """
     import os,json,urllib.request,urllib.error,time
+    if type(wait_budget_seconds) is not int or not 0<=wait_budget_seconds<=3700:
+        raise Blocked('bounded anonymous reset wait required')
+    deadline=time.monotonic()+wait_budget_seconds
+    def pause(seconds):
+        if not 1<=seconds<=3700 or seconds>deadline-time.monotonic():
+            raise Blocked('anonymous rate budget did not recover within approved wait')
+        print('ANONYMOUS_RATE_WAIT_SECONDS='+str(int(seconds)),flush=True)
+        time.sleep(seconds)
     proxies=[k for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy') if os.environ.get(k)]
     if proxies:raise Blocked('independent observation refuses a configured proxy; do not unset/bypass it')
     targets=list(targets)
@@ -82,17 +90,33 @@ def observe_many(targets):
                 limited=error.code in (403,429) and (error.headers.get('Retry-After') or error.headers.get('X-RateLimit-Remaining')=='0' or b'rate limit' in body.lower())
                 if limited:
                     wait=float(error.headers.get('Retry-After') or max(2,float(error.headers.get('X-RateLimit-Reset') or time.time()+2)-time.time()+1))
-                    if attempt==2 or wait>30:raise Blocked('anonymous rate limit; no access proof, stop rather than treat403 as privacy')
-                    time.sleep(wait);continue
+                    if attempt==2:raise Blocked('anonymous rate limit; no access proof')
+                    if wait_budget_seconds:
+                        pause(wait)
+                    else:
+                        if wait>30:raise Blocked('anonymous rate limit; no access proof, stop rather than treat403 as privacy')
+                        time.sleep(wait)
+                    continue
                 return error.code,b''
     root=f'https://api.github.com/repos/{REPO}'
-    rate_status,rate=get('https://api.github.com/rate_limit')
-    limit=json.loads(rate).get('resources',{}).get('core',{}).get('limit') if rate_status==200 else None
-    remaining=json.loads(rate).get('resources',{}).get('core',{}).get('remaining') if rate_status==200 else None
-    if type(remaining) is not int or limit!=60 or not 0<=remaining<=limit:
-        raise Blocked('unverified anonymous rate budget')
-    if remaining < 4+2*sum(bool(t.get('asset_id')) for t in targets):
-        raise Blocked('insufficient anonymous budget; split verification into independent batches')
+    needed=4+2*sum(bool(t.get('asset_id')) for t in targets)
+    if needed>60:raise Blocked('anonymous batch exceeds full core budget')
+    # Wait only before asset checks, using the provider's actual reset time.
+    # Preserve the old fail-closed behavior unless this caller opts in.
+    for attempt in range(3):
+        rate_status,rate=get('https://api.github.com/rate_limit')
+        core=json.loads(rate).get('resources',{}).get('core',{}) if rate_status==200 else {}
+        limit=core.get('limit');remaining=core.get('remaining')
+        if type(remaining) is not int or limit!=60 or not 0<=remaining<=limit:
+            raise Blocked('unverified anonymous rate budget')
+        if remaining>=needed:break
+        if not wait_budget_seconds or attempt==2:
+            raise Blocked('insufficient anonymous budget; no access proof')
+        reset=core.get('reset')
+        if type(reset) is not int or reset<=0:
+            raise Blocked('unverified anonymous reset time')
+        pause(max(2,reset-time.time()+2))
+    else:raise Blocked('anonymous budget unavailable')
     control,_=get(root)
     status,_=get(root+f'/releases/{rid}')
     evidence=dict(public_control_http=control,release_api_http=status,core_rate_limit=limit,
