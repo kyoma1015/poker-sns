@@ -1,4 +1,5 @@
 import PublicReplay from './hand-replayer/PublicReplay'
+import HandAttachmentPreview from './hand-replayer/HandAttachmentPreview'
 import {draftStore,isFinishedHand,publishSavedHand,replayCloudAllowed,type SavedHand} from './hand-replayer/persistence'
 import { isProvenPublishedVideoRecovery, matchesPendingVideoRecovery } from './videoRecoveryProof'
 import { withVideoRecoveryDeadline } from './videoRecoveryDeadline'
@@ -1375,7 +1376,8 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
       const {data:{user},error}=await supabase.auth.getUser()
       if(publicationLifetime!==composerLifetimeRef.current)return
       if(error||!user||composerIdentityRef.current!==user.id)throw Error('ログイン情報を確認してください。')
-      const id=await publishSavedHand(supabase,selectedHand.id,content,replayNotes)
+      let id:string
+      try{id=await publishSavedHand(supabase,selectedHand.id,content,replayNotes)}catch(e){if(publicationLifetime===composerLifetimeRef.current)setMessage(e instanceof Error?e.message:'ハンドを投稿できませんでした。');return}
       if(publicationLifetime!==composerLifetimeRef.current)return
       setContent('');setSelectedHand(null);setAvailableHands([]);setReplayNotes(true)
       setComposeOpen(false);setAttachmentsOpen(false);setAttachmentScreen('menu');setReplayPostLink(id)
@@ -2837,7 +2839,7 @@ function Timeline({ profileUserId }: { profileUserId?: string }) {
         <span style={{ fontSize: 12, color: '#aaa', fontWeight: 700 }}>添付プレビュー（投稿時の表示）</span>
         <button type="button" disabled={isPosting || Boolean(pendingVideo)} onClick={() => { if (videoSubmitInFlightRef.current || pendingVideoRef.current) return; beginAttachmentSelection(); setSelectedHand(null); setReplayNotes(true); setSelectedResult(null); setSelectedDiagnosis(null); setStyleSnapshot(null); setImageFiles([]); setVideoFile(null) }} aria-label="添付を解除" style={{ width: 'auto', padding: '4px 9px', background: '#292929', border: '1px solid #444', borderRadius: 8, color: '#ddd', fontSize: 12 }}>× 解除</button>
       </div>
-      {selectedHand&&<div style={{padding:14,border:'1px solid #555',borderRadius:12,background:'#171717'}}><strong>♠ ハンドヒストリー</strong><p>{selectedHand.title}</p><label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" checked={replayNotes} disabled={isPosting} onChange={e=>setReplayNotes(e.target.checked)} style={{width:18,height:18,flex:'0 0 18px'}}/>思考メモを公開する</label><small style={{color:'#aaa'}}>同じハンドの再送信では既存の投稿を返します。</small></div>}
+      {selectedHand&&<div style={{padding:14,border:'1px solid #555',borderRadius:12,background:'#171717'}}><strong>♠ ハンドヒストリー</strong><p>{selectedHand.title}</p><HandAttachmentPreview key={selectedHand.id} payload={selectedHand.payload}/><label style={{display:'flex',alignItems:'center',gap:8}}><input type="checkbox" checked={replayNotes} disabled={isPosting} onChange={e=>setReplayNotes(e.target.checked)} style={{width:18,height:18,flex:'0 0 18px'}}/>思考メモを公開する</label><small style={{color:'#aaa'}}>同じハンドの再送信では既存の投稿を返します。</small></div>}
       {selectedResult?.type === 'tournament' && renderTournamentResultCard(previewPost)}
       {selectedResult?.type === 'amusement' && renderAmusementResultCard(previewPost)}
       {selectedResult?.type === 'cash' && renderCashResultCard(previewPost)}

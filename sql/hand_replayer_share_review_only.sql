@@ -67,7 +67,7 @@ begin
  select jsonb_agg(jsonb_build_object(
  'bb',d->'config'->'bb','street',f->'street','board',f->'board','hero',d->'config'->'hero','button',d->'config'->'button',
  'note',case when p_publish_notes is true and jsonb_typeof(f->'note')='string' then left(f->>'note',500) else '' end,
- 'next',f->'round'->'next','label',case when f->>'label' in ('BLINDS / ANTE','FOLD','CHECK','CALL','RAISE','ALL-IN','FLOP','TURN','RIVER') then f->>'label' else '' end,
+ 'next',f->'round'->'next','label',case when f->>'label' in ('BLINDS','BLINDS / ANTE','FOLD','CHECK','CALL','RAISE','ALL-IN','FLOP','TURN','RIVER') then f->>'label' else '' end,
  'players',(select jsonb_agg(jsonb_build_object('stack',p->'stack','committed',p->'committed','folded',p->'folded','paid',p->'paid','unknownStack',coalesce(p->'unknownStack','false'::jsonb),'name',left(case when jsonb_typeof(p->'name')='string' then p->>'name' else '' end,24)) ||
  case when d->'config'->'seats'->(j::int-1)->>'reveal'='start' then jsonb_build_object('cards',d->'config'->'seats'->(j::int-1)->'cards')
  when d->'config'->'seats'->(j::int-1)->>'reveal'='showdown' and f->>'street'='3' and f->'round'->>'next'='-1' and p->>'folded'='false' and (select count(*) from jsonb_array_elements(f->'round'->'players') live where live->>'folded'='false')>=2 then jsonb_build_object('cards',d->'config'->'seats'->(j::int-1)->'cards') else '{}'::jsonb end order by j)

@@ -12,6 +12,7 @@ create policy own_post on public.posts for insert to authenticated with check (a
 create policy visible on public.posts for select to authenticated using (true);
 \ir ../../sql/hand_replayer_review_only.sql
 \ir ../../sql/hand_replayer_share_review_only.sql
+\ir ../../sql/hand_replayer_upgrade_review_only.sql
 insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
@@ -128,6 +129,21 @@ begin
  f:=public.hand_replayer_public_frames(a);
  if f->0->>'note' is distinct from (case when opt is true then repeat('N',500) else '' end) then raise exception 'note projection mismatch'; end if;
  end loop;
+end $test$;
+reset role;
+rollback;
+
+begin;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $test$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); d jsonb;
+begin
+ select payload into d from public.hand_replayer_drafts where id='10000000-0000-0000-0000-000000000002';
+ insert into public.hand_replayer_drafts(id,title,payload) values(a,'ハンド履歴',d),(b,'ハンド履歴',d),(c,'ハンド履歴',d);
+ if (select title from public.hand_replayer_drafts where id=a)<>'ハンド履歴' or (select title from public.hand_replayer_drafts where id=b)<>'ハンド履歴2' or (select title from public.hand_replayer_drafts where id=c)<>'ハンド履歴3' then raise exception 'automatic title numbering failed'; end if;
+ update public.hand_replayer_drafts set title='ハンド履歴2' where id=b;
+ if (select title from public.hand_replayer_drafts where id=b)<>'ハンド履歴2' then raise exception 'self title changed'; end if;
 end $test$;
 reset role;
 rollback;

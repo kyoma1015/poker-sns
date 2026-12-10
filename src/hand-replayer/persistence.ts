@@ -51,7 +51,22 @@ export function replayCloudAllowed(origin:string,env:Readonly<Record<string,unkn
 export async function publishSavedHand(client:SupabaseClient,id:string,content:string,publishNotes:boolean):Promise<string>{
  if(content.length>500)throw Error('投稿文は500文字以内にしてください。')
  const {data,error}=await client.rpc('hand_replayer_publish',{p_draft_id:id,p_content:content.trim(),p_publish_notes:publishNotes})
- if(error)throw error
+ if(error)throw Error(replayPublishError(error))
  if(typeof data!=='string'||!data)throw Error('投稿結果を確認できませんでした。')
  return data
+}
+
+export function nextHandTitle(title:string,existing:readonly {id:string;title:string}[],id?:string):string{
+ const used=new Set(existing.filter(h=>h.id!==id).map(h=>h.title.trim().toLowerCase()))
+ const base=title.trim()||'ハンド履歴'
+ if(!used.has(base.toLowerCase()))return base
+ const stem=base==='ハンド履歴'||/^ハンド履歴[0-9]+$/.test(base)?'ハンド履歴':base
+ for(let n=2;n<100000;n++){const suffix=String(n),candidate=Array.from(stem).slice(0,120-suffix.length).join('')+suffix;if(!used.has(candidate.toLowerCase()))return candidate}
+ throw Error('タイトルを変更してください。')
+}
+export function replayPublishError(error:unknown):string{
+ const code=typeof error==='object'&&error!==null&&'code' in error?String(error.code):''
+ if(code==='PGRST202'||code==='42883')return '投稿APIのバージョンが一致していません（'+code+'）。'
+ if(code==='42501')return '投稿権限を確認できませんでした（42501）。'
+ return 'ハンドの投稿を確認できませんでした。再試行しても重複投稿されません。'+(/^[A-Z0-9]{5,8}$/.test(code)?'（'+code+'）':'')
 }
