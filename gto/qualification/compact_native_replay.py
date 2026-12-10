@@ -110,17 +110,41 @@ def fresh_reference(native, seed, mode, identity):
     return old, game
 
 
+
+# Exhaustive file diff reviewed between archive-creation commit 6910b6c and
+# current source b454f98: native finite action extension; string interning;
+# skip unused lazy sampled-average diagnostic except in explicit audit mode.
+# This is a read-only optimizer-state migration, NOT historical nextstep proof.
+ARCHIVED_SOURCE_SHA = 'fece246fa944b78729849528dafe8ef90d75428f9bd6ae2d099027ae053deb5c'
+CURRENT_SOURCE_SHA = '341d51692c81a027d9672c78d72d991ea5b2421da147346cca3efa4563ad81d4'
+
+
+def rebind_latest_restore(state, identity, *, allow_rebuilt_native=False):
+    checked_state(state)
+    old = state['identity']
+    source_exact = old.get('source_sha256') == identity.get('source_sha256')
+    if source_exact:
+        rebound, binary_exact = rebind(state, identity, allow_rebuilt_native=allow_rebuilt_native)
+        return rebound, binary_exact, True
+    if (old.get('source_sha256'), identity.get('source_sha256')) != (ARCHIVED_SOURCE_SHA, CURRENT_SOURCE_SHA):
+        raise ValueError('unreviewed latest source pair')
+    if old.get('action_scope') != 'preflop' or old.get('average_mode') != 'lazy':
+        raise ValueError('reviewed source transition applies only to lazy preflop optimizer payloads')
+    # Preserve the protected identity comparison for every other field.
+    # The fresh reference identity hashes the actual source on disk.
+    comparison = copy.deepcopy(identity)
+    comparison['source_sha256'] = old['source_sha256']
+    _, binary_exact = rebind(state, comparison, allow_rebuilt_native=allow_rebuilt_native)
+    rebound = {**copy.deepcopy(payload(state)), 'identity':copy.deepcopy(identity)}
+    return {**rebound, 'digest':digest(rebound)}, binary_exact, False
+
+
 def restore_pair(native, seed, mode, *, max_infosets, row_budget_bytes, allow_rebuilt_native=False):
     """Restore newest archive into both solvers; never call step or write bytes."""
     from gto.qualification.compact_nine import candidate_class
     archived = load_archive(seed, mode)
     old, game = fresh_reference(native, seed, mode, archived['identity'])
-    # Report mismatched identity field names, never dump policy rows.
-    changed = sorted(k for k in set(archived['identity']) | set(old.identity)
-                     if k != 'native_binary_sha256' and archived['identity'].get(k) != old.identity.get(k))
-    if changed:
-        raise ValueError('latest checkpoint identity fields differ: ' + ','.join(changed))
-    rebound, binary_exact = rebind(archived, old.identity, allow_rebuilt_native=allow_rebuilt_native)
+    rebound, binary_exact, source_exact = rebind_latest_restore(archived, old.identity, allow_rebuilt_native=allow_rebuilt_native)
     old.restore(rebound)
     cls = candidate_class(mode)
     q = cls(native, game, seed=old.identity['seed'], chance_batch=old.chance_batch,
@@ -130,14 +154,16 @@ def restore_pair(native, seed, mode, *, max_infosets, row_budget_bytes, allow_re
     if {k:v for k,v in q.identity.items() if k != 'compact_candidate'} != old.identity:
         raise ValueError('candidate source/game/proposal identity mismatch')
     q.identity['compact_candidate'].update(parent_state_digest=archived['digest'],
-        archived_native_binary_sha256=archived['identity']['native_binary_sha256'], native_binary_exact=binary_exact)
+        archived_native_binary_sha256=archived['identity']['native_binary_sha256'], native_binary_exact=binary_exact,
+        archived_source_sha256=archived['identity']['source_sha256'], source_exact=source_exact,
+        source_transition_scope='read-only optimizer state, no historical step equivalence claim')
     candidate = {**copy.deepcopy(payload(archived)), 'identity':q.identity}
     q.restore({**candidate, 'digest':digest(candidate)})
     expected = digest(payload(archived))
     if digest(payload(old.state())) != expected or digest(payload(q.state())) != expected:
         raise ValueError('restored optimizer payload changed')
     report = dict(seed=seed, mode=mode, infosets=len(archived['actions']), iteration=archived['t'],
-                  payload_sha256=expected, native_binary_exact=binary_exact,
+                  payload_sha256=expected, native_binary_exact=binary_exact, source_exact=source_exact,
                   R_A_RNG_and_all_other_state_exact=True, nextstep_verified=False,
                   learning_updates=0, formal_pass=False)
     return old, q, report
