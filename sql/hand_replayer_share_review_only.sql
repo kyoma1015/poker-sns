@@ -96,6 +96,11 @@ grant hand_replayer_publisher to current_user;
 grant create on schema public to hand_replayer_publisher;
 alter function public.hand_replayer_publish(uuid,text,boolean) owner to hand_replayer_publisher;
 revoke create on schema public from hand_replayer_publisher;
+-- Revoke as the actual function owner, including Supabase default grants.
+set local role hand_replayer_publisher;
+revoke all on function public.hand_replayer_publish(uuid,text,boolean) from public,anon,service_role;
+grant execute on function public.hand_replayer_publish(uuid,text,boolean) to authenticated;
+reset role;
 revoke hand_replayer_publisher from current_user;
 -- Batch attachment discovery, using the same post visibility RLS as playback.
 create function public.hand_replayer_attachment_ids(p_post_ids uuid[])
@@ -109,8 +114,7 @@ create function public.hand_replayer_public_frames(p_post_id uuid)
 returns jsonb language sql stable security invoker set search_path='' as $$
  select frames from public.hand_replayer_public_payloads where post_id=p_post_id
 $$;
-revoke all on function public.hand_replayer_publish(uuid,text,boolean) from public,anon;
-grant execute on function public.hand_replayer_publish(uuid,text,boolean) to authenticated;
+
 revoke all on function public.hand_replayer_public_frames(uuid) from public,anon;
 grant execute on function public.hand_replayer_public_frames(uuid) to authenticated;
 -- Candidate requires isolated RLS and security-definer posting-policy equivalence QA before release.

@@ -67,9 +67,13 @@ grant hand_replayer_publisher to current_user;
 grant create on schema public to hand_replayer_publisher;
 alter function public.hand_replayer_publish(uuid,text,boolean) owner to hand_replayer_publisher;
 revoke create on schema public from hand_replayer_publisher;
-revoke hand_replayer_publisher from current_user;
-revoke all on function public.hand_replayer_publish(uuid,text,boolean) from public,anon;
+-- Revoke as the actual function owner, including Supabase default grants.
+set local role hand_replayer_publisher;
+revoke all on function public.hand_replayer_publish(uuid,text,boolean) from public,anon,service_role;
 grant execute on function public.hand_replayer_publish(uuid,text,boolean) to authenticated;
+reset role;
+revoke hand_replayer_publisher from current_user;
+
 -- Existing duplicate titles remain intact until the owner next saves that draft.
 -- Serialize title assignment per owner; no elevated role or cross-owner reads.
 create or replace function public.hand_replayer_assign_title()
