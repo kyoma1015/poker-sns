@@ -72,7 +72,7 @@ def inventory_guard(meta,env,seed):
 
 def run(seed,context):
     authorize(os.environ)
-    if context not in ('rfi','vs_open3p5','vs_3bet10p5'):
+    if context not in ('all','rfi','vs_open3p5','vs_3bet10p5'):
         raise gate.Blocked('bounded declared original policy evaluation')
     if shutil.disk_usage(tempfile.gettempdir()).free<4*1024**3:
         raise gate.Blocked('temporary read/restore workspace')
@@ -108,12 +108,18 @@ def offline(folder,seed,context):
         if event.startswith('socket.') and event!='socket.__new__':
             raise PermissionError('evaluation network disabled')
     sys.addaudithook(audit)
-    report=evaluate(folder,seed,context=context,labels=['AA','AQs','72o'],n=2,max_paths=1000,
-                    jam_n=2**20,jam_max_samples=3*2**20,br_n=16,br_expansions=800,br_edges=20000)
-    ev=report['evaluation'];jam=ev['jam_ev'];rows=ev['action_ev']['contexts'][context]['rows']
+    from gto.qualification.frozen_original_eval import evaluation_contexts
+    labels=['AA','AQs','72o'];contexts=evaluation_contexts(context)
+    report=evaluate(folder,seed,context=context,labels=labels,n=2,max_paths=3000,
+                    jam_n=2**25,jam_max_samples=len(contexts)*len(labels)*2**25,br_n=16,br_expansions=800,br_edges=20000)
+    ev=report['evaluation'];jam=ev['jam_ev'];rows=ev['action_ev']['contexts']
     print('APPROVED_READONLY_EVAL='+json.dumps(dict(seed=seed,context=context,latest=report['latest'],
         original_policy_digest=ev['selected_policy_digest'],arrays_RNG_unchanged=ev['optimizer_unchanged'],
-        action_cells=sum(len(r['EVs'] or {}) for r in rows.values()),jam_samples=jam['samples'],
+        action_cells=sum(len(r['EVs'] or {}) for ctx in rows.values() for r in ctx['rows'].values()),jam_samples=jam['samples'],
+        context_counts={name:dict(actions=len(ctx['legal_actions']),evaluated_classes=sum(r['EVs'] is not None for r in ctx['rows'].values()),
+            precision_cells=sum(x['proposal_precision_pass'] for r in ctx['rows'].values() for x in (r['EVs'] or {}).values()),
+            jam_precision=jam['contexts'][name]['precision_cells'],
+            jam_max_halfwidth=max((r['halfwidth'] for r in jam['contexts'][name]['rows'].values() if 'halfwidth' in r),default=None)) for name,ctx in rows.items()},
         jam_precision_cells=jam['precision_cells'],BR_gain_upper=[b['gain_upper'] for b in ev['br']],
         learning_updates=0,uploaded_assets=0,formal_pass=False),sort_keys=True),flush=True)
 
