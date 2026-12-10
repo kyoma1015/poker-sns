@@ -144,7 +144,7 @@ begin
  perform hand_replayer_private.check_storage();
  perform hand_replayer_private.charge(to_jsonb(v_published_post_id),1);
  return v_published_post_id;
-end $;
+end $$;
 
 create function public.hand_replayer_list_drafts() returns jsonb language plpgsql security definer set search_path='' as $list$
 declare result jsonb;
