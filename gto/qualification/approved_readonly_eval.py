@@ -100,7 +100,7 @@ def offline(folder,seed,context):
             raise PermissionError('evaluation network disabled')
     sys.addaudithook(audit)
     report=evaluate(folder,seed,context=context,labels=['AA','AQs','72o'],n=2,max_paths=1000,
-                    jam_n=2**20,jam_max_samples=3*2**20,br_n=16)
+                    jam_n=2**20,jam_max_samples=3*2**20,br_n=16,br_expansions=800,br_edges=20000)
     ev=report['evaluation'];jam=ev['jam_ev'];rows=ev['action_ev']['contexts'][context]['rows']
     print('APPROVED_READONLY_EVAL='+json.dumps(dict(seed=seed,context=context,latest=report['latest'],
         original_policy_digest=ev['selected_policy_digest'],arrays_RNG_unchanged=ev['optimizer_unchanged'],
