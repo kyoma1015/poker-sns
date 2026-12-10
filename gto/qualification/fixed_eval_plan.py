@@ -18,7 +18,7 @@ DONE=('AA','AQs','72o')
 # Receipt provenance: run 48629122474/job 149448067703 and
 # run 48624415361/job 149431534244. Each 9 jam + 9 exact fold cells.
 REMAINING=tuple(x for x in CLASSES if x not in DONE)
-SHARDS=8
+SHARDS=4
 N=8
 BR_N=128
 BR_EXPANSIONS=1200
@@ -28,7 +28,7 @@ ACTION_DELTA=F(1,8000)/(2*3*169*103)
 BR_DELTA=F(1,8000)/4
 
 def tasks():
-    return tuple(f'{context}-{i}' for context in CONTEXTS for i in range(SHARDS))+('br-0','br-1')
+    return tuple(f'{kind}-{context}-{i}' for kind in ('jam','action') for context in CONTEXTS for i in range(SHARDS))+('br-0','br-1')
 
 def unit(seed,task):
     if type(seed) is not int or seed not in SEEDS or task not in tasks():
@@ -36,11 +36,13 @@ def unit(seed,task):
     d=dict(seed=seed,task=task,policy_digest=DIGESTS[seed])
     if task.startswith('br-'):
         return dict(d,kind='br',owner=int(task[-1]),n=BR_N,max_expansions=BR_EXPANSIONS,max_edges=BR_EDGES)
-    name,i=task.rsplit('-',1);i=int(i)
+    kind,name,i=task.split('-');i=int(i)
     labels=tuple(CLASSES[i::SHARDS])
-    jam=tuple(x for x in labels if x not in DONE)
-    return dict(d,kind='cells',context=name,labels=labels,jam_labels=jam,fold_labels=jam,
-                action_n=N,max_paths=N*len(labels)*(ACTIONS[name]-2),max_samples=len(jam)*2**25)
+    remaining=tuple(x for x in labels if x not in DONE)
+    if kind=='jam':
+        return dict(d,kind=kind,context=name,jam_labels=remaining,max_samples=len(remaining)*2**25)
+    return dict(d,kind=kind,context=name,labels=labels,fold_labels=remaining,
+                action_n=N,max_paths=N*len(labels)*(ACTIONS[name]-2))
 
 def matrix():
     return [dict(seed=s,task=t) for s in SEEDS for t in tasks()]
@@ -52,8 +54,8 @@ def identity():
 def validate_coverage():
     for s in SEEDS:
         for name in CONTEXTS:
-            rows=[unit(s,f'{name}-{i}') for i in range(SHARDS)]
-            for key,expected in [('labels',CLASSES),('jam_labels',REMAINING),('fold_labels',REMAINING)]:
+            for kind,key,expected in [('action','labels',CLASSES),('jam','jam_labels',REMAINING),('action','fold_labels',REMAINING)]:
+                rows=[unit(s,f'{kind}-{name}-{i}') for i in range(SHARDS)]
                 flat=[x for r in rows for x in r[key]]
                 if len(flat)!=len(expected) or set(flat)!=set(expected):
                     raise ValueError('duplicate or missing qualification cell')
