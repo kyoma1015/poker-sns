@@ -72,10 +72,15 @@ def jam_budget(contexts,labels,n,max_samples):
         or type(max_samples) is not int or not 2<=n<=2**25 or n*len(labels)*len(contexts)>max_samples):
         raise ValueError('explicit bounded jam evaluation budget')
 
-def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0):
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
+    if fixed_task is not None:
+        from gto.qualification.fixed_eval_plan import unit
+        unit(seed,fixed_task)
+        if context!='all' or labels or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges)):
+            raise ValueError('fixed task cannot override immutable budget')
     contexts=evaluation_contexts(context)
     if type(br_n) is not int or not 0<=br_n<=128:
         raise ValueError('bounded original-policy evaluation request')
@@ -125,6 +130,13 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
                 raise ValueError('read-only evaluation changed frozen optimizer or identity')
             emit(seed,policy.policy_digest,stage,**payload)
         checked_stage('restore')
+        if fixed_task is not None:
+            from gto.qualification.fixed_eval_dispatch import run
+            receipt=run(native,game,policy,seed,fixed_task,checked_stage)
+            if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate() or policy.policy_digest!=selected['policy_digest']:
+                raise ValueError('fixed unit changed frozen policy')
+            return dict(fixed_unit=receipt,selected_policy_digest=policy.policy_digest,
+                        optimizer_unchanged=True,learning_updates=0,formal_pass=False)
         result=ev.evaluate_policy(native,game,policy,expected_digest=selected['policy_digest'],
                     contexts=contexts,n=n,seed=seed+202612110000,max_paths=max_paths,labels=labels)
         checked_stage('action',action=result)
