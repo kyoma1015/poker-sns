@@ -190,6 +190,82 @@ def harmless_probe(target):
         if download_status!=200 or evidence['readback_SHA_exact'] is not True:raise Blocked('reused probe roundtrip')
     return evidence
 
+SHARDS=4
+MAX_SHARD_ASSETS=24
+ASSET_FIELDS=('id','name','size','digest','browser_download_url')
+
+
+def probe_record(evidence):
+    import hashlib,json
+    anonymous(evidence,require_asset=True)
+    raw=json.dumps({'kind':'non-sensitive access-control probe; NOT a strategy','repo':REPO,'approved_release':TAG},sort_keys=True).encode()+b'\n'
+    expected=hashlib.sha256(raw).hexdigest()
+    if (evidence.get('authenticated_download_http')!=200 or evidence.get('readback_SHA_exact') is not True
+        or (evidence.get('authenticated_upload_http')!=201 and evidence.get('existing_probe_reused') is not True)
+        or evidence.get('probe_bytes')!=len(raw) or evidence.get('probe_sha256')!=expected
+        or type(evidence.get('probe_asset_id')) is not int or evidence['probe_asset_id']<=0):
+        raise Blocked('exact harmless probe receipt required')
+    return dict(id=evidence['probe_asset_id'],name='access-probe-20261206.json',size=len(raw),
+                digest='sha256:'+expected,browser_download_url=evidence['browser_url'])
+
+
+def verification_shards(groups,target,probe_evidence):
+    records=forwarded_records(groups,target)+[probe_record(probe_evidence)]
+    if len({a['id'] for a in records})!=len(records) or len({a['name'] for a in records})!=len(records):
+        raise Blocked('duplicate asset identity')
+    records.sort(key=lambda a:a['id'])
+    shards=[records[i::SHARDS] for i in range(SHARDS)]
+    if any(len(s)>MAX_SHARD_ASSETS for s in shards):
+        raise Blocked('asset inventory exceeds bounded verification capacity')
+    return shards
+
+
+def verify_shard(shards,index,target):
+    if type(index) is not int or not 0<=index<SHARDS:
+        raise Blocked('invalid verification shard')
+    records=shards[index]
+    if not records:return []
+    targets=[dict(target,asset_id=a['id'],browser_url=a['browser_download_url']) for a in records]
+    proofs=list(observe_many(targets))
+    if len(proofs)!=len(records):raise Blocked('incomplete anonymous observations')
+    return [dict(asset=a,release_id=target['release_id'],evidence=p) for a,p in zip(records,proofs)]
+
+
+def aggregate_shards(shards,receipts,target,inventory):
+    if len(shards)!=SHARDS or len(receipts)!=SHARDS:raise Blocked('all verification shards required')
+    expected=[a for s in shards for a in s]
+    if len({a['id'] for a in expected})!=len(expected):raise Blocked('duplicate expected asset')
+    actual=[]
+    for a in inventory:
+        if not all(k in a for k in ASSET_FIELDS):raise Blocked('incomplete release inventory')
+        actual.append({k:a[k] for k in ASSET_FIELDS})
+    if sorted(actual,key=lambda a:a['id'])!=sorted(expected,key=lambda a:a['id']):
+        raise Blocked('release inventory does not match all forwarded assets')
+    combined=[]
+    for records,proofs in zip(shards,receipts):
+        if not isinstance(proofs,list) or len(proofs)!=len(records):raise Blocked('missing or extra shard receipts')
+        for asset,proof in zip(records,proofs):
+            if (not isinstance(proof,dict) or set(proof)!= {'asset','release_id','evidence'}
+                or proof['asset']!=asset or proof['release_id']!=target['release_id']):
+                raise Blocked('receipt asset or release identity mismatch')
+            evidence=proof['evidence']
+            if (evidence.get('core_rate_limit')!=60 or evidence.get('request_authorization') is not False
+                or evidence.get('cookie_jar') is not False):raise Blocked('neutral request context required')
+            anonymous(evidence,require_asset=True)
+            combined.append(proof)
+    return sorted(combined,key=lambda p:p['asset']['id'])
+
+
+def read_release_inventory(target):
+    # Authenticated read-only inventory is separate from the neutral observers.
+    import json,subprocess
+    rid=target['release_id'];endpoint=f'repos/{REPO}/releases/{rid}'
+    meta=json.loads(subprocess.check_output(['gh','api',endpoint],text=True))
+    release(meta,approved_id=rid,target='262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf')
+    pages=json.loads(subprocess.check_output(['gh','api','--paginate','--slurp',endpoint+'/assets?per_page=100'],text=True))
+    return [a for page in pages for a in page]
+
+
 if __name__=='__main__':
     import json,sys
     from pathlib import Path
