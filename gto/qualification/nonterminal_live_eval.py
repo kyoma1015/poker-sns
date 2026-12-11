@@ -3,8 +3,9 @@
 No download, training, checkpoint, registry or old fixed dispatcher. Forked units
 verify their own optimizer witness; a parent-only hash cannot see child mutation.
 """
-import json,multiprocessing as mp,resource,time
+import json,multiprocessing as mp,resource,time,os,select,struct
 from gto.qualification import nonterminal_eval_plan as plan
+from gto.qualification.nonterminal_cell_contract import aggregate_cells
 
 UNIT_SECONDS=60
 MAX_REPLY=262144
@@ -24,25 +25,6 @@ def checked_integrity(verify,policy,expected_digest,phase):
         if policy.policy_digest!=expected_digest:raise ValueError('digest mismatch')
     except Exception:
         raise IntegrityFailure(phase) from None
-
-def aggregate_cells(rows):
-    """Only aggregate masses/intervals: never publish individual frontier rows."""
-    summary={}
-    for label,r in rows.items():
-        z=plan.e.F(r['reach_mass']);resolved=r['resolved_mass'];residual=r['residual_mass']
-        if z>0:
-            if r['status'] in ('ZERO_ACTUAL_REACH','ZERO_COUNTERFACTUAL_MASS'):
-                raise ValueError('positive reach cannot be labeled zero')
-            if r['mass_partition_verified'] is not True or resolved is None or residual is None:
-                raise ValueError('independent mass partition evidence required')
-            a,b=plan.e.F(resolved),plan.e.F(residual)
-            if a<0 or b<0 or a+b!=1:raise ValueError('normalized terminal/frontier mass sum must equal one')
-        elif z!=0 or resolved is not None or residual is not None or r['mass_partition_verified'] is not None or r['status'] not in ('ZERO_ACTUAL_REACH','ZERO_COUNTERFACTUAL_MASS'):
-            raise ValueError('undefined zero reach cannot carry normalized mass')
-        summary[label]=dict(status=r['status'],interval=r.get('interval'),reach_mass=str(z),resolved_mass=resolved,
-             residual_mass=residual,mass_partition_verified=r['mass_partition_verified'],
-             interval_width=str(plan.e.F(r['interval'][1])-plan.e.F(r['interval'][0])) if r.get('interval') else None,EV=r.get('EV'))
-    return summary
 
 def resource_guard():
     """Linux-only additive virtual-memory cap; never reduce numerical precision."""
@@ -76,7 +58,11 @@ def _child(conn,native,game,policy,unit,verify,virtual_cap):
             vstart=time.process_time();checked_integrity(verify,policy,unit['policy_digest'],'POST_EVALUATION');vcpu+=time.process_time()-vstart
         rows=report.get('rows') or {}
         summary=aggregate_cells(rows)
-        out=dict(status=report.get('status','COMPLETED'),cells=summary,response_rows=report.get('response_rows'),
+        if report.get('status','COMPLETED')=='COMPLETED' and set(summary)!=set(unit['labels']):
+            raise ValueError('completed unit must contain every requested label')
+        if report.get('status','COMPLETED')!='COMPLETED' and summary:
+            raise ValueError('stopped unit cannot contain cell values')
+        out=dict(status=report.get('status','COMPLETED'),cells=summary if report.get('status','COMPLETED')=='COMPLETED' else None,response_rows=report.get('response_rows'),
                  expanded_public_nodes=report.get('expanded_public_nodes'),unresolved_leaves=report.get('unresolved_leaves'),
                  physical_fallback_used=report.get('physical_fallback_used'),inner_status=report.get('status'),
                  source_identity=report.get('identity'),array_rng_verified_in_child=True,
@@ -94,41 +80,98 @@ def _child(conn,native,game,policy,unit,verify,virtual_cap):
         conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',cells=None,array_rng_verified_in_child=False,failure_type=type(error).__name__)).encode())
     finally:conn.close()
 
+def _receive_frame(fd,deadline):
+    """Read multiprocessing's bounded4byte frame without ANY blocking read."""
+    os.set_blocking(fd,False);buffer=bytearray();size=None
+    while True:
+        want=4-len(buffer) if size is None else 4+size-len(buffer)
+        # Decode an already fully received reply even at the cleanup boundary;
+        # one() preserves observed integrity failures but rejects late success.
+        if not want:return bytes(buffer[4:])
+        left=deadline-time.monotonic()
+        if left<=0:raise TimeoutError('absolute receive deadline')
+        try:chunk=os.read(fd,min(want,65536))
+        except BlockingIOError:
+            select.select([fd],[],[],left);continue
+        if not chunk:raise ValueError('truncated child frame')
+        buffer.extend(chunk)
+        if size is None and len(buffer)==4:
+            size=struct.unpack('!i',buffer)[0]
+            if not 0<size<=MAX_REPLY:raise ValueError('invalid child frame length')
+
+
+def _reap(process,deadline):
+    """Never add a new grace period or unbounded join to the unit budget."""
+    if process.is_alive():process.kill()
+    process.join(max(0.,deadline-time.monotonic()))
+    if process.is_alive():raise SeedEvaluationFailure('worker cleanup deadline exceeded')
+
+
 def one(native,game,policy,unit,verify,*,seconds=UNIT_SECONDS):
     if not callable(verify) or type(seconds) is not int or not 1<=seconds<=UNIT_SECONDS:
         raise ValueError('bounded verified fork unit required')
+    start=time.monotonic();deadline=start+seconds
+    # Reserve cleanup INSIDE the same budget, including partial frame/exit waits.
+    reserve=min(.2,seconds/4);work_deadline=deadline-reserve
     try:virtual_cap=resource_guard()
     except (MemoryError,OSError,ValueError,KeyError):
         return dict(status='MEMORY_RESERVE_STOP',cells=None,array_rng_verified_in_child=False,cpu_seconds=None,peak_RSS_KiB=None)
     ctx=mp.get_context('fork');recv,send=ctx.Pipe(duplex=False)
     process=ctx.Process(target=_child,args=(send,native,game,policy,unit,verify,virtual_cap),daemon=True)
-    start=time.monotonic();process.start();send.close()
+    process.start();send.close();fd=recv.fileno()
+    timeout_stage='RECEIVE'
     try:
-        if not recv.poll(seconds):
-            process.terminate();process.join(3)
-            if process.is_alive():process.kill();process.join()
-            return dict(status='HARD_TIMEOUT',cells=None,array_rng_verified_in_child=False,
-                        wall_seconds=time.monotonic()-start,cpu_seconds=None,peak_RSS_KiB=None)
-        try:r=json.loads(recv.recv_bytes(MAX_REPLY))
-        except (EOFError,OSError,ValueError):r=dict(status='INVALID_CHILD_REPLY',cells=None,array_rng_verified_in_child=False)
-        process.join(3)
-        if process.is_alive():
-            process.kill();process.join();raise ValueError('worker did not exit after aggregate')
-        if process.exitcode!=0:r=dict(status='CHILD_EXIT_FAILED',cells=None,array_rng_verified_in_child=False)
-        return r
+        try:
+            payload=_receive_frame(fd,work_deadline)
+            result=json.loads(payload)
+            if not isinstance(result,dict):raise ValueError('child aggregate must be an object')
+            if time.monotonic()>=work_deadline and result.get('status') not in ('INTEGRITY_FAILURE','UNIT_FAILED','INVALID_CHILD_REPLY'):
+                raise TimeoutError('decode deadline')
+        except TimeoutError:
+            result=None
+        except (EOFError,OSError,ValueError,RecursionError):
+            result=dict(status='INVALID_CHILD_REPLY',cells=None,array_rng_verified_in_child=False)
+        # Integrity/protocol failures stop immediately; never wait for a stalled
+        # worker to turn an observed violation into a mere timeout.
+        if result is not None and result.get('status') in ('INTEGRITY_FAILURE','UNIT_FAILED','INVALID_CHILD_REPLY'):
+            _reap(process,deadline);return result
+        if result is not None:
+            timeout_stage='EXIT'
+            process.join(max(0.,work_deadline-time.monotonic()))
+            if process.is_alive() or time.monotonic()>=work_deadline:
+                result=None
+            elif process.exitcode!=0:
+                result=dict(status='CHILD_EXIT_FAILED',cells=None,array_rng_verified_in_child=False)
+            else:
+                # No ignored extra frame or inherited writer after worker exit.
+                try:trailer=os.read(fd,1)
+                except BlockingIOError:trailer=b'not-closed'
+                if trailer:result=dict(status='INVALID_CHILD_REPLY',cells=None,array_rng_verified_in_child=False)
+        _reap(process,deadline)
+        if time.monotonic()>=deadline:result=None
+        if result is None:
+            return dict(status='HARD_TIMEOUT',timeout_stage=timeout_stage,cells=None,array_rng_verified_in_child=False,
+                        wall_seconds=time.monotonic()-start,cpu_seconds=None,peak_RSS_KiB=None,
+                        absolute_budget_seconds=seconds,cleanup_reserve_seconds=reserve)
+        return result
     finally:
         recv.close()
-        if process.is_alive():process.kill();process.join()
-        process.close()
+        if process.is_alive():_reap(process,deadline)
+        if not process.is_alive():process.close()
 
-def check_unit_result(result):
+def check_unit_result(result,unit=None):
     allowed={'COMPLETED','HARD_TIMEOUT','MEMORY_RESERVE_STOP','RESOURCE_STOP_BEFORE_NORMALIZATION'}
     status=result.get('status')
     if status=='INTEGRITY_FAILURE':raise IntegrityFailure(result.get('verification_phase','CHILD_UNKNOWN'))
     if status not in allowed:raise SeedEvaluationFailure('failed worker receipt cannot be published')
     if status in ('COMPLETED','RESOURCE_STOP_BEFORE_NORMALIZATION') and result.get('array_rng_verified_in_child') is not True:
         raise IntegrityFailure('CHILD_RECEIPT')
-    if status=='COMPLETED':aggregate_cells(result.get('cells') or {})
+    if status!='COMPLETED' and result.get('cells') is not None:
+        raise SeedEvaluationFailure('stopped unit cannot publish cells')
+    if status=='COMPLETED':
+        if unit is None or not isinstance(result.get('cells'),dict) or set(result['cells'])!=set(unit['labels']):
+            raise SeedEvaluationFailure('completed unit labels are incomplete')
+        aggregate_cells(result['cells'])
 
 def require_publishable(receipt):
     """Defense at the approved-log boundary, not just at the worker loop."""
@@ -136,7 +179,16 @@ def require_publishable(receipt):
         raise IntegrityFailure('PARENT_RECEIPT')
     if len(receipt.get('reports',()))!=6:raise SeedEvaluationFailure('incomplete seed receipt')
     for r in receipt['reports']:
-        check_unit_result(r['result'])
+        check_unit_result(r['result'],r.get('unit'))
+    counts={};cells=[]
+    for r in receipt['reports']:
+        v=r['result'];counts[v['status']]=counts.get(v['status'],0)+1;cells.extend((v.get('cells') or {}).values())
+    expected=dict(analyzed_cells=len(cells),exact_terminal_cells=sum(c['status']=='EXACT_TERMINAL_SUM' for c in cells))
+    for key,value in expected.items():
+        if key in receipt and (type(receipt[key]) is not int or receipt[key]!=value):
+            raise SeedEvaluationFailure('aggregate cell counts disagree with reports')
+    if 'unit_status_counts' in receipt and receipt['unit_status_counts']!=counts:
+        raise SeedEvaluationFailure('unit status counts disagree with reports')
 
 def hard_evaluate(native,game,policy,seed,verify):
     plan.validate(native,game)
@@ -144,7 +196,7 @@ def hard_evaluate(native,game,policy,seed,verify):
     checked_integrity(verify,policy,plan.DIGESTS[seed],'PARENT_PRE');start=time.process_time();wall=time.monotonic();reports=[]
     for unit in plan.units(seed):
         result=one(native,game,policy,unit,verify)
-        check_unit_result(result)
+        check_unit_result(result,unit)
         reports.append(dict(unit=unit,result=result))
     checked_integrity(verify,policy,plan.DIGESTS[seed],'PARENT_POST')
     statuses={};cells=[]

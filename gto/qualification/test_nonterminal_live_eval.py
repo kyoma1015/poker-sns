@@ -8,7 +8,7 @@ from gto.qualification import frozen_original_eval as frozen
 from gto.qualification.draft_storage_gate import Blocked
 
 def envelope():
-    return dict(rows={'AA':dict(status='EXACT_TERMINAL_SUM',interval=['-1/2','-1/2'],EV='-1/2',reach_mass='1',resolved_mass='1',residual_mass='0',mass_partition_verified=True)},identity={'source':'fixture'},response_rows=1,expanded_public_nodes=1,unresolved_leaves=0,physical_fallback_used=False)
+    return dict(rows={k:dict(status='EXACT_TERMINAL_SUM',interval=['-1/2','-1/2'],EV='-1/2',reach_mass='1',resolved_mass='1',residual_mass='0',mass_partition_verified=True) for k in plan.LABELS},identity={'source':'fixture'},response_rows=1,expanded_public_nodes=1,unresolved_leaves=0,physical_fallback_used=False)
 
 class Live(unittest.TestCase):
     def setUp(self):
@@ -52,7 +52,7 @@ class Live(unittest.TestCase):
             select.assert_not_called()
     def test_all_six_units_use_bounded_process_and_parent_verifier(self):
         verify=Mock()
-        with patch.object(plan,'validate'),patch.object(live,'one',return_value={'status':'COMPLETED','array_rng_verified_in_child':True,'cells':{}}) as one:
+        with patch.object(plan,'validate'),patch.object(live,'one',return_value={'status':'COMPLETED','array_rng_verified_in_child':True,'cells':envelope()['rows']}) as one:
             r=live.hard_evaluate(None,None,self.policy,self.seed,verify)
         self.assertEqual(one.call_count,6);self.assertEqual(verify.call_count,2)
         self.assertEqual((r['Jam_cells_recomputed'],r['Fold_cells_recomputed'],r['learning_updates']),(0,0,0))
@@ -76,7 +76,7 @@ class Live(unittest.TestCase):
         self.assertTrue(all(x['result']['status'] in ('COMPLETED','RESOURCE_STOP_BEFORE_NORMALIZATION') for x in r['reports']))
         for x in r['reports']:
             if x['result']['status']=='RESOURCE_STOP_BEFORE_NORMALIZATION':
-                self.assertEqual(x['result']['cells'],{});self.assertTrue(x['result']['array_rng_verified_in_child'])
+                self.assertIsNone(x['result']['cells']);self.assertTrue(x['result']['array_rng_verified_in_child'])
         exact=r['reports'][1]['result']['cells']
         self.assertEqual(set(exact),set(plan.LABELS));self.assertTrue(all(x['resolved_mass']=='1' and x['interval_width']=='0' for x in exact.values()))
         print('NEW_NATIVE_NONTERMINAL_FIXTURE='+json.dumps(dict(units=6,wall_seconds=r['wall_seconds'],child_cpu_seconds=sum(x['result']['cpu_seconds'] for x in r['reports']),peak_child_RSS_KiB=max(x['result']['peak_RSS_KiB'] for x in r['reports']),original_policy=False)),flush=True)
@@ -87,18 +87,18 @@ class Live(unittest.TestCase):
         self.assertIn('vars.GTO_PR120_APPROVED_READ_SHA != github.sha',s)
         self.assertNotIn('task: jam-',s);self.assertNotIn('matrix.task',s);self.assertIn('approved_nonterminal_eval',s)
     def test_outer_deadline_cleans_own_isolated_fork_process_group(self):
-        child=Mock(pid=543210,returncode=None);child.communicate.side_effect=subprocess.TimeoutExpired('fixture',1200)
-        with patch.object(entry.subprocess,'Popen',return_value=child) as popen,patch.object(entry.os,'killpg') as kill:
+        child=Mock(pid=543210,returncode=None);child.stdout.fileno.return_value=77
+        with patch.object(entry.subprocess,'Popen',return_value=child) as popen,patch.object(entry.os,'set_blocking'),patch.object(entry.select,'select',side_effect=subprocess.TimeoutExpired('fixture',1200)),patch.object(entry.os,'killpg') as kill:
             with self.assertRaises(subprocess.TimeoutExpired):entry.offline_process(['fixture'],{'PATH':'fixture'})
         self.assertTrue(popen.call_args.kwargs['start_new_session']);kill.assert_called_once_with(543210,signal.SIGKILL);child.wait.assert_called_once()
     def test_successful_offline_process_does_not_signal_unrelated_groups(self):
-        child=Mock(pid=543210,returncode=0)
-        with patch.object(entry.subprocess,'Popen',return_value=child),patch.object(entry.os,'killpg') as kill:
+        child=Mock(pid=543210,returncode=0);child.stdout.fileno.return_value=77;child.poll.return_value=0
+        with patch.object(entry.subprocess,'Popen',return_value=child),patch.object(entry.os,'set_blocking'),patch.object(entry.select,'select',return_value=([77],[],[])),patch.object(entry.os,'read',return_value=b''),patch.object(entry.os,'killpg') as kill:
             entry.offline_process(['fixture'],{'PATH':'fixture'})
         kill.assert_not_called()
     def test_failed_offline_parent_also_cleans_remaining_fork_children(self):
-        child=Mock(pid=543210,returncode=7)
-        with patch.object(entry.subprocess,'Popen',return_value=child),patch.object(entry.os,'killpg') as kill:
+        child=Mock(pid=543210,returncode=7);child.stdout.fileno.return_value=77;child.poll.return_value=7
+        with patch.object(entry.subprocess,'Popen',return_value=child),patch.object(entry.os,'set_blocking'),patch.object(entry.select,'select',return_value=([77],[],[])),patch.object(entry.os,'read',return_value=b''),patch.object(entry.os,'killpg') as kill:
             with self.assertRaises(Blocked):entry.offline_process(['fixture'],{'PATH':'fixture'})
         kill.assert_called_once_with(543210,signal.SIGKILL);child.wait.assert_called_once()
     def test_remote_parent_does_not_forward_credentials_or_old_task_selector(self):
@@ -106,7 +106,9 @@ class Live(unittest.TestCase):
                  GITHUB_REF='refs/heads/codex/c-native-hand169-bridge-20261023',GITHUB_EVENT_NAME='push',
                  GTO_PR120_APPROVED_NONTERMINAL_SHA='a'*40,GH_TOKEN='not-a-real-credential')
         client=Mock();client.metadata.return_value={}
-        with patch.dict(os.environ,env,clear=True),patch.object(entry,'ReadOnlyTransport',return_value=client),patch.object(entry.previous,'inventory_guard',return_value=[]),patch.object(entry.shutil,'disk_usage',return_value=SimpleNamespace(free=5*1024**3)),patch.object(entry,'offline_process') as offline:
+        from gto.qualification.test_nonterminal_inventory_commit import provisional,encoded
+        data=encoded(provisional(self.seed))
+        with patch.dict(os.environ,env,clear=True),patch.object(entry,'ReadOnlyTransport',return_value=client),patch.object(entry.previous,'inventory_guard',return_value=[]),patch.object(entry.shutil,'disk_usage',return_value=SimpleNamespace(free=5*1024**3)),patch.object(entry,'offline_process',return_value=data) as offline:
             entry.run(self.seed)
         argv,child_env=offline.call_args.args
         self.assertEqual(set(child_env),{'PATH','OPENBLAS_NUM_THREADS','PYTHONDONTWRITEBYTECODE'})

@@ -34,6 +34,7 @@ class FailClosed(unittest.TestCase):
             with self.assertRaises(live.IntegrityFailure) as caught:entry.offline('/unused',self.seed)
         self.assertEqual(caught.exception.phase,phase);self.assertEqual(worker.call_count,1)
         self.assertNotIn('APPROVED_NONTERMINAL',output.getvalue());self.assertNotIn('private witness',output.getvalue())
+        self.assertNotIn('NONTERMINAL_STAGED=',output.getvalue())
         self.assertEqual(self.policy.policy_digest,plan.DIGESTS[self.seed])
     def test_pre_verification_failure_stops_before_next_unit_and_approved_log(self):
         for kind in ('arrays','rng'):
@@ -57,7 +58,8 @@ class FailClosed(unittest.TestCase):
             return dict(latest=dict(actual_restore_verified=True),evaluation=dict(optimizer_unchanged=True,nonterminal=r))
         with patch.dict(os.environ,{},clear=True),patch.object(entry.sys,'addaudithook'),patch.object(plan,'validate'),patch.object(plan.e,'decompose',return_value=SimpleNamespace(enclose=envelope)),patch.object(live,'one',wraps=live.one) as worker,patch.object(latest,'evaluate',side_effect=evaluate),contextlib.redirect_stdout(output):
             entry.offline('/unused',self.seed)
-        self.assertEqual(worker.call_count,6);self.assertEqual(output.getvalue().count('APPROVED_NONTERMINAL='),1)
+        self.assertEqual(worker.call_count,6);self.assertEqual(output.getvalue().count('NONTERMINAL_STAGED='),1)
+        self.assertNotIn('APPROVED_NONTERMINAL=',output.getvalue())
         self.assertNotIn('"parts"',output.getvalue());self.assertNotIn('"opponent"',output.getvalue())
     def test_timeout_and_zero_reach_are_not_integrity_failures(self):
         with patch.object(plan,'validate'),patch.object(plan.e,'decompose',side_effect=TimeoutError):
@@ -66,7 +68,7 @@ class FailClosed(unittest.TestCase):
         with patch.object(plan,'validate'),patch.object(live,'one',return_value=dict(status='HARD_TIMEOUT',cells=None,array_rng_verified_in_child=False)):
             r=live.hard_evaluate(None,None,self.policy,self.seed,lambda:None)
         self.assertEqual(r['unit_status_counts'],{'HARD_TIMEOUT':6});live.require_publishable(r)
-        zero=dict(rows={'AA':dict(status='ZERO_ACTUAL_REACH',EV=None,interval=None,reach_mass='0',resolved_mass=None,residual_mass=None,mass_partition_verified=None)})
+        zero=dict(rows={k:dict(status='ZERO_ACTUAL_REACH',EV=None,interval=None,reach_mass='0',resolved_mass=None,residual_mass=None,mass_partition_verified=None) for k in plan.LABELS})
         with patch.object(plan,'validate'),patch.object(plan.e,'decompose',return_value=SimpleNamespace(enclose=lambda:zero)):
             r=live.hard_evaluate(None,None,self.policy,self.seed,lambda:None)
         self.assertEqual(r['unit_status_counts'],{'COMPLETED':6});live.require_publishable(r)
