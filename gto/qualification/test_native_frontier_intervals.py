@@ -60,3 +60,24 @@ class NativeFrontier(unittest.TestCase):
         for key in q.R:
             np.testing.assert_allclose(q.R[key],np.maximum(0,expected['grad'][key]),atol=1e-12)
             np.testing.assert_allclose(q.A[key],expected['avg'][key],atol=1e-12)
+
+    def test_native_error_BR_closes_hidden_reach_without_summing_all_cuts(self):
+        from gto.qualification.build import load
+        from gto.native.training import NativeGame
+        _,native=load(os.environ['QUALIFICATION_BUILD'])
+        a=list(range(52));b=a[2:4]+a[:2]+a[4:]
+        q=Joint(native,NativeGame([5,4]),[a,b],[.25,.75],action_scope='native',max_nodes=10000)
+        cuts=q.nodes[0]['children'];pi=q.policy()
+        env=nf.envelopes(q,0,cuts)
+        parts={f'cut-{k}':{j:(env[j][:,1]-env[j][:,0]).tolist() if j==k else [0.]*q.W for j in cuts} for k in cuts}
+        result=nf.uncertainty(q,pi,0,env,parts,priority_cuts=cuts)
+        interval=nf.bound(q,pi,0,cuts,quantify_uncertainty=True)
+        self.assertAlmostEqual(interval['uniform_frontier_uncertainty']['frontier_BR_width_upper'],2.)
+        exact=path_br(q,pi,0)
+        self.assertLessEqual(interval['BR_interval'][0],exact)
+        self.assertGreaterEqual(interval['BR_interval'][1],exact)
+        self.assertLessEqual(interval['BR_interval'][1]-interval['BR_interval'][0],result['frontier_BR_width_upper'])
+        self.assertAlmostEqual(result['frontier_BR_width_upper'],2.)
+        self.assertAlmostEqual(result['sum_component_BR_width_uppers'],4.)
+        self.assertEqual(set(result['cut_resolution_decrease_intervals']),set(map(str,cuts)))
+        self.assertIsNone(result['full_native_BR_upper'])

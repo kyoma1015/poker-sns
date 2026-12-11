@@ -70,8 +70,18 @@ def enclose(q, pi, owner, frontier=None):
 
     br = [best(plans, c) for c in (0, 1)]
     outward=lambda v:[math.nextafter(float(v[0]),-math.inf),math.nextafter(float(v[1]),math.inf)]
-    return dict(EV_interval=outward(ev), BR_interval=outward(br),
-                gain_interval=outward([max(0, br[0]-ev[1]), max(0, br[1]-ev[0])]),
+    exact_intervals=dict(EV=ev,BR=br,gain=[max(0,br[0]-ev[1]),max(0,br[1]-ev[0])])
+    exported={name:outward(v) for name,v in exact_intervals.items()}
+    def round_up(v):
+        value=float(v)
+        return math.nextafter(value,math.inf) if Fraction.from_float(value)<v else value
+    # Exact arithmetic has zero operation error for the declared normalized
+    # binary-rational game. Outward DISPLAY intervals add nonzero width even
+    # for a point result; report that excess instead of silently discarding it.
+    excess={name:round_up(f(exported[name][1])-v[1]+v[0]-f(exported[name][0]))
+            for name,v in exact_intervals.items()}
+    return dict(EV_interval=exported['EV'], BR_interval=exported['BR'],
+                gain_interval=exported['gain'], interval_export_width_excess_upper=excess,
                 arithmetic='exact binary-rational normalized inputs, outward float export',
                 visited_public_nodes=len(visited), frontier_nodes=len(used),
                 scope='declared finite chance/action game only; caller must prove uniform frontier envelopes',
