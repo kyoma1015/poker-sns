@@ -211,3 +211,71 @@ class SparseNJoint(unittest.TestCase):
         with self.assertRaises(ValueError):self.make(epsilon=0)
 
 if __name__=='__main__':unittest.main()
+
+@unittest.skipUnless(os.environ.get('QUALIFICATION_BUILD'),'native build required')
+class ExactReachPruning(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):_,cls.native=load(os.environ['QUALIFICATION_BUILD'])
+    def make(self,prune,**kw):
+        from gto.qualification.multiplayer_joint import SparseJoint
+        return SparseJoint(self.native,NativeGame([24,22,20]),decks=expanded_decks(3),weights=[.25]*4,
+            max_seconds=30,average_mode='lazy',zero_reach_pruning=prune,**kw)
+    def test_lazy_zero_pruning_preserves_fixed_step_policy_RNG_and_resume(self):
+        control=self.make(False);candidate=self.make(True);skipped=0
+        for _ in range(64):
+            control.step();skipped+=candidate.step()['pruned_zero_reach_subtrees']
+            self.assertEqual(control.rng.getstate(),candidate.rng.getstate())
+            for average in (False,True):
+                a,b=control.policy(average),candidate.policy(average)
+                for key in set(a)|set(b):
+                    n=len(control.actions.get(key,candidate.actions.get(key)))
+                    np.testing.assert_allclose(a.get(key,np.ones(n)/n),b.get(key,np.ones(n)/n),atol=1e-12)
+        self.assertGreater(skipped,0)
+        restored=self.make(True);restored.restore(candidate.state());candidate.step();restored.step()
+        self.assertEqual(candidate.state(),restored.state())
+    def test_independent_audit_and_own_zero_CF_are_not_pruned(self):
+        import random
+        q=Joint(self.native,NativeGame([24,22,20]),expanded_decks(3),[.25]*4,action_scope='preflop')
+        pi=q.policy(False)
+        for i,(k,v) in enumerate(pi.items()):
+            if len(v)>1:pi[k]=np.eye(len(v))[i%len(v)]
+        expected=path_oracle(q,pi);s=self.make(True);grads={};averages={}
+        for owner in range(3):
+            for deck,w in zip(expanded_decks(3),[.25]*4):
+                part=s.collect(owner,deck,random.Random(171242),pi,audit=True)
+                self.assertEqual(part['pruned_zero_reach_subtrees'],0)
+                for key,v in part['grad'].items():grads[key]=grads.get(key,np.zeros(len(v)))+w*v
+                for key,v in part['avg'].items():averages[key]=averages.get(key,np.zeros(len(v)))+w*v/2
+        for k in pi:
+            np.testing.assert_allclose(grads[k],expected['grad'][k],atol=1e-11)
+            np.testing.assert_allclose(averages[k],expected['avg'][k],atol=1e-11)
+        # Candidate with actual zero own-reach ancestors must still agree with
+        # unpruned CF on every nonzero-gradient row under the same action stream.
+        a=self.make(False);b=self.make(True)
+        for owner in range(3):
+            x=a.collect(owner,expanded_decks(3)[0],random.Random(33),pi)
+            y=b.collect(owner,expanded_decks(3)[0],random.Random(33),pi)
+            for k,v in x['grad'].items():np.testing.assert_allclose(v,y['grad'].get(k,np.zeros(len(v))),atol=1e-11)
+    def test_pruning_refuses_sampled_average_and_cap_is_atomic(self):
+        from gto.qualification.multiplayer_joint import SparseJoint
+        with self.assertRaises(ValueError):SparseJoint(self.native,NativeGame([24,22,20]),zero_reach_pruning=True)
+        q=self.make(True,max_nodes=1);before=q.state()
+        with self.assertRaises(ValueError):q.step()
+        self.assertEqual(q.state(),before)
+
+    def test_active_owner_rows_delay_uniform_storage_without_policy_loss(self):
+        control=self.make(False);candidate=self.make(False,active_rows=True);implicit=0;late=False
+        for _ in range(64):
+            before=set(candidate.actions);control.step();r=candidate.step();implicit+=r['implicit_uniform_rows']
+            late|=candidate.t>1 and bool(set(candidate.actions)-before)
+            self.assertEqual(control.rng.getstate(),candidate.rng.getstate())
+            for k in candidate.R:
+                np.testing.assert_array_equal(candidate.R[k],control.R[k])
+                np.testing.assert_allclose(candidate.A[k],control.A[k],rtol=2e-14,atol=1e-11)
+            for average in (False,True):
+                a,b=control.policy(average),candidate.policy(average)
+                for key,row in a.items():np.testing.assert_allclose(row,b.get(key,np.ones(len(row))/len(row)),atol=1e-12)
+        self.assertTrue(late);self.assertGreater(implicit,0);self.assertLess(len(candidate.actions),len(control.actions))
+        resumed=self.make(False,active_rows=True);resumed.restore(candidate.state())
+        candidate.step();resumed.step();self.assertEqual(candidate.state(),resumed.state())
+        with self.assertRaises(ValueError):self.make(False).restore(candidate.state())

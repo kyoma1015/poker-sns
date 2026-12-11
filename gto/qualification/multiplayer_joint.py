@@ -282,9 +282,9 @@ class SparseJoint:
     certificate. Full-support opponentproposals also protect N-player averages.
     """
     def __init__(self,native,game,*,seed=17124101,decks=None,weights=None,epsilon=.2,
-                 action_scope='preflop',max_nodes=20000,max_seconds=2,max_infosets=8000,proposal='node',average_mode='sampled'):
+                 action_scope='preflop',max_nodes=20000,max_seconds=2,max_infosets=8000,proposal='node',average_mode='sampled',zero_reach_pruning=False,active_rows=False):
         config=checked_config(game)
-        if (average_mode not in ('sampled','lazy') or (average_mode=='lazy' and action_scope!='preflop') or proposal not in ('node','trajectory') or type(seed) is not int or type(epsilon) not in (int,float) or not 0<epsilon<=1
+        if (type(active_rows) is not bool or (active_rows and average_mode!='lazy') or type(zero_reach_pruning) is not bool or (zero_reach_pruning and average_mode!='lazy') or average_mode not in ('sampled','lazy') or (average_mode=='lazy' and action_scope!='preflop') or proposal not in ('node','trajectory') or type(seed) is not int or type(epsilon) not in (int,float) or not 0<epsilon<=1
                 or action_scope not in ('allin','preflop') or type(max_nodes) is not int or not 1<=max_nodes<=100000
                 or type(max_seconds) not in (int,float) or not 0<max_seconds<=30
                 or type(max_infosets) is not int or not 1<=max_infosets<=100000):raise ValueError('finite sparse N-owner budgets/proposal')
@@ -300,12 +300,14 @@ class SparseJoint:
             self.decks=tuple(tuple(d) for d in decks);self.weights=w.copy()
             law=dict(kind='explicitfiniteworlds',decks=[list(d) for d in decks],weights=w.tolist())
         self.native,self.game,self.N=native,game,game.num_players();self.epsilon=float(epsilon);self.action_scope=action_scope;self.proposal=proposal;self.average_mode=average_mode;self.lazy_info={};self.behavior_history={}
-        self.max_nodes,self.max_seconds,self.max_infosets=max_nodes,max_seconds,max_infosets
+        self.max_nodes,self.max_seconds,self.max_infosets=max_nodes,max_seconds,max_infosets;self.zero_reach_pruning=zero_reach_pruning;self.active_rows=active_rows
         self.rng=random.Random(seed);self.R={};self.A={};self.actions={};self.owners={};self.R_visits={};self.A_visits={};self.t=0;self.total_nodes=0
         self.identity=dict(schema='native-sparse-N-owner-external-v2',config=config,chance=law,epsilon=self.epsilon,proposal=proposal,average_mode=average_mode,
             action_scope=action_scope,seed=seed,schedule='onefrozenpi-for-allNowners/samechance/independentactionstreams',
             average=('analytic chanceownmass*ownreach; retro pre-discovery, linear-time-weight' if average_mode=='lazy' else 'nonownerownreach/qprefix/(N-1),linear-time-weight'),source_sha256=sha(Path(__file__)),
             native_binary_sha256=sha(Path(native.__file__)),formal_profile=False,ordinary_registry_admission=False)
+        if zero_reach_pruning:self.identity['zero_reach_pruning']='exact-opponent-zero/lazy-average-v1'
+        if active_rows:self.identity['active_rows']='nonzero-owner-CF/own-parent-closure/retro-average-v1'
     def policy(self,average=True):
         data=self.A if average else self.R
         return {k:(v/v.sum() if v.sum()>0 else np.ones(len(v))/len(v)) for k,v in data.items()}
@@ -320,14 +322,21 @@ class SparseJoint:
         """Rawlinear estimators; audit enumeratesqchoices with their samplingmass."""
         if type(owner) is not int or not 0<=owner<self.N:raise ValueError('updating owner')
         if budget is None:budget=dict(nodes=0,start=time.monotonic())
-        grads={};avgs={};acts={};owners={};info={};maxavg=0.;maxscale=0.
+        grads={};avgs={};acts={};owners={};info={};maxavg=0.;maxscale=0.;pruned=0
         def add(dst,k,v):
             if k not in dst:dst[k]=np.zeros(len(v))
             dst[k]+=v
         def walk(state,logreach,logq,loguniform,eventmass,stream,memory):
-            nonlocal maxavg,maxscale
+            nonlocal maxavg,maxscale,pruned
             budget['nodes']+=1
             if budget['nodes']>self.max_nodes or time.monotonic()-budget['start']>self.max_seconds:raise ValueError('sparse node/timecap; incompletebatch')
+            # Only other-player TARGET reach may prune a CF update. Own-zero
+            # branches still need regrets. Analytic lazy averages update known
+            # rows separately; newly undiscovered rows remain implicit uniform
+            # and are retroactively averaged when first reached. Audit keeps
+            # all raw average estimators for independent path-oracle checks.
+            if self.zero_reach_pruning and not audit and any(logreach[p]==-math.inf for p in range(self.N) if p!=owner):
+                pruned+=1;return 0.
             while state.is_chance_node() and not state.is_terminal():state.apply_action(deck[2*self.N+len(state.audit()['board'])])
             if state.is_terminal():
                 values=np.array(state.returns(),dtype=float)/self.identity['config']['rules']['bb']
@@ -384,7 +393,7 @@ class SparseJoint:
         for c in deck[:2*self.N]:state.apply_action(c)
         walk(state,[0.]*self.N,0.,0.,1.,stream,[None]*self.N)
         if any(not np.all(np.isfinite(v)) for d in (grads,avgs) for v in d.values()):raise ArithmeticError('nonfinite sparse estimates; no clipping')
-        return dict(grad=grads,avg=avgs,actions=acts,owners=owners,info=info,max_average_weight=maxavg,max_CF_scale=maxscale)
+        return dict(grad=grads,avg=avgs,actions=acts,owners=owners,info=info,max_average_weight=maxavg,max_CF_scale=maxscale,pruned_zero_reach_subtrees=pruned)
     def own_chance_mass(self,o):
         if o.round:raise ValueError('lazy average prefloponly')
         def canonical(cards):
@@ -418,7 +427,7 @@ class SparseJoint:
             else:output[key]=np.ones(len(allactions[key]))/len(allactions[key])*mass*math.fsum(t*reach(key,t) for t in range(1,T+1))
         return output,known
     def step(self):
-        if checked_config(self.game)!=self.identity['config'] or self.epsilon!=self.identity['epsilon'] or self.proposal!=self.identity['proposal'] or self.average_mode!=self.identity['average_mode']:raise ValueError('sparse game/proposal config changed')
+        if checked_config(self.game)!=self.identity['config'] or self.epsilon!=self.identity['epsilon'] or self.proposal!=self.identity['proposal'] or self.average_mode!=self.identity['average_mode'] or self.zero_reach_pruning!=('zero_reach_pruning' in self.identity) or self.active_rows!=('active_rows' in self.identity):raise ValueError('sparse game/proposal config changed')
         if self.decks is not None and (self.weights.tolist()!=self.identity['chance']['weights'] or [list(d) for d in self.decks]!=self.identity['chance']['decks']):raise ValueError('sparse chance law changed')
         rngbefore=self.rng.getstate();pi=self.policy(False);budget=dict(nodes=0,start=time.monotonic());batches=[]
         try:
@@ -433,21 +442,34 @@ class SparseJoint:
                     for key,v in src.items():
                         if key not in dst:dst[key]=np.zeros(len(v))
                         dst[key]+=scale*v
-            # Fixed one-action continuations have no strategy parameters. Keep
-            # any explicitly restored legacy rows, but never allocate new ones.
-            keep={k for k,a in actions.items() if len(a)>1 or k in self.actions}
-            actions={k:v for k,v in actions.items() if k in keep};owners={k:v for k,v in owners.items() if k in keep}
-            g={k:v for k,v in g.items() if k in keep};avg={k:v for k,v in avg.items() if k in keep}
-            if len(set(self.actions)|set(actions))>self.max_infosets:raise ValueError('sparse infosetcap; incompletebatch')
-            newR={k:np.maximum(0,self.R.get(k,np.zeros(len(v)))+v) for k,v in g.items()}
-            newA={k:self.A.get(k,np.zeros(len(v)))+(self.t+1)*v for k,v in avg.items()};newinfo=None
+            info={}
             if self.average_mode=='lazy':
-                info={}
                 for batch in batches:
                     for key,v in batch['info'].items():
                         if key in info and info[key]!=v:raise ValueError('batch ownparent inconsistent')
                         info[key]=v
-                newA,newinfo=self.lazy_averages(actions,info,pi)
+            # Fixed continuations need no strategy storage. In active lazy mode,
+            # a NEW row whose owner never received a nonzero CF update has always
+            # been uniform: neither its R nor normalized A need materialization.
+            # Retain own-parent closure for every active descendant. On the first
+            # actual update, lazy_averages reconstructs the complete pre-discovery
+            # average using the saved parent behavior timeline (perfect recall).
+            keep={k for k,a in actions.items() if len(a)>1 or k in self.actions}
+            if self.active_rows:
+                keep=set(self.actions)|{k for k,v in g.items() if np.any(v!=0.)}
+                frontier=list(keep-set(self.actions))
+                while frontier:
+                    key=frontier.pop();parent=info[key]['parent']
+                    if parent is not None and parent[0] not in keep:
+                        if parent[0] not in info:raise ValueError('active own-parent closure absent')
+                        keep.add(parent[0]);frontier.append(parent[0])
+            implicit_rows=len(set(actions)-keep)
+            actions={k:v for k,v in actions.items() if k in keep};owners={k:v for k,v in owners.items() if k in keep}
+            g={k:v for k,v in g.items() if k in keep};avg={k:v for k,v in avg.items() if k in keep};info={k:v for k,v in info.items() if k in keep}
+            if len(set(self.actions)|set(actions))>self.max_infosets:raise ValueError('sparse infosetcap; incompletebatch')
+            newR={k:np.maximum(0,self.R.get(k,np.zeros(len(v)))+v) for k,v in g.items()}
+            newA={k:self.A.get(k,np.zeros(len(v)))+(self.t+1)*v for k,v in avg.items()};newinfo=None
+            if self.average_mode=='lazy':newA,newinfo=self.lazy_averages(actions,info,pi)
             if any(not np.all(np.isfinite(v)) for d in (newR,newA) for v in d.values()):raise ArithmeticError('sparse overflow; incompletebatch')
         except Exception:
             self.rng.setstate(rngbefore);raise
@@ -461,7 +483,7 @@ class SparseJoint:
         if newinfo is not None:self.lazy_info=newinfo
         for key,v in newA.items():self.A[key]=v;self.A_visits[key]+=int(np.sum(v)>0) if self.average_mode=='lazy' else int(np.sum(avg[key])>0)
         self.t+=1;self.total_nodes+=budget['nodes']
-        return dict(iteration=self.t,nodes=budget['nodes'],infosets=len(self.actions),max_average_weight=(max((v['mass'] for v in self.lazy_info.values()),default=0.) if self.average_mode=='lazy' else max(b['max_average_weight'] for b in batches)),sampled_average_weight_diagnostic=max(b['max_average_weight'] for b in batches),max_CF_scale=max(b['max_CF_scale'] for b in batches))
+        return dict(iteration=self.t,nodes=budget['nodes'],infosets=len(self.actions),max_average_weight=(max((v['mass'] for v in self.lazy_info.values()),default=0.) if self.average_mode=='lazy' else max(b['max_average_weight'] for b in batches)),sampled_average_weight_diagnostic=max(b['max_average_weight'] for b in batches),max_CF_scale=max(b['max_CF_scale'] for b in batches),pruned_zero_reach_subtrees=sum(b.get('pruned_zero_reach_subtrees',0) for b in batches),implicit_uniform_rows=implicit_rows)
     def state(self):
         raw=dict(identity=self.identity,t=self.t,rng=self.rng.getstate(),total_nodes=self.total_nodes,
             actions={k:list(v) for k,v in self.actions.items()},owners=self.owners,
