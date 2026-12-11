@@ -5,7 +5,7 @@ This entrypoint requires a credential-free isolated process and local files
 whose complete bytes match the existing approved restore plan.
 """
 from pathlib import Path
-import contextlib,hashlib,json,os,shutil,sys,tarfile,tempfile
+import contextlib,hashlib,json,os,shutil,sys,tarfile,tempfile,time
 from gto.qualification import frozen_all_action_ev as ev, frozen_native_br as br
 
 PLAN=Path(__file__).with_name('acceleration_restore_pins.json')
@@ -72,10 +72,12 @@ def jam_budget(contexts,labels,n,max_samples):
         or type(max_samples) is not int or not 2<=n<=2**25 or n*len(labels)*len(contexts)>max_samples):
         raise ValueError('explicit bounded jam evaluation budget')
 
-def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None):
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
+    if type(nonterminal_only) is not bool or (nonterminal_only and (fixed_task is not None or context!='all' or labels or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges)))):
+        raise ValueError('nonterminal pilot cannot enter completed fixed tasks or override budget')
     if fixed_task is not None:
         from gto.qualification.fixed_eval_plan import unit
         unit(seed,fixed_task)
@@ -87,6 +89,7 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
     jam_budget(contexts,labels,jam_n,jam_max_samples)
     if type(br_expansions) is not int or type(br_edges) is not int or not 0<=br_expansions<=20000 or not 0<=br_edges<=100000 or bool(br_expansions)!=bool(br_edges):
         raise ValueError('explicit bounded BR refinement')
+    setup_cpu=time.process_time();setup_wall=time.monotonic()
     selected,paths,previous=select_inputs(folder,seed)
     if shutil.disk_usage(tempfile.gettempdir()).free<3*1024**3:
         raise ValueError('temporary isolated restore disk reserve')
@@ -130,6 +133,18 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
                 raise ValueError('read-only evaluation changed frozen optimizer or identity')
             emit(seed,policy.policy_digest,stage,**payload)
         checked_stage('restore')
+        if nonterminal_only:
+            from gto.qualification.nonterminal_live_eval import hard_evaluate
+            def unchanged():
+                if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate() or policy.policy_digest!=selected['policy_digest']:
+                    raise ValueError('nonterminal unit changed selected arrays/RNG/digest')
+            restore_timings=dict(setup_cpu_seconds=time.process_time()-setup_cpu,setup_wall_seconds=time.monotonic()-setup_wall,
+                                 setup_scope='pinned file SHA checks, native/source load, fallback and numeric restore, actual arrays/RNG/digest proof')
+            receipt=hard_evaluate(native,game,policy,seed,unchanged)
+            receipt['restore_timings']=restore_timings
+            unchanged()
+            return dict(nonterminal=receipt,selected_policy_digest=policy.policy_digest,
+                        optimizer_unchanged=True,learning_updates=0,formal_pass=False)
         if fixed_task is not None:
             from gto.qualification.fixed_eval_dispatch import run
             receipt=run(native,game,policy,seed,fixed_task,checked_stage)
