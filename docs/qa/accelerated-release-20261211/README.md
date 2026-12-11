@@ -23,7 +23,11 @@ across fork processes because pages are shared. No samples/learning/snapshot wri
 
 approved_nonterminal_eval uses existing pinned ExactDraftGET, complete current
 anonymous inventory receipts and credential-free/network-disabled offline restore.
-Parent has1200s restore/evaluation timeout. No POST/PUT/upload/release edits.
+Parent has1200s restore/evaluation timeout. A new dedicated process session is
+created and its WHOLE process group (including fork grandchildren) is killed on
+timeout/interruption. Only this newly created group can be targeted. Independent
+review found the earlier direct-child-only timeout insufficient; regression covers
+whole-group cleanup. No POST/PUT/upload/release edits.
 New gto-pr120-nonterminal-pilot.yml is DORMANT under a SEPARATE exactSHA variable:
 GTO_PR120_APPROVED_NONTERMINAL_SHA must equal the reviewed commit SHA; old READ
 and LEARNING approval variables MUST NOT equal it. It exposes only2seed jobs,
@@ -84,13 +88,18 @@ registry/prod change. Native0.5BBante support is not claimed.
 
 ## Evidence and acceptance
 
-New28tests plus prior related31 =>59PASS36.709s. Two final gate-only checks PASS
+Initial28newtests plus prior related31 =>59PASS36.709s.
+Four process/credential safety regressions PASS0.003s (32new tests total). Two final gate-only checks PASS
 0.001s after allowing a guarded skipped-push run alongside workflow_dispatch.
 New6unit native fixture: wall25.796566s, childCPU25.750205s, peak childRSS37352KiB.
 This fixture is NOT either accepted numeric snapshot. Allin/fold after forced
 nonterminal actions is a fresh diagnostic, not original Jam/Fold cell recompute.
 Original-policy12units/48cells remain NOT EXECUTED pending exactSHA approval.
-CI adds28tests to previous335 (expected363, actual CI results recorded in PR).
+Initial commit CI adds28tests to previous335 (363); follow-up adds4 (367).
+Actual CI results are recorded in PR. A request to cancel the superseded commit
+running workflows was rejected by automatic approval review; NOTHING was
+cancelled. Wait for those runs to finish before publishing the follow-up, instead
+of bypassing rejection or starting overlapping CI.
 Node24 is set up for the real TypeScript registry rejection test.
 
 Release gate dependencies, all still unaccepted:

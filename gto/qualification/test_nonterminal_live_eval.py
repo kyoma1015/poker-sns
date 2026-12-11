@@ -1,4 +1,5 @@
 import json,os,time,unittest
+import subprocess,signal
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch,Mock
@@ -82,3 +83,28 @@ class Live(unittest.TestCase):
         self.assertIn('GTO_PR120_APPROVED_NONTERMINAL_SHA == github.sha',s)
         self.assertIn('vars.GTO_PR120_APPROVED_READ_SHA != github.sha',s)
         self.assertNotIn('task: jam-',s);self.assertNotIn('matrix.task',s);self.assertIn('approved_nonterminal_eval',s)
+    def test_outer_deadline_cleans_own_isolated_fork_process_group(self):
+        child=Mock(pid=543210,returncode=None);child.communicate.side_effect=subprocess.TimeoutExpired('fixture',1200)
+        with patch.object(entry.subprocess,'Popen',return_value=child) as popen,patch.object(entry.os,'killpg') as kill:
+            with self.assertRaises(subprocess.TimeoutExpired):entry.offline_process(['fixture'],{'PATH':'fixture'})
+        self.assertTrue(popen.call_args.kwargs['start_new_session']);kill.assert_called_once_with(543210,signal.SIGKILL);child.wait.assert_called_once()
+    def test_successful_offline_process_does_not_signal_unrelated_groups(self):
+        child=Mock(pid=543210,returncode=0)
+        with patch.object(entry.subprocess,'Popen',return_value=child),patch.object(entry.os,'killpg') as kill:
+            entry.offline_process(['fixture'],{'PATH':'fixture'})
+        kill.assert_not_called()
+    def test_failed_offline_parent_also_cleans_remaining_fork_children(self):
+        child=Mock(pid=543210,returncode=7)
+        with patch.object(entry.subprocess,'Popen',return_value=child),patch.object(entry.os,'killpg') as kill:
+            with self.assertRaises(Blocked):entry.offline_process(['fixture'],{'PATH':'fixture'})
+        kill.assert_called_once_with(543210,signal.SIGKILL);child.wait.assert_called_once()
+    def test_remote_parent_does_not_forward_credentials_or_old_task_selector(self):
+        env=dict(PATH=os.environ['PATH'],GITHUB_REPOSITORY=entry.gate.REPO,GITHUB_SHA='a'*40,
+                 GITHUB_REF='refs/heads/codex/c-native-hand169-bridge-20261023',GITHUB_EVENT_NAME='push',
+                 GTO_PR120_APPROVED_NONTERMINAL_SHA='a'*40,GH_TOKEN='not-a-real-credential')
+        client=Mock();client.metadata.return_value={}
+        with patch.dict(os.environ,env,clear=True),patch.object(entry,'ReadOnlyTransport',return_value=client),patch.object(entry.previous,'inventory_guard',return_value=[]),patch.object(entry.shutil,'disk_usage',return_value=SimpleNamespace(free=5*1024**3)),patch.object(entry,'offline_process') as offline:
+            entry.run(self.seed)
+        argv,child_env=offline.call_args.args
+        self.assertEqual(set(child_env),{'PATH','OPENBLAS_NUM_THREADS','PYTHONDONTWRITEBYTECODE'})
+        self.assertIn('--offline',argv);self.assertEqual(argv[-1],str(self.seed));self.assertNotIn('GH_TOKEN',child_env)

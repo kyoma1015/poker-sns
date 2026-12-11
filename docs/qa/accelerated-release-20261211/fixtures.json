@@ -16,7 +16,7 @@
     "units": 6,
     "wall_seconds": 25.796566172999974
   },
-  "new_tests": 28,
+  "new_tests": 32,
   "omitted_fixture": {
     "combined_gain_upper": 100.0,
     "counts": {
@@ -32,16 +32,22 @@
     ],
     "wall_seconds": 0.016917350999847258
   },
+  "process_group_timeout_regression": {
+    "actual_original_policy": false,
+    "pass": true,
+    "seconds": 0.003,
+    "tests": 4
+  },
   "protected_assets_read": 0,
   "source_SHA256": {
-    "approved_nonterminal_eval.py": "80892d86cfbf9bb545f8e10e73504f8291fcaa9cf8a91ac92f1c67071370b012",
+    "approved_nonterminal_eval.py": "54cda9098b188576b98dbcaf5f284ca3e044e0a637a9f92e6694fac42d123f50",
     "frozen_original_eval.py": "779ad3ff30c1dc01afa0aeb80ea7ae364d87be2dd23d7c98407c183876695f68",
     "multiplayer_eval_contract.py": "b85a161096fac177b5ebb76b7ed4b39bdc03d84c5d20d7326c16da68305b01df",
     "nonterminal_live_eval.py": "358b3ff7d85ebd4b73590bcfe6ec43c2b0960223e0e616c29ff25a54bd791fe4",
     "omitted_raise_audit.py": "457450f9b5a807258d1eb6766d5754d4d895fead074638499994cd665dcca5de",
     "release_query_payload.py": "c16d2c9ed1a63eb82f4fa68824f7976c2ee2ea615d5decf6bf7c44f6a56ab724",
     "test_multiplayer_eval_contract.py": "db98179aec1257727ba864b17da96176b88da8c6a537e4c34528358f916effc1",
-    "test_nonterminal_live_eval.py": "c48c4288b6d278997f103e88cfc19bd7766674aef2c296ce67abe78bd347b892",
+    "test_nonterminal_live_eval.py": "a5c98a026b1326b244971260888b2766a9e9be34204ab2af30482515f2b96c0a",
     "test_omitted_raise_audit.py": "15dc0c5134908497901427cdde00e6c7eab50e4915dbd15919c7d4df62f7fbde",
     "test_release_query_payload.py": "d5d80e5487c1b3babc80f9e2412e90e32033633a10738122bcd2a7298700c4af"
   },

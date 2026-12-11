@@ -1,7 +1,7 @@
 """Separate exact-SHA, GET-only nonterminal pilot, dormant until owner approval.
 Uses existing approved snapshot transport scope; cannot run old52 tasks or learn.
 """
-import json,os,shutil,subprocess,sys,tempfile,time,resource
+import json,os,shutil,subprocess,sys,tempfile,time,resource,signal
 from pathlib import Path
 if __name__=='__main__':sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from gto.qualification import approved_readonly_eval as previous,draft_storage_gate as gate,readonly_privacy_audit as privacy
@@ -22,6 +22,19 @@ class ReadOnlyTransport(ExactDraftGET):
     def __init__(self):
         authorize(os.environ);pin,_,_=privacy.pinned();super().__init__(pin['assets'])
 
+def offline_process(argv,env):
+    """Kill this new isolated process GROUP on timeout, including fork units."""
+    child=subprocess.Popen(argv,env=env,start_new_session=True)
+    try:
+        child.communicate(timeout=1200)
+        if child.returncode:raise gate.Blocked('offline nonterminal evaluation failed')
+    except BaseException:
+        # Only the newly created session, never a shared runner process group.
+        try:os.killpg(child.pid,signal.SIGKILL)
+        except ProcessLookupError:pass
+        child.wait()
+        raise
+
 def run(seed):
     authorize(os.environ);plan.units(seed)
     if shutil.disk_usage(tempfile.gettempdir()).free<4*1024**3:raise gate.Blocked('isolated restore workspace >=4GiB required')
@@ -35,8 +48,7 @@ def run(seed):
               download_cpu_seconds=time.process_time()-cpu,bytes=sum(r['size'] for r,_ in planned),
               snapshot_writes=0,uploaded_assets=0)),flush=True)
         env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
-        subprocess.run([sys.executable,'-I',str(Path(__file__).resolve()),'--offline',tmp,str(seed)],
-                       env=env,check=True,timeout=1200)
+        offline_process([sys.executable,'-I',str(Path(__file__).resolve()),'--offline',tmp,str(seed)],env)
         previous.inventory_guard(client.metadata(),os.environ,seed)
 
 def offline(folder,seed):
