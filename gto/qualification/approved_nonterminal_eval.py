@@ -63,11 +63,23 @@ def offline(folder,seed):
     if (not report['latest']['actual_restore_verified'] or not e['optimizer_unchanged']
         or receipt['policy_digest']!=plan.DIGESTS[seed] or receipt['plan_SHA']!=plan.identity()):
         raise gate.Blocked('actual selected snapshot and new plan identity required')
+    from gto.qualification.nonterminal_live_eval import require_publishable
+    require_publishable(receipt)
     receipt.update(actual_restore_verified=True,total_parent_cpu_seconds=time.process_time()-cpu,
                    total_offline_wall_seconds=time.monotonic()-wall,parent_peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print('APPROVED_NONTERMINAL='+json.dumps(receipt,sort_keys=True,allow_nan=False),flush=True)
 
+def offline_main(folder,seed):
+    from gto.qualification.nonterminal_live_eval import IntegrityFailure
+    try:
+        offline(folder,seed)
+    except IntegrityFailure as error:
+        print('NONTERMINAL_ABORT='+json.dumps(dict(seed=seed,status='INTEGRITY_FAILURE',
+              verification_phase=error.phase),sort_keys=True),flush=True)
+        return 2
+    return 0
+
 if __name__=='__main__':
-    if len(sys.argv)==4 and sys.argv[1]=='--offline':offline(sys.argv[2],int(sys.argv[3]))
+    if len(sys.argv)==4 and sys.argv[1]=='--offline':raise SystemExit(offline_main(sys.argv[2],int(sys.argv[3])))
     elif len(sys.argv)==2:run(int(sys.argv[1]))
     else:raise SystemExit('explicit seed only; old fixed task selector forbidden')

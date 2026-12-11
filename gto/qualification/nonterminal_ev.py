@@ -36,10 +36,12 @@ class Decomposition:
         bounds={} if bounds is None else bounds;rows={};physical_fallback=False
         for label,z in self.den.items():
             if not z:
-                rows[label]=dict(status='ZERO_ACTUAL_REACH' if self.target=='actual' else 'ZERO_COUNTERFACTUAL_MASS',EV=None,interval=None);continue
-            lo=hi=self.terminal[label];parts=[]
+                rows[label]=dict(status='ZERO_ACTUAL_REACH' if self.target=='actual' else 'ZERO_COUNTERFACTUAL_MASS',EV=None,interval=None,
+                                 reach_mass='0',resolved_mass=None,residual_mass=None,mass_partition_verified=None);continue
+            lo=hi=self.terminal[label];parts=[];frontier_mass=F(0)
             for leaf in self.leaves:
                 m=weighted_mass({label:self.groups[label]},self.pairs,leaf.opponent,leaf.own)[label]
+                frontier_mass+=m
                 if not m:continue
                 supplied=(leaf.ident,label) in bounds
                 if not supplied:physical_fallback=True
@@ -47,9 +49,12 @@ class Decomposition:
                 if not self.support[0]<=a<=b<=self.support[1]:raise ValueError('uniform continuation interval outside ledger')
                 lo+=m*a;hi+=m*b
                 parts.append(dict(leaf=leaf.ident,kind=leaf.kind,mass=str(m/z),width_contribution=str(m*(b-a)/z),caller_uniform_proof_required=supplied))
+            if z<0 or self.terminal_mass[label]<0 or frontier_mass<0 or self.terminal_mass[label]+frontier_mass!=z:
+                raise ValueError('independent terminal/frontier mass partition failed')
             native_exact=self.terminal_mass[label]==z
             rows[label]=dict(status='EXACT_TERMINAL_SUM' if native_exact else 'CALLER_CONTINUATION_INTERVAL' if bounds else 'UNRESOLVED_CONTINUATION',EV=str(lo/z) if native_exact else None,exact_without_continuation=native_exact,conditional_point_if_caller_evidence=str(lo/z) if lo==hi and not native_exact else None,
-                interval=[str(lo/z),str(hi/z)],resolved_mass=str(self.terminal_mass[label]/z),parts=parts)
+                interval=[str(lo/z),str(hi/z)],reach_mass=str(z),resolved_mass=str(self.terminal_mass[label]/z),
+                residual_mass=str(frontier_mass/z),mass_partition_verified=True,parts=parts)
         return dict(policy_digest=self.digest,identity=self.identity,target=self.target,private_law_scope=self.scope,rows=rows,
             response_rows=self.response_rows,expanded_public_nodes=self.expanded,unresolved_leaves=len(self.leaves),
             physical_fallback_used=physical_fallback,caller_uniform_evidence_verified=False,formal_precision_cells=0,full_native_BR_upper=None,

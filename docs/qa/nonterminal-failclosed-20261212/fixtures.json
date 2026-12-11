@@ -1,0 +1,35 @@
+{
+  "approval_variable_changes": 0,
+  "asset_operations": 0,
+  "base": "132695c88b524ff3b145270f02a8392636c6bcab",
+  "failed_seed_units_started": 1,
+  "failure_status": "INTEGRITY_FAILURE",
+  "final_new_seconds": 0.07,
+  "final_new_tests": 12,
+  "learning_updates": 0,
+  "normal_seed_units_completed": 6,
+  "original_policy_evaluations": 0,
+  "partition_fixture": {
+    "absolute_reach": "5",
+    "changed_frontier_rejected": true,
+    "changed_terminal_rejected": true,
+    "exact_sum": "1",
+    "independent_frontier_mass": "3",
+    "residual_mass": "3/5",
+    "resolved_mass": "2/5",
+    "terminal_mass": "2"
+  },
+  "phases": [
+    "PRE_EVALUATION",
+    "POST_EVALUATION"
+  ],
+  "related_seconds": 34.136,
+  "related_tests": 36,
+  "source_SHA256": {
+    "approved_nonterminal_eval.py": "4b0abd5bebac4c225a2516e16a925b865c22975b509dde5a75b50440893fa3c8",
+    "nonterminal_ev.py": "6a39f94593791762211836b52e202aebc5bff9a816f7e2bab9e338ae512094a8",
+    "nonterminal_live_eval.py": "85d1fc193b5fec6d85e49137c3ab5dc0696d2afb97ec430aaea7b58647999e50",
+    "test_nonterminal_fail_closed.py": "77faf613e9a41528b6171f94db8729220373ee23821840d2af97474245aaae05",
+    "test_nonterminal_live_eval.py": "7fdf5e37fa12c88f583d93ed9058e28afbf9216a58128e799b4657a125b190f2"
+  }
+}

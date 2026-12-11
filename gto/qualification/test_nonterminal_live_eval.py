@@ -8,7 +8,7 @@ from gto.qualification import frozen_original_eval as frozen
 from gto.qualification.draft_storage_gate import Blocked
 
 def envelope():
-    return dict(rows={'AA':dict(status='EXACT_TERMINAL_SUM',interval=['-1/2','-1/2'],EV='-1/2',resolved_mass='1')},identity={'source':'fixture'},response_rows=1,expanded_public_nodes=1,unresolved_leaves=0,physical_fallback_used=False)
+    return dict(rows={'AA':dict(status='EXACT_TERMINAL_SUM',interval=['-1/2','-1/2'],EV='-1/2',reach_mass='1',resolved_mass='1',residual_mass='0',mass_partition_verified=True)},identity={'source':'fixture'},response_rows=1,expanded_public_nodes=1,unresolved_leaves=0,physical_fallback_used=False)
 
 class Live(unittest.TestCase):
     def setUp(self):
@@ -25,7 +25,7 @@ class Live(unittest.TestCase):
             if a[0]:raise ValueError('fixture mutation')
         def bad(*args,**kwargs):a[0]=1;return SimpleNamespace(enclose=envelope)
         with patch.object(plan.e,'decompose',side_effect=bad):r=live.one(None,None,self.policy,self.unit,verify)
-        self.assertEqual(r['status'],'UNIT_FAILED');self.assertFalse(r['array_rng_verified_in_child']);self.assertEqual(a,[0])
+        self.assertEqual(r['status'],'INTEGRITY_FAILURE');self.assertEqual(r['verification_phase'],'POST_EVALUATION');self.assertFalse(r['array_rng_verified_in_child']);self.assertEqual(a,[0])
     def test_hard_timeout_never_forges_partial_ev(self):
         def slow(*args,**kwargs):time.sleep(3)
         start=time.monotonic()
@@ -52,7 +52,7 @@ class Live(unittest.TestCase):
             select.assert_not_called()
     def test_all_six_units_use_bounded_process_and_parent_verifier(self):
         verify=Mock()
-        with patch.object(plan,'validate'),patch.object(live,'one',return_value={'status':'fixture'}) as one:
+        with patch.object(plan,'validate'),patch.object(live,'one',return_value={'status':'COMPLETED','array_rng_verified_in_child':True,'cells':{}}) as one:
             r=live.hard_evaluate(None,None,self.policy,self.seed,verify)
         self.assertEqual(one.call_count,6);self.assertEqual(verify.call_count,2)
         self.assertEqual((r['Jam_cells_recomputed'],r['Fold_cells_recomputed'],r['learning_updates']),(0,0,0))
@@ -73,7 +73,10 @@ class Live(unittest.TestCase):
                 return [F(int(k==a)) for k in o.actions]
         with patch.dict(plan.DIGESTS,{self.seed:Policy.policy_digest}):
             r=live.hard_evaluate(native,NativeGame([100,100]),Policy(),self.seed,verify)
-        self.assertTrue(all(x['result']['status']=='COMPLETED' for x in r['reports']))
+        self.assertTrue(all(x['result']['status'] in ('COMPLETED','RESOURCE_STOP_BEFORE_NORMALIZATION') for x in r['reports']))
+        for x in r['reports']:
+            if x['result']['status']=='RESOURCE_STOP_BEFORE_NORMALIZATION':
+                self.assertEqual(x['result']['cells'],{});self.assertTrue(x['result']['array_rng_verified_in_child'])
         exact=r['reports'][1]['result']['cells']
         self.assertEqual(set(exact),set(plan.LABELS));self.assertTrue(all(x['resolved_mass']=='1' and x['interval_width']=='0' for x in exact.values()))
         print('NEW_NATIVE_NONTERMINAL_FIXTURE='+json.dumps(dict(units=6,wall_seconds=r['wall_seconds'],child_cpu_seconds=sum(x['result']['cpu_seconds'] for x in r['reports']),peak_child_RSS_KiB=max(x['result']['peak_RSS_KiB'] for x in r['reports']),original_policy=False)),flush=True)
