@@ -12,3 +12,9 @@ See docs/qa/nonterminal-deadline-inventory-20261212/{README.md,fixtures.json}.
 No original48/52/JamFold evaluation or research learning/asset/variable operation.
 New full SHA must be explicitly approved before48cell run. Draft/formal0/12
 and A1-A7 remain unchanged. No production/SQL/main/deploy/force/delete operation.
+
+Follow-up after independent review: post-join/trailer fatal failures must also
+survive the final deadline instead of becoming permitted resource stops.
+Two boundary regressions added; focused44 PASS3.667s,32new total (411 expected).
+Do not activate initialce9ed8a; review/approve final follow-up fullSHA only.
+Initial CI is allowed to finish; no CI cancellation/rerun or original evaluation.

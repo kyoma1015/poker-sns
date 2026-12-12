@@ -79,3 +79,17 @@ or dispatch. Only new-commit ordinary CI is automatic. Draft and formal0/12,
 RFI0/3bet0/formalEV0 and A1–A7 remain unchanged. New48cell run must wait for
 explicit approval of the new COMPLETE SHA, never reuse6e86/132695 approval.
 No production/SQL/main/deploy/SSO/billing/force/delete or other-line modifications.
+
+## Follow-up: preserve post-exit/protocol failures at the deadline
+
+Independent review AFTER the initial commit found join/trailer-generated
+CHILD_EXIT_FAILED/INVALID_CHILD_REPLY could still become HARD_TIMEOUT at final
+deadline handling. Do not approve/activate the initialce9ed8a commit.
+The follow-up classifies a dead/nonzero worker before expiry, and preserves
+ALL observed fatal replies through final deadline handling; only normal replies
+become timeout. Two new boundary regressions use exit7 and extra-frame bytes at
+clock1.01/deadline1 and require parent SeedEvaluationFailure.
+Final focused44tests PASS3.667s. Total32new tests, final CI expected411 (base379).
+Read-only independent review confirmed this residual issue resolved before
+creating the follow-up commit. Wait for initial ordinary CI to finish before
+ref update, without cancellation/rerun, to avoid overlapping CI.

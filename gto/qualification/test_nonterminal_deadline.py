@@ -2,6 +2,7 @@
 import json,multiprocessing as mp,os,signal,struct,time,unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+from unittest.mock import Mock
 from gto.qualification import nonterminal_live_eval as live,nonterminal_eval_plan as plan
 
 GOOD=dict(status='COMPLETED',array_rng_verified_in_child=True,cells={})
@@ -66,3 +67,19 @@ class AbsoluteDeadline(unittest.TestCase):
         with patch.object(live,'_child',partial_payload),patch.object(live,'resource_guard',return_value=1),patch.object(live,'_receive_frame',side_effect=frame),patch.object(live.time,'monotonic',side_effect=lambda:clock[0]):
             r=live.one(None,None,SimpleNamespace(policy_digest=plan.DIGESTS[seed]),plan.units(seed)[0],lambda:None,seconds=1)
         self.assertEqual(r['status'],'INTEGRITY_FAILURE')
+    def boundary_reply(self,exitcode,trailer):
+        seed=17120101;clock=[0.];process=Mock(exitcode=exitcode)
+        process.is_alive.return_value=False;recv=Mock();recv.fileno.return_value=77;send=Mock()
+        context=Mock();context.Pipe.return_value=(recv,send);context.Process.return_value=process
+        def join(*args):
+            if exitcode:clock[0]=1.01
+        def tail(*args):clock[0]=1.01;return trailer
+        process.join.side_effect=join
+        with patch.object(live.mp,'get_context',return_value=context),patch.object(live,'resource_guard',return_value=1),patch.object(live,'_receive_frame',return_value=json.dumps(GOOD).encode()),patch.object(live.time,'monotonic',side_effect=lambda:clock[0]),patch.object(live.os,'read',side_effect=tail):
+            return live.one(None,None,SimpleNamespace(policy_digest=plan.DIGESTS[seed]),plan.units(seed)[0],lambda:None,seconds=1)
+    def test_observed_exit_failure_is_fatal_even_at_deadline(self):
+        r=self.boundary_reply(7,b'');self.assertEqual(r['status'],'CHILD_EXIT_FAILED')
+        with self.assertRaises(live.SeedEvaluationFailure):live.check_unit_result(r)
+    def test_observed_extra_frame_is_fatal_even_at_deadline(self):
+        r=self.boundary_reply(0,b'extra');self.assertEqual(r['status'],'INVALID_CHILD_REPLY')
+        with self.assertRaises(live.SeedEvaluationFailure):live.check_unit_result(r)

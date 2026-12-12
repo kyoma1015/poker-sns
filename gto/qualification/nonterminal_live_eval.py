@@ -9,6 +9,7 @@ from gto.qualification.nonterminal_cell_contract import aggregate_cells
 
 UNIT_SECONDS=60
 MAX_REPLY=262144
+FATAL_REPLIES=frozenset(('INTEGRITY_FAILURE','UNIT_FAILED','INVALID_CHILD_REPLY','CHILD_EXIT_FAILED'))
 
 class SeedEvaluationFailure(ValueError):
     """No successful seed receipt may be emitted after a failed worker."""
@@ -125,7 +126,7 @@ def one(native,game,policy,unit,verify,*,seconds=UNIT_SECONDS):
             payload=_receive_frame(fd,work_deadline)
             result=json.loads(payload)
             if not isinstance(result,dict):raise ValueError('child aggregate must be an object')
-            if time.monotonic()>=work_deadline and result.get('status') not in ('INTEGRITY_FAILURE','UNIT_FAILED','INVALID_CHILD_REPLY'):
+            if time.monotonic()>=work_deadline and result.get('status') not in FATAL_REPLIES:
                 raise TimeoutError('decode deadline')
         except TimeoutError:
             result=None
@@ -133,22 +134,23 @@ def one(native,game,policy,unit,verify,*,seconds=UNIT_SECONDS):
             result=dict(status='INVALID_CHILD_REPLY',cells=None,array_rng_verified_in_child=False)
         # Integrity/protocol failures stop immediately; never wait for a stalled
         # worker to turn an observed violation into a mere timeout.
-        if result is not None and result.get('status') in ('INTEGRITY_FAILURE','UNIT_FAILED','INVALID_CHILD_REPLY'):
+        if result is not None and result.get('status') in FATAL_REPLIES:
             _reap(process,deadline);return result
         if result is not None:
             timeout_stage='EXIT'
             process.join(max(0.,work_deadline-time.monotonic()))
-            if process.is_alive() or time.monotonic()>=work_deadline:
-                result=None
-            elif process.exitcode!=0:
+            alive=process.is_alive()
+            if not alive and process.exitcode!=0:
                 result=dict(status='CHILD_EXIT_FAILED',cells=None,array_rng_verified_in_child=False)
+            elif alive or time.monotonic()>=work_deadline:
+                result=None
             else:
                 # No ignored extra frame or inherited writer after worker exit.
                 try:trailer=os.read(fd,1)
                 except BlockingIOError:trailer=b'not-closed'
                 if trailer:result=dict(status='INVALID_CHILD_REPLY',cells=None,array_rng_verified_in_child=False)
         _reap(process,deadline)
-        if time.monotonic()>=deadline:result=None
+        if time.monotonic()>=deadline and (result is None or result.get('status') not in FATAL_REPLIES):result=None
         if result is None:
             return dict(status='HARD_TIMEOUT',timeout_stage=timeout_stage,cells=None,array_rng_verified_in_child=False,
                         wall_seconds=time.monotonic()-start,cpu_seconds=None,peak_RSS_KiB=None,
