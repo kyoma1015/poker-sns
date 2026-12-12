@@ -4,8 +4,28 @@ A Draft may require a job token with Contents:write even for read access.
 That permission must be separately authorized by the immutable read SHA.
 This module does not grant it. It cannot issue repository mutation requests.
 """
-import json,urllib.error,urllib.parse,urllib.request
+import json,os,urllib.error,urllib.parse,urllib.request
 from gto.qualification import draft_storage_gate as gate, snapshot_worker as old
+
+def authorize_get(env):
+    """Independent GET-only event gate; never widens the write transport.
+
+    Preserve the existing dedicated push path. The newly supported dispatch path
+    requires the separate exact nonterminal SHA, excluding old read/learning SHA.
+    The enclosing approved_nonterminal_eval.authorize remains mandatory unchanged.
+    """
+    if (env.get('GITHUB_REPOSITORY')!=gate.REPO
+        or env.get('GITHUB_REF')!='refs/heads/codex/c-native-hand169-bridge-20261023'
+        or not env.get('GH_TOKEN')):
+        raise gate.Blocked('approved dedicated GET runner only')
+    event=env.get('GITHUB_EVENT_NAME')
+    if event=='push':return
+    sha=env.get('GITHUB_SHA','')
+    if (event!='workflow_dispatch' or len(sha)!=40 or any(c not in '0123456789abcdef' for c in sha)
+        or env.get('GTO_PR120_APPROVED_NONTERMINAL_SHA')!=sha
+        or env.get('GTO_PR120_APPROVED_READ_SHA')==sha
+        or env.get('GTO_PR120_APPROVED_LEARNING_SHA')==sha):
+        raise gate.Blocked('GET dispatch requires separate exact nonterminal SHA approval')
 
 def classify(error):
     # Only emit a fixed classification. Never emit response body, headers,
@@ -21,7 +41,8 @@ def classify(error):
 
 class ExactDraftGET(old.Transport):
     def __init__(self,assets):
-        super().__init__()
+        authorize_get(os.environ)
+        self.token=os.environ['GH_TOKEN'];self.opener=urllib.request.build_opener(old.NoRedirect())
         base='https://api.github.com/repos/'+gate.REPO+'/releases/'
         self.metadata_url=base+str(old.RID)
         self.asset_urls={base+'assets/'+str(a['id']) for a in assets}
