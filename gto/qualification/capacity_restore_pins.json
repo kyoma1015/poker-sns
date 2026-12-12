@@ -1,0 +1,82 @@
+{
+  "schema": "actual-approved-snapshot-chain-v1",
+  "producing_code_head": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+  "draft_release_ID": 470806129,
+  "release_draft": true,
+  "seeds": [
+    {
+      "seed": 17120101,
+      "mode": "historical",
+      "policy_digest": "a8237edd1d84bb20df4f8321a195ff18044adbe1371a9e032b91d6bf1547b1b7",
+      "numeric_restore_order": [
+        {
+          "id": 839287870,
+          "name": "seed-17120101-t91-independent-v1.tar",
+          "size": 390901760,
+          "digest": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523"
+        },
+        {
+          "id": 843845697,
+          "name": "seed-17120101-learning-xor-v2-selected-numeric-v1.tar",
+          "size": 71434240,
+          "digest": "sha256:f126426143f8ec2be9895592bd9814f7a3658610b481fc3b29bcff809cfe0bee"
+        },
+        {
+          "id": 844598269,
+          "name": "seed-17120101-completed-quality-v1-selected-numeric-v1.tar",
+          "size": 68823040,
+          "digest": "sha256:f49e0292a7a4713c35f4b7b194f223351d00d37a4e4c445ecf66c997125f4019"
+        }
+      ],
+      "policy_creator_source": {
+        "id": 844598677,
+        "name": "seed-17120101-completed-quality-v1-source-v1.py",
+        "size": 20064,
+        "digest": "sha256:5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8"
+      },
+      "actual_XOR_depth": 2,
+      "report_asset": {
+        "id": 844598765,
+        "bytes": 21498,
+        "SHA": "8d1210498b0db451b3da970dd491d81b04c881ef0699b76baaa77b122d8e3ae4",
+        "readback_SHA_exact": true
+      },
+      "parent_recipe_recalculation_required": false,
+      "original_LOCAL_shards_required": false
+    },
+    {
+      "seed": 17120102,
+      "mode": "current",
+      "policy_digest": "39cc5bce98c6687974547108af6b23df621b75feb9f78d002d0565aebf2c7e39",
+      "numeric_restore_order": [
+        {
+          "id": 839310503,
+          "name": "seed-17120102-t91-independent-v1.tar",
+          "size": 422051840,
+          "digest": "sha256:c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f"
+        },
+        {
+          "id": 843857948,
+          "name": "seed-17120102-learning-xor-v2-selected-numeric-v1.tar",
+          "size": 55971840,
+          "digest": "sha256:18737689044b5a9ff19e5fbfa51f2b1a3dd61e0027da5cab8732d36428ea756d"
+        }
+      ],
+      "policy_creator_source": {
+        "id": 843905004,
+        "name": "seed-17120102-learning-xor-v2-source-v1.py",
+        "size": 17511,
+        "digest": "sha256:9bf26fffa46d9a767c2f847d4bb54be9f635c64f89bd3da53772e73f41ddddee"
+      },
+      "actual_XOR_depth": 1,
+      "report_asset": {
+        "id": 844629687,
+        "bytes": 6436,
+        "SHA": "d9f850589ac8cb51a9563deb8de3105c0296d99e87c3d48725a44d62a3e9641c",
+        "readback_SHA_exact": true
+      },
+      "parent_recipe_recalculation_required": false,
+      "original_LOCAL_shards_required": false
+    }
+  ]
+}

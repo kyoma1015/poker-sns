@@ -1,0 +1,35 @@
+name: GTO PR120 read-only cap failure discovery
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-cap-discovery.yml'
+      - 'gto/qualification/nine_failed_batch_probe.py'
+permissions:
+  contents: read
+jobs:
+  cap-discovery:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/fix/gto-pr120-privacy-isolated-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+            docs/qa/stream-subgame-20261127/multiplayer9
+            docs/qa/integrated-audit-20261126/multiplayer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: Read-only discovery of known failed batches; no optimizer step
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+        run: python -B -m gto.qualification.nine_failed_batch_probe

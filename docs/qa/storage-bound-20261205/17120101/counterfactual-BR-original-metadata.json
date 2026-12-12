@@ -1,0 +1,182 @@
+{
+  "CPU": 0.9754663520000122,
+  "declared_policy": "exact integer counts/Q and Bayes ranges induced by SAME quantized public prefix",
+  "formal_pass": 0,
+  "full_root_error_factors": {
+    "abstract_continuation": null,
+    "omitted84raises": null,
+    "quantization_transfer": null,
+    "root_chance": null
+  },
+  "full_root_native_BR_upper": null,
+  "game_payload_sha": "8e824d5bca8aed4b06620af79482edf055fd0de9bcd0625fc1c3db2866be78ae",
+  "hands": 1081,
+  "legal_private_pairs": 1070190,
+  "nodes": 9,
+  "original_counterfactual_NC_upper": 1.5470400775585658,
+  "original_policy_digest": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+  "owner_results": [
+    {
+      "curve": [
+        {
+          "BR_interval": [
+            -45.126755511141724,
+            1.7310986396107235
+          ],
+          "EV_interval": [
+            -45.126755511141724,
+            1.7310986396107235
+          ],
+          "all_legal_actions": true,
+          "arithmetic_error_upper": 0,
+          "conditional_continuation_error_upper": null,
+          "exact_rational": [
+            "-2472663167/54793728",
+            "23713337/13698432",
+            "-2472663167/54793728",
+            "23713337/13698432"
+          ],
+          "formal_pass": false,
+          "full_root_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            46.857854150752445
+          ],
+          "information_abstraction_error_upper": 0,
+          "omitted_size_error_upper": 0,
+          "private_pairs": 1070190,
+          "root_chance_error_upper": null,
+          "scope": "conditional fixed-board quantized-policy/range native subgame only"
+        },
+        {
+          "BR_interval": [
+            0.69795464153969,
+            0.6979546415396902
+          ],
+          "EV_interval": [
+            -0.0038507552433809694,
+            -0.0038507552433809686
+          ],
+          "all_legal_actions": true,
+          "arithmetic_error_upper": 0,
+          "conditional_continuation_error_upper": 0,
+          "exact_rational": [
+            "391613816677/561087774720",
+            "391613816677/561087774720",
+            "-91940923/23876075520",
+            "-91940923/23876075520"
+          ],
+          "formal_pass": false,
+          "full_root_native_BR_upper": null,
+          "gain_interval": [
+            0.701805396783071,
+            0.7018053967830712
+          ],
+          "information_abstraction_error_upper": 0,
+          "omitted_size_error_upper": 0,
+          "private_pairs": 1070190,
+          "root_chance_error_upper": null,
+          "scope": "conditional fixed-board quantized-policy/range native subgame only"
+        }
+      ],
+      "original_counterfactual_BR_upper": 0.7908301850543172,
+      "owner": 0
+    },
+    {
+      "curve": [
+        {
+          "BR_interval": [
+            -0.48023154766910553,
+            49.48023154766911
+          ],
+          "EV_interval": [
+            -1.7310986396107235,
+            45.126755511141724
+          ],
+          "all_legal_actions": true,
+          "arithmetic_error_upper": 0,
+          "conditional_continuation_error_upper": null,
+          "exact_rational": [
+            "-171313/356730",
+            "17651083/356730",
+            "-23713337/13698432",
+            "2472663167/54793728"
+          ],
+          "formal_pass": false,
+          "full_root_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            51.211330187279835
+          ],
+          "information_abstraction_error_upper": 0,
+          "omitted_size_error_upper": 0,
+          "private_pairs": 1070190,
+          "root_chance_error_upper": null,
+          "scope": "conditional fixed-board quantized-policy/range native subgame only"
+        },
+        {
+          "BR_interval": [
+            0.7304141908358561,
+            0.7304141908358563
+          ],
+          "EV_interval": [
+            0.0038507552433809686,
+            0.0038507552433809694
+          ],
+          "all_legal_actions": true,
+          "arithmetic_error_upper": 0,
+          "conditional_continuation_error_upper": 0,
+          "exact_rational": [
+            "26681411/36529152",
+            "26681411/36529152",
+            "91940923/23876075520",
+            "91940923/23876075520"
+          ],
+          "formal_pass": false,
+          "full_root_native_BR_upper": null,
+          "gain_interval": [
+            0.7265634355924752,
+            0.7265634355924754
+          ],
+          "information_abstraction_error_upper": 0,
+          "omitted_size_error_upper": 0,
+          "private_pairs": 1070190,
+          "root_chance_error_upper": null,
+          "scope": "conditional fixed-board quantized-policy/range native subgame only"
+        }
+      ],
+      "original_counterfactual_BR_upper": 0.7562098925042483,
+      "owner": 1
+    }
+  ],
+  "peak_RSS_bytes": 5173248000,
+  "quantized_conditional_game_digest": "9313d6cfc36f71d8a985fda2712d1445d7f2059f63dbdde468a3e330c51cee27",
+  "river_source_sha": "ec47faca846fcfcf00dede51f8d7af3a51c57632907b4d7de0ea357e06131761",
+  "seed": 17120101,
+  "source_sha": "56f1dbfa68d36df260993ef408b3386e457843e009e3e397bf8b87ee804fe137",
+  "transfer": {
+    "conditional_private_TV_upper": 1.0238031312176457e-15,
+    "full_root_native_BR_upper": null,
+    "numeric_method": "binary64 outward every operation; fsum enclosed by adjacent representable endpoints; exact integer policy BR",
+    "original_BR_transfer_error_upper": [
+      0.0928755435146269,
+      0.025795701668391804
+    ],
+    "original_EV_transfer_error_upper": [
+      0.11867124518291633,
+      0.11867124518291633
+    ],
+    "original_conditional_bound": "available by exact BR upper + transfer",
+    "original_prior_marginal_TV_upper": [
+      2.344045096913662e-16,
+      2.344045096913662e-16
+    ],
+    "path_policy_TV_upper": [
+      0.0002579570166828941,
+      0.0009287554351452448
+    ],
+    "private_legality_mass_lower": 0.915818686401479,
+    "range_law": "intervened",
+    "scope": "original frozen continuation at declared river range law; intervened is COUNTERFACTUAL, not actual conditional EV; never full initial-deal game"
+  }
+}

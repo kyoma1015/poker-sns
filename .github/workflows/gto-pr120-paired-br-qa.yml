@@ -1,0 +1,32 @@
+name: GTO PR120 paired native BR QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-paired-br-qa.yml'
+      - 'gto/qualification/test_paired_native_br.py'
+permissions:
+  contents: read
+jobs:
+  paired-br:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: New paired conditional profile and BR oracle tests only
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+        run: python -B -m unittest gto.qualification.test_paired_native_br -v

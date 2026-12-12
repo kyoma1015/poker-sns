@@ -1,0 +1,358 @@
+{
+  "n": 128,
+  "not_error_bound": true,
+  "parent_digest": "e084de91d2d26aa827d8433b531815c282eb5afbf516e31cde962ea97a8a9bf8",
+  "rows": [
+    {
+      "action": 13,
+      "gain_proxy": -0.4310586332070707
+    },
+    {
+      "action": 14,
+      "gain_proxy": -0.5130898832070707
+    },
+    {
+      "action": 15,
+      "gain_proxy": -0.5248086332070707
+    },
+    {
+      "action": 17,
+      "gain_proxy": -0.6498086332070707
+    },
+    {
+      "action": 20,
+      "gain_proxy": -0.6771523832070707
+    },
+    {
+      "action": 21,
+      "gain_proxy": -0.7357461332070707
+    },
+    {
+      "action": 22,
+      "gain_proxy": -0.7005898832070707
+    },
+    {
+      "action": 23,
+      "gain_proxy": -0.7552773832070707
+    },
+    {
+      "action": 24,
+      "gain_proxy": -0.7084023832070707
+    },
+    {
+      "action": 25,
+      "gain_proxy": -0.7591836332070707
+    },
+    {
+      "action": 26,
+      "gain_proxy": -0.8021523832070707
+    },
+    {
+      "action": 27,
+      "gain_proxy": -0.7044961332070707
+    },
+    {
+      "action": 28,
+      "gain_proxy": -0.8451211332070707
+    },
+    {
+      "action": 29,
+      "gain_proxy": -0.8919961332070707
+    },
+    {
+      "action": 30,
+      "gain_proxy": -0.9349648832070707
+    },
+    {
+      "action": 31,
+      "gain_proxy": -0.7474648832070707
+    },
+    {
+      "action": 32,
+      "gain_proxy": -0.7826211332070707
+    },
+    {
+      "action": 33,
+      "gain_proxy": -0.8216836332070707
+    },
+    {
+      "action": 34,
+      "gain_proxy": -0.8568398832070707
+    },
+    {
+      "action": 35,
+      "gain_proxy": -0.8959023832070707
+    },
+    {
+      "action": 36,
+      "gain_proxy": -0.9310586332070707
+    },
+    {
+      "action": 37,
+      "gain_proxy": -0.9701211332070707
+    },
+    {
+      "action": 38,
+      "gain_proxy": -1.0052773832070707
+    },
+    {
+      "action": 39,
+      "gain_proxy": -1.0443398832070707
+    },
+    {
+      "action": 40,
+      "gain_proxy": -1.0794961332070707
+    },
+    {
+      "action": 41,
+      "gain_proxy": -1.1185586332070707
+    },
+    {
+      "action": 42,
+      "gain_proxy": -1.0755898832070707
+    },
+    {
+      "action": 43,
+      "gain_proxy": -1.2630898832070707
+    },
+    {
+      "action": 44,
+      "gain_proxy": -1.3021523832070707
+    },
+    {
+      "action": 45,
+      "gain_proxy": -1.3412148832070707
+    },
+    {
+      "action": 46,
+      "gain_proxy": -1.3802773832070707
+    },
+    {
+      "action": 47,
+      "gain_proxy": -1.4193398832070707
+    },
+    {
+      "action": 48,
+      "gain_proxy": -1.2709023832070707
+    },
+    {
+      "action": 49,
+      "gain_proxy": -1.3060586332070707
+    },
+    {
+      "action": 50,
+      "gain_proxy": -1.1947305082070707
+    },
+    {
+      "action": 51,
+      "gain_proxy": -1.2181680082070707
+    },
+    {
+      "action": 52,
+      "gain_proxy": -0.8187539457070707
+    },
+    {
+      "action": 53,
+      "gain_proxy": 0.19101167929292928
+    },
+    {
+      "action": 54,
+      "gain_proxy": 0.18319917929292928
+    },
+    {
+      "action": 55,
+      "gain_proxy": 0.17538667929292928
+    },
+    {
+      "action": 56,
+      "gain_proxy": 0.16757417929292928
+    },
+    {
+      "action": 57,
+      "gain_proxy": 0.15976167929292928
+    },
+    {
+      "action": 58,
+      "gain_proxy": 0.15194917929292928
+    },
+    {
+      "action": 59,
+      "gain_proxy": 0.14413667929292928
+    },
+    {
+      "action": 60,
+      "gain_proxy": 0.13632417929292928
+    },
+    {
+      "action": 61,
+      "gain_proxy": 0.12851167929292928
+    },
+    {
+      "action": 62,
+      "gain_proxy": 0.12069917929292928
+    },
+    {
+      "action": 63,
+      "gain_proxy": 0.11288667929292928
+    },
+    {
+      "action": 64,
+      "gain_proxy": 0.10507417929292928
+    },
+    {
+      "action": 65,
+      "gain_proxy": 0.09726167929292928
+    },
+    {
+      "action": 66,
+      "gain_proxy": 0.08944917929292928
+    },
+    {
+      "action": 67,
+      "gain_proxy": 0.08163667929292928
+    },
+    {
+      "action": 68,
+      "gain_proxy": 0.07382417929292928
+    },
+    {
+      "action": 69,
+      "gain_proxy": 0.06601167929292928
+    },
+    {
+      "action": 70,
+      "gain_proxy": 0.05819917929292928
+    },
+    {
+      "action": 71,
+      "gain_proxy": 0.05038667929292928
+    },
+    {
+      "action": 72,
+      "gain_proxy": 0.04257417929292928
+    },
+    {
+      "action": 73,
+      "gain_proxy": 0.03476167929292928
+    },
+    {
+      "action": 74,
+      "gain_proxy": 0.02694917929292928
+    },
+    {
+      "action": 75,
+      "gain_proxy": 0.01913667929292928
+    },
+    {
+      "action": 76,
+      "gain_proxy": 0.011324179292929282
+    },
+    {
+      "action": 77,
+      "gain_proxy": 0.7359335542929293
+    },
+    {
+      "action": 78,
+      "gain_proxy": 0.7359335542929293
+    },
+    {
+      "action": 79,
+      "gain_proxy": 0.7359335542929293
+    },
+    {
+      "action": 80,
+      "gain_proxy": 0.7359335542929293
+    },
+    {
+      "action": 81,
+      "gain_proxy": 1.1910116792929293
+    },
+    {
+      "action": 82,
+      "gain_proxy": 1.1949179292929293
+    },
+    {
+      "action": 83,
+      "gain_proxy": 1.1988241792929293
+    },
+    {
+      "action": 84,
+      "gain_proxy": 1.2027304292929293
+    },
+    {
+      "action": 85,
+      "gain_proxy": 1.2066366792929293
+    },
+    {
+      "action": 86,
+      "gain_proxy": 1.2105429292929293
+    },
+    {
+      "action": 87,
+      "gain_proxy": 1.2144491792929293
+    },
+    {
+      "action": 88,
+      "gain_proxy": 1.2183554292929293
+    },
+    {
+      "action": 89,
+      "gain_proxy": 1.2222616792929293
+    },
+    {
+      "action": 90,
+      "gain_proxy": 1.2261679292929293
+    },
+    {
+      "action": 91,
+      "gain_proxy": 1.2300741792929293
+    },
+    {
+      "action": 92,
+      "gain_proxy": 1.2339804292929293
+    },
+    {
+      "action": 93,
+      "gain_proxy": 1.2378866792929293
+    },
+    {
+      "action": 94,
+      "gain_proxy": 1.2417929292929293
+    },
+    {
+      "action": 95,
+      "gain_proxy": 1.2456991792929293
+    },
+    {
+      "action": 96,
+      "gain_proxy": 1.2496054292929293
+    },
+    {
+      "action": 97,
+      "gain_proxy": 1.2535116792929293
+    },
+    {
+      "action": 98,
+      "gain_proxy": 1.2574179292929293
+    },
+    {
+      "action": 99,
+      "gain_proxy": 1.2652304292929293
+    },
+    {
+      "action": 100,
+      "gain_proxy": 1.76238952020202
+    },
+    {
+      "action": 101,
+      "gain_proxy": 1.76629577020202
+    }
+  ],
+  "seed": 17120102,
+  "selected": [
+    101,
+    100
+  ],
+  "selection_only": true,
+  "world_seed": 17181201
+}

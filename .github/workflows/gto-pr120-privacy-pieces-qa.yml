@@ -1,0 +1,27 @@
+name: GTO PR120 low-headroom privacy pieces QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-privacy-pieces-qa.yml'
+      - 'gto/qualification/test_readonly_privacy_pieces.py'
+permissions:
+  contents: read
+jobs:
+  privacy-pieces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/gto-pr120-approved-readonly.yml
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+            gto/qualification/readonly_privacy_pieces.py
+            gto/qualification/test_readonly_privacy_pieces.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -B -m unittest gto.qualification.test_readonly_privacy_pieces -v

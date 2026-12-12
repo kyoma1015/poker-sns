@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "CPU": 64.233270473,
+      "cells": 8271451,
+      "coarse": {
+        "BR_BB_bb": 1.7971642642623853,
+        "BR_SB_bb": 6.223797252778245,
+        "EV_bb": 0.04067698453465786,
+        "NashConv_bb": 8.02096151704063,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.1653790580733827,
+        "BR_SB_bb": 6.602974035568737,
+        "EV_bb": 0.04067698453465786,
+        "NashConv_bb": 8.76835309364212,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "nodes": 4496,
+      "root_support": 15,
+      "updates": 2
+    }
+  ],
+  "selection_only": true
+}

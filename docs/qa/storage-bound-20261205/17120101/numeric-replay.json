@@ -1,0 +1,43 @@
+{
+  "RNG_exact": true,
+  "actual_numeric_delta": true,
+  "all4_restored_SHA_exact": true,
+  "array_SHA": {
+    "A": "ae8b477be3b154751c5cac38158c97c8dca615ae57bac259d208da6c156d22f2",
+    "R": "e4baba9a5eff95a371b73b35f5d27e0640a146e242b7be25c66ca2804a0114e2",
+    "prior": "12dbc79d7e151efa2fce261c759a6445bc23d93541f8a8ef465e2d6239a48021",
+    "visits": "068cbb28a50e6196a705c1408b4942ba638f9dd6e214be15b5706133804651fe"
+  },
+  "formal_pass": 0,
+  "free_after": 57176064,
+  "nextstep_SHA": {
+    "A": "f578911edbfdec4e1e5e9f86f700e1d282c2544537fe6c052c0bfee83e76bbdf",
+    "R": "657b8b334b6d8b64fa065606a14c5334601c6a12b687c4a543cfc0293b71cf3b",
+    "prior": "aa2d41d7efa5e1abb1430bea23a6925af560f610599f124fea4c39d890e9d7f6",
+    "visits": "43ff4cc5636d877b193448f4d22db6f9e49990eb193f0d724d9a88cd78d6d3b9"
+  },
+  "nextstep_all4_SHA_exact": true,
+  "original_selected_CP_all4_SHA_exact": true,
+  "parent_computational_checkpoint": "docs/qa/release-path-20261203/17120101/warm-response/checkpoint.json",
+  "peak_RSS_bytes": 6447321088,
+  "receipt": {
+    "S": 8668635,
+    "compressed_array_bytes": 37136820,
+    "identity_sha256": "1ba0d3d36e23dde92aafcb70f83f0498e4c9c29ad05b158f7dbfbdcb2ec8eaa0",
+    "logical_array_bytes": 225384510,
+    "numeric_shards_saved": true,
+    "schema": "streamed-xor-numeric-v1",
+    "t": 92
+  },
+  "seed": 17120101,
+  "source_sha": "d6cf4e1740c072506d20df938f289f85bc5688653af02c3ae0e5266cef49d10e",
+  "standalone": false,
+  "times": {
+    "estimate_wall": 1.9429644899998948,
+    "nextstep_validation_CPU": 32.518963430000014,
+    "pure_learning_CPU": 8.164540923000004,
+    "restore_wall": 7.439149741000165,
+    "save_wall": 7.795298150999997,
+    "setup_wall": 225.850438767
+  }
+}

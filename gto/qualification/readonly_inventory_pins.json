@@ -1,0 +1,259 @@
+{
+  "release_id": 470806129,
+  "tag": "gto-pr120-checkpoints-20261205",
+  "target": "262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf",
+  "assets": [
+    {
+      "id": 839072629,
+      "name": "access-probe-20261206.json",
+      "size": 148,
+      "digest": "sha256:227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/access-probe-20261206.json"
+    },
+    {
+      "id": 839287870,
+      "name": "seed-17120101-t91-independent-v1.tar",
+      "size": 390901760,
+      "digest": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-t91-independent-v1.tar"
+    },
+    {
+      "id": 839310503,
+      "name": "seed-17120102-t91-independent-v1.tar",
+      "size": 422051840,
+      "digest": "sha256:c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-t91-independent-v1.tar"
+    },
+    {
+      "id": 843845697,
+      "name": "seed-17120101-learning-xor-v2-selected-numeric-v1.tar",
+      "size": 71434240,
+      "digest": "sha256:f126426143f8ec2be9895592bd9814f7a3658610b481fc3b29bcff809cfe0bee",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-learning-xor-v2-selected-numeric-v1.tar"
+    },
+    {
+      "id": 843846075,
+      "name": "seed-17120101-learning-xor-v2-report-v1.json",
+      "size": 19856,
+      "digest": "sha256:6c5098aa496f635e9c5d2f8e8e03828cf4c49b41f8931d3b072eeb1460f488dc",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-learning-xor-v2-report-v1.json"
+    },
+    {
+      "id": 843846137,
+      "name": "seed-17120101-learning-xor-v2-frequencies-v1.json",
+      "size": 381867,
+      "digest": "sha256:7844987b5dc5cd395661d73e498d11bc7ebe0c584aa1b460ed6838c332ac7f63",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-learning-xor-v2-frequencies-v1.json"
+    },
+    {
+      "id": 843857948,
+      "name": "seed-17120102-learning-xor-v2-selected-numeric-v1.tar",
+      "size": 55971840,
+      "digest": "sha256:18737689044b5a9ff19e5fbfa51f2b1a3dd61e0027da5cab8732d36428ea756d",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-learning-xor-v2-selected-numeric-v1.tar"
+    },
+    {
+      "id": 843858194,
+      "name": "seed-17120102-learning-xor-v2-report-v1.json",
+      "size": 18256,
+      "digest": "sha256:323dd8e09f00b7f0d08d706a2cd0261fe9c433e610652ec5fd213fcd3066cc16",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-learning-xor-v2-report-v1.json"
+    },
+    {
+      "id": 843858253,
+      "name": "seed-17120102-learning-xor-v2-frequencies-v1.json",
+      "size": 356328,
+      "digest": "sha256:4768592b731b3806b4b8153574e34fa1ee55a196b72e3f8859f018d113c01661",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-learning-xor-v2-frequencies-v1.json"
+    },
+    {
+      "id": 843899768,
+      "name": "seed-17120101-learning-xor-v2-source-v1.py",
+      "size": 17511,
+      "digest": "sha256:9bf26fffa46d9a767c2f847d4bb54be9f635c64f89bd3da53772e73f41ddddee",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-learning-xor-v2-source-v1.py"
+    },
+    {
+      "id": 843905004,
+      "name": "seed-17120102-learning-xor-v2-source-v1.py",
+      "size": 17511,
+      "digest": "sha256:9bf26fffa46d9a767c2f847d4bb54be9f635c64f89bd3da53772e73f41ddddee",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-learning-xor-v2-source-v1.py"
+    },
+    {
+      "id": 844598269,
+      "name": "seed-17120101-completed-quality-v1-selected-numeric-v1.tar",
+      "size": 68823040,
+      "digest": "sha256:f49e0292a7a4713c35f4b7b194f223351d00d37a4e4c445ecf66c997125f4019",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-completed-quality-v1-selected-numeric-v1.tar"
+    },
+    {
+      "id": 844598677,
+      "name": "seed-17120101-completed-quality-v1-source-v1.py",
+      "size": 20064,
+      "digest": "sha256:5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-completed-quality-v1-source-v1.py"
+    },
+    {
+      "id": 844598765,
+      "name": "seed-17120101-completed-quality-v1-report-v1.json",
+      "size": 21498,
+      "digest": "sha256:8d1210498b0db451b3da970dd491d81b04c881ef0699b76baaa77b122d8e3ae4",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-completed-quality-v1-report-v1.json"
+    },
+    {
+      "id": 844598869,
+      "name": "seed-17120101-completed-quality-v1-frequencies-v1.json",
+      "size": 381953,
+      "digest": "sha256:009c20eeeb716cf7f1ab8ac2b4f693e5885d7063ed7c4dd8692b4336b6ea55b7",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-completed-quality-v1-frequencies-v1.json"
+    },
+    {
+      "id": 844629607,
+      "name": "seed-17120102-completed-quality-v1-source-v1.py",
+      "size": 20064,
+      "digest": "sha256:5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-completed-quality-v1-source-v1.py"
+    },
+    {
+      "id": 844629687,
+      "name": "seed-17120102-completed-quality-v1-report-v1.json",
+      "size": 6436,
+      "digest": "sha256:d9f850589ac8cb51a9563deb8de3105c0296d99e87c3d48725a44d62a3e9641c",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-completed-quality-v1-report-v1.json"
+    },
+    {
+      "id": 844629769,
+      "name": "seed-17120102-completed-quality-v1-frequencies-v1.json",
+      "size": 356328,
+      "digest": "sha256:4768592b731b3806b4b8153574e34fa1ee55a196b72e3f8859f018d113c01661",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-completed-quality-v1-frequencies-v1.json"
+    },
+    {
+      "id": 845323782,
+      "name": "seed-17120102-capacity-quality-v2-selected-numeric-v1.tar",
+      "size": 83292160,
+      "digest": "sha256:78a18e2c0da1ed72ab5d9d85b8e7a3e86f4b1f23e1846a77594c3575a6a5cf39",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-capacity-quality-v2-selected-numeric-v1.tar"
+    },
+    {
+      "id": 845324008,
+      "name": "seed-17120102-capacity-quality-v2-source-v1.py",
+      "size": 22485,
+      "digest": "sha256:53c8b09824068ee321ee743b5f2ce945a913a0b624882ae7a88afa747ccef22a",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-capacity-quality-v2-source-v1.py"
+    },
+    {
+      "id": 845324064,
+      "name": "seed-17120102-capacity-quality-v2-report-v1.json",
+      "size": 24514,
+      "digest": "sha256:b279f505d918fa658e9aca4341b2c7d6c1a1fc29ecbcf04e41b8074c8991deff",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-capacity-quality-v2-report-v1.json"
+    },
+    {
+      "id": 845324110,
+      "name": "seed-17120102-capacity-quality-v2-frequencies-v1.json",
+      "size": 351419,
+      "digest": "sha256:0ef91c618d5b72f4b06c37fe023058d3ca1329cf29b3259b14b2576c3a136bc2",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-capacity-quality-v2-frequencies-v1.json"
+    },
+    {
+      "id": 845385356,
+      "name": "seed-17120101-capacity-quality-v2-selected-numeric-v1.tar",
+      "size": 84285440,
+      "digest": "sha256:a3d3d2b1f53304ba158e242509c33351df5570c8a436b76801337ebdb208eebf",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-capacity-quality-v2-selected-numeric-v1.tar"
+    },
+    {
+      "id": 845385883,
+      "name": "seed-17120101-capacity-quality-v2-source-v1.py",
+      "size": 23010,
+      "digest": "sha256:bc729134e07f0a8be43952b0684f233582daa050cddf148bab3a70f56ce3132c",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-capacity-quality-v2-source-v1.py"
+    },
+    {
+      "id": 845385981,
+      "name": "seed-17120101-capacity-quality-v2-report-v1.json",
+      "size": 24458,
+      "digest": "sha256:7324d3a12eca7bde56ed7a675a6a03c347c9a0cba5bb0019aa9aaf6daced6b7a",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-capacity-quality-v2-report-v1.json"
+    },
+    {
+      "id": 845386060,
+      "name": "seed-17120101-capacity-quality-v2-frequencies-v1.json",
+      "size": 382357,
+      "digest": "sha256:6b3853ff9437d3d71ee8b76abc295151f44a3be2196d1115927f77e076d53bbe",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-capacity-quality-v2-frequencies-v1.json"
+    },
+    {
+      "id": 845397390,
+      "name": "seed-17120102-capacity-quality-v2-conditional-EV-v1.json",
+      "size": 175464,
+      "digest": "sha256:7cba7779db3802d4c12a0654120f9b276c399f706bef9fdb302f2b6339c23bed",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-capacity-quality-v2-conditional-EV-v1.json"
+    },
+    {
+      "id": 845435006,
+      "name": "seed-17120101-capacity-quality-v2-conditional-EV-v1.json",
+      "size": 180160,
+      "digest": "sha256:1dff5ada57e1917f906763379637871512552c25faf32ff9101a4b25bbdc8a8e",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-capacity-quality-v2-conditional-EV-v1.json"
+    },
+    {
+      "id": 848057273,
+      "name": "seed-17120101-release-acceleration-v1-source-v1.py",
+      "size": 27463,
+      "digest": "sha256:e2ccfebd28fd326e74044e4038b7eb9517f5e7353fa483aebbd8ecacbeae9d14",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-release-acceleration-v1-source-v1.py"
+    },
+    {
+      "id": 848057343,
+      "name": "seed-17120101-release-acceleration-v1-report-v1.json",
+      "size": 187329,
+      "digest": "sha256:30d7e356b8507acb4d08fda63bfcc9fec3ae7ebae9232dfa5d252d00f4821ef1",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-release-acceleration-v1-report-v1.json"
+    },
+    {
+      "id": 848057443,
+      "name": "seed-17120101-release-acceleration-v1-frequencies-v1.json",
+      "size": 382357,
+      "digest": "sha256:6b3853ff9437d3d71ee8b76abc295151f44a3be2196d1115927f77e076d53bbe",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-release-acceleration-v1-frequencies-v1.json"
+    },
+    {
+      "id": 848057538,
+      "name": "seed-17120101-release-acceleration-v1-conditional-EV-v1.json",
+      "size": 178681,
+      "digest": "sha256:7dc8a9a05c621652d18f4c80004f705326b9d9516c776e3ab485681af5c761f8",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120101-release-acceleration-v1-conditional-EV-v1.json"
+    },
+    {
+      "id": 848095318,
+      "name": "seed-17120102-release-acceleration-v1-source-v1.py",
+      "size": 27463,
+      "digest": "sha256:e2ccfebd28fd326e74044e4038b7eb9517f5e7353fa483aebbd8ecacbeae9d14",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-release-acceleration-v1-source-v1.py"
+    },
+    {
+      "id": 848095413,
+      "name": "seed-17120102-release-acceleration-v1-report-v1.json",
+      "size": 185372,
+      "digest": "sha256:5c68b502b8da8cb62b20cf4ba48b18b993be0cd09776da46ff7f800be78a74f5",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-release-acceleration-v1-report-v1.json"
+    },
+    {
+      "id": 848095461,
+      "name": "seed-17120102-release-acceleration-v1-frequencies-v1.json",
+      "size": 351419,
+      "digest": "sha256:0ef91c618d5b72f4b06c37fe023058d3ca1329cf29b3259b14b2576c3a136bc2",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-release-acceleration-v1-frequencies-v1.json"
+    },
+    {
+      "id": 848095567,
+      "name": "seed-17120102-release-acceleration-v1-conditional-EV-v1.json",
+      "size": 176738,
+      "digest": "sha256:ae9eced0fb4d747a7becf59f83ddb3c8c0e2bb44b2f4fbe2bd14db946811a2d7",
+      "browser_download_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-92333ed48ba675c9e60a/seed-17120102-release-acceleration-v1-conditional-EV-v1.json"
+    }
+  ]
+}

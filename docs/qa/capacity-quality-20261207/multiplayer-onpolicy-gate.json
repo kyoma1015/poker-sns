@@ -1,0 +1,228 @@
+{
+  "decision": "REJECTED_BOTH_SEEDS; no6max/9max expansion",
+  "rejected_source": "/tmp/capacity-rejected-onpolicy-source.py",
+  "replay_base": "0257832",
+  "replay_patch": "rejected-onpolicy-source.diff",
+  "rows": [
+    {
+      "seed": 17124101,
+      "epsilon": 0.2,
+      "pure_CPU": 3.0030817880000034,
+      "updates": 298,
+      "curve": [
+        {
+          "t": 64,
+          "pure_CPU": 0.6501563680000001,
+          "sum_unilateral_gains": 2.1729059881774675,
+          "BR": [
+            0.16232590201733255,
+            2.010580086160135,
+            0.0
+          ]
+        },
+        {
+          "t": 128,
+          "pure_CPU": 1.3387554819999996,
+          "sum_unilateral_gains": 1.8071256485787406,
+          "BR": [
+            0.2720883964717647,
+            1.535037252106976,
+            0.0
+          ]
+        },
+        {
+          "t": 256,
+          "pure_CPU": 2.568018464000002,
+          "sum_unilateral_gains": 1.459332557359767,
+          "BR": [
+            0.2511652348211897,
+            1.2081673225385774,
+            0.0
+          ]
+        },
+        {
+          "t": 298,
+          "pure_CPU": 3.0030817880000034,
+          "sum_unilateral_gains": 1.1159521511995583,
+          "BR": [
+            0.08947156243560937,
+            1.0264805887639492,
+            0.0
+          ]
+        }
+      ],
+      "infosets": 139,
+      "max_CF_scale": 1.5361857077833407,
+      "local_numeric_path": "/tmp/capacity-N3-17124101-0.2.json.gz",
+      "local_numeric_SHA": "f33c28093a1b47d181f52a937b7d72033e5a69270efb4784de5c410e1ca26205",
+      "source_SHA": "68e3137149bc1293ba1eed21fe1a52509c85f1ccf3048d0bff9b5313d3773369",
+      "native_SHA": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+      "scope": "same exact4deck3player preflop game ONLY; not uniform52 NLH"
+    },
+    {
+      "seed": 17124101,
+      "epsilon": 0.0,
+      "pure_CPU": 3.0079590769999913,
+      "updates": 320,
+      "curve": [
+        {
+          "t": 64,
+          "pure_CPU": 0.6056687139999961,
+          "sum_unilateral_gains": 2.607148567332679,
+          "BR": [
+            0.5205552320212192,
+            2.08659333531146,
+            0.0
+          ]
+        },
+        {
+          "t": 128,
+          "pure_CPU": 1.260863037999997,
+          "sum_unilateral_gains": 2.71760175038962,
+          "BR": [
+            0.981136734764386,
+            1.7364650156252341,
+            0.0
+          ]
+        },
+        {
+          "t": 256,
+          "pure_CPU": 2.420445530999991,
+          "sum_unilateral_gains": 1.4990052706598964,
+          "BR": [
+            0.2444331123492916,
+            1.254572158310605,
+            0.0
+          ]
+        },
+        {
+          "t": 320,
+          "pure_CPU": 3.0079590769999913,
+          "sum_unilateral_gains": 1.7757940461759587,
+          "BR": [
+            0.2757883098128078,
+            1.5000057363631507,
+            0.0
+          ]
+        }
+      ],
+      "infosets": 136,
+      "max_CF_scale": 1.0000000000000009,
+      "local_numeric_path": "/tmp/capacity-N3-17124101-0.0.json.gz",
+      "local_numeric_SHA": "d27e8b02d1de4573ef9b25dbebccb7dee40cb2e930393dee7ec668106aa1d9eb",
+      "source_SHA": "68e3137149bc1293ba1eed21fe1a52509c85f1ccf3048d0bff9b5313d3773369",
+      "native_SHA": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+      "scope": "same exact4deck3player preflop game ONLY; not uniform52 NLH"
+    },
+    {
+      "seed": 17124102,
+      "epsilon": 0.2,
+      "pure_CPU": 3.001879199999993,
+      "updates": 312,
+      "curve": [
+        {
+          "t": 64,
+          "pure_CPU": 0.5987349909999997,
+          "sum_unilateral_gains": 2.9309219152768535,
+          "BR": [
+            0.39800264958408804,
+            2.3764517055962684,
+            0.15646756009649687
+          ]
+        },
+        {
+          "t": 128,
+          "pure_CPU": 1.2407109850000033,
+          "sum_unilateral_gains": 1.3581239038908168,
+          "BR": [
+            -0.2060326615047317,
+            1.5641565653955483,
+            0.0
+          ]
+        },
+        {
+          "t": 256,
+          "pure_CPU": 2.4597357909999973,
+          "sum_unilateral_gains": 0.6409034840304416,
+          "BR": [
+            -0.29846352872964316,
+            0.9393670127600846,
+            0.0
+          ]
+        },
+        {
+          "t": 312,
+          "pure_CPU": 3.001879199999993,
+          "sum_unilateral_gains": 0.6179134760643078,
+          "BR": [
+            -0.2890966657999903,
+            0.9070101418642983,
+            0.0
+          ]
+        }
+      ],
+      "infosets": 136,
+      "max_CF_scale": 1.4542148664209955,
+      "local_numeric_path": "/tmp/capacity-N3-17124102-0.2.json.gz",
+      "local_numeric_SHA": "67a64b199b130b0fab575b4eb733104fe28c1b35764c115a432d3e46f63825c9",
+      "source_SHA": "68e3137149bc1293ba1eed21fe1a52509c85f1ccf3048d0bff9b5313d3773369",
+      "native_SHA": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+      "scope": "same exact4deck3player preflop game ONLY; not uniform52 NLH"
+    },
+    {
+      "seed": 17124102,
+      "epsilon": 0.0,
+      "pure_CPU": 3.0039170120000023,
+      "updates": 314,
+      "curve": [
+        {
+          "t": 64,
+          "pure_CPU": 0.6540909969999973,
+          "sum_unilateral_gains": 4.43172370183191,
+          "BR": [
+            1.147796174751103,
+            3.2839275270808073,
+            0.0
+          ]
+        },
+        {
+          "t": 128,
+          "pure_CPU": 1.2607875999999987,
+          "sum_unilateral_gains": 2.814792048743429,
+          "BR": [
+            0.17072309475735759,
+            2.6440689539860713,
+            0.0
+          ]
+        },
+        {
+          "t": 256,
+          "pure_CPU": 2.433183150000003,
+          "sum_unilateral_gains": 1.0266277178318866,
+          "BR": [
+            -0.18618937651696024,
+            1.2128170943488468,
+            0.0
+          ]
+        },
+        {
+          "t": 314,
+          "pure_CPU": 3.0039170120000023,
+          "sum_unilateral_gains": 0.8668878960586531,
+          "BR": [
+            -0.2603034308551775,
+            1.1271913269138305,
+            0.0
+          ]
+        }
+      ],
+      "infosets": 136,
+      "max_CF_scale": 1.0000000000000009,
+      "local_numeric_path": "/tmp/capacity-N3-17124102-0.0.json.gz",
+      "local_numeric_SHA": "a8eebda6da41a3a413ea30968e09b46c84fb67f211bffee4d438a1815629a52a",
+      "source_SHA": "68e3137149bc1293ba1eed21fe1a52509c85f1ccf3048d0bff9b5313d3773369",
+      "native_SHA": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+      "scope": "same exact4deck3player preflop game ONLY; not uniform52 NLH"
+    }
+  ]
+}

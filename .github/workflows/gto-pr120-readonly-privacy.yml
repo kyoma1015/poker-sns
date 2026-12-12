@@ -1,0 +1,104 @@
+name: GTO PR120 existing Draft privacy proof only
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-readonly-privacy.yml'
+      - 'gto/qualification/readonly_privacy_audit.py'
+      - 'gto/qualification/readonly_inventory_pins.json'
+permissions:
+  contents: read
+jobs:
+  shard-0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous shard 0
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 0
+  shard-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous shard 1
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 1
+  shard-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous shard 2
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 2
+  shard-3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      receipts: ${{ steps.verify.outputs.receipts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+          sparse-checkout-cone-mode: false
+      - name: Independent anonymous shard 3
+        id: verify
+        run: python3 -B -m gto.qualification.readonly_privacy_audit shard 3
+  aggregate:
+    needs: [shard-0, shard-1, shard-2, shard-3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/draft_storage_target.json
+            gto/qualification/readonly_inventory_pins.json
+            gto/qualification/readonly_privacy_audit.py
+          sparse-checkout-cone-mode: false
+      - name: Exact all-asset neutral proof aggregation
+        env:
+          READONLY_PRIVACY_RECEIPTS_0: '${{ needs.shard-0.outputs.receipts }}'
+          READONLY_PRIVACY_RECEIPTS_1: '${{ needs.shard-1.outputs.receipts }}'
+          READONLY_PRIVACY_RECEIPTS_2: '${{ needs.shard-2.outputs.receipts }}'
+          READONLY_PRIVACY_RECEIPTS_3: '${{ needs.shard-3.outputs.receipts }}'
+        run: python3 -B -m gto.qualification.readonly_privacy_audit aggregate

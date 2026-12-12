@@ -1,0 +1,21 @@
+{
+  "head": "520a471968613f3131960fef7cba0e117594f496",
+  "job": 146484532824,
+  "learning_updates": 0,
+  "error": "OverflowError: Python integer 2392537302040576 out of bounds for int32",
+  "stage": "completed-vector baseline audit",
+  "phases": [
+    {
+      "affinity_count": 4,
+      "cpu_count": 4,
+      "cpu_max": "max 100000",
+      "disk_free_bytes": 90514661376,
+      "job_timeout_minutes": 35,
+      "memory_total": "MemTotal:       16366624 kB",
+      "phase": "QUALITY_RESOURCE_PREFLIGHT",
+      "remaining_seed_bytes": 74115678,
+      "runner_temporary": true,
+      "seed": 17120101
+    }
+  ]
+}

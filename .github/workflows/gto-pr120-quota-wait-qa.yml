@@ -1,0 +1,22 @@
+name: GTO PR120 neutral quota reset QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-quota-wait-qa.yml'
+      - 'gto/qualification/test_readonly_quota_wait.py'
+permissions:
+  contents: read
+jobs:
+  quota-wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto/qualification/draft_storage_gate.py
+            gto/qualification/test_readonly_quota_wait.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -B -m unittest gto.qualification.test_readonly_quota_wait -v

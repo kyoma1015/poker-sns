@@ -1,0 +1,7 @@
+{
+  "command": "QUALIFICATION_BUILD=/tmp/native-qualification python -B -m unittest gto.qualification.test_nut_completion -v",
+  "result": "PASS",
+  "tests": 2,
+  "seconds": 0.27,
+  "formal_quality_pass": false
+}

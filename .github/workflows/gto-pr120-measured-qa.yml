@@ -1,0 +1,40 @@
+name: GTO PR120 isolated measured variance and capacity QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-measured-qa.yml'
+      - 'gto/qualification/measured_ev.py'
+      - 'gto/qualification/range_ev_moments.cc'
+      - 'gto/qualification/nine_capacity_report.py'
+      - 'gto/qualification/clairvoyant_br_upper.py'
+      - 'gto/qualification/test_measured_capacity_br.py'
+permissions:
+  contents: read
+jobs:
+  measured-candidate:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/fix/gto-pr120-privacy-isolated-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+            docs/qa/stream-subgame-20261127/multiplayer9
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned numeric dependency
+        run: python -m pip install numpy==2.3.5
+      - name: Build native replay module without historical training
+        run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: Only new measured variance, capacity and BR tests
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+        run: python -B -m unittest gto.qualification.test_measured_capacity_br -v

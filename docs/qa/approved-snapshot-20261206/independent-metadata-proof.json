@@ -1,0 +1,14 @@
+{
+  "job_id": 145909532426,
+  "head": "68e4a6de5e997ae89bc97b3e4de22dd43c3c7ac1",
+  "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+  "cookie_jar": false,
+  "core_rate_limit": 60,
+  "independently_unauthenticated": true,
+  "public_control_http": 200,
+  "release_api_http": 404,
+  "request_authorization": false,
+  "asset_access_proven": false,
+  "checkpoint_upload_permitted_yet": false,
+  "qualification": "251 tests PASS /190.891 seconds"
+}

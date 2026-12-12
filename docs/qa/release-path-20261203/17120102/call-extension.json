@@ -1,0 +1,893 @@
+{
+  "CPU_this_invocation": 240.93947140599994,
+  "action": 1,
+  "delta_per_cell": 3.698224852071006e-07,
+  "formal_precision_cells": 0,
+  "full_native_BR_upper": null,
+  "hero": 1,
+  "kernel_sha": "be455cecb743b4ebedd39b5a9eb578a1a5b0c3b60270350db4e05504795c8883",
+  "new_cells_family_at_least": 0.999875,
+  "new_rows": {
+    "43o": {
+      "CDF_bias_upper": 1.4264988725856902e-11,
+      "CPU": 21.363663814999995,
+      "EV": -19.844333082437515,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.03671604927112337,
+      "interval": [
+        -19.88104913170864,
+        -19.80761703316639
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5472468718416983,
+          "Hoeffding_halfwidth": 0.5675783310765824,
+          "halfwidth": 0.5472468718416983,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.3960478395176178,
+          "Hoeffding_halfwidth": 0.4141856639449867,
+          "halfwidth": 0.3960478395176178,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.2834420363193287,
+          "Hoeffding_halfwidth": 0.2984628376324306,
+          "halfwidth": 0.2834420363193287,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.20209148498810153,
+          "Hoeffding_halfwidth": 0.21391104677517736,
+          "halfwidth": 0.20209148498810153,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.14393010605458376,
+          "Hoeffding_halfwidth": 0.15284737502314447,
+          "halfwidth": 0.14393010605458376,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10236452508965696,
+          "Hoeffding_halfwidth": 0.10900327111873379,
+          "halfwidth": 0.10236452508965696,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07277190340487844,
+          "Hoeffding_halfwidth": 0.07763113100594089,
+          "halfwidth": 0.07277190340487844,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05169565529299748,
+          "Hoeffding_halfwidth": 0.05523354979036125,
+          "halfwidth": 0.05169565529299748,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03671604927112337,
+          "Hoeffding_halfwidth": 0.03926828241752343,
+          "halfwidth": 0.03671604927112337,
+          "n": 67108864
+        }
+      ]
+    },
+    "73s": {
+      "CDF_bias_upper": 1.4186267238685478e-11,
+      "CPU": 20.132582705999994,
+      "EV": -16.1134108901024,
+      "call_mass": 1.0000000000000002,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.03786499050200395,
+      "interval": [
+        -16.151275880604405,
+        -16.075545899600396
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5638168938021458,
+          "Hoeffding_halfwidth": 0.5675783310765038,
+          "halfwidth": 0.5638168938021458,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4076305230585564,
+          "Hoeffding_halfwidth": 0.41418566394490813,
+          "halfwidth": 0.4076305230585564,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.29180210913700505,
+          "Hoeffding_halfwidth": 0.298462837632352,
+          "halfwidth": 0.29180210913700505,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.20826397762260232,
+          "Hoeffding_halfwidth": 0.2139110467750987,
+          "halfwidth": 0.20826397762260232,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.14834605990172978,
+          "Hoeffding_halfwidth": 0.1528473750230658,
+          "halfwidth": 0.14834605990172978,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10553319536162029,
+          "Hoeffding_halfwidth": 0.1090032711186551,
+          "halfwidth": 0.10553319536162029,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07502430490513393,
+          "Hoeffding_halfwidth": 0.07763113100586219,
+          "halfwidth": 0.07502430490513393,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.053310438847654226,
+          "Hoeffding_halfwidth": 0.05523354979028254,
+          "halfwidth": 0.053310438847654226,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03786499050200395,
+          "Hoeffding_halfwidth": 0.03926828241744471,
+          "halfwidth": 0.03786499050200395,
+          "n": 67108864
+        }
+      ]
+    },
+    "84o": {
+      "CDF_bias_upper": 1.4314987082264968e-11,
+      "CPU": 19.95923479999999,
+      "EV": -18.43723133206369,
+      "call_mass": 1.0000000000000002,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.0371816460134147,
+      "interval": [
+        -18.474412978077105,
+        -18.400049686050274
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5542571621927153,
+          "Hoeffding_halfwidth": 0.5675783310766326,
+          "halfwidth": 0.5542571621927153,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4006202057949676,
+          "Hoeffding_halfwidth": 0.41418566394503686,
+          "halfwidth": 0.4006202057949676,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.2867940007272618,
+          "Hoeffding_halfwidth": 0.2984628376324807,
+          "halfwidth": 0.2867940007272618,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.20455340890729803,
+          "Hoeffding_halfwidth": 0.21391104677522743,
+          "halfwidth": 0.20455340890729803,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.14566196184813185,
+          "Hoeffding_halfwidth": 0.15284737502319454,
+          "halfwidth": 0.14566196184813185,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10363056121434644,
+          "Hoeffding_halfwidth": 0.10900327111878381,
+          "halfwidth": 0.10363056121434644,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07366902240162168,
+          "Hoeffding_halfwidth": 0.07763113100599091,
+          "halfwidth": 0.07366902240162168,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05234519322282574,
+          "Hoeffding_halfwidth": 0.05523354979041127,
+          "halfwidth": 0.05234519322282574,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.0371816460134147,
+          "Hoeffding_halfwidth": 0.039268282417573436,
+          "halfwidth": 0.0371816460134147,
+          "n": 67108864
+        }
+      ]
+    },
+    "87s": {
+      "CDF_bias_upper": 1.4320401825083581e-11,
+      "CPU": 19.818144195000002,
+      "EV": -9.766165912151337,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.039225898430031825,
+      "interval": [
+        -9.80539181058137,
+        -9.726940013721304
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5838156649255221,
+          "Hoeffding_halfwidth": 0.5675783310766378,
+          "halfwidth": 0.5675783310766378,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4223280737892993,
+          "Hoeffding_halfwidth": 0.41418566394504214,
+          "halfwidth": 0.41418566394504214,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.30237643821574167,
+          "Hoeffding_halfwidth": 0.29846283763248604,
+          "halfwidth": 0.29846283763248604,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.215771609078178,
+          "Hoeffding_halfwidth": 0.2139110467752328,
+          "halfwidth": 0.2139110467752328,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.15367175180124135,
+          "Hoeffding_halfwidth": 0.1528473750231999,
+          "halfwidth": 0.1528473750231999,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10932173253920249,
+          "Hoeffding_halfwidth": 0.1090032711187892,
+          "halfwidth": 0.1090032711187892,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.0777195041554799,
+          "Hoeffding_halfwidth": 0.0776311310059963,
+          "halfwidth": 0.0776311310059963,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05522809056421811,
+          "Hoeffding_halfwidth": 0.05523354979041666,
+          "halfwidth": 0.05522809056421811,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.039225898430031825,
+          "Hoeffding_halfwidth": 0.03926828241757884,
+          "halfwidth": 0.039225898430031825,
+          "n": 67108864
+        }
+      ]
+    },
+    "ATo": {
+      "CDF_bias_upper": 1.4187950054923651e-11,
+      "CPU": 19.326477855999997,
+      "EV": -2.81256511807441,
+      "call_mass": 0.9999999999999999,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.039268282417446385,
+      "interval": [
+        -2.851833400491856,
+        -2.773296835656964
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5939118024763456,
+          "Hoeffding_halfwidth": 0.5675783310765052,
+          "halfwidth": 0.5675783310765052,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.42973855492607355,
+          "Hoeffding_halfwidth": 0.41418566394490963,
+          "halfwidth": 0.41418566394490963,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.30778020170313974,
+          "Hoeffding_halfwidth": 0.29846283763235354,
+          "halfwidth": 0.29846283763235354,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21960528272490376,
+          "Hoeffding_halfwidth": 0.2139110467751003,
+          "halfwidth": 0.2139110467751003,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.15640635588332083,
+          "Hoeffding_halfwidth": 0.15284737502306744,
+          "halfwidth": 0.15284737502306744,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.11127871024122114,
+          "Hoeffding_halfwidth": 0.10900327111865675,
+          "halfwidth": 0.10900327111865675,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07911638388844447,
+          "Hoeffding_halfwidth": 0.07763113100586383,
+          "halfwidth": 0.07763113100586383,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05621911110230147,
+          "Hoeffding_halfwidth": 0.0552335497902842,
+          "halfwidth": 0.0552335497902842,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.039931601431599205,
+          "Hoeffding_halfwidth": 0.039268282417446385,
+          "halfwidth": 0.039268282417446385,
+          "n": 67108864
+        }
+      ]
+    },
+    "J2s": {
+      "CDF_bias_upper": 1.4189773195404433e-11,
+      "CPU": 20.809616847,
+      "EV": -14.249809831380844,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.038339255148512205,
+      "interval": [
+        -14.288149086529357,
+        -14.211470576232331
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5709069226633434,
+          "Hoeffding_halfwidth": 0.5675783310765071,
+          "halfwidth": 0.5675783310765071,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4128013348997122,
+          "Hoeffding_halfwidth": 0.4141856639449115,
+          "halfwidth": 0.4128013348997122,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.29561195756884867,
+          "Hoeffding_halfwidth": 0.2984628376323554,
+          "halfwidth": 0.29561195756884867,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21095173217548177,
+          "Hoeffding_halfwidth": 0.21391104677510217,
+          "halfwidth": 0.21095173217548177,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.15021886109102256,
+          "Hoeffding_halfwidth": 0.15284737502306928,
+          "halfwidth": 0.15021886109102256,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10685852212293225,
+          "Hoeffding_halfwidth": 0.10900327111865858,
+          "halfwidth": 0.10685852212293225,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07596175247074946,
+          "Hoeffding_halfwidth": 0.07763113100586568,
+          "halfwidth": 0.07596175247074946,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05397522772787522,
+          "Hoeffding_halfwidth": 0.05523354979028604,
+          "halfwidth": 0.05397522772787522,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.038339255148512205,
+          "Hoeffding_halfwidth": 0.03926828241744821,
+          "halfwidth": 0.038339255148512205,
+          "n": 67108864
+        }
+      ]
+    },
+    "J9o": {
+      "CDF_bias_upper": 1.4302293647687735e-11,
+      "CPU": 20.504559565999998,
+      "EV": -10.590188950300217,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.0390891032959528,
+      "interval": [
+        -10.629278053596169,
+        -10.551099847004265
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5812707965779107,
+          "Hoeffding_halfwidth": 0.5675783310766197,
+          "halfwidth": 0.5675783310766197,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4206755353964135,
+          "Hoeffding_halfwidth": 0.414185663945024,
+          "halfwidth": 0.414185663945024,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.30132941716052175,
+          "Hoeffding_halfwidth": 0.2984628376324679,
+          "halfwidth": 0.2984628376324679,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21499245242638843,
+          "Hoeffding_halfwidth": 0.21391104677521466,
+          "halfwidth": 0.21391104677521466,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.1531247088174933,
+          "Hoeffding_halfwidth": 0.1528473750231818,
+          "halfwidth": 0.1528473750231818,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10893075466969451,
+          "Hoeffding_halfwidth": 0.1090032711187711,
+          "halfwidth": 0.10893075466969451,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07744824398004956,
+          "Hoeffding_halfwidth": 0.0776311310059782,
+          "halfwidth": 0.07744824398004956,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05503486349504734,
+          "Hoeffding_halfwidth": 0.05523354979039856,
+          "halfwidth": 0.05503486349504734,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.0390891032959528,
+          "Hoeffding_halfwidth": 0.03926828241756073,
+          "halfwidth": 0.0390891032959528,
+          "n": 67108864
+        }
+      ]
+    },
+    "K9s": {
+      "CDF_bias_upper": 1.42352069441993e-11,
+      "CPU": 19.365174904000014,
+      "EV": -6.375917047262192,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.039268282417493645,
+      "interval": [
+        -6.4151853296796855,
+        -6.336648764844698
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5899590360088802,
+          "Hoeffding_halfwidth": 0.5675783310765526,
+          "halfwidth": 0.5675783310765526,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.42688974789358913,
+          "Hoeffding_halfwidth": 0.4141856639449569,
+          "halfwidth": 0.4141856639449569,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.30577833148977696,
+          "Hoeffding_halfwidth": 0.29846283763240083,
+          "halfwidth": 0.29846283763240083,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21816949257069346,
+          "Hoeffding_halfwidth": 0.2139110467751476,
+          "halfwidth": 0.2139110467751476,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.15538885379260944,
+          "Hoeffding_halfwidth": 0.1528473750231147,
+          "halfwidth": 0.1528473750231147,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.1105465423358345,
+          "Hoeffding_halfwidth": 0.109003271118704,
+          "halfwidth": 0.109003271118704,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07859523696777412,
+          "Hoeffding_halfwidth": 0.07763113100591111,
+          "halfwidth": 0.07763113100591111,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05584799917932134,
+          "Hoeffding_halfwidth": 0.05523354979033147,
+          "halfwidth": 0.05523354979033147,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03966890779916179,
+          "Hoeffding_halfwidth": 0.039268282417493645,
+          "halfwidth": 0.039268282417493645,
+          "n": 67108864
+        }
+      ]
+    },
+    "KTs": {
+      "CDF_bias_upper": 1.4218976511792575e-11,
+      "CPU": 20.209726935,
+      "EV": -3.8812153041362762,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.03926828241747741,
+      "interval": [
+        -3.9204835865537535,
+        -3.841947021718799
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5930428398035958,
+          "Hoeffding_halfwidth": 0.5675783310765364,
+          "halfwidth": 0.5675783310765364,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4291565207521888,
+          "Hoeffding_halfwidth": 0.4141856639449407,
+          "halfwidth": 0.4141856639449407,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.3073343756029729,
+          "Hoeffding_halfwidth": 0.29846283763238457,
+          "halfwidth": 0.29846283763238457,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21929690188526907,
+          "Hoeffding_halfwidth": 0.21391104677513134,
+          "halfwidth": 0.21391104677513134,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.1561867875638695,
+          "Hoeffding_halfwidth": 0.15284737502309848,
+          "halfwidth": 0.15284737502309848,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.11112254995304699,
+          "Hoeffding_halfwidth": 0.1090032711186878,
+          "halfwidth": 0.1090032711186878,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.0790024719491476,
+          "Hoeffding_halfwidth": 0.07763113100589487,
+          "halfwidth": 0.07763113100589487,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.056138551583088274,
+          "Hoeffding_halfwidth": 0.05523354979031524,
+          "halfwidth": 0.05523354979031524,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03987435709659733,
+          "Hoeffding_halfwidth": 0.03926828241747741,
+          "halfwidth": 0.03926828241747741,
+          "n": 67108864
+        }
+      ]
+    },
+    "Q5o": {
+      "CDF_bias_upper": 1.4158995461819538e-11,
+      "CPU": 19.256474604999994,
+      "EV": -15.082380175590515,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.03813529532508394,
+      "interval": [
+        -15.120515470915599,
+        -15.044244880265431
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5678017732463616,
+          "Hoeffding_halfwidth": 0.5675783310764764,
+          "halfwidth": 0.5675783310764764,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4106305992950261,
+          "Hoeffding_halfwidth": 0.4141856639448807,
+          "halfwidth": 0.4106305992950261,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.2941818201301129,
+          "Hoeffding_halfwidth": 0.2984628376323246,
+          "halfwidth": 0.2941818201301129,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.20984547491073374,
+          "Hoeffding_halfwidth": 0.21391104677507136,
+          "halfwidth": 0.20984547491073374,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.14940720307178204,
+          "Hoeffding_halfwidth": 0.1528473750230385,
+          "halfwidth": 0.14940720307178204,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10627907507567155,
+          "Hoeffding_halfwidth": 0.10900327111862779,
+          "halfwidth": 0.10627907507567155,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.0755621435255706,
+          "Hoeffding_halfwidth": 0.0776311310058349,
+          "halfwidth": 0.0755621435255706,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05368997579186952,
+          "Hoeffding_halfwidth": 0.05523354979025526,
+          "halfwidth": 0.05368997579186952,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03813529532508394,
+          "Hoeffding_halfwidth": 0.039268282417417436,
+          "halfwidth": 0.03813529532508394,
+          "n": 67108864
+        }
+      ]
+    },
+    "Q5s": {
+      "CDF_bias_upper": 1.4331991692197566e-11,
+      "CPU": 20.67189143799996,
+      "EV": -11.582344770431511,
+      "call_mass": 0.9999999999999999,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.03890897127212712,
+      "interval": [
+        -11.621253741703638,
+        -11.543435799159385
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.5794425579460519,
+          "Hoeffding_halfwidth": 0.5675783310766493,
+          "halfwidth": 0.5675783310766493,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.4191932080926608,
+          "Hoeffding_halfwidth": 0.4141856639450537,
+          "halfwidth": 0.4141856639450537,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.30014930136055107,
+          "Hoeffding_halfwidth": 0.2984628376324976,
+          "halfwidth": 0.2984628376324976,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21410290730614698,
+          "Hoeffding_halfwidth": 0.21391104677524433,
+          "halfwidth": 0.21391104677524433,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.15247373785112026,
+          "Hoeffding_halfwidth": 0.15284737502321147,
+          "halfwidth": 0.15247373785112026,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10845682349727467,
+          "Hoeffding_halfwidth": 0.10900327111880077,
+          "halfwidth": 0.10845682349727467,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07710161746276092,
+          "Hoeffding_halfwidth": 0.07763113100600788,
+          "halfwidth": 0.07710161746276092,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05478198664364173,
+          "Hoeffding_halfwidth": 0.055233549790428244,
+          "halfwidth": 0.05478198664364173,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03890897127212712,
+          "Hoeffding_halfwidth": 0.03926828241759042,
+          "halfwidth": 0.03890897127212712,
+          "n": 67108864
+        }
+      ]
+    },
+    "Q6s": {
+      "CDF_bias_upper": 1.4205134193489427e-11,
+      "CPU": 19.521923739,
+      "EV": -10.637890547513962,
+      "call_mass": 1.0,
+      "confidence_spending": "delta/(2*k(k+1)) per EB/Hoeffding bound; min radius, union-valid; CDF error included",
+      "exact": false,
+      "formal_precision_pass": false,
+      "halfwidth": 0.03908082994079256,
+      "interval": [
+        -10.676971377454754,
+        -10.59880971757317
+      ],
+      "n": 67108864,
+      "proposal_precision_pass": true,
+      "trace": [
+        {
+          "EB_halfwidth": 0.581285837232237,
+          "Hoeffding_halfwidth": 0.5675783310765226,
+          "halfwidth": 0.5675783310765226,
+          "n": 262144
+        },
+        {
+          "EB_halfwidth": 0.42068468063358244,
+          "Hoeffding_halfwidth": 0.41418566394492684,
+          "halfwidth": 0.41418566394492684,
+          "n": 524288
+        },
+        {
+          "EB_halfwidth": 0.3012839259209837,
+          "Hoeffding_halfwidth": 0.29846283763237075,
+          "halfwidth": 0.29846283763237075,
+          "n": 1048576
+        },
+        {
+          "EB_halfwidth": 0.21497085008852468,
+          "Hoeffding_halfwidth": 0.21391104677511752,
+          "halfwidth": 0.21391104677511752,
+          "n": 2097152
+        },
+        {
+          "EB_halfwidth": 0.1531009525565693,
+          "Hoeffding_halfwidth": 0.15284737502308463,
+          "halfwidth": 0.15284737502308463,
+          "n": 4194304
+        },
+        {
+          "EB_halfwidth": 0.10891213427889616,
+          "Hoeffding_halfwidth": 0.10900327111867393,
+          "halfwidth": 0.10891213427889616,
+          "n": 8388608
+        },
+        {
+          "EB_halfwidth": 0.07743016887010701,
+          "Hoeffding_halfwidth": 0.07763113100588102,
+          "halfwidth": 0.07743016887010701,
+          "n": 16777216
+        },
+        {
+          "EB_halfwidth": 0.05502061615061454,
+          "Hoeffding_halfwidth": 0.055233549790301394,
+          "halfwidth": 0.05502061615061454,
+          "n": 33554432
+        },
+        {
+          "EB_halfwidth": 0.03908082994079256,
+          "Hoeffding_halfwidth": 0.03926828241746357,
+          "halfwidth": 0.03908082994079256,
+          "n": 67108864
+        }
+      ]
+    }
+  },
+  "policy_digest": "e084de91d2d26aa827d8433b531815c282eb5afbf516e31cde962ea97a8a9bf8",
+  "prefix": [
+    8,
+    23,
+    102
+  ],
+  "proposal_call_cells_same_digest": 19,
+  "reused_labels": [
+    "AA",
+    "AKs",
+    "AQs",
+    "JJ",
+    "KK",
+    "QQ",
+    "TT"
+  ],
+  "source_sha": "d54986adc0c30b96672ccf63ddaf098a9abe4e93d062d20fbc98481db57993bd"
+}

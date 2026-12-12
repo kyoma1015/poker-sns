@@ -1,0 +1,175 @@
+{
+  "certificates": [
+    {
+      "profile_digest": "5e0fbb8d9317427d8c81d972414e10e30fa70f29b62e31f52bc31b7d63d7501f",
+      "identity": {
+        "profile": "both always native check/call, never fold/bet",
+        "source_sha": "f9e72ea9750cbdfaafe3a47c7bc28f9ba84916d2413dc2bd1e9fb3c42b4b0783",
+        "rules": {
+          "bb": 2,
+          "ante_order": "ante_first",
+          "stack_basis": "before_ante",
+          "dead_eligibility": "all_live",
+          "rake_rate": "0",
+          "rake_cap": null,
+          "no_flop_no_drop": true,
+          "cap_scope": "whole_hand",
+          "rounding": "floor",
+          "rake_ante": true,
+          "collection": "terminal",
+          "bba": 0,
+          "version": "pokerid-nlhe-reference-1"
+        },
+        "live": [
+          99,
+          99
+        ],
+        "remaining": [
+          1,
+          1
+        ],
+        "round": 1,
+        "history": [
+          [
+            0,
+            0,
+            99,
+            99,
+            97
+          ],
+          [
+            0,
+            1,
+            1,
+            99,
+            97
+          ]
+        ]
+      },
+      "conditional_native_unilateral_gain_upper_bb": [
+        0.5,
+        0.5
+      ],
+      "conditional_native_sum_gain_upper_bb": 0.5,
+      "scope": "ONLY this defined passive continuation; every legal unilateral action/private hand/future runout, not the active policy",
+      "proof": "per-deal gain_i <= r*1(owner_i wins); ties0; disjoint winners; expectation/limited information cannot increase this upper",
+      "full_root_native_BR_upper": null,
+      "formal_pass": false
+    },
+    {
+      "profile_digest": "abe924e872003288275c65030620d0f42be7a3ea1c852cec93b2c881c59ed168",
+      "identity": {
+        "profile": "both always native check/call, never fold/bet",
+        "source_sha": "f9e72ea9750cbdfaafe3a47c7bc28f9ba84916d2413dc2bd1e9fb3c42b4b0783",
+        "rules": {
+          "bb": 2,
+          "ante_order": "ante_first",
+          "stack_basis": "before_ante",
+          "dead_eligibility": "all_live",
+          "rake_rate": "0",
+          "rake_cap": null,
+          "no_flop_no_drop": true,
+          "cap_scope": "whole_hand",
+          "rounding": "floor",
+          "rake_ante": true,
+          "collection": "terminal",
+          "bba": 0,
+          "version": "pokerid-nlhe-reference-1"
+        },
+        "live": [
+          98,
+          98
+        ],
+        "remaining": [
+          2,
+          2
+        ],
+        "round": 1,
+        "history": [
+          [
+            0,
+            0,
+            98,
+            98,
+            96
+          ],
+          [
+            0,
+            1,
+            1,
+            98,
+            96
+          ]
+        ]
+      },
+      "conditional_native_unilateral_gain_upper_bb": [
+        1.0,
+        1.0
+      ],
+      "conditional_native_sum_gain_upper_bb": 1.0,
+      "scope": "ONLY this defined passive continuation; every legal unilateral action/private hand/future runout, not the active policy",
+      "proof": "per-deal gain_i <= r*1(owner_i wins); ties0; disjoint winners; expectation/limited information cannot increase this upper",
+      "full_root_native_BR_upper": null,
+      "formal_pass": false
+    },
+    {
+      "profile_digest": "dee1e784d941eabe47e8c1a38c537225b22b85d3760a2f145e6b786886f7fcac",
+      "identity": {
+        "profile": "both always native check/call, never fold/bet",
+        "source_sha": "f9e72ea9750cbdfaafe3a47c7bc28f9ba84916d2413dc2bd1e9fb3c42b4b0783",
+        "rules": {
+          "bb": 2,
+          "ante_order": "ante_first",
+          "stack_basis": "before_ante",
+          "dead_eligibility": "all_live",
+          "rake_rate": "0",
+          "rake_cap": null,
+          "no_flop_no_drop": true,
+          "cap_scope": "whole_hand",
+          "rounding": "floor",
+          "rake_ante": true,
+          "collection": "terminal",
+          "bba": 0,
+          "version": "pokerid-nlhe-reference-1"
+        },
+        "live": [
+          96,
+          96
+        ],
+        "remaining": [
+          4,
+          4
+        ],
+        "round": 1,
+        "history": [
+          [
+            0,
+            0,
+            96,
+            96,
+            94
+          ],
+          [
+            0,
+            1,
+            1,
+            96,
+            94
+          ]
+        ]
+      },
+      "conditional_native_unilateral_gain_upper_bb": [
+        2.0,
+        2.0
+      ],
+      "conditional_native_sum_gain_upper_bb": 2.0,
+      "scope": "ONLY this defined passive continuation; every legal unilateral action/private hand/future runout, not the active policy",
+      "proof": "per-deal gain_i <= r*1(owner_i wins); ties0; disjoint winners; expectation/limited information cannot increase this upper",
+      "full_root_native_BR_upper": null,
+      "formal_pass": false
+    }
+  ],
+  "validation": "27 fixed complete worlds including royal-board ties, both owners, exhaustive native legal unilateral actions; short all-in included",
+  "full_root_native_BR_upper": null,
+  "active_policy_transfer": "NOT APPLICABLE; this only certifies the defined passive pair"
+}

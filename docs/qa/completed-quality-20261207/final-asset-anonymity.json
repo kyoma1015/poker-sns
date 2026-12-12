@@ -1,0 +1,278 @@
+{
+  "job": 146501897406,
+  "readonly_observer": true,
+  "records": [
+    {
+      "SHA": "sha256:009c20eeeb716cf7f1ab8ac2b4f693e5885d7063ed7c4dd8692b4336b6ea55b7",
+      "asset_id": 844598869,
+      "bytes": 381953,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:8d1210498b0db451b3da970dd491d81b04c881ef0699b76baaa77b122d8e3ae4",
+      "asset_id": 844598765,
+      "bytes": 21498,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:f49e0292a7a4713c35f4b7b194f223351d00d37a4e4c445ecf66c997125f4019",
+      "asset_id": 844598269,
+      "bytes": 68823040,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+      "asset_id": 844598677,
+      "bytes": 20064,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:7844987b5dc5cd395661d73e498d11bc7ebe0c584aa1b460ed6838c332ac7f63",
+      "asset_id": 843846137,
+      "bytes": 381867,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:6c5098aa496f635e9c5d2f8e8e03828cf4c49b41f8931d3b072eeb1460f488dc",
+      "asset_id": 843846075,
+      "bytes": 19856,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:f126426143f8ec2be9895592bd9814f7a3658610b481fc3b29bcff809cfe0bee",
+      "asset_id": 843845697,
+      "bytes": 71434240,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:9bf26fffa46d9a767c2f847d4bb54be9f635c64f89bd3da53772e73f41ddddee",
+      "asset_id": 843899768,
+      "bytes": 17511,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "asset_id": 839287870,
+      "bytes": 390901760,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:4768592b731b3806b4b8153574e34fa1ee55a196b72e3f8859f018d113c01661",
+      "asset_id": 844629769,
+      "bytes": 356328,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:d9f850589ac8cb51a9563deb8de3105c0296d99e87c3d48725a44d62a3e9641c",
+      "asset_id": 844629687,
+      "bytes": 6436,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+      "asset_id": 844629607,
+      "bytes": 20064,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:4768592b731b3806b4b8153574e34fa1ee55a196b72e3f8859f018d113c01661",
+      "asset_id": 843858253,
+      "bytes": 356328,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:323dd8e09f00b7f0d08d706a2cd0261fe9c433e610652ec5fd213fcd3066cc16",
+      "asset_id": 843858194,
+      "bytes": 18256,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:18737689044b5a9ff19e5fbfa51f2b1a3dd61e0027da5cab8732d36428ea756d",
+      "asset_id": 843857948,
+      "bytes": 55971840,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:9bf26fffa46d9a767c2f847d4bb54be9f635c64f89bd3da53772e73f41ddddee",
+      "asset_id": 843905004,
+      "bytes": 17511,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    },
+    {
+      "SHA": "sha256:c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f",
+      "asset_id": 839310503,
+      "bytes": 422051840,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "independently_unauthenticated": true,
+        "public_control_http": 200,
+        "release_api_http": 404,
+        "request_authorization": false
+      }
+    }
+  ]
+}

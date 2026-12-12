@@ -1,0 +1,239 @@
+{
+  "previous_manifest_commit": "6f70bdd75ffb7803ccd6106def4bceb35185ab18",
+  "reason": "final current ledger after static checkout fix; old manifest remains historical",
+  "files": {
+    ".github/workflows/gto-native-qualification.yml": {
+      "bytes": 3725,
+      "sha256": "3f308419aac8012f1083675517c3690cb267cc32efdbcd6cbb3d1a7436f948de"
+    },
+    ".github/workflows/gto-static-demo.yml": {
+      "bytes": 1697,
+      "sha256": "e80ab59e4e7b936c10649ac56eeab985e7a4b3e6ffb60b22506166b7327e7b93"
+    },
+    "docs/progress/C_GTO_STORAGE_BOUND_20261205.md": {
+      "bytes": 11363,
+      "sha256": "b46870e8a97093f9667f9c6041aaa8f673b72ac3761c2dd79da89871b3b41801"
+    },
+    "docs/qa/storage-bound-20261205/17120101/capacity-estimate.json": {
+      "bytes": 198,
+      "sha256": "04e4cffe134c0ee5bb1c21c13a3c3e8d5f46c8cc546e16e3851a90305370002d"
+    },
+    "docs/qa/storage-bound-20261205/17120101/counterfactual-BR-original-metadata.json": {
+      "bytes": 6152,
+      "sha256": "072e5a0690abe68a7e12386e53345e98828eba5df6174506290eae3814a44b6a"
+    },
+    "docs/qa/storage-bound-20261205/17120101/counterfactual-BR.json": {
+      "bytes": 6429,
+      "sha256": "58eda629758657ced8257d9fc5070e9d654060470bb28b4023a58e6c236ee9bc"
+    },
+    "docs/qa/storage-bound-20261205/17120101/counterfactual-game.json.gz": {
+      "bytes": 4097,
+      "sha256": "8e824d5bca8aed4b06620af79482edf055fd0de9bcd0625fc1c3db2866be78ae"
+    },
+    "docs/qa/storage-bound-20261205/17120101/guarded-fold-equivalence.json": {
+      "bytes": 1196,
+      "sha256": "3840ac396ed2b00bce45c5ffe79efb4f763876625dbed1f30edfb19d0f418fdb"
+    },
+    "docs/qa/storage-bound-20261205/17120101/guarded-rebind.json": {
+      "bytes": 2358,
+      "sha256": "c9b73216d0d9179f4fc7474697c87caa723c0e00024901c93d04d9eb7216fec0"
+    },
+    "docs/qa/storage-bound-20261205/17120101/numeric/identity.json.zst": {
+      "bytes": 1278869,
+      "sha256": "1ba0d3d36e23dde92aafcb70f83f0498e4c9c29ad05b158f7dbfbdcb2ec8eaa0"
+    },
+    "docs/qa/storage-bound-20261205/17120101/numeric/receipt.json": {
+      "bytes": 247,
+      "sha256": "a3b846d74c339c848526a81781b19b1bff4933ca839c8005cdec5c15d1c10689"
+    },
+    "docs/qa/storage-bound-20261205/17120101/numeric-replay.json": {
+      "bytes": 1721,
+      "sha256": "62d032591d1c6cb0374fe97b1ff814b391e132370e9f678b69ada5b3c2ee64d9"
+    },
+    "docs/qa/storage-bound-20261205/17120101/original-nextstep-replay.json": {
+      "bytes": 1732,
+      "sha256": "58033befb5aee2da16a1a0553a7f5c665fd7b5dcf283c74458b7fc41c53e3305"
+    },
+    "docs/qa/storage-bound-20261205/17120101/terminal-EV/all169.json": {
+      "bytes": 41857,
+      "sha256": "a7af10dff916c0a124457eb9f36c64889b2c4db52b071240b70b380b4c7236d9"
+    },
+    "docs/qa/storage-bound-20261205/17120101/terminal-EV/pilot.json": {
+      "bytes": 225,
+      "sha256": "72826512e2e30c0eff7ee516dda32495f3d171d275cad4bde7cc91910519e44a"
+    },
+    "docs/qa/storage-bound-20261205/17120101/terminal-EV/range-cache-equivalence.json": {
+      "bytes": 6094,
+      "sha256": "50d2107647fc9796f65b999cf134d9d2ff251857c0fc721b86f8b19253e4d157"
+    },
+    "docs/qa/storage-bound-20261205/17120101/terminal-EV/strong-hands.json": {
+      "bytes": 6627,
+      "sha256": "cbdd1fbe634f8d29940b576ff4b9ba03b15ba24a3719d600aa42d2c7fc6d75c7"
+    },
+    "docs/qa/storage-bound-20261205/17120101/terminal-completion-exact-groups.json.gz": {
+      "bytes": 9247,
+      "sha256": "0f2d9414e36caccc6226371172ae4e3d23a812c1b442deda3becef87f3cbe861"
+    },
+    "docs/qa/storage-bound-20261205/17120101/terminal-completion.json": {
+      "bytes": 7540,
+      "sha256": "6aab5643ab63ec4e6514a89e1a51ad8db51d6a8549ab42f0e4d297c7a80bc366"
+    },
+    "docs/qa/storage-bound-20261205/17120102/counterfactual-BR-original-metadata.json": {
+      "bytes": 6066,
+      "sha256": "fd26002662ef0d3c007d12c0289209232c1b30ae903ce45eb15b65f98357bcc2"
+    },
+    "docs/qa/storage-bound-20261205/17120102/counterfactual-BR.json": {
+      "bytes": 6343,
+      "sha256": "aecc58c6f268811b68f2c9806976adcf3547b4d8f41868ebaec0f7d82e4fc57f"
+    },
+    "docs/qa/storage-bound-20261205/17120102/counterfactual-game.json.gz": {
+      "bytes": 3308,
+      "sha256": "5381141dc74d0ce2be33b195f0712131aefe809f61aa05b1700cc03c6385e18f"
+    },
+    "docs/qa/storage-bound-20261205/17120102/existing-numeric-replay.json": {
+      "bytes": 547,
+      "sha256": "34c011b1269089d4b911d136d2d1753441f53e6c83cc22a0263d55e8f63e73f2"
+    },
+    "docs/qa/storage-bound-20261205/17120102/guarded-rebind.json": {
+      "bytes": 2358,
+      "sha256": "679d768d6a0422c86b79a8281e30cde4cb599b9af29b9ebc2da20dc661659872"
+    },
+    "docs/qa/storage-bound-20261205/17120102/terminal-EV/all169.json": {
+      "bytes": 41762,
+      "sha256": "e2c4d2eab35dcce1af44e5e3ced5ed943632183f88bcce5e34e184536fdc481e"
+    },
+    "docs/qa/storage-bound-20261205/17120102/terminal-EV/pilot.json": {
+      "bytes": 225,
+      "sha256": "20bc26f6d1defd84ac93682300c4d5ccd5845d34760fc78cbcd69c2bf1210a64"
+    },
+    "docs/qa/storage-bound-20261205/17120102/terminal-EV/range-cache-equivalence.json": {
+      "bytes": 7834,
+      "sha256": "14bae6a39018d261fcc9e6829cc8884218aa6eec0a652efeb395412f266cdee8"
+    },
+    "docs/qa/storage-bound-20261205/17120102/terminal-EV/strong-hands.json": {
+      "bytes": 6405,
+      "sha256": "0ca3cd39e53c594a76c479580d5c05d270728aabec27af8922e7206e56a9ff31"
+    },
+    "docs/qa/storage-bound-20261205/17120102/terminal-completion-exact-groups.json.gz": {
+      "bytes": 12478,
+      "sha256": "1b748b8654c1973864e0b496647c1e6df8d6e78dbba9a138e7b309367637a514"
+    },
+    "docs/qa/storage-bound-20261205/17120102/terminal-completion.json": {
+      "bytes": 7540,
+      "sha256": "07ec545c4ab8b53a4b2402e4d6162a37f5387110de9515aec670b4c46f43eb29"
+    },
+    "docs/qa/storage-bound-20261205/README.md": {
+      "bytes": 10643,
+      "sha256": "c7aa08253f8288eab3e417d4dc2ad46cabded6086de16f3b487588ebd611752a"
+    },
+    "docs/qa/storage-bound-20261205/acceptance.json": {
+      "bytes": 2099,
+      "sha256": "8bba150d4829c7a4cc5b402a0988284cd684a0b8d7a0f1b999114a0d42e76bc6"
+    },
+    "docs/qa/storage-bound-20261205/budget.json": {
+      "bytes": 825,
+      "sha256": "eada59d1cbb8b0e257285b40c16a90dc166d505a55ceb0e733d25046bc92f043"
+    },
+    "docs/qa/storage-bound-20261205/cached-terminal-EV.py": {
+      "bytes": 4341,
+      "sha256": "400a335d3d61c3176babecc2f3a280eb35c83a95dd506646a96f72c7dad9a2be"
+    },
+    "docs/qa/storage-bound-20261205/local-numeric-preservation.json": {
+      "bytes": 333,
+      "sha256": "f9d343ef73c646cb40f42cd0f80741645883b650ae3aa8b4f76be1361061f7b6"
+    },
+    "docs/qa/storage-bound-20261205/manifest.json": {
+      "bytes": 10100,
+      "sha256": "3438be913e647e9489f93103256cf0a970d788ac1efe1ba531949a2116adbd9c"
+    },
+    "docs/qa/storage-bound-20261205/multiplayer-sharing.json": {
+      "bytes": 3481,
+      "sha256": "1ac62ebcdc087fe55e3032214e19d4352f33b65dc4000c1d7449f88d39919a8a"
+    },
+    "docs/qa/storage-bound-20261205/original-nextstep.py": {
+      "bytes": 3416,
+      "sha256": "413a5c025cf76a4336614c82cb4be2ffa670d979a15f5c11d8c9ad1023630a84"
+    },
+    "docs/qa/storage-bound-20261205/rebind-public-prefixes.py": {
+      "bytes": 2001,
+      "sha256": "c8f3e66b02db784b85acc3485c357052bdc3a99c533d5000151a23eb0d669f5d"
+    },
+    "docs/qa/storage-bound-20261205/rejected-free-check/result.log": {
+      "bytes": 951,
+      "sha256": "a70f59975a49beee8d1cb9ff5d64576b661aec4c24a4d5e8b433cd9188e455a9"
+    },
+    "docs/qa/storage-bound-20261205/rejected-free-check/source.py": {
+      "bytes": 4865,
+      "sha256": "2a3b9eef623be5acbe2dc2fde343fea114642bb624ab8395af78ed2f558948ad"
+    },
+    "docs/qa/storage-bound-20261205/rejected-free-check/test-source.py": {
+      "bytes": 2164,
+      "sha256": "0d66941f4d3d2aefb1e2b0a3981348adfb3a84c8974bb3ea6f5a4bce12fec30a"
+    },
+    "docs/qa/storage-bound-20261205/rejected-free-check/verdict.json": {
+      "bytes": 279,
+      "sha256": "6a3cda7b95c02790374d11a2ab4296f2c47666bac924309de83a5f41b52433f5"
+    },
+    "docs/qa/storage-bound-20261205/restore-and-bound-counterfactual-source.py": {
+      "bytes": 4467,
+      "sha256": "56f1dbfa68d36df260993ef408b3386e457843e009e3e397bf8b87ee804fe137"
+    },
+    "docs/qa/storage-bound-20261205/restore-and-bound-observed-source.py": {
+      "bytes": 3918,
+      "sha256": "aa70c4f9fe07bcf4ca6540f56ca27634b6fb5c128a7ff9e4ee4296f97d4fa0e4"
+    },
+    "docs/qa/storage-bound-20261205/restore-and-bound.py": {
+      "bytes": 4519,
+      "sha256": "26322a87a8c21e935e3bc1d13812198b685ca7a272624effd1bb80ca4f87e652"
+    },
+    "docs/qa/storage-bound-20261205/run-stream-real.py": {
+      "bytes": 4129,
+      "sha256": "d6cf4e1740c072506d20df938f289f85bc5688653af02c3ae0e5266cef49d10e"
+    },
+    "docs/qa/storage-bound-20261205/runtime-identity.json": {
+      "bytes": 805,
+      "sha256": "62cf99e66f818186af7d3a8fca441c78e4ea1d2b82e242dec960c2166484e4a8"
+    },
+    "docs/qa/storage-bound-20261205/same-SHA-before.json": {
+      "bytes": 4713,
+      "sha256": "06801496038a90ccefb0669326aa401729e0db2ea8b314378984789ff124b4ca"
+    },
+    "docs/qa/storage-bound-20261205/same-SHA-result.json": {
+      "bytes": 237,
+      "sha256": "883d0fef0c322eef1420b1dc1f600a7ce337a8a217ce0cb192b0c81483f3484d"
+    },
+    "docs/qa/storage-bound-20261205/shared-multiplayer.py": {
+      "bytes": 1531,
+      "sha256": "4ba5a887b229b589ae6fc54cb901f82fbea5f7f1497dc9d56e41513d7de2cbab"
+    },
+    "docs/qa/storage-bound-20261205/static-checkout-fix.json": {
+      "bytes": 575,
+      "sha256": "6aa0edf24817d3392edc599727c7f67ec098a0fef87b86f5f0f37158bd59b7f8"
+    },
+    "docs/qa/storage-bound-20261205/summary.json": {
+      "bytes": 11154,
+      "sha256": "2d32b6dd948817922cc4827eca7a513624f5a65c5735005e232744f76124fd8c"
+    },
+    "docs/qa/storage-bound-20261205/terminal-completion.py": {
+      "bytes": 4445,
+      "sha256": "44f293774a6c6dfc12dd82dc0d6d9e9f6a0fd0df3994f3ea4884b4d5428befa1"
+    },
+    "docs/qa/storage-bound-20261205/tests.json": {
+      "bytes": 410,
+      "sha256": "212e9ff07afe932fa14893d76dd799d0ad386f7e3e62f9c6a8c322e7d5ba0817"
+    },
+    "gto/qualification/river_frontier.py": {
+      "bytes": 12064,
+      "sha256": "ec47faca846fcfcf00dede51f8d7af3a51c57632907b4d7de0ea357e06131761"
+    },
+    "gto/qualification/shared_snapshot.py": {
+      "bytes": 1205,
+      "sha256": "4ea867861ac7257819a77c1782c2ae0f48a0b4ee6336e572e926bc6aa1fb3e18"
+    },
+    "gto/qualification/stream_numeric.py": {
+      "bytes": 9373,
+      "sha256": "ef7ca8717ab02423d1d4884a39d7398d97a37321717f8c44f3408555887821c6"
+    }
+  },
+  "excluded": "actual LOCAL numeric .xor.zst shards; metadata is not raw shard recovery"
+}

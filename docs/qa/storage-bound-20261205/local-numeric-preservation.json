@@ -1,0 +1,10 @@
+{
+  "actual_LOCAL_numeric_shards": 218,
+  "all_part_SHA_verified": true,
+  "numeric_shards_added_to_Git": false,
+  "identity_and_receipt_added_to_Git": true,
+  "standalone": false,
+  "basis_recipe": "docs/qa/release-path-20261203/17120101/warm-response/checkpoint.json",
+  "archive_ZIP_DB_recovered": false,
+  "free_now": 55615488
+}

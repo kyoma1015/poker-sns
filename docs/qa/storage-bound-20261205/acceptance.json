@@ -1,0 +1,85 @@
+{
+  "formal_pass": 0,
+  "change_from_previous": 0,
+  "criteria": [
+    {
+      "id": 1,
+      "name": "RFI",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 2,
+      "name": "vs-open/3bet",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 3,
+      "name": "vs3bet/4bet",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 4,
+      "name": "169 mixed frequencies",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 5,
+      "name": "validated EV",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 6,
+      "name": "MTT/ring",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 7,
+      "name": "2..9 players",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 8,
+      "name": "20 stacks",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 9,
+      "name": "positions",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 10,
+      "name": "ante/rake/unequal",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 11,
+      "name": "legal sizes",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    },
+    {
+      "id": 12,
+      "name": "Poker ID search",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "CRITICAL_PATH.md"
+    }
+  ],
+  "A1_A7_approved": false,
+  "qualified_strategies": {
+    "RFI": 0,
+    "3bet": 0
+  },
+  "base": "86cab69d0ef1989a4e2a3aff984dc8ff7688a406",
+  "evidence": "README.md and summary.json: local proof/EV proposal/storage improvements are NOT formal PASS"
+}
