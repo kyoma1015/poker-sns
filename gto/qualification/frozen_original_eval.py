@@ -72,7 +72,7 @@ def jam_budget(contexts,labels,n,max_samples):
         or type(max_samples) is not int or not 2<=n<=2**25 or n*len(labels)*len(contexts)>max_samples):
         raise ValueError('explicit bounded jam evaluation budget')
 
-def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False,residual_only=False,residual_estimator='raw'):
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False,residual_only=False,residual_estimator='raw',residual_plan='call-v1'):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
@@ -88,6 +88,8 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
         raise ValueError('residual pilot cannot enter old tasks or override fixed proposal')
     if residual_estimator not in ('raw','fold-rb-v1') or (not residual_only and residual_estimator!='raw'):
         raise ValueError('estimator requires explicit residual-only task')
+    if residual_plan not in ('call-v1','raise-actions-v1') or (residual_plan!='call-v1' and (not residual_only or residual_estimator!='fold-rb-v1')):
+        raise ValueError('raise plan requires explicit residual-only Fold-RB task')
     contexts=evaluation_contexts(context)
     if type(br_n) is not int or not 0<=br_n<=128:
         raise ValueError('bounded original-policy evaluation request')
@@ -146,7 +148,7 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
                 return True
             restore_timings=dict(setup_cpu_seconds=time.process_time()-setup_cpu,setup_wall_seconds=time.monotonic()-setup_wall,
                 setup_scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof')
-            receipt=residual_evaluate(native,game,policy,seed,residual_unchanged,estimator=residual_estimator)
+            receipt=residual_evaluate(native,game,policy,seed,residual_unchanged,estimator=residual_estimator,plan_name=residual_plan)
             residual_unchanged()
             receipt['restore_timings']=restore_timings
             return dict(residual=receipt,selected_policy_digest=policy.policy_digest,optimizer_unchanged=True,
