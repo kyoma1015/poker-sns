@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from gto.release import verify_ui_transition as v
+from gto.release.test_candidate_bundle import CandidateBundleTests
 
 
 class TransitionTests(unittest.TestCase):

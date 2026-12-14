@@ -2,7 +2,7 @@
 
 The old numerical evidence and verifier remain unchanged. Exact UI evidence
 is bound to the previously tested source tree, with only the four enumerated
-migration paths or the exact five-file reviewed hotpath bundle in addition. Future source changes need new evidence;
+migration paths, the exact five-file hotpath bundle, or the exact full candidate blob set in addition. Future source changes need new evidence;
 no automatic updates of pins and no training or registry writes.
 """
 import hashlib
@@ -10,6 +10,7 @@ import json
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
+from gto.release import candidate_bundle
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,7 @@ class Transition:
     ui_sha256: dict
     workflow_sha256: dict
     solver_sha256: dict = field(default_factory=dict)
+    candidate_blobs: dict = field(default_factory=dict)
 
 
 RELEASE = 'docs/qa/preflop-release-20261116'
@@ -65,6 +67,28 @@ PIN = Transition(
         'gto/qualification/residual_eval/residual_mixture.py': ('ab46d8187b38b3b735a0cd425c46b2e4022f8c841d20ca208fda3e9f72134c7e', 'aaa554a29cb6daa1bc5e27ad86d4fab385f9902c9a94591d334d7c0eaed0a01b'),
         'gto/qualification/residual_eval/residual_rollout.py': ('21e2bb0b65fc5d741edc13ad6005e9c1db6556a1433f055d6c7e1980b5f19399', '523472839f3bd1f009dc87774de4f46f11704cdd0a608cb3d826a779186ef6d5'),
         'gto/qualification/residual_eval/residual_pipeline.py': ('1e01f67e9ecb8ed70975b9a2a5e688821966c37d53bf5c51e286bb9b665b7390', '0dc5f50374879ca2c8f1e6e7abb28773a91c4fe13d5346c0e59b1173676727e1'),
+    },
+    candidate_blobs={
+        '.github/workflows/gto-native-qualification.yml': '9a69072491ba3c36b4a2b1eabe64676e2a61087b',
+        'gto/qualification/frozen_all_action_ev.py': 'a06eca465137f8ee2823d63b59fdf2eada459b24',
+        'gto/qualification/frozen_original_eval.py': '8d4a1e28cb0221593e3132105029996a87568a97',
+        'gto/qualification/nonterminal_ev.py': '76f5a69401d6382a2fe856deb8fe1de8e085275a',
+        'gto/qualification/residual_eval/blocked_cdf.py': '9f0e659626f689c84d4f68a14ec38d0476db92da',
+        'gto/qualification/residual_eval/entry.py': 'c2651ab50545364c5d7aefad0e34e889a4164ca3',
+        'gto/qualification/residual_eval/fold_rb_weights.py': '16ab1922daeaee3ea3f677d649f5a42b78772f07',
+        'gto/qualification/residual_eval/live.py': '5fd9b483af989516a0e06159889fc7ec642244e2',
+        'gto/qualification/residual_eval/raise_plan.py': 'c831a52b3046f8400386937785bee6ef1b3f7b91',
+        'gto/qualification/residual_eval/remote.py': '2e517564a3d8fdd45dc56345a3396d1c98e2818b',
+        'gto/qualification/residual_eval/residual_confidence.py': '5335f46347e29a63416ae73f49e92d8871084fb9',
+        'gto/qualification/residual_eval/residual_mixture.py': 'ca4632c6fbb49b5f55fabc330685c2f2b0bb5165',
+        'gto/qualification/residual_eval/residual_pipeline.py': '764e2e599c1e2413a931fc7c5ee5deb271ea7d1e',
+        'gto/qualification/residual_eval/residual_rollout.py': '26cc0afe7bc6b4e699546f28fffe90e1f5e492f0',
+        'gto/qualification/residual_eval/test_blocked_cdf.py': 'a8672d49f03cd21af973284f1c683916ad869cd8',
+        'gto/qualification/residual_eval/test_fold_rb_contract.py': '3dd173407b16448f89a524afe06b0cc12d4c9dc8',
+        'gto/qualification/residual_eval/test_fold_rb_weights.py': 'e49ae2fff52b8a77d2c5cd2f708e300ac01968d0',
+        'gto/qualification/residual_eval/test_raise_plan.py': '4d26c6d8f5576d67b91c74545f033c0998374c78',
+        'gto/release/candidate_bundle.py': '81029e7651899902784423133f09adc937f79cb6',
+        'gto/release/test_candidate_bundle.py': 'e6473aaffff9df1325f4e53c58ba9eafc61223f6',
     },
 )
 
@@ -131,9 +155,13 @@ def verify_transition(root, spec):
     if core and core != CORE_FILES:
         raise ValueError('incomplete reviewed core pin set')
     solver_changed = changed - MIGRATION_FILES
-    if changed != MIGRATION_FILES and (not core or changed != MIGRATION_FILES | core):
+    candidate=frozenset(spec.candidate_blobs)
+    full_candidate=bool(candidate) and changed==MIGRATION_FILES|candidate
+    if full_candidate:
+        candidate_bundle.verify(root,spec.tested_head,changed,MIGRATION_FILES,spec.candidate_blobs)
+    elif changed != MIGRATION_FILES and (not core or changed != MIGRATION_FILES | core):
         raise ValueError('unexpected change outside exact evidence migration or complete core bundle')
-    if solver_changed:
+    if solver_changed and not full_candidate:
         for name in sorted(core):
             before, after = spec.solver_sha256[name]
             _require(_sha(_at(root, spec.tested_head, name)), before, 'core preimage differs: ' + name)
@@ -165,7 +193,7 @@ def verify_transition(root, spec):
     for name, blob in ((RELEASE, spec.release_manifest_blob), (MATCHED, spec.matched_manifest_blob)):
         _require(_blob(_at(root, spec.historical_release_head, name + '/manifest.json')), blob,
                  'historical manifest origin differs: ' + name)
-    if core.intersection(release['source_sha256']) or core.intersection(matched['source_sha256']):
+    if (core|candidate).intersection(release['source_sha256']) or (core|candidate).intersection(matched['source_sha256']):
         raise ValueError('core bundle overlaps historical evidence source')
     _evidence(root, RELEASE, release)
     _evidence(root, MATCHED, matched)
@@ -196,6 +224,7 @@ def verify_transition(root, spec):
             'tested_head': spec.tested_head, 'migration_paths': sorted(MIGRATION_FILES),
             'solver_candidate_paths': sorted(solver_changed),
             'solver_candidate_bytes_match': bool(solver_changed),
+            'full_candidate_blob_match': full_candidate,
             'solver_quality_verified': False}
 
 
