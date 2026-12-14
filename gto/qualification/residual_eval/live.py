@@ -9,7 +9,7 @@ from fractions import Fraction as F
 from pathlib import Path
 from gto.qualification import nonterminal_eval_plan as old_plan,nonterminal_live_eval as transport,nonterminal_ev as decomposition
 from gto.qualification.multiplayer_scope import checked_config
-from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter
+from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights
 from .witness_adapter import strict_witness
 
 LABELS=('AA','AKs','72o','K7s')
@@ -33,7 +33,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights)
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -228,7 +228,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights)
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=2 or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('two complete planned units required')

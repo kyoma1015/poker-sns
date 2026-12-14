@@ -10,6 +10,7 @@ from fractions import Fraction as F
 import hashlib,math,random,resource,time,threading
 from pathlib import Path
 from gto.qualification.residual_eval.residual_mixture import ResidualMixture
+from gto.qualification.residual_eval.fold_rb_weights import WeightCache,checked_weights
 from gto.qualification import frozen_all_action_ev as base, nonterminal_ev as decomposition_source
 from gto.qualification.multiplayer_scope import checked_config
 
@@ -125,7 +126,7 @@ class Prepared:
 FOLD_RB_ESTIMATOR = 'fold-rb-v1'
 
 
-def fold_rb_value(native,game,policy,world,hero,budget,cfg):
+def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None):
     """Integrate Fold exactly, sample the conditional non-Fold spine.
 
     HU, no ante/rake, valid native ledger. At every visited decision all Fold
@@ -160,16 +161,9 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg):
         o=observation(s);acts=tuple(o.actions)
         if not acts or len(set(acts))!=len(acts) or tuple(s.legal_actions())!=acts or o.actor not in (0,1):
             raise ValueError('native decision identity')
-        raw=tuple(F(x) for x in policy.row(o,True))
-        if len(raw)!=len(acts) or any(x<0 for x in raw):raise ValueError('normalized legal frozen policy row')
-        denominator=1;z=F(0)
-        for x in raw:
-            bounded(x);denominator=math.lcm(denominator,x.denominator)
-            if denominator.bit_length()>16384:raise ValueError('fold RB common denominator cap')
-            z=bounded(z+x)
-        if z<=0 or abs(float(z)-1)>1e-10:raise ValueError('normalized legal frozen policy row')
-        weights=base.integer_weights(raw);mass=sum(weights)
-        if mass<=0 or mass.bit_length()>16384:raise ValueError('fold RB integer size cap')
+        raw=tuple(policy.row(o,True))
+        if len(raw)!=len(acts):raise ValueError('normalized legal frozen policy row')
+        weights,mass=checked_weights(raw) if weight_cache is None else weight_cache.weights(raw)
         if 0 in acts:
             i=acts.index(0);fold=weights[i]
             if fold:
@@ -193,7 +187,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg):
     raise ValueError('fold RB step cap; no partial EV')
 
 
-def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget):
+def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None):
     if not callable(verify_unchanged) or hero not in (0,1):raise ValueError('frozen policy verifier and HU owner required')
     cfg=_config(game)
     if len(world.deck)!=52 or set(world.deck)!=set(range(52)) or any(type(c) is not int for c in world.deck) or not world.prefix:
@@ -206,7 +200,7 @@ def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unch
             budget.check();_verify(policy,expected_digest,verify_unchanged)
             return value
     try:
-        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg)
+        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache)
     finally:_verify(policy,expected_digest,verify_unchanged)
     budget.check();return value
 
@@ -230,15 +224,23 @@ class PreparedRB(Prepared):
         if kwargs.get('enable_draw_cache',False) is not False:
             raise ValueError('raw draw cache not supported by fold RB')
         super().__init__(*args,**kwargs)
+        self._rb_cache=None
+    @contextmanager
+    def batch(self):
+        with super().batch():
+            self._rb_cache=WeightCache()
+            try:yield self
+            finally:self._rb_cache=None
     def draw(self,rng,*,budget):
         budget.available();before=rng.getstate()
         if self._batch_owner is not None and self._batch_owner!=threading.get_ident():raise ValueError('residual batch owner mismatch')
         verify=(lambda:True) if self._batch_owner is not None else self.verify
         try:
             world=sample_world(self.mixture,self.hero,rng,check=budget.check)
-            value=rollout_world_rb(self.native,self.game,self.policy,world,hero=self.hero,expected_digest=self.digest,verify_unchanged=verify,budget=budget)
+            value=rollout_world_rb(self.native,self.game,self.policy,world,hero=self.hero,expected_digest=self.digest,verify_unchanged=verify,budget=budget,weight_cache=self._rb_cache)
             budget.check();value=grid_sample(value,rng);budget.check()
             if not self.support[0]<=value<=self.support[1]:raise ValueError('rounded sample outside support')
             return value
         except Exception:
+            self._rb_cache=None
             rng.setstate(before);raise
