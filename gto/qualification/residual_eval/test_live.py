@@ -60,19 +60,21 @@ class Live(unittest.TestCase):
             with self.assertRaises(live.EvaluationFailure):live.evaluate(self.native,game,p,99,lambda:(calls.append(1) or True),requested_units=[u,u2],looks=(2,),family_cells=2,unit_seconds=1,max_offline_seconds=5)
         self.assertGreaterEqual(len(calls),3)
 
-    def receipt(self):
-        seed=17120101;u=live.units(seed);p=Synthetic();p.policy_digest=live.old_plan.DIGESTS[seed];ident=live.identity(self.native,NativeGame([100,100]),p)
+    def receipt(self,*,plan_name='call-v1',estimator='raw'):
+        seed=17120101;u=live.units(seed,plan_name);p=Synthetic();p.policy_digest=live.old_plan.DIGESTS[seed];ident=live.identity(self.native,NativeGame([100,100]),p)
         def reply(native,game,policy,unit,verify,identity,options):
+            prep=0 if unit['context']=='rfi' else 1326
+            reads=26 if unit['context']=='vs_3bet10p5' else 0
             return dict(status='COMPLETED',source_identity=identity,array_rng_verified_in_child=True,
                 cells={h:dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0) for h in unit['labels']},
-                prefix_sharing=dict(prefix_cache_key=live._cache_key(identity,unit),preparation_policy_rows=1326,action_policy_rows=(0 if unit['context']=='vs_open3p5' else 26),opponent_posterior_shared=True,own_reach_shared=False,action_frontier_shared=False,original_private_law_scope='caller declared private-law fixture; NOT original full52 certificate',original_policy_cells_evaluated=0,formal_precision_cells=0),
-                response_rows=(0 if unit['context']=='vs_open3p5' else 26),expanded_public_nodes=0,unresolved_leaves=1,cpu_seconds=.1,wall_seconds=.2,peak_RSS_KiB=65536,
+                prefix_sharing=dict(prefix_cache_key=live._cache_key(identity,unit),preparation_policy_rows=prep,action_policy_rows=reads,opponent_posterior_shared=True,own_reach_shared=False,action_frontier_shared=False,original_private_law_scope='caller declared private-law fixture; NOT original full52 certificate',original_policy_cells_evaluated=0,formal_precision_cells=0),
+                response_rows=reads,expanded_public_nodes=0,unresolved_leaves=1,cpu_seconds=.1,wall_seconds=.2,peak_RSS_KiB=65536,
                 child_RLIMIT_CPU_seconds=180,child_RLIMIT_AS_bytes=live.MAX_AS,formal_precision_cells=0,full_native_BR_upper=None)
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
         from pathlib import Path
         ident['native_SHA']=json.loads((Path(live.__file__).resolve().parent.parent/'snapshot_build_pins.json').read_text())['binaries']['native']
-        with patch.object(live,'identity',return_value=ident),patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True)
+        with patch.object(live,'identity',return_value=ident),patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True,plan_name=plan_name,estimator=estimator)
         return r
 
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):

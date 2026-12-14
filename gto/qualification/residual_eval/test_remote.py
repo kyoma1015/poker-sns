@@ -141,24 +141,51 @@ class Remote(unittest.TestCase):
         root=Path(os.environ.get('QUALIFICATION_BUILD','/tmp/native-qualification'))
         if not list(root.glob('_qualification_native*.so')):self.skipTest('prebuilt native identity fixture required; no build/download')
         _,native=load(root);test=test_live.Live();test.native=native
-        receipt=test.receipt()
-        # Bind this synthetic metadata fixture to the exact provider byte pin
-        # required by entry.decode; it is still a mock, not a restored policy.
+        # Independently construct both the legacy and current strict plan.
+        # These are metadata-only fixtures, never original-policy samples.
         from gto.qualification import nut_completion
-        receipt['source_identity']['provider_source_SHA']=hashlib.sha256(Path(nut_completion.__file__).read_bytes()).hexdigest()
-        receipt['plan']['algorithm_identity_SHA']=hashlib.sha256(json.dumps(receipt['source_identity'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
-        receipt['plan_SHA']=hashlib.sha256(json.dumps(receipt['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
-        for row in receipt['reports']:
-            row['result']['prefix_sharing']['prefix_cache_key']=live._cache_key(receipt['source_identity'],row['unit'])
-        self.assertTrue(live.validate_receipt(receipt,17120101))
+        provider=hashlib.sha256(Path(nut_completion.__file__).read_bytes()).hexdigest()
+        def bind(receipt):
+            receipt['source_identity']['provider_source_SHA']=provider
+            receipt['plan']['algorithm_identity_SHA']=hashlib.sha256(json.dumps(receipt['source_identity'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            receipt['plan_SHA']=hashlib.sha256(json.dumps(receipt['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            for row in receipt['reports']:
+                row['result']['prefix_sharing']['prefix_cache_key']=live._cache_key(receipt['source_identity'],row['unit'])
+            return receipt
+        legacy=bind(test.receipt())
+        self.assertTrue(live.validate_receipt(legacy,17120101,expected_provider_source=provider))
+        legacy['restore_timings']=frame['receipt']['restore_timings']
+        with self.assertRaises(entry.gate.Blocked):remote._checked_frame(dict(frame,receipt=legacy),17120101,'a'*40,pins)
+        receipt=bind(test.receipt(plan_name=entry.RESIDUAL_PLAN,estimator=entry.RESIDUAL_ESTIMATOR))
+        self.assertEqual(receipt['requested_cells'],12)
+        self.assertEqual(receipt['plan']['family_cells'],24)
+        self.assertFalse(receipt['approved_first_plan'])
+        # Exercise a positive-mass Fold-RB statistical cell as well as zero reach.
+        # The constant draw is a synthetic fixture; the real pipeline computes its CI.
+        from fractions import Fraction as F
+        class Fixed:
+            estimator=entry.RESIDUAL_ESTIMATOR
+            support=(F(-50),F(50));mixture=SimpleNamespace(terminal=F(0),z=F(1),residual=F(1))
+            digest=receipt['policy_digest']
+            def batch(self):return nullcontext(self)
+            def draw(self,rng,*,budget):return F(0)
+        unit=receipt['reports'][0]['unit'];label='AA'
+        token=f"residual-fixed-v1:{receipt['plan_SHA']}:17120101:{unit['context']}:{unit['action']}:{label}"
+        stream=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
+        report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,check=lambda:None),estimator=entry.RESIDUAL_ESTIMATOR)
+        receipt['reports'][0]['result']['cells'][label]=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=report,formal_precision_cells=0)
+        receipt['defined_cells']=1;receipt['undefined_zero_reach_cells']=11
+        self.assertTrue(live.validate_receipt(receipt,17120101,expected_provider_source=provider,expected_estimator=entry.RESIDUAL_ESTIMATOR,expected_plan_name=entry.RESIDUAL_PLAN))
         receipt['restore_timings']=self.frame(17120101,pins)['receipt']['restore_timings']
         good=remote._checked_frame(dict(frame,receipt=receipt),17120101,'a'*40,pins)
         self.assertEqual(good['receipt'],receipt) # prove later rejects are NOT wrong-provider false positives
-        for inject in ('top','unit','metric'):
+        for inject in ('top','unit','metric','plan','variance'):
             changed=copy.deepcopy(receipt)
             if inject=='top':changed['unknown_payload']=[1,2,3]
             elif inject=='unit':changed['reports'][0]['result']['unknown_payload']=[1,2,3]
-            else:changed['reports'][0]['result']['cpu_seconds']=[1,2,3]
+            elif inject=='metric':changed['reports'][0]['result']['cpu_seconds']=[1,2,3]
+            elif inject=='plan':changed['plan']['plan_name']='call-v1'
+            else:changed['reports'][0]['result']['cells']['AA']['report']['curve'][0]['normalized_sample_variance']='1'
             with self.subTest(inject=inject),self.assertRaises(entry.gate.Blocked):remote._checked_frame(dict(frame,receipt=changed),17120101,'a'*40,pins)
     def client(self):
         with patch.object(remote,'os',SimpleNamespace(environ=self.env())),patch.object(remote.urllib.request,'build_opener',return_value=Mock()):return remote.ResidualGET()

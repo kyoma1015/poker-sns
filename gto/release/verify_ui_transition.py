@@ -87,6 +87,8 @@ PIN = Transition(
         'gto/qualification/residual_eval/test_fold_rb_contract.py': '3dd173407b16448f89a524afe06b0cc12d4c9dc8',
         'gto/qualification/residual_eval/test_fold_rb_weights.py': 'e49ae2fff52b8a77d2c5cd2f708e300ac01968d0',
         'gto/qualification/residual_eval/test_raise_plan.py': '4d26c6d8f5576d67b91c74545f033c0998374c78',
+        'gto/qualification/residual_eval/test_live.py': 'af35ee053f7fa06926feb5df14b56cffdd5adfce',
+        'gto/qualification/residual_eval/test_remote.py': '62c536a2d2a4ddc7a0075f28693e61c59d6abf2e',
         'gto/release/candidate_bundle.py': '81029e7651899902784423133f09adc937f79cb6',
         'gto/release/test_candidate_bundle.py': 'e6473aaffff9df1325f4e53c58ba9eafc61223f6',
     },
