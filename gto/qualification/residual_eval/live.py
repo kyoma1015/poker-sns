@@ -1,0 +1,283 @@
+"""Bounded frozen-policy residual evaluation; no restore, asset IO or learning.
+
+The first default plan is a PROPOSED16 requested Call cells across two frozen
+seeds, not an approved precision threshold or general all169 evaluation. Parent
+and fork-local witnesses are mandatory. Any failed unit discards the seed.
+"""
+import hashlib,inspect,json,math,multiprocessing as mp,os,resource,time
+from fractions import Fraction as F
+from pathlib import Path
+from gto.qualification import nonterminal_eval_plan as old_plan,nonterminal_live_eval as transport,nonterminal_ev as decomposition
+from gto.qualification.multiplayer_scope import checked_config
+from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter
+from .witness_adapter import strict_witness
+
+LABELS=('AA','AKs','72o','K7s')
+MAX_AS=12*1024**3
+MAX_REPLY=transport.MAX_REPLY
+
+class EvaluationFailure(ValueError):pass
+
+
+def units(seed):
+    if type(seed) is not int or seed not in old_plan.DIGESTS:raise ValueError('explicit frozen seed')
+    return [dict(seed=seed,context=name,prefix=list(prefix),action=1,labels=list(LABELS),target='actual',policy_digest=old_plan.DIGESTS[seed])
+            for name,prefix in (('vs_open3p5',(9,)),('vs_3bet10p5',(8,23)))]
+
+
+def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def identity(native,game,policy):
+    provider=inspect.getsourcefile(type(policy))
+    if not provider:raise ValueError('provider source identity required')
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport)
+    return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
+                sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
+
+
+def _check(verify,policy,digest,phase):
+    transport.checked_integrity(verify,policy,digest,phase)
+
+
+def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
+    start=time.process_time();wall=time.monotonic();digest=unit['policy_digest']
+    def verified():
+        _check(verify,policy,digest,'CHILD_UNKNOWN');return True
+    try:
+        _,hard=resource.getrlimit(resource.RLIMIT_AS);cap=virtual_cap if hard==resource.RLIM_INFINITY else min(virtual_cap,hard)
+        resource.setrlimit(resource.RLIMIT_AS,(cap,cap))
+        _,hard_cpu=resource.getrlimit(resource.RLIMIT_CPU);cpu=math.ceil(options['unit_seconds'])
+        if hard_cpu!=resource.RLIM_INFINITY:cpu=min(cpu,hard_cpu)
+        resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu))
+        _check(verify,policy,digest,'PRE_EVALUATION')
+        try:
+            if identity(native,game,policy)!=expected:raise EvaluationFailure('child source/native identity changed')
+            context=prefix_shared_transport.PrefixContext(native,game,policy,unit['prefix'],target='actual',verify_unchanged=verified)
+            q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**old_plan.BUDGET)
+            cells={};sampler_seconds=time.monotonic()
+            for label in unit['labels']:
+                if not q.den[label]:
+                    cells[label]=dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0)
+                    continue
+                prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
+                token=f"residual-fixed-v1:{options['plan_SHA']}:{unit['seed']}:{unit['context']}:{unit['action']}:{label}"
+                draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
+                budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=min(60.,options['unit_seconds']),max_RSS_bytes=options['max_RSS_bytes'])
+                report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
+                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'])
+                cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
+                    reach_mass=str(prepared.mixture.z),terminal_contribution=str(prepared.mixture.terminal/prepared.mixture.z),
+                    residual_mass=str(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
+            if identity(native,game,policy)!=expected:raise EvaluationFailure('post-evaluation source/native identity changed')
+        finally:_check(verify,policy,digest,'POST_EVALUATION')
+        result=dict(status='COMPLETED',cells=cells,source_identity=expected,array_rng_verified_in_child=True,
+            prefix_sharing=sharing,response_rows=q.response_rows,expanded_public_nodes=q.expanded,unresolved_leaves=len(q.leaves),
+            cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            child_RLIMIT_AS_bytes=cap,child_RLIMIT_CPU_seconds=cpu,formal_precision_cells=0,full_native_BR_upper=None)
+        data=json.dumps(result,sort_keys=True,allow_nan=False).encode()
+        if len(data)>MAX_REPLY:raise EvaluationFailure('bounded public aggregate reply required')
+        conn.send_bytes(data)
+    except transport.IntegrityFailure as e:
+        conn.send_bytes(json.dumps(dict(status='INTEGRITY_FAILURE',verification_phase=e.phase,cells=None,array_rng_verified_in_child=False)).encode())
+    except Exception as e:
+        conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',failure_type=type(e).__name__,cells=None,array_rng_verified_in_child=False)).encode())
+    finally:conn.close()
+
+
+def one(native,game,policy,unit,verify,expected,options):
+    """Reuse absolute nonblocking frame receive/reap; no per-read fresh timeout."""
+    seconds=options['unit_seconds'];deadline=time.monotonic()+seconds;work=deadline-min(.5,seconds/4)
+    try:
+        cap=min(transport.resource_guard(),MAX_AS)
+        fields=dict(line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines() if ':' in line)
+        if int(fields['VmSize'].split()[0])*1024+64*1024**2>=cap:raise MemoryError('post-restore virtual memory reserve')
+    except (MemoryError,OSError,ValueError,KeyError):raise EvaluationFailure('memory reserve before child') from None
+    ctx=mp.get_context('fork');recv,send=ctx.Pipe(duplex=False);p=ctx.Process(target=_child,args=(send,native,game,policy,unit,verify,expected,options,cap),daemon=True)
+    p.start();send.close()
+    try:
+        try:
+            result=json.loads(transport._receive_frame(recv.fileno(),work))
+            if not isinstance(result,dict):raise EvaluationFailure('child object required')
+            if result.get('status') in transport.FATAL_REPLIES:raise EvaluationFailure('child integrity/protocol failure')
+            if time.monotonic()>=work:raise TimeoutError('absolute residual decode deadline')
+            p.join(max(0.,work-time.monotonic()))
+            if p.is_alive():raise TimeoutError('absolute residual exit deadline')
+            if p.exitcode!=0:raise EvaluationFailure('child exit failure')
+            try:trailer=os.read(recv.fileno(),1)
+            except BlockingIOError:trailer=b'extra-or-open-writer'
+            if trailer:raise EvaluationFailure('child extra data')
+            if time.monotonic()>=work:raise TimeoutError('absolute residual reply deadline')
+        except (TimeoutError,EOFError,OSError,json.JSONDecodeError):raise EvaluationFailure('residual unit timed out or incomplete') from None
+        if result.get('status')!='COMPLETED' or result.get('array_rng_verified_in_child') is not True or result.get('source_identity')!=expected or set(result.get('cells') or {})!=set(unit['labels']):
+            raise EvaluationFailure('failed/incomplete residual unit')
+        return result
+    finally:
+        recv.close()
+        if p.is_alive():transport._reap(p,deadline)
+        else:p.join(max(0.,deadline-time.monotonic()))
+        if p.is_alive():raise EvaluationFailure('absolute child cleanup failed')
+        p.close()
+
+
+def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128,256),family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,method='empirical_bernstein'):
+    if not callable(verify) or type(seed) is not int:raise ValueError('fixed seed/witness required')
+    if type(unit_seconds) is not int or not 1<=unit_seconds<=180 or type(max_offline_seconds) is not int or not unit_seconds<=max_offline_seconds<=900:raise ValueError('declared absolute wall budgets')
+    if type(max_RSS_bytes) is not int or not 0<max_RSS_bytes<=MAX_AS:raise ValueError('declared process RSS ceiling')
+    proposed=units(seed) if requested_units is None else list(requested_units)
+    if not proposed or len(proposed)>2:raise ValueError('bounded first residual plan')
+    cfg=checked_config(game)
+    if cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate']):raise ValueError('isolated HU50 zero ante/rake first plan')
+    if not isinstance(looks,(tuple,list)) or not looks or tuple(looks)!=tuple(sorted(set(looks))) or any(type(x) is not int or not 2<=x<=1024 for x in looks):raise ValueError('declared bounded looks')
+    if F(half_width_goal)<=0:raise ValueError('positive proposed precision goal')
+    residual_confidence.enclose([0]*looks[0],support=(-50,50),terminal_contribution=0,residual_mass=1,family_delta=family_delta,family_cells=family_cells,looks=looks,method=method)
+    labels_count=0
+    for u in proposed:
+        if set(u)!=set(('seed','context','prefix','action','labels','target','policy_digest')) or u.get('seed')!=seed or u.get('policy_digest')!=policy.policy_digest or u.get('target')!='actual' or not isinstance(u.get('labels'),(tuple,list)) or not u['labels'] or len(u['labels'])>4 or len(set(u['labels']))!=len(u['labels']):raise ValueError('explicit fixed-policy unit identity')
+        labels_count+=len(u['labels'])
+    if type(family_cells) is not int or family_cells<labels_count:raise ValueError('predeclared confidence family covers all requested cells')
+    witness=strict_witness(verify);digest=policy.policy_digest;expected=identity(native,game,policy)
+    plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(expected,sort_keys=True,separators=(',',':')).encode()).hexdigest(),seed=seed,units=proposed,looks=list(looks),family_delta=str(F(family_delta)),family_cells=family_cells,half_width_goal=str(F(half_width_goal)),method=method,
+        unit_seconds=unit_seconds,max_RSS_bytes=max_RSS_bytes,max_offline_seconds=max_offline_seconds,precision_goal_approved=False)
+    plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
+    _check(witness,policy,digest,'PARENT_PRE')
+    try:
+        for unit in proposed:
+            if time.monotonic()-start+unit_seconds>max_offline_seconds:raise EvaluationFailure('offline wall reserve exhausted')
+            report=one(native,game,policy,unit,witness,expected,options)
+            _check(witness,policy,digest,'PARENT_RECEIPT')
+            if identity(native,game,policy)!=expected:raise EvaluationFailure('parent source/native identity changed')
+            reports.append(dict(unit=unit,result=report))
+    finally:_check(witness,policy,digest,'PARENT_POST')
+    cells=[c for r in reports for c in r['result']['cells'].values()]
+    receipt=dict(schema='residual-fixed-policy-live-v1',seed=seed,policy_digest=digest,source_identity=expected,plan=plan,plan_SHA=plan_SHA,reports=reports,
+        approved_first_plan=(requested_units is None),parent_array_rng_verified=True,requested_cells=labels_count,defined_cells=sum(c['status']!='ZERO_ACTUAL_REACH' for c in cells),
+        undefined_zero_reach_cells=sum(c['status']=='ZERO_ACTUAL_REACH' for c in cells),learning_updates=0,formal_precision_cells=0,formal_pass=False,full_native_BR_upper=None,
+        parent_cpu_seconds=time.process_time()-cpu,wall_seconds=time.monotonic()-start,configured_child_CPU_seconds=unit_seconds,configured_child_AS_ceiling_bytes=MAX_AS,
+        child_actual_limits=[dict(CPU_seconds=r['result']['child_RLIMIT_CPU_seconds'],AS_bytes=r['result']['child_RLIMIT_AS_bytes']) for r in reports],
+        parent_CPU_limit_enforced_here=False,outer_parent_CPU_limit_required=180,
+        source_scope='frozen actual conditional EV statistical residual law only; native CDF error/BR/fullchance certification not closed')
+    if requested_units is None:validate_receipt(receipt,seed,expected_provider_source=expected['provider_source_SHA'])
+    return receipt
+
+
+def _number(value):
+    if value is None or isinstance(value,bool):raise EvaluationFailure('finite rational required')
+    try:return F(value)
+    except (ValueError,TypeError,OverflowError,ZeroDivisionError):raise EvaluationFailure('finite rational required') from None
+
+
+def _hex(value):return isinstance(value,str) and len(value)==64 and all(c in '0123456789abcdef' for c in value)
+
+
+def _shape(value,keys):
+    if not isinstance(value,dict) or set(value)!=set(keys):raise EvaluationFailure('exact aggregate schema required')
+
+
+def _same(a,b):
+    try:return json.dumps(a,sort_keys=True,separators=(',',':'),allow_nan=False)==json.dumps(b,sort_keys=True,separators=(',',':'),allow_nan=False)
+    except (ValueError,TypeError):return False
+
+
+def _scalar(value,*,integer=False,low=0,high=None):
+    if (type(value) is not int if integer else type(value) not in (int,float)):raise EvaluationFailure('finite scalar metric required')
+    try:finite=math.isfinite(value)
+    except (TypeError,OverflowError):finite=False
+    if not finite or value<low or high is not None and value>high:raise EvaluationFailure('finite bounded scalar metric required')
+
+
+def _cache_key(i,u):
+    cache=dict(policy_digest=i['policy_digest'],provider_source_SHA=i['provider_source_SHA'],
+        sharing_source_SHA=_sha(prefix_shared_transport.__file__),class_source_SHA=_sha(prefix_shared_transport.hand_model.__file__),class_order=list(prefix_shared_transport.CLASSES),
+        decomposition_source_SHA=_sha(decomposition.__file__),posterior_source_SHA=_sha(decomposition.base.__file__),native_SHA=i['native_SHA'],game=i['game'],public_prefix=u['prefix'],target='actual')
+    return hashlib.sha256(json.dumps(cache,sort_keys=True).encode()).hexdigest()
+
+
+def validate_receipt(r,seed,*,expected_provider_source=None):
+    """Strict first-plan aggregate contract; never validates a strategy/BR PASS."""
+    _shape(r,('schema','seed','policy_digest','source_identity','plan','plan_SHA','reports','approved_first_plan','parent_array_rng_verified','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','formal_pass','full_native_BR_upper','parent_cpu_seconds','wall_seconds','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','child_actual_limits','parent_CPU_limit_enforced_here','outer_parent_CPU_limit_required','source_scope'))
+    for k in ('seed','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','outer_parent_CPU_limit_required'):_scalar(r[k],integer=True)
+    _scalar(r['parent_cpu_seconds'],high=180);_scalar(r['wall_seconds'],high=900)
+    if r['source_scope']!='frozen actual conditional EV statistical residual law only; native CDF error/BR/fullchance certification not closed':raise EvaluationFailure('scope text required')
+    expected_units=units(seed);digest=old_plan.DIGESTS[seed]
+    expected_plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(r['source_identity'],sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest(),seed=seed,units=expected_units,looks=[64,128,256],family_delta='1/1000',family_cells=16,half_width_goal='1/20',method='empirical_bernstein',
+        unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,precision_goal_approved=False)
+    if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not True
+        or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
+    plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    if r.get('plan_SHA')!=plan_SHA or r.get('formal_pass') is not False or r.get('formal_precision_cells')!=0 or r.get('learning_updates')!=0 or r.get('full_native_BR_upper') is not None:raise EvaluationFailure('plan/quality constants')
+    i=r['source_identity'];_shape(i,('policy_digest','native_SHA','game','provider_source_SHA','sources','live_source_SHA'));cfg=i['game'];pin=json.loads(Path(decomposition.__file__).with_name('snapshot_build_pins.json').read_text())
+    expected_game=dict(schema=1,stacks=[100,100],fixture=None,rules=dict(ante_order='ante_first',bb=2,bba=0,cap_scope='whole_hand',collection='terminal',dead_eligibility='all_live',no_flop_no_drop=True,rake_ante=True,rake_cap=None,rake_rate='0',rounding='floor',stack_basis='before_ante',version='pokerid-nlhe-reference-1'))
+    if not _same(cfg,expected_game):raise EvaluationFailure('exact research game identity')
+    if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
+        or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
+    if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport)
+    if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
+    reports=r.get('reports')
+    if not isinstance(reports,list) or len(reports)!=2 or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('two complete planned units required')
+    defined=zero=0;limits=[]
+    for row in reports:
+        _shape(row,('unit','result'));u,v=row['unit'],row['result']
+        _shape(v,('status','cells','source_identity','array_rng_verified_in_child','prefix_sharing','response_rows','expanded_public_nodes','unresolved_leaves','cpu_seconds','wall_seconds','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells','full_native_BR_upper'))
+        for k in ('response_rows','expanded_public_nodes','unresolved_leaves','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells'):_scalar(v[k],integer=True)
+        _scalar(v['cpu_seconds'],high=180);_scalar(v['wall_seconds'],high=180)
+        if v['expanded_public_nodes']!=0 or v['unresolved_leaves']!=1 or v['response_rows']!=(0 if u['context']=='vs_open3p5' else 26):raise EvaluationFailure('first Call public frontier counters')
+        sharing=v['prefix_sharing'];_shape(sharing,('prefix_cache_key','preparation_policy_rows','action_policy_rows','opponent_posterior_shared','own_reach_shared','action_frontier_shared','original_private_law_scope','original_policy_cells_evaluated','formal_precision_cells'))
+        for k in ('preparation_policy_rows','action_policy_rows','original_policy_cells_evaluated','formal_precision_cells'):_scalar(sharing[k],integer=True)
+        if (sharing['prefix_cache_key']!=_cache_key(i,u) or sharing['preparation_policy_rows']!=1326 or sharing['action_policy_rows']!=v['response_rows'] or sharing['opponent_posterior_shared'] is not True or sharing['own_reach_shared'] is not False or sharing['action_frontier_shared'] is not False or sharing['original_private_law_scope']!='caller declared private-law fixture; NOT original full52 certificate' or sharing['original_policy_cells_evaluated']!=0 or sharing['formal_precision_cells']!=0):raise EvaluationFailure('prefix sharing contract')
+        if v.get('status')!='COMPLETED' or v.get('array_rng_verified_in_child') is not True or not _same(v.get('source_identity'),i) or v.get('formal_precision_cells')!=0 or v.get('full_native_BR_upper') is not None:raise EvaluationFailure('verified complete unit required')
+        if set(v.get('cells') or {})!=set(LABELS):raise EvaluationFailure('complete four-label unit required')
+        cpu,as_cap=v.get('child_RLIMIT_CPU_seconds'),v.get('child_RLIMIT_AS_bytes')
+        if type(cpu) is not int or not 0<cpu<=180 or type(as_cap) is not int or not 0<as_cap<=MAX_AS:raise EvaluationFailure('actual child resource limits')
+        if v['peak_RSS_KiB']*1024>as_cap:raise EvaluationFailure('RSS exceeds actual virtual ceiling')
+        limits.append(dict(CPU_seconds=cpu,AS_bytes=as_cap))
+        for label,c in v['cells'].items():
+            _scalar(c.get('formal_precision_cells'),integer=True)
+            if c.get('formal_precision_cells')!=0:raise EvaluationFailure('no formal precision promotion')
+            if c.get('status')=='ZERO_ACTUAL_REACH':
+                if set(c)!=set(('status','interval','EV','reach_mass','samples','formal_precision_cells')) or c['interval'] is not None or c['EV'] is not None or _number(c['reach_mass'])!=0 or type(c['samples']) is not int or c['samples']!=0:raise EvaluationFailure('undefined zero conditional EV')
+                zero+=1;continue
+            defined+=1
+            if set(c)!=set(('status','reach_mass','terminal_contribution','residual_mass','support','report','formal_precision_cells')) or c['status'] not in ('EXACT_TERMINAL_SUM','RESIDUAL_STATISTICAL_INTERVAL'):raise EvaluationFailure('residual cell status/shape')
+            z,t,m=map(_number,(c['reach_mass'],c['terminal_contribution'],c['residual_mass']))
+            if z<=0 or not 0<=m<=1 or tuple(map(_number,c['support']))!=(F(-50),F(50)) or not -50*(1-m)<=t<=50*(1-m):raise EvaluationFailure('conditional mass/native support')
+            p=c['report'];plan=p['plan'];curve=p['curve'];n=p.get('samples')
+            pipeline_keys=('plan','plan_SHA','result','curve','samples','formal_precision_cells','formal_pass','full_native_BR_upper')
+            if m:
+                pipeline_keys+=('sample_stream_SHA','cpu_seconds','wall_seconds','peak_RSS_KiB','proposed_precision_reached','source_scope')
+            _shape(p,pipeline_keys)
+            _scalar(p.get('formal_precision_cells'),integer=True)
+            if m:
+                _scalar(p['cpu_seconds'],high=180);_scalar(p['wall_seconds'],high=180);_scalar(p['peak_RSS_KiB'],integer=True,high=MAX_AS//1024)
+                if p['source_scope']!='isolated prototype; caller must independently prove source/arrays/RNG/native identity':raise EvaluationFailure('pipeline source scope')
+            token=f"residual-fixed-v1:{plan_SHA}:{seed}:{u['context']}:{u['action']}:{label}"
+            want=dict(policy_digest=digest,seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big'),looks=[64,128,256],family_delta='1/1000',family_cells=16,half_width_goal='1/20',method='empirical_bernstein',support=['-50','50'],target='actual fixed-policy residual conditional EV')
+            if not _same(plan,want) or p.get('plan_SHA')!=hashlib.sha256(json.dumps(want,sort_keys=True,separators=(',',':')).encode()).hexdigest() or p.get('formal_precision_cells')!=0 or p.get('formal_pass') is not False or p.get('full_native_BR_upper') is not None:raise EvaluationFailure('cell fixed-family/plan identity')
+            if type(n) is not int or not isinstance(curve,list) or not curve or p.get('result')!=curve[-1]:raise EvaluationFailure('complete confidence curve')
+            if not m:
+                if c['status']!='EXACT_TERMINAL_SUM' or n!=0 or len(curve)!=1:raise EvaluationFailure('exact terminal scope')
+            elif c['status']!='RESIDUAL_STATISTICAL_INTERVAL' or n not in (64,128,256) or not _hex(p.get('sample_stream_SHA')) or [x.get('n') for x in curve]!=[64,128,256][:len(curve)] or n!=curve[-1]['n']:
+                raise EvaluationFailure('declared residual sample looks')
+            for j,point in enumerate(curve):
+                point_keys=('interval','interval_width','n','exact_terminal','formal_precision_cells')
+                if m:point_keys+=('estimate','residual_mass','method','family_delta','family_cells','looks','local_delta','scope','native_CDF_execution_error_upper')
+                _shape(point,point_keys);_scalar(point['n'],integer=True);_scalar(point['formal_precision_cells'],integer=True)
+                if not isinstance(point['interval'],list) or len(point['interval'])!=2:raise EvaluationFailure('two public confidence endpoints')
+                lo,hi=map(_number,point['interval']);width=_number(point['interval_width'])
+                if point.get('formal_precision_cells')!=0 or lo>hi or width!=hi-lo or not t-50*m<=lo<=hi<=t+50*m:raise EvaluationFailure('ordered confidence/native interval')
+                if not m:
+                    if point.get('n')!=0 or point.get('exact_terminal') is not True or lo!=t or hi!=t:raise EvaluationFailure('exact terminal confidence')
+                else:
+                    _scalar(point.get('family_cells'),integer=True)
+                    if (point.get('exact_terminal') is not False or _number(point['residual_mass'])!=m or point.get('method')!='empirical_bernstein' or _number(point['family_delta'])!=F(1,1000)
+                        or point.get('family_cells')!=16 or not _same(point.get('looks'),[64,128,256]) or _number(point['local_delta'])!=F(1,48000) or point.get('native_CDF_execution_error_upper') is not None or point.get('scope')!='fixed-policy conditional residual IID law; NOT uniform BR'):raise EvaluationFailure('confidence family/execution scope')
+                    if not lo<=_number(point['estimate'])<=hi:raise EvaluationFailure('estimate outside interval')
+                    if j<len(curve)-1 and width<=F(1,10):raise EvaluationFailure('continued after first declared goal')
+            if m and (p.get('proposed_precision_reached') is not (_number(curve[-1]['interval_width'])<=F(1,10)) or (n<256 and not p['proposed_precision_reached'])):raise EvaluationFailure('precision stopping claim')
+    if not _same(r['child_actual_limits'],limits):raise EvaluationFailure('exact resource scalar limits')
+    if (r.get('requested_cells')!=8 or r.get('defined_cells')!=defined or r.get('undefined_zero_reach_cells')!=zero or defined+zero!=8
+        or r.get('configured_child_CPU_seconds')!=180 or r.get('configured_child_AS_ceiling_bytes')!=MAX_AS or r.get('child_actual_limits')!=limits
+        or r.get('parent_CPU_limit_enforced_here') is not False or r.get('outer_parent_CPU_limit_required')!=180):raise EvaluationFailure('seed counts/resource contract')
+    return True

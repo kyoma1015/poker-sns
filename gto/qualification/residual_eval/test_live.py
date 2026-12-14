@@ -1,0 +1,111 @@
+"""Synthetic/native and mock residual live boundaries; no protected artifacts."""
+import copy,json,multiprocessing as mp,os,struct,time,unittest
+from fractions import Fraction as F
+from types import SimpleNamespace
+from unittest.mock import patch
+from gto.qualification.residual_eval import live
+from gto.qualification.build import load
+from gto.native.training import NativeGame
+
+class Synthetic:
+    policy_digest='synthetic-live-fixed'
+    def row(self,o,average=False):
+        a=9 if o.round==0 and not o.history and 9 in o.actions else 1
+        return [F(int(k==a)) for k in o.actions]
+
+
+def partial(conn,*args):
+    os.write(conn.fileno(),b'\x00\x00');time.sleep(10)
+
+def complete_stuck(conn,*args):
+    conn.send_bytes(json.dumps(dict(status='COMPLETED')).encode());conn.close();time.sleep(10)
+
+def fatal_stuck(conn,*args):
+    conn.send_bytes(json.dumps(dict(status='INTEGRITY_FAILURE')).encode());conn.close();time.sleep(10)
+
+class Live(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):_,cls.native=load('/tmp/native-qualification')
+
+    def unit(self):return dict(seed=99,context='synthetic-call',prefix=[9],action=1,labels=['AA'],target='actual',policy_digest=Synthetic.policy_digest)
+
+    def test_native_synthetic_prefix_to_residual_CI_with_frozen_child(self):
+        r=live.evaluate(self.native,NativeGame([100,100]),Synthetic(),99,lambda:None,requested_units=[self.unit()],looks=(2,),family_cells=1,half_width_goal=50,unit_seconds=10,max_offline_seconds=20)
+        self.assertEqual(r['defined_cells'],1);self.assertEqual(r['learning_updates'],0)
+        unit=r['reports'][0]['result'];self.assertTrue(unit['array_rng_verified_in_child'])
+        cell=unit['cells']['AA'];self.assertEqual(cell['status'],'RESIDUAL_STATISTICAL_INTERVAL')
+        self.assertEqual(cell['residual_mass'],'1');self.assertEqual(cell['terminal_contribution'],'0')
+        self.assertEqual(cell['report']['samples'],2)
+        self.assertEqual(unit['prefix_sharing']['preparation_policy_rows'],1326)
+        self.assertIsNone(r['full_native_BR_upper'])
+        with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101) # custom synthetic plan cannot publish as first approved plan
+
+    def invoke_wire(self,worker):
+        game=NativeGame([100,100]);p=Synthetic();unit=self.unit();ident=live.identity(self.native,game,p)
+        options=dict(unit_seconds=1);before={p.pid for p in mp.active_children()};start=time.monotonic()
+        with patch.object(live,'_child',worker):
+            with self.assertRaises(live.EvaluationFailure):live.one(self.native,game,p,unit,lambda:True,ident,options)
+        self.assertLess(time.monotonic()-start,1.2)
+        self.assertEqual({p.pid for p in mp.active_children()}-before,set())
+
+    def test_partial_frame_has_one_absolute_budget_and_no_leaked_child(self):self.invoke_wire(partial)
+    def test_complete_frame_nonexiting_child_is_not_success(self):self.invoke_wire(complete_stuck)
+    def test_observed_integrity_failure_does_not_wait_for_timeout(self):
+        start=time.monotonic();self.invoke_wire(fatal_stuck);self.assertLess(time.monotonic()-start,.5)
+
+    def test_seed_unit_failure_discards_prior_reports_and_parent_verified_finally(self):
+        p=Synthetic();game=NativeGame([100,100]);u=self.unit();u2=dict(u,context='synthetic-second');calls=[]
+        first=dict(status='COMPLETED',cells={'AA':dict(status='ZERO_ACTUAL_REACH')})
+        with patch.object(live,'one',side_effect=[first,live.EvaluationFailure('fixture failure')]):
+            with self.assertRaises(live.EvaluationFailure):live.evaluate(self.native,game,p,99,lambda:(calls.append(1) or True),requested_units=[u,u2],looks=(2,),family_cells=2,unit_seconds=1,max_offline_seconds=5)
+        self.assertGreaterEqual(len(calls),3)
+
+    def receipt(self):
+        seed=17120101;u=live.units(seed);p=Synthetic();p.policy_digest=live.old_plan.DIGESTS[seed];ident=live.identity(self.native,NativeGame([100,100]),p)
+        def reply(native,game,policy,unit,verify,identity,options):
+            return dict(status='COMPLETED',source_identity=identity,array_rng_verified_in_child=True,
+                cells={h:dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0) for h in unit['labels']},
+                prefix_sharing=dict(prefix_cache_key=live._cache_key(identity,unit),preparation_policy_rows=1326,action_policy_rows=(0 if unit['context']=='vs_open3p5' else 26),opponent_posterior_shared=True,own_reach_shared=False,action_frontier_shared=False,original_private_law_scope='caller declared private-law fixture; NOT original full52 certificate',original_policy_cells_evaluated=0,formal_precision_cells=0),
+                response_rows=(0 if unit['context']=='vs_open3p5' else 26),expanded_public_nodes=0,unresolved_leaves=1,cpu_seconds=.1,wall_seconds=.2,peak_RSS_KiB=65536,
+                child_RLIMIT_CPU_seconds=180,child_RLIMIT_AS_bytes=live.MAX_AS,formal_precision_cells=0,full_native_BR_upper=None)
+        with patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True)
+        return r
+
+    def test_validator_binds_plan_sources_labels_zero_and_quality(self):
+        r=self.receipt();self.assertTrue(live.validate_receipt(r,17120101))
+        changes=[lambda x:x.update(formal_precision_cells=1),lambda x:x['reports'][0]['result']['cells'].pop('AA'),
+            lambda x:x['source_identity'].update(native_SHA='0'*64),lambda x:x['reports'][0]['result'].update(array_rng_verified_in_child=False),
+            lambda x:x['reports'][0]['result']['cells']['AA'].update(EV='0'),lambda x:x['plan'].update(looks=[64]),lambda x:x.update(defined_cells=1),
+            lambda x:x.update(unexpected_numeric_payload=[101,202,303]),lambda x:x['reports'][0]['result'].update(unexpected_nested_payload={'x':[1,2]}),
+            lambda x:x.update(parent_cpu_seconds=[1,2]),lambda x:x['reports'][0]['result'].update(cpu_seconds=[1,2]),
+            lambda x:x.update(parent_cpu_seconds=float('nan')),lambda x:x.update(parent_cpu_seconds=True),lambda x:x.update(formal_precision_cells=False)]
+        with self.assertRaisesRegex(live.EvaluationFailure,'provider'):live.validate_receipt(r,17120101,expected_provider_source='0'*64)
+        for mutate in changes:
+            x=copy.deepcopy(r);mutate(x)
+            with self.assertRaises((live.EvaluationFailure,KeyError,ValueError)):live.validate_receipt(x,17120101)
+
+    def test_statistical_curve_schema_rejects_unknown_vectors_at_every_level(self):
+        from contextlib import contextmanager
+        r=self.receipt();unit=r['reports'][0]['unit'];label='AA';digest=r['policy_digest']
+        token=f"residual-fixed-v1:{r['plan_SHA']}:17120101:{unit['context']}:{unit['action']}:{label}"
+        stream=int.from_bytes(__import__('hashlib').sha256(token.encode()).digest()[:16],'big')
+        class Fixed:
+            support=(F(-50),F(50));mixture=SimpleNamespace(terminal=F(0),z=F(1),residual=F(1))
+            @contextmanager
+            def batch(self):yield self
+            def draw(self,rng,*,budget):return F(0)
+        prepared=Fixed();prepared.digest=digest
+        p=live.residual_pipeline.evaluate(prepared,seed=stream,looks=(64,128,256),family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256))
+        r['reports'][0]['result']['cells'][label]=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=p,formal_precision_cells=0)
+        r['defined_cells']=1;r['undefined_zero_reach_cells']=7
+        self.assertTrue(live.validate_receipt(r,17120101))
+        mutations=[lambda x:x['reports'][0]['result']['cells']['AA']['report'].update(extra=[1,2]),
+            lambda x:x['reports'][0]['result']['cells']['AA']['report']['plan'].update(extra=[1,2]),
+            lambda x:x['reports'][0]['result']['cells']['AA']['report']['curve'][0].update(extra=[1,2]),
+            lambda x:x['reports'][0]['result']['cells']['AA']['report'].update(cpu_seconds=[1,2]),
+            lambda x:x['reports'][0]['result']['cells']['AA']['report'].update(samples=257)]
+        for mutate in mutations:
+            q=copy.deepcopy(r);mutate(q)
+            with self.assertRaises((live.EvaluationFailure,KeyError,ValueError)):live.validate_receipt(q,17120101)
+
+if __name__=='__main__':unittest.main()

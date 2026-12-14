@@ -72,7 +72,7 @@ def jam_budget(contexts,labels,n,max_samples):
         or type(max_samples) is not int or not 2<=n<=2**25 or n*len(labels)*len(contexts)>max_samples):
         raise ValueError('explicit bounded jam evaluation budget')
 
-def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False):
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False,residual_only=False):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
@@ -83,6 +83,9 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
         unit(seed,fixed_task)
         if context!='all' or labels or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges)):
             raise ValueError('fixed task cannot override immutable budget')
+    if type(residual_only) is not bool or (residual_only and
+        (nonterminal_only or fixed_task is not None or context!='all' or labels or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges)))):
+        raise ValueError('residual pilot cannot enter old tasks or override fixed proposal')
     contexts=evaluation_contexts(context)
     if type(br_n) is not int or not 0<=br_n<=128:
         raise ValueError('bounded original-policy evaluation request')
@@ -133,6 +136,19 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
                 raise ValueError('read-only evaluation changed frozen optimizer or identity')
             emit(seed,policy.policy_digest,stage,**payload)
         checked_stage('restore')
+        if residual_only:
+            from gto.qualification.residual_eval.live import evaluate as residual_evaluate
+            def residual_unchanged():
+                if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate() or policy.policy_digest!=selected['policy_digest']:
+                    raise ValueError('residual evaluation changed selected arrays/RNG/digest')
+                return True
+            restore_timings=dict(setup_cpu_seconds=time.process_time()-setup_cpu,setup_wall_seconds=time.monotonic()-setup_wall,
+                setup_scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof')
+            receipt=residual_evaluate(native,game,policy,seed,residual_unchanged)
+            residual_unchanged()
+            receipt['restore_timings']=restore_timings
+            return dict(residual=receipt,selected_policy_digest=policy.policy_digest,optimizer_unchanged=True,
+                learning_updates=0,formal_pass=False)
         if nonterminal_only:
             from gto.qualification.nonterminal_live_eval import hard_evaluate
             def unchanged():

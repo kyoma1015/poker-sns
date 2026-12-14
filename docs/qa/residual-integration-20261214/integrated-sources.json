@@ -1,0 +1,129 @@
+{
+  "base": "078df6188b774857ffb41ec997e31cdd621073ab",
+  "initial_manifest_verified_files": 23,
+  "original_dependency_blobs_matched": 56,
+  "new_namespace": [
+    {
+      "path": "gto/qualification/residual_eval/__init__.py",
+      "SHA256": "4ad8beb7508f175de7b9ddf8058063878b9cc250b7b15031f9cfcf4a5ed0cc32",
+      "bytes": 77
+    },
+    {
+      "path": "gto/qualification/residual_eval/aggregate_frames.py",
+      "SHA256": "43b7f163818f4351a8cb2c6f89059c5167f8f3639be170e082bcfc8a0f53ddb8",
+      "bytes": 14615
+    },
+    {
+      "path": "gto/qualification/residual_eval/entry.py",
+      "SHA256": "a0414100768da25e1d331ec0a22c19f7c020dd163acff207bcdcf6ee95d3c575",
+      "bytes": 7361
+    },
+    {
+      "path": "gto/qualification/residual_eval/error_priority.py",
+      "SHA256": "57b9dda564bb419d3678734ae245fa7f4ea5b671f979d152a63502c8230e2958",
+      "bytes": 2813
+    },
+    {
+      "path": "gto/qualification/residual_eval/live.py",
+      "SHA256": "aed46404ff067ff3418ea350698fee8b37d98fb7b7d5e9a017d20b2aad5bd550",
+      "bytes": 27530
+    },
+    {
+      "path": "gto/qualification/residual_eval/multiplayer_residual.py",
+      "SHA256": "c96b0fe5bb8d87db664e3be73b4ae44e8d587f1ac1e0ce7f49b93d4c4e549147",
+      "bytes": 5705
+    },
+    {
+      "path": "gto/qualification/residual_eval/prefix_shared_transport.py",
+      "SHA256": "1e8a46b74108f93055a4e8a6edbc02fb2069c7b5b5c0dc4a3134929212d258b3",
+      "bytes": 7771
+    },
+    {
+      "path": "gto/qualification/residual_eval/prepared_nonterminal_components.py",
+      "SHA256": "7c86c6de0b9329592ba801206192332e2d41910540a8f0d0bfdaff8fa7a9759e",
+      "bytes": 3963
+    },
+    {
+      "path": "gto/qualification/residual_eval/remote.py",
+      "SHA256": "3bcf72d77e34bdd675b8ac9c2adcb2c8d01370737e53ae64523823c2c96a2334",
+      "bytes": 4445
+    },
+    {
+      "path": "gto/qualification/residual_eval/residual_confidence.py",
+      "SHA256": "c753ca0bdcbd8fac0116aa9abecfcf9d718b505cb04384bedea9368b95be9c16",
+      "bytes": 3361
+    },
+    {
+      "path": "gto/qualification/residual_eval/residual_mixture.py",
+      "SHA256": "ab46d8187b38b3b735a0cd425c46b2e4022f8c841d20ca208fda3e9f72134c7e",
+      "bytes": 7033
+    },
+    {
+      "path": "gto/qualification/residual_eval/residual_pipeline.py",
+      "SHA256": "1e01f67e9ecb8ed70975b9a2a5e688821966c37d53bf5c51e286bb9b665b7390",
+      "bytes": 3500
+    },
+    {
+      "path": "gto/qualification/residual_eval/residual_rollout.py",
+      "SHA256": "21e2bb0b65fc5d741edc13ad6005e9c1db6556a1433f055d6c7e1980b5f19399",
+      "bytes": 6419
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_entry.py",
+      "SHA256": "bedd2b4af0063fb85c865a43f37b30d6882a3e2d39708f3012cdc1c5f7e725fe",
+      "bytes": 4813
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_live.py",
+      "SHA256": "1c4d4b62ff1a15695bc0adc64c07d227528cb6b3d2006762e5ac0c597971c9e7",
+      "bytes": 8410
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_multiplayer_residual.py",
+      "SHA256": "88109a1058799c25ed971f5ad0b5a12eaa798b87785a1f2412e95a08528fb89f",
+      "bytes": 8456
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_prefix_shared_transport.py",
+      "SHA256": "4a4848cc37ac451352c3a725fcd2641639f3f38358044263bb6e1b9ce53b405e",
+      "bytes": 11375
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_remote.py",
+      "SHA256": "c89996011f6d3fe1e899bae8c8a7cf53ef4a11ed7eebe7fc9062ef4f006bbd1e",
+      "bytes": 15134
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_residual_confidence.py",
+      "SHA256": "a328acd240cc815dbac0e2383ed83f1a3babdb7c46c8ecce12e0e089e4940a91",
+      "bytes": 2274
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_residual_mixture.py",
+      "SHA256": "ec6846ec37fdd6169a11af5e506c46199335b81f5c304fbbcd6bd0b65065c92e",
+      "bytes": 5058
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_residual_pipeline.py",
+      "SHA256": "8f5428381417b30086857cb24f27582771ebfc70ef9dce440f369523379787fe",
+      "bytes": 2273
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_residual_rollout.py",
+      "SHA256": "02ec3876c32bc00d47b64d7891481fe956a11f48242da5e5cc9b6b3dc2c086b7",
+      "bytes": 7622
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_witness_adapter.py",
+      "SHA256": "50f6ee57f022e9d8424b8323c60fdfee58462a5e3fb911dcc66d4b4f561de47f",
+      "bytes": 695
+    },
+    {
+      "path": "gto/qualification/residual_eval/witness_adapter.py",
+      "SHA256": "fffc7adc93151635eaac42e034dd4b74aa411e090f6759c82f428696bf16c842",
+      "bytes": 447
+    }
+  ],
+  "live_policy_evaluation_started": false,
+  "local_regressions": "59 PASS51.993s plus evidence-preservation regression1 PASS0.002s"
+}

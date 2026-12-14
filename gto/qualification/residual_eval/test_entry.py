@@ -1,0 +1,39 @@
+import io,json,os,unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
+from gto.qualification.residual_eval import entry
+from gto.qualification import frozen_original_eval as original
+
+class Entry(unittest.TestCase):
+    def env(self):return dict(GITHUB_REPOSITORY=entry.gate.REPO,GITHUB_REF='refs/heads/codex/c-native-hand169-bridge-20261023',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_SHA='d'*40,GTO_PR120_APPROVED_RESIDUAL_SHA='d'*40)
+    def frame(self):return dict(schema='uncommitted-residual-v1',seed=17120101,execution_commit='d'*40,policy_digest=entry.DIGESTS[17120101],source_sha256={'fixture':'pinned'},actual_restore_verified=True,optimizer_unchanged=True,final_inventory_verified=False,formal_pass=False,receipt={'fixture':True})
+    def test_new_sha_approval_is_independent_of_old_three_variables(self):
+        self.assertEqual(entry.authorize(self.env()),'d'*40)
+        for change in ({'GTO_PR120_APPROVED_RESIDUAL_SHA':''},{'GITHUB_SHA':'b'*40},{'GITHUB_REF':'refs/heads/main'},{'GITHUB_EVENT_NAME':'pull_request'},*[ {k:'d'*40} for k in ('GTO_PR120_APPROVED_READ_SHA','GTO_PR120_APPROVED_LEARNING_SHA','GTO_PR120_APPROVED_NONTERMINAL_SHA')]):
+            with self.subTest(change=change),self.assertRaises(entry.gate.Blocked):entry.authorize(dict(self.env(),**change))
+    def test_capture_strips_credentials_uses_absolute_budget_and_never_approves(self):
+        frame=self.frame();data=(entry.MARKER+json.dumps(frame)).encode()
+        with patch.object(entry,'source_pins',return_value={'fixture':'pinned'}),patch.object(entry.capture,'offline_process',return_value=data) as proc,patch('gto.qualification.residual_eval.live.validate_receipt') as valid:
+            result=entry.evaluate_folder('/synthetic-only',17120101,dict(self.env(),GH_TOKEN='fixture-not-credential'))
+        self.assertFalse(result['final_inventory_verified']);self.assertFalse(result['formal_pass']);valid.assert_called_once()
+        args,kwargs=proc.call_args;self.assertEqual(kwargs['seconds'],900);self.assertEqual(set(args[1]),{'PATH','OPENBLAS_NUM_THREADS','PYTHONDONTWRITEBYTECODE'})
+        self.assertNotIn('APPROVED',entry.MARKER)
+    def test_bad_source_partial_duplicate_raw_and_nonfinite_fail_closed(self):
+        good=self.frame()
+        for payload in (b'',(entry.MARKER+json.dumps(good)+'\n'+entry.MARKER+json.dumps(good)).encode(),b'APPROVED_NONTERMINAL={}'): 
+            with self.assertRaises(entry.gate.Blocked):entry.decode(payload,17120101,'d'*40,{'fixture':'pinned'})
+        for change in ({'source_sha256':{}},{'formal_pass':True},{'final_inventory_verified':True},{'receipt':{'own':[1,2]}},{'execution_commit':'c'*40}):
+            with self.subTest(change=change),self.assertRaises(entry.gate.Blocked):entry.decode((entry.MARKER+json.dumps(dict(good,**change))).encode(),17120101,'d'*40,{'fixture':'pinned'})
+    def test_actual_latest_worker_route_and_resource_setup_without_snapshot_io(self):
+        seed=17120101;receipt={'fixture':True}
+        result={'residual':receipt,'selected_policy_digest':entry.DIGESTS[seed],'optimizer_unchanged':True}
+        env={'PATH':os.environ['PATH']}
+        with patch.dict(os.environ,env,clear=True),patch.object(entry.os,'sched_getaffinity',return_value={2}),patch.object(entry.os,'sched_setaffinity') as affinity,patch.object(entry.resource,'getrlimit',return_value=(-1,-1)),patch.object(entry.resource,'setrlimit') as limit,patch.object(entry.sys,'addaudithook'),patch.object(entry,'source_pins',return_value={'fixture':'pinned'}),patch.object(entry.latest,'select_latest',return_value=(None,None,None,dict(policy_digest=entry.DIGESTS[seed],actual_restore_verified=False,expected_arrays={},expected_rng=[]))),patch.object(original,'restore_and_evaluate',return_value=result) as restore,redirect_stdout(io.StringIO()) as stdout:
+            entry.worker('/synthetic-only',seed,'d'*40)
+        self.assertTrue(restore.call_args.kwargs['residual_only']);self.assertFalse(restore.call_args.kwargs.get('nonterminal_only',False));affinity.assert_called_once_with(0,{2});limit.assert_called_once()
+        frame=json.loads(stdout.getvalue().split(entry.MARKER)[1]);self.assertTrue(frame['actual_restore_verified']);self.assertFalse(frame['final_inventory_verified'])
+    def test_existing_restore_rejects_mixing_before_loading_any_files(self):
+        defaults=dict(context='all',labels=(),n=0,max_paths=0,residual_only=True)
+        for overrides in ({'nonterminal_only':True},{'jam_n':1},{'n':2},{'labels':['AA']},{'residual_only':1}):
+            with self.subTest(overrides=overrides),patch.object(original,'select_inputs',side_effect=AssertionError('no reads')),self.assertRaises(ValueError):original.restore_and_evaluate('/no-snapshot',17120101,**dict(defaults,**overrides))
+if __name__=='__main__':unittest.main()
