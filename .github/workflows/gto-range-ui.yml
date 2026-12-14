@@ -23,6 +23,7 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test --test-isolation=none tests/gto-range.test.mjs tests/gto-abstract.test.mjs tests/gto-precision.test.mjs tests/gto-independent.test.mjs tests/gto-continuation.test.mjs
+      - run: node tests/test_release_display.mjs
       - run: npm run build
       - run: npm run lint
       - run: npx --no-install playwright-core install chromium

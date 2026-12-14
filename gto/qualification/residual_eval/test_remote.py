@@ -43,7 +43,7 @@ class Remote(unittest.TestCase):
                     GITHUB_EVENT_NAME=event,GITHUB_SHA='a'*40,GTO_PR120_APPROVED_RESIDUAL_SHA='a'*40,GH_TOKEN='synthetic-not-credential')
     def frame(self,seed,pins):
         return dict(schema='uncommitted-residual-v1',seed=seed,execution_commit='a'*40,policy_digest=entry.DIGESTS[seed],source_sha256=pins,
-                    actual_restore_verified=True,optimizer_unchanged=True,final_inventory_verified=False,formal_pass=False,receipt={'synthetic_witness':True})
+                    actual_restore_verified=True,optimizer_unchanged=True,final_inventory_verified=False,formal_pass=False,receipt={'synthetic_witness':True,'restore_timings':dict(setup_cpu_seconds=.1,setup_wall_seconds=.2,setup_scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof')})
     def exercise(self,seed=17120101,event='workflow_dispatch',change=None):
         env=self.env(event);self.assertTrue(workflow_condition(env));_,_,metadata,_=fixture();pins={'fixture':'b'*64};output=io.StringIO();downloads=[];events=[]
         final=copy.deepcopy(metadata)
@@ -151,6 +151,7 @@ class Remote(unittest.TestCase):
         for row in receipt['reports']:
             row['result']['prefix_sharing']['prefix_cache_key']=live._cache_key(receipt['source_identity'],row['unit'])
         self.assertTrue(live.validate_receipt(receipt,17120101))
+        receipt['restore_timings']=self.frame(17120101,pins)['receipt']['restore_timings']
         good=remote._checked_frame(dict(frame,receipt=receipt),17120101,'a'*40,pins)
         self.assertEqual(good['receipt'],receipt) # prove later rejects are NOT wrong-provider false positives
         for inject in ('top','unit','metric'):

@@ -74,9 +74,26 @@ def worker(folder,seed,sha):
     if len(data.encode())+len(MARKER)+1>capture.MAX_CAPTURE:raise gate.Blocked('residual aggregate cap')
     print(MARKER+data,flush=True)
 
+def validate_staged_receipt(receipt,seed,*,expected_provider_source):
+    """Restore metrics belong to the wrapper, not the strict live schema."""
+    from gto.qualification.residual_eval.live import validate_receipt
+    if not isinstance(receipt,dict):raise ValueError('staged receipt object required')
+    live_receipt=dict(receipt)
+    timings=live_receipt.pop('restore_timings',None)
+    scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof'
+    if not isinstance(timings,dict) or set(timings)!={'setup_cpu_seconds','setup_wall_seconds','setup_scope'} or timings['setup_scope']!=scope:
+        raise ValueError('exact restore timing aggregate required')
+    import math
+    for key,limit in (('setup_cpu_seconds',180),('setup_wall_seconds',900)):
+        value=timings[key]
+        if type(value) not in (int,float) or not math.isfinite(value) or not 0<=value<=limit:
+            raise ValueError('finite bounded restore timing required')
+    return validate_receipt(live_receipt,seed,expected_provider_source=expected_provider_source)
+
+
 def decode(data,seed,sha,pins):
     if len(data)>capture.MAX_CAPTURE:raise gate.Blocked('bounded residual aggregate required')
-    frames=[]
+    frames=[];phase="stream"
     try:
         for line in data.decode('utf8').splitlines():
             if line.startswith(MARKER):frames.append(json.loads(line[len(MARKER):],parse_constant=lambda x:(_ for _ in ()).throw(ValueError('nonfinite'))))
@@ -85,18 +102,19 @@ def decode(data,seed,sha,pins):
                 if r!=dict(seed=seed,policy_digest=DIGESTS[seed],stage='restore',array_rng_match=True,learning_updates=0,formal_pass=False):raise ValueError('stage mismatch')
             else:raise ValueError('unexpected residual worker stdout')
         if len(frames)!=1:raise ValueError('one committed frame required')
-        r=frames[0]
+        r=frames[0];phase="frame_schema"
         if set(r)!={'schema','seed','execution_commit','policy_digest','source_sha256','actual_restore_verified','optimizer_unchanged','final_inventory_verified','formal_pass','receipt'}:raise ValueError('shape')
+        phase='identity'
         if (r['schema']!='uncommitted-residual-v1' or r['seed']!=seed or r['execution_commit']!=sha or r['policy_digest']!=DIGESTS[seed]
             or r['source_sha256']!=pins or r['actual_restore_verified'] is not True or r['optimizer_unchanged'] is not True
             or r['final_inventory_verified'] is not False or r['formal_pass'] is not False):raise ValueError('proof')
+        phase='receipt_contract'
         _safe_shape(r['receipt'])
-        from gto.qualification.residual_eval.live import validate_receipt
         from gto.qualification import nut_completion
         provider=hashlib.sha256(Path(nut_completion.__file__).read_bytes()).hexdigest()
-        validate_receipt(r['receipt'],seed,expected_provider_source=provider)
+        validate_staged_receipt(r['receipt'],seed,expected_provider_source=provider)
         return r
-    except (ValueError,KeyError,TypeError,UnicodeError):raise gate.Blocked('invalid uncommitted residual aggregate') from None
+    except (ValueError,KeyError,TypeError,UnicodeError):raise gate.Blocked('invalid uncommitted residual aggregate: '+phase) from None
 
 def evaluate_folder(folder,seed,env=None):
     env=os.environ if env is None else env;sha=authorize(env)

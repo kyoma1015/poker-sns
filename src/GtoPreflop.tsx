@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { canonicalQuery, findVerifiedRange, handGrid, oneBBQuery, positions } from './gto/rangeCatalog'
-import type { RangeQuery, ReviewedCertificate, VerifiedRange } from './gto/rangeCatalog'
+import type { RangeQuery, ReviewedCertificate } from './gto/rangeCatalog'
 import { reviewedCertificates, verifiedCatalog } from './gto/verifiedCatalog'
 import { abstractResearch, abstractResearchQuery, findAbstractResearch } from './gto/abstractResearch'
 import type { AbstractStage } from './gto/abstractResearch'
@@ -13,7 +13,8 @@ import type { IndependentStage } from './gto/independentResearch'
 import './GtoPreflop.css'
 import { analyzeHistory } from './gto/preflopHistory'
 import type { PreflopAction } from './gto/preflopHistory'
-import { findIntegrityCheckedRange } from './gto/rangeIntegrity'
+import { searchReleaseDisplay, displayEV } from './gto/releaseDisplay'
+import type { ReleaseDisplay } from './gto/releaseDisplay'
 
 const ContinuationAudit = lazy(() => import('./ContinuationAudit'))
 
@@ -34,7 +35,8 @@ type Props = { catalog?: readonly unknown[]; certificates?: Readonly<Record<stri
 export default function GtoPreflop({ catalog = verifiedCatalog, certificates = reviewedCertificates }: Props) {
   const navigate = useNavigate()
   const [form, setForm] = useState<RangeQuery>(initialQuery)
-  const [result, setResult] = useState<VerifiedRange | null>(null)
+  const [view, setView] = useState<ReleaseDisplay | null>(null)
+  const result = view?.range ?? null
   const [message, setMessage] = useState('条件を入力して検索してください。')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
@@ -52,34 +54,35 @@ export default function GtoPreflop({ catalog = verifiedCatalog, certificates = r
   function change(patch: Partial<RangeQuery>) {
     searchVersion.current++; setPending(false)
     setForm(previous => ({ ...previous, ...(patch.players !== undefined ? { history: undefined } : {}), ...patch }))
-    setIndependentStage(null); setResearchStage(null); setResult(null); setError(''); setMessage('条件を入力して検索してください。')
+    setIndependentStage(null); setResearchStage(null); setView(null); setError(''); setMessage('条件を入力して検索してください。')
   }
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const version = ++searchVersion.current
-    setPending(true); setResult(null); setResearchStage(null); setIndependentStage(null); setError(''); setMessage('データの整合性を検証しています。')
+    setPending(true); setView(null); setResearchStage(null); setIndependentStage(null); setError(''); setMessage('データの整合性を検証しています。')
     try {
       const query = canonicalQuery(form)
-      const match = await findIntegrityCheckedRange(query, catalog, certificates)
+      const match = await searchReleaseDisplay(query, catalog, certificates)
       if (version !== searchVersion.current) return
       setIndependentStage(independentOptIn ? findIndependentResearch(query) : null)
       setResearchStage(researchOptIn ? findAbstractResearch(query) : null)
-      setResult(match); setSelected('AA'); setError('')
+      setView(match); setSelected('AA'); setError('')
       setMessage(match ? '計算条件と検証根拠が一致するデータを表示しています。' : 'この条件の検証済みデータはまだありません。')
     } catch (caught) {
       if (version !== searchVersion.current) return
-      setIndependentStage(null); setResearchStage(null); setResult(null); setError(caught instanceof Error ? caught.message : '検索条件を確認してください。')
+      setIndependentStage(null); setResearchStage(null); setView(null); setError(caught instanceof Error ? caught.message : '検索条件を確認してください。')
       setMessage('データを確認できませんでした。条件を確認して再検索してください。')
     } finally { if (version === searchVersion.current) setPending(false) }
   }
   const selectedRow = result?.hands[selected]
+  const selectedDisplay = view?.hands[selected]
   function editHistory(history: PreflopAction[]) {
     try {
       const state = analyzeHistory(form.players, form.stackBb, history)
       if (state.raises > 3) throw new Error('5ベット後のレンジ検索は未対応です。')
       const stage = (['rfi', 'vs_open', 'vs_3bet', 'vs_4bet'] as const)[state.raises]
       change({ history: state.history, seat: state.nextSeat ?? form.seat, stage })
-    } catch (caught) { searchVersion.current++; setPending(false); setResult(null); setResearchStage(null); setIndependentStage(null); setMessage('履歴を確認してください。'); setError(caught instanceof Error ? caught.message : '履歴を確認してください。') }
+    } catch (caught) { searchVersion.current++; setPending(false); setView(null); setResearchStage(null); setIndependentStage(null); setMessage('履歴を確認してください。'); setError(caught instanceof Error ? caught.message : '履歴を確認してください。') }
   }
   function addHistory() {
     try {
@@ -87,7 +90,7 @@ export default function GtoPreflop({ catalog = verifiedCatalog, certificates = r
       if (state.nextSeat === null) throw new Error('この履歴ではプリフロップのアクションが終了しています。')
       const action: PreflopAction = historyAction === 'raise' ? { seat: state.nextSeat, action: 'raise', toBb: historyRaise } : { seat: state.nextSeat, action: historyAction }
       editHistory([...state.history, action])
-    } catch (caught) { searchVersion.current++; setPending(false); setResult(null); setResearchStage(null); setIndependentStage(null); setMessage('履歴を確認してください。'); setError(caught instanceof Error ? caught.message : '履歴を確認してください。') }
+    } catch (caught) { searchVersion.current++; setPending(false); setView(null); setResearchStage(null); setIndependentStage(null); setMessage('履歴を確認してください。'); setError(caught instanceof Error ? caught.message : '履歴を確認してください。') }
   }
   return (
     <main className="app gto-preflop">
@@ -189,9 +192,10 @@ export default function GtoPreflop({ catalog = verifiedCatalog, certificates = r
         </div>
         {result && selectedRow && <section className="gto-detail" aria-live="polite">
           <h2>{selected}の頻度とEV</h2>
+          {view && <p>{view.profile.format.toUpperCase()}・{view.profile.position}・{view.profile.stackBb} BB・{stages[result.query.stage]}・アンティ {view.profile.anteBb} BB・レーキ {view.profile.rakePct}%</p>}
           <ul>{result.actions.map((action, i) => <li key={action}>
             <span>{action}：{(selectedRow.frequencies[i] * 100).toFixed(1)}%</span>
-            {selectedRow.actionEvBb && selectedRow.actionEvIntervalBb && <span> ／行動EV {selectedRow.actionEvBb[i].toFixed(3)} BB、区間 [{selectedRow.actionEvIntervalBb[i].map(v => v.toFixed(3)).join(', ')}] BB</span>}
+            <span> ／行動EV {displayEV(selectedDisplay?.actions[i].ev ?? null)}</span>
           </li>)}</ul>
           <p>EV：{selectedRow.evBb.toFixed(3)} BB{result.certificate.verificationMethod === 'simultaneous_full_game_action_bounds' ? '（推定値）' : ''}</p>
           <p>EV同時区間：[{selectedRow.evIntervalBb[0].toFixed(3)}, {selectedRow.evIntervalBb[1].toFixed(3)}] BB</p>

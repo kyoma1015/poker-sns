@@ -6,7 +6,7 @@ from gto.qualification import frozen_original_eval as original
 
 class Entry(unittest.TestCase):
     def env(self):return dict(GITHUB_REPOSITORY=entry.gate.REPO,GITHUB_REF='refs/heads/codex/c-native-hand169-bridge-20261023',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_SHA='d'*40,GTO_PR120_APPROVED_RESIDUAL_SHA='d'*40)
-    def frame(self):return dict(schema='uncommitted-residual-v1',seed=17120101,execution_commit='d'*40,policy_digest=entry.DIGESTS[17120101],source_sha256={'fixture':'pinned'},actual_restore_verified=True,optimizer_unchanged=True,final_inventory_verified=False,formal_pass=False,receipt={'fixture':True})
+    def frame(self):return dict(schema='uncommitted-residual-v1',seed=17120101,execution_commit='d'*40,policy_digest=entry.DIGESTS[17120101],source_sha256={'fixture':'pinned'},actual_restore_verified=True,optimizer_unchanged=True,final_inventory_verified=False,formal_pass=False,receipt={'fixture':True,'restore_timings':dict(setup_cpu_seconds=.1,setup_wall_seconds=.2,setup_scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof')})
     def test_new_sha_approval_is_independent_of_old_three_variables(self):
         self.assertEqual(entry.authorize(self.env()),'d'*40)
         for change in ({'GTO_PR120_APPROVED_RESIDUAL_SHA':''},{'GITHUB_SHA':'b'*40},{'GITHUB_REF':'refs/heads/main'},{'GITHUB_EVENT_NAME':'pull_request'},*[ {k:'d'*40} for k in ('GTO_PR120_APPROVED_READ_SHA','GTO_PR120_APPROVED_LEARNING_SHA','GTO_PR120_APPROVED_NONTERMINAL_SHA')]):
@@ -32,6 +32,38 @@ class Entry(unittest.TestCase):
             entry.worker('/synthetic-only',seed,'d'*40)
         self.assertTrue(restore.call_args.kwargs['residual_only']);self.assertFalse(restore.call_args.kwargs.get('nonterminal_only',False));affinity.assert_called_once_with(0,{2});limit.assert_called_once()
         frame=json.loads(stdout.getvalue().split(entry.MARKER)[1]);self.assertTrue(frame['actual_restore_verified']);self.assertFalse(frame['final_inventory_verified'])
+    def test_restore_timing_wrapper_preserves_strict_live_schema(self):
+        import copy
+        timing=dict(setup_cpu_seconds=.1,setup_wall_seconds=.2,setup_scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof')
+        original={'fixture':True,'restore_timings':timing}
+        with patch('gto.qualification.residual_eval.live.validate_receipt',return_value=True) as validate:
+            self.assertTrue(entry.validate_staged_receipt(original,17120101,expected_provider_source='a'*64))
+        self.assertEqual(validate.call_args.args[0],{'fixture':True})
+        self.assertEqual(original['restore_timings'],timing)
+        for change in ({'setup_cpu_seconds':float('nan')},{'setup_wall_seconds':901},{'setup_cpu_seconds':True},{'setup_scope':'wrong'},{'raw_arrays':[]}):
+            q=copy.deepcopy(original);q['restore_timings'].update(change)
+            with self.subTest(change=change),patch('gto.qualification.residual_eval.live.validate_receipt') as validate,self.assertRaises(ValueError):
+                entry.validate_staged_receipt(q,17120101,expected_provider_source='a'*64)
+            validate.assert_not_called()
+        with self.assertRaises(ValueError):entry.validate_staged_receipt({'fixture':True},17120101,expected_provider_source='a'*64)
+
+    def test_real_strict_validator_reproduces_then_accepts_wrapped_restore_metrics(self):
+        from gto.qualification.residual_eval.test_live import Live
+        from gto.qualification.residual_eval import live
+        Live.setUpClass()
+        fixture=Live(methodName='test_validator_binds_plan_sources_labels_zero_and_quality')
+        receipt=fixture.receipt()
+        provider=receipt['source_identity']['provider_source_SHA']
+        self.assertTrue(live.validate_receipt(receipt,17120101,expected_provider_source=provider))
+        receipt['restore_timings']=dict(setup_cpu_seconds=.1,setup_wall_seconds=.2,setup_scope='pinned source/native/numeric/fallback restore and actual arrays/RNG/digest proof')
+        with self.assertRaisesRegex(live.EvaluationFailure,'exact aggregate schema'):
+            live.validate_receipt(receipt,17120101,expected_provider_source=provider)
+        self.assertTrue(entry.validate_staged_receipt(receipt,17120101,expected_provider_source=provider))
+        self.assertIn('restore_timings',receipt)
+        receipt['unexpected_numeric_payload']=[1,2]
+        with self.assertRaises(live.EvaluationFailure):
+            entry.validate_staged_receipt(receipt,17120101,expected_provider_source=provider)
+
     def test_existing_restore_rejects_mixing_before_loading_any_files(self):
         defaults=dict(context='all',labels=(),n=0,max_paths=0,residual_only=True)
         for overrides in ({'nonterminal_only':True},{'jam_n':1},{'n':2},{'labels':['AA']},{'residual_only':1}):
