@@ -67,3 +67,19 @@ raw strategy, Git history, ZIP/DB or GitHub asset was deleted/overwritten.
 External claimed incrementBR24conditions/1.97x/92.34% source ZIP was not found
 in selected workspace/tmp or connected metadata search. No guessed integration.
 Formal acceptance0/12, formalRFI/3bet0 each, formalEVprecision0 unchanged.
+
+## CI portability follow-up
+Synthetic native tests now load QUALIFICATION_BUILD rather than a Cloud-only
+/tmp path. The mocked first-plan metadata fixture represents the saved snapshot
+binary pin, independent of the runner compiler binary. Production native pin
+checks remain unchanged. Related18 tests PASS6.380s; added cross-compiler metadata
+fixture regression1 PASS0.007s. New ordinary CI expects481 qualification tests
+plus the existing fresh-process replay2. No old successful CI is manually rerun.
+
+The first integrated CI8a6a05e reported473 attempted tests with10 errors:8 were
+synthetic256MiB peak-RSS guard hits after the older suite in the same process,
+one missing Cloud-only native path and one metadata snapshot/runner binary pin
+mismatch. Corrective CI runs existing420 and new61 in separate Python processes,
+followed by existing replay2. No memory guard or production pin is loosened.
+First CI is allowed to finish before the follow-up push; no manual cancellation
+or successful-CI rerun. New SHA triggers only ordinary automatic checks.

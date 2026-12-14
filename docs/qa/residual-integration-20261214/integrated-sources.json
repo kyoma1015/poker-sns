@@ -75,8 +75,8 @@
     },
     {
       "path": "gto/qualification/residual_eval/test_live.py",
-      "SHA256": "1c4d4b62ff1a15695bc0adc64c07d227528cb6b3d2006762e5ac0c597971c9e7",
-      "bytes": 8410
+      "SHA256": "6a11db0e3836df8645f72f02d49bed4363b501576b740f9cc8f1f5a8c00a1e1b",
+      "bytes": 9817
     },
     {
       "path": "gto/qualification/residual_eval/test_multiplayer_residual.py",
@@ -125,5 +125,6 @@
     }
   ],
   "live_policy_evaluation_started": false,
-  "local_regressions": "59 PASS51.993s plus evidence-preservation regression1 PASS0.002s"
+  "local_regressions": "59 PASS51.993s plus evidence-preservation regression1 PASS0.002s",
+  "followup": "Separate old420 and new61 processes so prior peak RSS cannot contaminate synthetic256MiB ceiling. QUALIFICATION_BUILD respected; mocked metadata uses snapshot binary pin, real pin unchanged. Related18PASS6.380s plus cross-compiler regression1PASS0.007s."
 }

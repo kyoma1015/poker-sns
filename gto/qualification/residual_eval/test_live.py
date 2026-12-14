@@ -25,7 +25,7 @@ def fatal_stuck(conn,*args):
 
 class Live(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):_,cls.native=load('/tmp/native-qualification')
+    def setUpClass(cls):_,cls.native=load(os.environ.get('QUALIFICATION_BUILD','/tmp/native-qualification'))
 
     def unit(self):return dict(seed=99,context='synthetic-call',prefix=[9],action=1,labels=['AA'],target='actual',policy_digest=Synthetic.policy_digest)
 
@@ -68,8 +68,24 @@ class Live(unittest.TestCase):
                 prefix_sharing=dict(prefix_cache_key=live._cache_key(identity,unit),preparation_policy_rows=1326,action_policy_rows=(0 if unit['context']=='vs_open3p5' else 26),opponent_posterior_shared=True,own_reach_shared=False,action_frontier_shared=False,original_private_law_scope='caller declared private-law fixture; NOT original full52 certificate',original_policy_cells_evaluated=0,formal_precision_cells=0),
                 response_rows=(0 if unit['context']=='vs_open3p5' else 26),expanded_public_nodes=0,unresolved_leaves=1,cpu_seconds=.1,wall_seconds=.2,peak_RSS_KiB=65536,
                 child_RLIMIT_CPU_seconds=180,child_RLIMIT_AS_bytes=live.MAX_AS,formal_precision_cells=0,full_native_BR_upper=None)
-        with patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True)
+        # Metadata-only validator fixture represents the pinned snapshot binary,
+        # not the runner's separately compiled synthetic native executable.
+        from pathlib import Path
+        ident['native_SHA']=json.loads((Path(live.__file__).resolve().parent.parent/'snapshot_build_pins.json').read_text())['binaries']['native']
+        with patch.object(live,'identity',return_value=ident),patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True)
         return r
+
+    def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
+        import tempfile,hashlib
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            different=Path(folder)/'synthetic-other-compiler.so';different.write_bytes(b'metadata fixture only, not a loaded binary')
+            with patch.object(self,'native',SimpleNamespace(__file__=str(different))):r=self.receipt()
+        self.assertTrue(live.validate_receipt(r,17120101))
+        r['source_identity']['native_SHA']=hashlib.sha256(b'metadata fixture only, not a loaded binary').hexdigest()
+        r['plan']['algorithm_identity_SHA']=hashlib.sha256(json.dumps(r['source_identity'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        r['plan_SHA']=hashlib.sha256(json.dumps(r['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        with self.assertRaisesRegex(live.EvaluationFailure,'native'):live.validate_receipt(r,17120101)
 
     def test_validator_binds_plan_sources_labels_zero_and_quality(self):
         r=self.receipt();self.assertTrue(live.validate_receipt(r,17120101))
