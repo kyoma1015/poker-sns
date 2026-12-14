@@ -60,7 +60,10 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 if not q.den[label]:
                     cells[label]=dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0)
                     continue
-                prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
+                # Cache only the exact conversion of the actual causal policy row.
+                # Per-decision provider calls, RNG tape and raw estimator remain unchanged.
+                # The cache is batch-local; full source SHA still binds the receipt.
+                prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
                 token=f"residual-fixed-v1:{options['plan_SHA']}:{unit['seed']}:{unit['context']}:{unit['action']}:{label}"
                 draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
                 budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=min(60.,options['unit_seconds']),max_RSS_bytes=options['max_RSS_bytes'])
