@@ -57,7 +57,7 @@ def _config(game):
     return cfg
 
 
-def rollout_world(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget):
+def rollout_world(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,draw_cache=None):
     if not callable(verify_unchanged) or hero not in (0,1):raise ValueError('frozen policy verifier and HU owner required')
     cfg=_config(game)
     if len(world.deck)!=52 or set(world.deck)!=set(range(52)) or not world.prefix:raise ValueError('complete legal-card world and preflop prefix required')
@@ -72,7 +72,8 @@ def rollout_world(native,game,policy,world,*,hero,expected_digest,verify_unchang
             budget.check();_verify(policy,expected_digest,verify_unchanged)
             return value
     try:
-        chips=base.action_value(native,game,Causal(),world.deck,world.prefix[:-1],world.prefix[-1],hero,world.tape)
+        kwargs={} if draw_cache is None else {"draw_cache":draw_cache}
+        chips=base.action_value(native,game,Causal(),world.deck,world.prefix[:-1],world.prefix[-1],hero,world.tape,**kwargs)
     finally:
         _verify(policy,expected_digest,verify_unchanged)
     budget.check()
@@ -80,7 +81,9 @@ def rollout_world(native,game,policy,world,*,hero,expected_digest,verify_unchang
 
 
 class Prepared:
-    def __init__(self,native,game,policy,analysis,label,*,expected_digest,verify_unchanged):
+    def __init__(self,native,game,policy,analysis,label,*,expected_digest,verify_unchanged,enable_draw_cache=False):
+        if type(enable_draw_cache) is not bool:raise ValueError("explicit draw cache opt-in")
+        self._enable_draw_cache=enable_draw_cache;self._draw_cache=None
         cfg=_config(game)
         if analysis.target!='actual' or analysis.hero not in (0,1) or analysis.bb!=cfg['rules']['bb']:raise ValueError('actual target/native BB identity')
         if analysis.identity.get('game')!=cfg or analysis.identity.get('native_SHA')!=hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest():raise ValueError('decomposition/native configuration identity')
@@ -100,9 +103,10 @@ class Prepared:
         _verify(self.policy,self.digest,self.verify)
         self._batch_owner=threading.get_ident()
         try:
+            if self._enable_draw_cache:self._draw_cache=base.ExactDrawCache()
             yield self
         finally:
-            self._batch_owner=None
+            self._draw_cache=None;self._batch_owner=None
             _verify(self.policy,self.digest,self.verify)
     def draw(self,rng,*,budget):
         budget.available();before=rng.getstate()
@@ -110,6 +114,131 @@ class Prepared:
         verify=(lambda:True) if self._batch_owner is not None else self.verify
         try:
             world=sample_world(self.mixture,self.hero,rng,check=budget.check)
-            return rollout_world(self.native,self.game,self.policy,world,hero=self.hero,expected_digest=self.digest,verify_unchanged=verify,budget=budget)
+            kwargs={} if self._draw_cache is None else {"draw_cache":self._draw_cache}
+            return rollout_world(self.native,self.game,self.policy,world,hero=self.hero,expected_digest=self.digest,verify_unchanged=verify,budget=budget,**kwargs)
+        except Exception:
+            self._draw_cache=None
+            rng.setstate(before);raise
+
+
+# Opt-in estimator only. Current live.py does not select or accept this mode.
+FOLD_RB_ESTIMATOR = 'fold-rb-v1'
+
+
+def fold_rb_value(native,game,policy,world,hero,budget,cfg):
+    """Integrate Fold exactly, sample the conditional non-Fold spine.
+
+    HU, no ante/rake, valid native ledger. At every visited decision all Fold
+    mass is accounted for, never discarded. Conditional on the fixed world and
+    non-Fold choices, this is E[ordinary payoff | spine]. No uniform BR claim.
+    Caller must establish a deterministic causal frozen provider and IID worlds.
+    """
+    from gto.qualification.multiplayer_joint import observation
+    s=base.prepare_state(native,game,world.deck,world.prefix[:-1])
+    if s.is_terminal() or s.is_chance_node() or world.prefix[-1] not in s.legal_actions():
+        raise ValueError('illegal final prefix action')
+    s.apply_action(world.prefix[-1]);rng=random.Random(world.tape)
+    reach=F(1);total=F(0);bb=cfg['rules']['bb'];stacks=cfg['stacks']
+    lo,hi=F(-stacks[hero],bb),F(stacks[1-hero],bb)
+    def bounded(x):
+        if max(x.numerator.bit_length(),x.denominator.bit_length())>16384:
+            raise ValueError('fold RB rational size cap')
+        return x
+    def finish(value):
+        value=bounded(value)
+        if not lo<=value<=hi:raise ValueError('fold RB outside physical support')
+        return value
+    for _ in range(512):
+        budget.check()
+        if s.is_terminal():
+            chips=s.returns()
+            if len(chips)!=2 or any(int(v)!=v for v in chips) or sum(chips)!=0 or not -stacks[hero]<=chips[hero]<=stacks[1-hero]:
+                raise ValueError('native zero-sum settlement')
+            return finish(total+reach*F(int(chips[hero]),bb))
+        if s.is_chance_node():
+            s.apply_action(world.deck[4+len(s.audit()['board'])]);continue
+        o=observation(s);acts=tuple(o.actions)
+        if not acts or len(set(acts))!=len(acts) or tuple(s.legal_actions())!=acts or o.actor not in (0,1):
+            raise ValueError('native decision identity')
+        raw=tuple(F(x) for x in policy.row(o,True))
+        if len(raw)!=len(acts) or any(x<0 for x in raw):raise ValueError('normalized legal frozen policy row')
+        denominator=1;z=F(0)
+        for x in raw:
+            bounded(x);denominator=math.lcm(denominator,x.denominator)
+            if denominator.bit_length()>16384:raise ValueError('fold RB common denominator cap')
+            z=bounded(z+x)
+        if z<=0 or abs(float(z)-1)>1e-10:raise ValueError('normalized legal frozen policy row')
+        weights=base.integer_weights(raw);mass=sum(weights)
+        if mass<=0 or mass.bit_length()>16384:raise ValueError('fold RB integer size cap')
+        if 0 in acts:
+            i=acts.index(0);fold=weights[i]
+            if fold:
+                # Native HU settlement refunds unique excess live payment, then
+                # sole nonfolder receives both matched live contributions.
+                if (len(o.live)!=2 or len(o.remaining)!=2 or len(o.dead)!=2 or len(o.folded)!=2
+                    or any(o.dead) or any(o.folded) or o.price<=o.street[o.actor]
+                    or any(type(v) is not int or v<0 for v in (*o.live,*o.remaining))
+                    or any(o.live[p]+o.remaining[p]!=stacks[p] for p in (0,1))):
+                    raise ValueError('fold RB ledger proof unavailable')
+                value=F(min(o.live),bb)*(-1 if o.actor==hero else 1)
+                total=bounded(total+reach*F(fold,mass)*value)
+                reach=bounded(reach*F(mass-fold,mass));mass-=fold
+                weights=weights[:i]+(0,)+weights[i+1:]
+                if mass==0:return finish(total)
+        budget.check();draw=rng.randrange(mass);acc=0
+        for a,w in zip(acts,weights):
+            acc+=w
+            if draw<acc:s.apply_action(a);break
+        else:raise ValueError('conditional draw outside mass')
+    raise ValueError('fold RB step cap; no partial EV')
+
+
+def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget):
+    if not callable(verify_unchanged) or hero not in (0,1):raise ValueError('frozen policy verifier and HU owner required')
+    cfg=_config(game)
+    if len(world.deck)!=52 or set(world.deck)!=set(range(52)) or any(type(c) is not int for c in world.deck) or not world.prefix:
+        raise ValueError('complete legal-card world and preflop prefix required')
+    budget.begin();_verify(policy,expected_digest,verify_unchanged)
+    class Causal:
+        def row(self,o,average=False):
+            budget.check();_verify(policy,expected_digest,verify_unchanged)
+            value=policy.row(o,average)
+            budget.check();_verify(policy,expected_digest,verify_unchanged)
+            return value
+    try:
+        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg)
+    finally:_verify(policy,expected_digest,verify_unchanged)
+    budget.check();return value
+
+
+def grid_sample(value,rng):
+    """Exact unbiased stochastic rounding to 2^-20 BB; bounded sample size.
+
+    Conditional on value, E[Y]=value and Var[Y]<=2^-42 BB^2. The caller's
+    ideal independent random-bit assumption also covers this extra draw.
+    Physical HU support endpoints are half-chip BB values on this grid.
+    """
+    scaled=value*(1<<20);floor=scaled.numerator//scaled.denominator
+    rest=scaled-floor
+    return F(floor+(int(rng.randrange(rest.denominator)<rest.numerator) if rest else 0),1<<20)
+
+
+class PreparedRB(Prepared):
+    """Separate estimator, no alteration of the approved Prepared.draw route."""
+    estimator=FOLD_RB_ESTIMATOR
+    def __init__(self,*args,**kwargs):
+        if kwargs.get('enable_draw_cache',False) is not False:
+            raise ValueError('raw draw cache not supported by fold RB')
+        super().__init__(*args,**kwargs)
+    def draw(self,rng,*,budget):
+        budget.available();before=rng.getstate()
+        if self._batch_owner is not None and self._batch_owner!=threading.get_ident():raise ValueError('residual batch owner mismatch')
+        verify=(lambda:True) if self._batch_owner is not None else self.verify
+        try:
+            world=sample_world(self.mixture,self.hero,rng,check=budget.check)
+            value=rollout_world_rb(self.native,self.game,self.policy,world,hero=self.hero,expected_digest=self.digest,verify_unchanged=verify,budget=budget)
+            budget.check();value=grid_sample(value,rng);budget.check()
+            if not self.support[0]<=value<=self.support[1]:raise ValueError('rounded sample outside support')
+            return value
         except Exception:
             rng.setstate(before);raise

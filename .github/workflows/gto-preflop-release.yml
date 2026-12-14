@@ -5,20 +5,24 @@ on:
     paths:
       - 'src/gto/range*'
       - 'src/gto/releaseCandidate.ts'
+      - 'src/gto/releaseDisplay.ts'
       - 'src/GtoPreflop.tsx'
       - 'gto/release/**'
       - 'scripts/gto-release/**'
       - 'tests/gto-release.test.mjs'
+      - 'tests/test_ui_transition.py'
       - 'docs/qa/preflop-release-20261116/**'
       - '.github/workflows/gto-preflop-release.yml'
   pull_request:
     paths:
       - 'src/gto/range*'
       - 'src/gto/releaseCandidate.ts'
+      - 'src/gto/releaseDisplay.ts'
       - 'src/GtoPreflop.tsx'
       - 'gto/release/**'
       - 'scripts/gto-release/**'
       - 'tests/gto-release.test.mjs'
+      - 'tests/test_ui_transition.py'
       - 'docs/qa/preflop-release-20261116/**'
       - '.github/workflows/gto-preflop-release.yml'
 permissions:
@@ -36,7 +40,8 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: python -B -m gto.release.research_layout --check
-      - run: python -B -m gto.release.verify_evidence
+      - run: python -B -m unittest discover -s tests -p test_ui_transition.py -v
+      - run: python -B -m gto.release.verify_ui_transition
       - run: node --test --test-isolation=none tests/gto-release.test.mjs
       - name: Package actual existing RFI and3bet rows without registration
         run: node scripts/gto-release/build.mjs src/gto/independentResearchData.json docs/qa/suit-exact-preflop-20261106/results.json "$RUNNER_TEMP/release-candidates.json"

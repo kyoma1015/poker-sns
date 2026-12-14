@@ -6,6 +6,10 @@ on:
       - 'gto/abstract/matched_history.py'
       - 'gto/abstract/matched_frozen.py'
       - 'tests/test_matched_history.py'
+      - 'gto/release/verify_ui_transition.py'
+      - 'tests/test_ui_transition.py'
+      - 'src/GtoPreflop.tsx'
+      - 'src/gto/releaseDisplay.ts'
       - 'docs/qa/matched-history-20261116/**'
       - '.github/workflows/gto-matched-history.yml'
   pull_request:
@@ -13,6 +17,10 @@ on:
       - 'gto/abstract/matched_history.py'
       - 'gto/abstract/matched_frozen.py'
       - 'tests/test_matched_history.py'
+      - 'gto/release/verify_ui_transition.py'
+      - 'tests/test_ui_transition.py'
+      - 'src/GtoPreflop.tsx'
+      - 'src/gto/releaseDisplay.ts'
       - 'docs/qa/matched-history-20261116/**'
       - '.github/workflows/gto-matched-history.yml'
 permissions:
@@ -30,6 +38,7 @@ jobs:
           python-version: '3.12'
       - name: Independent path, actual history, pure response and exact resume regressions
         run: python -B -m unittest discover -s tests -p test_matched_history.py -v
+      - run: python -B -m unittest discover -s tests -p test_ui_transition.py -v
       - name: Verify measured evidence without replaying training or population kernels
         run: |
           python -B - <<'PY'
@@ -39,9 +48,8 @@ jobs:
           manifest=json.loads((root/'manifest.json').read_text())
           for name,h in manifest['evidence_sha256'].items():
            assert hashlib.sha256((root/name).read_bytes()).hexdigest()==h,name
-          from gto.release.verify_evidence import verify_historical_sources
-          current=json.loads(Path('docs/qa/preflop-release-20261116/manifest.json').read_text())['source_sha256']
-          verify_historical_sources(manifest,current)
+          from gto.release.verify_ui_transition import verify
+          verify()
           r=json.loads((root/'results.json').read_text())
           assert len(r['cases'])==4 and r['max_vector_path_error']<1e-10
           assert r['eligible_small_followup_only']==[] and r['full_population_started'] is False

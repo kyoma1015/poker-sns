@@ -20,11 +20,19 @@ def prepare_state(native,game,deck,prefix):
         s.apply_action(a)
     return s
 
-def exact_row(policy,o):
+def validated_raw_row(policy,o):
     raw=tuple(F(x) for x in policy.row(o,True))
-    if len(raw)!=len(o.actions) or not raw or any(x<0 for x in raw) or abs(float(sum(raw))-1)>1e-10:
+    if len(raw)!=len(o.actions) or not raw or any(x<0 for x in raw):
         raise ValueError('normalized legal frozen policy row')
-    return tuple(x/sum(raw) for x in raw)
+    total=sum(raw)
+    if abs(float(total)-1)>1e-10:
+        raise ValueError('normalized legal frozen policy row')
+    return raw,total
+
+
+def exact_row(policy,o):
+    raw,total=validated_raw_row(policy,o)
+    return tuple(x/total for x in raw)
 
 def posterior(native,game,policy,prefix):
     from gto.qualification.multiplayer_joint import observation
@@ -67,7 +75,54 @@ def sample_deal(group,cum,total,hero,rng):
     board=rng.sample([c for c in range(52) if c not in own+op],5)
     return list(own+op if hero==0 else op+own)+board
 
-def action_value(native,game,policy,deck,prefix,action,hero,tape):
+class ExactDrawCache:
+    """Batch-local memoization of pure integer conversion, never policy.row.
+
+    Keys are actual returned built-in immutable scalars, not observations alone.
+    Oversized/nonstandard rows use the ordinary validated conversion. No RNG,
+    provider state or native objects are cached. Caller retains full watchdog.
+    """
+    def __init__(self,max_entries=256):
+        from collections import OrderedDict
+        if type(max_entries) is not int or not 1<=max_entries<=256:
+            raise ValueError('bounded integer draw cache')
+        self.rows=OrderedDict();self.max_entries=max_entries
+        self.hits=self.misses=self.bypasses=0
+
+    @staticmethod
+    def _eligible(raw):
+        if not 0<len(raw)<=128:return False
+        for x in raw:
+            if type(x) is float:
+                if not math.isfinite(x):return False
+            elif type(x) is int:
+                if x.bit_length()>256:return False
+            elif type(x) is F:
+                if max(x.numerator.bit_length(),x.denominator.bit_length())>256:return False
+            else:return False
+        return True
+
+    def weights(self,policy,o):
+        # Never skip the causal provider call (including its checks and stats).
+        raw=tuple(policy.row(o,True))
+        if len(raw)!=len(o.actions):raise ValueError('normalized legal frozen policy row')
+        eligible=self._eligible(raw)
+        # A raw row is indexed in its original positional order. Reusing the
+        # arithmetic result across action IDs is valid; no action is cached.
+        if eligible and raw in self.rows:
+            self.hits+=1;self.rows.move_to_end(raw);return self.rows[raw]
+        exact=tuple(F(x) for x in raw)
+        if not exact or any(x<0 for x in exact) or abs(float(sum(exact))-1)>1e-10:
+            raise ValueError('normalized legal frozen policy row')
+        weights=integer_weights(exact);total=sum(weights)
+        if eligible and max(w.bit_length() for w in weights)<=256 and total.bit_length()<=256:
+            self.misses+=1;self.rows[raw]=(weights,total)
+            if len(self.rows)>self.max_entries:self.rows.popitem(last=False)
+        else:self.bypasses+=1
+        return weights,total
+
+
+def action_value(native,game,policy,deck,prefix,action,hero,tape,*,draw_cache=None):
     from gto.qualification.multiplayer_joint import observation
     s=prepare_state(native,game,deck,prefix);s.apply_action(action);rng=random.Random(tape)
     for _ in range(512):
@@ -77,8 +132,11 @@ def action_value(native,game,policy,deck,prefix,action,hero,tape):
                 raise ValueError('native zero-sum settlement')
             return int(chips[hero])
         if s.is_chance_node():s.apply_action(deck[4+len(s.audit()['board'])]);continue
-        o=observation(s);weights=integer_weights(exact_row(policy,o))
-        draw=rng.randrange(sum(weights));acc=0
+        o=observation(s)
+        if draw_cache is None:
+            weights=integer_weights(validated_raw_row(policy,o)[0]);total=sum(weights)
+        else:weights,total=draw_cache.weights(policy,o)
+        draw=rng.randrange(total);acc=0
         for a,w in zip(o.actions,weights):
             acc+=w
             if draw<acc:s.apply_action(a);break

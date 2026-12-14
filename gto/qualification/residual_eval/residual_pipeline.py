@@ -8,7 +8,8 @@ from fractions import Fraction as F
 from gto.qualification.residual_eval.residual_confidence import enclose
 
 
-def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein'):
+def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw'):
+    if estimator not in ('raw','fold-rb-v1') or getattr(prepared,'estimator','raw')!=estimator:raise ValueError('explicit fixed estimator identity')
     if type(seed) is not int:raise ValueError('explicit experiment seed')
     if not isinstance(looks,(tuple,list)) or not looks or any(type(n) is not int or n<2 for n in looks) or tuple(looks)!=tuple(sorted(set(looks))) or max(looks)>budget.max_paths:raise ValueError('declared looks within bounded path budget')
     goal=F(half_width_goal)
@@ -21,6 +22,12 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
     plan=dict(policy_digest=prepared.digest,seed=seed,looks=list(looks),family_delta=str(F(family_delta)),
         family_cells=family_cells,half_width_goal=str(goal),method=method,
         support=list(map(str,prepared.support)),target='actual fixed-policy residual conditional EV')
+    if estimator!='raw':
+        plan['estimator']=estimator
+        plan['rounding']='unbiased-exact-grid-2^-20-BB'
+        plan['input_seed']=seed
+        seed=int.from_bytes(hashlib.sha256(f'{estimator}:{prepared.digest}:{seed}'.encode()).digest()[:16],'big')
+        plan['seed']=seed
     plan_sha=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     rng=random.Random(seed);samples=[];curve=[];start=time.process_time();wall=time.monotonic()
     if not prepared.mixture.residual:
@@ -31,6 +38,7 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
         # CI is returned if either witness fails. Per-decision digest stays live.
         with prepared.batch():
             while len(samples)<at:samples.append(prepared.draw(rng,budget=budget))
+        if getattr(prepared,'estimator','raw')!=estimator:raise ValueError('estimator changed within family')
         result=enclose(samples,support=prepared.support,
             terminal_contribution=prepared.mixture.terminal/prepared.mixture.z,
             residual_mass=prepared.mixture.residual/prepared.mixture.z,

@@ -62,8 +62,53 @@ class Decomposition:
             scope='fixed action EV decomposition; caller evidence required for continuation; no full-game certificate')
 
 
+class BlockerIndex:
+    def __init__(self, pairs, masses, *, max_den_bits=4096):
+        if type(max_den_bits) is not int or max_den_bits < 1:
+            raise ValueError('positive denominator limit')
+        if len(pairs)!=len(masses) or len(set(pairs))!=len(pairs):
+            raise ValueError('unique private pairs')
+        if any(type(v) not in (int,F) for v in masses):
+            raise ValueError('exact opponent weights required')
+        for (a,b),v in zip(pairs,masses):
+            if not 0<=a<b<52 or v<0:
+                raise ValueError('physical nonnegative pair mass')
+        scale=1
+        for v in masses:
+            d=v.denominator
+            factor=d//math.gcd(scale,d)
+            if scale.bit_length()+factor.bit_length()-1>max_den_bits:
+                scale=None;break
+            scale*=factor
+            if scale.bit_length()>max_den_bits:
+                scale=None;break
+        self.scale=scale
+        inc=[0]*52 if scale is not None else [F(0)]*52
+        by={};total=0 if scale is not None else F(0)
+        for (a,b),v in zip(pairs,masses):
+            n=v.numerator*(scale//v.denominator) if scale is not None else v
+            inc[a]+=n;inc[b]+=n;by[a,b]=n;total+=n
+        self._inc=tuple(inc);self._by=by;self._total=total
+
+    def mass(self,groups,own):
+        inc,by,total,scale=self._inc,self._by,self._total,self.scale
+        out={}
+        for label,hands in groups.items():
+            z=F(0)
+            for a,b in hands:
+                w=own.get((a,b),F(0))
+                if w<0:raise ValueError('negative own reach')
+                compatible=total-inc[a]-inc[b]+by.get((a,b),0)
+                if compatible<0:raise ValueError('negative removed mass')
+                z+=w*compatible
+            out[label]=z/scale if scale is not None else z
+        return out
+
+
 def weighted_mass(groups,pairs,masses,own):
     """Exact blocker removal, shared opponent sums for every hero class."""
+    if all(type(v) in (int,F) for v in masses) and all(type(v) in (int,F) for v in own.values()):
+        return BlockerIndex(pairs,masses).mass(groups,own)
     inc=[F(0)]*52;by={};total=sum(masses,F(0))
     if len(pairs)!=len(masses) or len(set(pairs))!=len(pairs):raise ValueError('unique private pairs')
     for (a,b),v in zip(pairs,masses):

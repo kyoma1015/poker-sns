@@ -9,7 +9,7 @@ from fractions import Fraction as F
 from bisect import bisect_right
 from itertools import accumulate
 from weakref import WeakKeyDictionary
-from gto.qualification.nonterminal_ev import weighted_mass
+from gto.qualification.nonterminal_ev import BlockerIndex
 from gto.qualification.archived_integer_ev import integer_weights
 from gto.qualification.residual_eval.error_priority import number
 
@@ -52,16 +52,17 @@ class ResidualMixture:
             immutable=isinstance(q.pairs,tuple) and all(isinstance(h,tuple) for h in q.pairs) and isinstance(leaf.opponent,tuple) and all(type(w) in (int,F) for w in leaf.opponent)
             cached=immutable and entry is not None and entry[0] is q.pairs and entry[1] is leaf.opponent
             opponent=entry[2] if cached else tuple(number(w) for w in leaf.opponent)
-            if any(w<0 for w in own.values()) or any(w<0 for w in opponent):raise ValueError('nonnegative reach required')
-            marginal=weighted_mass({h:[h] for h in group},pairs,opponent,own)
+            if any(w<0 for w in own.values()) or (not cached and any(w<0 for w in opponent)):raise ValueError('nonnegative reach required')
+            blocker=entry[4] if cached else BlockerIndex(pairs,opponent)
+            marginal=blocker.mass({h:[h] for h in group},own)
             mass=sum(marginal.values(),F(0))
-            if mass!=weighted_mass({label:group},pairs,opponent,own)[label]:raise ValueError('leaf/own marginal mismatch')
+            if mass!=blocker.mass({label:group},own)[label]:raise ValueError('leaf/own marginal mismatch')
             if mass:
                 self.leaves[leaf.ident]=({h:own.get(h,F(0)) for h in group},opponent,marginal,tuple(leaf.prefix));self.mass[leaf.ident]=mass
                 self._own_cdfs[leaf.ident]=ExactCDF(tuple(marginal),tuple(marginal.values()))
                 op_cdf=entry[3] if cached else ExactCDF(pairs,opponent)
                 self._op_cdfs[leaf.ident]=op_cdf
-                if immutable and not cached:shared[key]=(q.pairs,leaf.opponent,opponent,op_cdf)
+                if immutable and not cached:shared[key]=(q.pairs,leaf.opponent,opponent,op_cdf,blocker)
         self.residual=sum(self.mass.values(),F(0))
         if self.terminal_mass+self.residual!=self.z:raise ValueError('independent exact mass partition required')
         self._leaf_cdf=ExactCDF(tuple(self.mass),tuple(self.mass.values())) if self.residual else None
