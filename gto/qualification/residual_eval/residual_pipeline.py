@@ -8,6 +8,12 @@ from fractions import Fraction as F
 from gto.qualification.residual_eval.residual_confidence import enclose
 
 
+def cell_seconds(deadline,now):
+    remaining=deadline-now
+    if not 0<remaining:raise TimeoutError('residual unit wall reserve exhausted')
+    return min(60.,remaining)
+
+
 def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw'):
     if estimator not in ('raw','fold-rb-v1') or getattr(prepared,'estimator','raw')!=estimator:raise ValueError('explicit fixed estimator identity')
     if type(seed) is not int:raise ValueError('explicit experiment seed')
@@ -38,11 +44,13 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
         # CI is returned if either witness fails. Per-decision digest stays live.
         with prepared.batch():
             while len(samples)<at:samples.append(prepared.draw(rng,budget=budget))
+        if estimator!='raw':budget.check()
         if getattr(prepared,'estimator','raw')!=estimator:raise ValueError('estimator changed within family')
         result=enclose(samples,support=prepared.support,
             terminal_contribution=prepared.mixture.terminal/prepared.mixture.z,
             residual_mass=prepared.mixture.residual/prepared.mixture.z,
-            family_delta=family_delta,family_cells=family_cells,looks=looks,method=method)
+            family_delta=family_delta,family_cells=family_cells,looks=looks,method=method,report_variance=(estimator!='raw'))
+        if estimator!='raw':budget.check()
         curve.append(result)
         if F(result['interval_width'])<=2*goal:break
     return dict(plan=plan,plan_SHA=plan_sha,result=curve[-1],curve=curve,

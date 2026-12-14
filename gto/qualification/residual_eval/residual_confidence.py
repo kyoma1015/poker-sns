@@ -28,7 +28,7 @@ def radius_upper(variance,n,delta,method):
     return F(c.add(rad,linear).next_plus(c))
 
 
-def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,family_cells,looks,method='empirical_bernstein'):
+def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,family_cells,looks,method='empirical_bernstein',report_variance=False):
     a,b=map(number,support);t,r,delta=map(number,(terminal_contribution,residual_mass,family_delta))
     if not a<b or not 0<=r<=1 or not 0<delta<1:raise ValueError('declared physical support/mass/family error')
     if type(family_cells) is not int or family_cells<1:raise ValueError('positive predeclared family')
@@ -46,8 +46,30 @@ def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,f
     local_delta=delta/(family_cells*len(looks));rad=radius_upper(variance,n,local_delta,method)
     lo=max(F(0),mean-rad);hi=min(F(1),mean+rad)
     lower=t+r*(a+(b-a)*lo);upper=t+r*(a+(b-a)*hi)
-    return dict(interval=[str(lower),str(upper)],interval_width=str(upper-lower),
+    result=dict(interval=[str(lower),str(upper)],interval_width=str(upper-lower),
         estimate=str(t+r*(a+(b-a)*mean)),residual_mass=str(r),n=n,
         method=method,family_delta=str(delta),family_cells=family_cells,looks=list(looks),local_delta=str(local_delta),
         exact_terminal=False,scope='fixed-policy conditional residual IID law; NOT uniform BR',
         native_CDF_execution_error_upper=None,formal_precision_cells=0)
+    if report_variance:result['normalized_sample_variance']=str(variance)
+    return result
+
+def verify_moments(point,*,support,terminal_contribution,residual_mass):
+    """Recompute the reported interval from aggregate moments, not raw samples.
+
+    This proves arithmetic consistency only, not provenance of the moments.
+    """
+    a,b=map(number,support);t,r=map(number,(terminal_contribution,residual_mass))
+    n=point['n'];delta=number(point['local_delta']);variance=number(point['normalized_sample_variance'])
+    if type(n) is not int or n<2 or not a<b or not 0<r<=1 or not 0<delta<1:
+        raise ValueError('invalid moment identity')
+    mean=((number(point['estimate'])-t)/r-a)/(b-a)
+    if not 0<=mean<=1 or not 0<=variance<=F(n,n-1)*mean*(1-mean):
+        raise ValueError('impossible bounded sample moments')
+    method=point['method']
+    if method not in ('empirical_bernstein','hoeffding'):raise ValueError('unknown moment method')
+    rad=radius_upper(variance,n,delta,method)
+    lo=t+r*(a+(b-a)*max(F(0),mean-rad))
+    hi=t+r*(a+(b-a)*min(F(1),mean+rad))
+    if list(map(number,point['interval']))!=[lo,hi] or number(point['interval_width'])!=hi-lo:
+        raise ValueError('confidence interval inconsistent with reported moments')

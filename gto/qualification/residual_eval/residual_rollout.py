@@ -121,7 +121,7 @@ class Prepared:
             rng.setstate(before);raise
 
 
-# Opt-in estimator only. Current live.py does not select or accept this mode.
+# Explicit estimator selected by the separately approved residual live plan.
 FOLD_RB_ESTIMATOR = 'fold-rb-v1'
 
 

@@ -44,6 +44,7 @@ def _check(verify,policy,digest,phase):
 
 def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
     start=time.process_time();wall=time.monotonic();digest=unit['policy_digest']
+    work_deadline=options.get('work_deadline',wall+options['unit_seconds'])
     def verified():
         _check(verify,policy,digest,'CHILD_UNKNOWN');return True
     try:
@@ -73,7 +74,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 else:raise EvaluationFailure('unknown planned estimator')
                 token=f"residual-fixed-v1:{options['plan_SHA']}:{unit['seed']}:{unit['context']}:{unit['action']}:{label}"
                 draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
-                budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=min(60.,options['unit_seconds']),max_RSS_bytes=options['max_RSS_bytes'])
+                budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic()),max_RSS_bytes=options['max_RSS_bytes'])
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
                     half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
@@ -103,7 +104,7 @@ def one(native,game,policy,unit,verify,expected,options):
         fields=dict(line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines() if ':' in line)
         if int(fields['VmSize'].split()[0])*1024+64*1024**2>=cap:raise MemoryError('post-restore virtual memory reserve')
     except (MemoryError,OSError,ValueError,KeyError):raise EvaluationFailure('memory reserve before child') from None
-    ctx=mp.get_context('fork');recv,send=ctx.Pipe(duplex=False);p=ctx.Process(target=_child,args=(send,native,game,policy,unit,verify,expected,options,cap),daemon=True)
+    ctx=mp.get_context('fork');recv,send=ctx.Pipe(duplex=False);p=ctx.Process(target=_child,args=(send,native,game,policy,unit,verify,expected,dict(options,work_deadline=work),cap),daemon=True)
     p.start();send.close()
     try:
         try:
@@ -245,6 +246,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if set(v.get('cells') or {})!=set(LABELS):raise EvaluationFailure('complete four-label unit required')
         cpu,as_cap=v.get('child_RLIMIT_CPU_seconds'),v.get('child_RLIMIT_AS_bytes')
         if type(cpu) is not int or not 0<cpu<=180 or type(as_cap) is not int or not 0<as_cap<=MAX_AS:raise EvaluationFailure('actual child resource limits')
+        if v['cpu_seconds']>cpu:raise EvaluationFailure('CPU usage exceeds actual child limit')
         if v['peak_RSS_KiB']*1024>as_cap:raise EvaluationFailure('RSS exceeds actual virtual ceiling')
         limits.append(dict(CPU_seconds=cpu,AS_bytes=as_cap))
         for label,c in v['cells'].items():
@@ -281,6 +283,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
             for j,point in enumerate(curve):
                 point_keys=('interval','interval_width','n','exact_terminal','formal_precision_cells')
                 if m:point_keys+=('estimate','residual_mass','method','family_delta','family_cells','looks','local_delta','scope','native_CDF_execution_error_upper')
+                if m and expected_estimator!='raw':point_keys+=('normalized_sample_variance',)
                 _shape(point,point_keys);_scalar(point['n'],integer=True);_scalar(point['formal_precision_cells'],integer=True)
                 if not isinstance(point['interval'],list) or len(point['interval'])!=2:raise EvaluationFailure('two public confidence endpoints')
                 lo,hi=map(_number,point['interval']);width=_number(point['interval_width'])
@@ -292,6 +295,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                     if (point.get('exact_terminal') is not False or _number(point['residual_mass'])!=m or point.get('method')!='empirical_bernstein' or _number(point['family_delta'])!=F(1,1000)
                         or point.get('family_cells')!=16 or not _same(point.get('looks'),[64,128,256]) or _number(point['local_delta'])!=F(1,48000) or point.get('native_CDF_execution_error_upper') is not None or point.get('scope')!='fixed-policy conditional residual IID law; NOT uniform BR'):raise EvaluationFailure('confidence family/execution scope')
                     if not lo<=_number(point['estimate'])<=hi:raise EvaluationFailure('estimate outside interval')
+                    if expected_estimator!='raw':residual_confidence.verify_moments(point,support=(-50,50),terminal_contribution=t,residual_mass=m)
                     if j<len(curve)-1 and width<=F(1,10):raise EvaluationFailure('continued after first declared goal')
             if m and (p.get('proposed_precision_reached') is not (_number(curve[-1]['interval_width'])<=F(1,10)) or (n<256 and not p['proposed_precision_reached'])):raise EvaluationFailure('precision stopping claim')
     if not _same(r['child_actual_limits'],limits):raise EvaluationFailure('exact resource scalar limits')
