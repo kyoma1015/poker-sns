@@ -31,7 +31,7 @@ def _checked_frame(frame,seed,sha,pins):
     """Same strict unpublished boundary after evaluation AND before final emit."""
     try:data=(entry.MARKER+json.dumps(frame,sort_keys=True,allow_nan=False)+'\n').encode()
     except (TypeError,ValueError,RecursionError):raise entry.gate.Blocked('invalid residual aggregate') from None
-    return entry.decode(data,seed,sha,pins)
+    return entry.decode(data,seed,sha,pins,expected_estimator=entry.RESIDUAL_ESTIMATOR)
 
 
 def run(seed):

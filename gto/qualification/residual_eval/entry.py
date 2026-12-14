@@ -14,6 +14,7 @@ from gto.qualification.nonterminal_eval_plan import DIGESTS
 
 MARKER='RESIDUAL_STAGED='
 MAX_SECONDS=900
+RESIDUAL_ESTIMATOR='fold-rb-v1'
 
 def authorize(env):
     sha=env.get('GITHUB_SHA','')
@@ -61,7 +62,7 @@ def worker(folder,seed,sha):
         if event.startswith('socket.') and event!='socket.__new__':raise PermissionError('offline residual network disabled')
     sys.addaudithook(audit)
     pins=source_pins()
-    report=latest.evaluate(folder,seed,context='all',labels=(),n=0,max_paths=0,residual_only=True)
+    report=latest.evaluate(folder,seed,context='all',labels=(),n=0,max_paths=0,residual_only=True,residual_estimator=RESIDUAL_ESTIMATOR)
     e=report['evaluation'];r=e['residual']
     if not report['latest']['actual_restore_verified'] or not e['optimizer_unchanged'] or e['selected_policy_digest']!=DIGESTS[seed]:raise gate.Blocked('actual selected snapshot witness required')
     if source_pins()!=pins:raise gate.Blocked('residual source changed')
@@ -74,7 +75,7 @@ def worker(folder,seed,sha):
     if len(data.encode())+len(MARKER)+1>capture.MAX_CAPTURE:raise gate.Blocked('residual aggregate cap')
     print(MARKER+data,flush=True)
 
-def validate_staged_receipt(receipt,seed,*,expected_provider_source):
+def validate_staged_receipt(receipt,seed,*,expected_provider_source,expected_estimator='raw'):
     """Restore metrics belong to the wrapper, not the strict live schema."""
     from gto.qualification.residual_eval.live import validate_receipt
     if not isinstance(receipt,dict):raise ValueError('staged receipt object required')
@@ -88,10 +89,10 @@ def validate_staged_receipt(receipt,seed,*,expected_provider_source):
         value=timings[key]
         if type(value) not in (int,float) or not math.isfinite(value) or not 0<=value<=limit:
             raise ValueError('finite bounded restore timing required')
-    return validate_receipt(live_receipt,seed,expected_provider_source=expected_provider_source)
+    return validate_receipt(live_receipt,seed,expected_provider_source=expected_provider_source,expected_estimator=expected_estimator)
 
 
-def decode(data,seed,sha,pins):
+def decode(data,seed,sha,pins,*,expected_estimator='raw'):
     if len(data)>capture.MAX_CAPTURE:raise gate.Blocked('bounded residual aggregate required')
     frames=[];phase="stream"
     try:
@@ -112,7 +113,7 @@ def decode(data,seed,sha,pins):
         _safe_shape(r['receipt'])
         from gto.qualification import nut_completion
         provider=hashlib.sha256(Path(nut_completion.__file__).read_bytes()).hexdigest()
-        validate_staged_receipt(r['receipt'],seed,expected_provider_source=provider)
+        validate_staged_receipt(r['receipt'],seed,expected_provider_source=provider,expected_estimator=expected_estimator)
         return r
     except (ValueError,KeyError,TypeError,UnicodeError):raise gate.Blocked('invalid uncommitted residual aggregate: '+phase) from None
 
@@ -123,7 +124,7 @@ def evaluate_folder(folder,seed,env=None):
     child_env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
     data=capture.offline_process([sys.executable,'-I',str(Path(__file__).resolve()),'--worker',str(folder),str(seed),sha],child_env,seconds=MAX_SECONDS)
     if authorize(env)!=sha or source_pins()!=pins:raise gate.Blocked('residual approval/source changed')
-    return decode(data,seed,sha,pins)
+    return decode(data,seed,sha,pins,expected_estimator=RESIDUAL_ESTIMATOR)
 
 if __name__=='__main__':
     if len(sys.argv)==5 and sys.argv[1]=='--worker':worker(sys.argv[2],int(sys.argv[3]),sys.argv[4])

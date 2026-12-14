@@ -15,6 +15,8 @@ from .witness_adapter import strict_witness
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
 MAX_REPLY=transport.MAX_REPLY
+FOLD_RB_ESTIMATOR=residual_rollout.FOLD_RB_ESTIMATOR
+ROUNDING='unbiased-exact-grid-2^-20-BB'
 
 class EvaluationFailure(ValueError):pass
 
@@ -63,12 +65,17 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 # Cache only the exact conversion of the actual causal policy row.
                 # Per-decision provider calls, RNG tape and raw estimator remain unchanged.
                 # The cache is batch-local; full source SHA still binds the receipt.
-                prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
+                estimator=options.get('estimator','raw')
+                if estimator==FOLD_RB_ESTIMATOR:
+                    prepared=residual_rollout.PreparedRB(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
+                elif estimator=='raw':
+                    prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
+                else:raise EvaluationFailure('unknown planned estimator')
                 token=f"residual-fixed-v1:{options['plan_SHA']}:{unit['seed']}:{unit['context']}:{unit['action']}:{label}"
                 draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
                 budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=min(60.,options['unit_seconds']),max_RSS_bytes=options['max_RSS_bytes'])
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
-                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'])
+                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
                     reach_mass=str(prepared.mixture.z),terminal_contribution=str(prepared.mixture.terminal/prepared.mixture.z),
                     residual_mass=str(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
@@ -123,7 +130,8 @@ def one(native,game,policy,unit,verify,expected,options):
         p.close()
 
 
-def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128,256),family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,method='empirical_bernstein'):
+def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128,256),family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,method='empirical_bernstein',estimator='raw'):
+    if estimator not in ('raw',FOLD_RB_ESTIMATOR):raise ValueError('explicit fixed estimator')
     if not callable(verify) or type(seed) is not int:raise ValueError('fixed seed/witness required')
     if type(unit_seconds) is not int or not 1<=unit_seconds<=180 or type(max_offline_seconds) is not int or not unit_seconds<=max_offline_seconds<=900:raise ValueError('declared absolute wall budgets')
     if type(max_RSS_bytes) is not int or not 0<max_RSS_bytes<=MAX_AS:raise ValueError('declared process RSS ceiling')
@@ -142,6 +150,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128
     witness=strict_witness(verify);digest=policy.policy_digest;expected=identity(native,game,policy)
     plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(expected,sort_keys=True,separators=(',',':')).encode()).hexdigest(),seed=seed,units=proposed,looks=list(looks),family_delta=str(F(family_delta)),family_cells=family_cells,half_width_goal=str(F(half_width_goal)),method=method,
         unit_seconds=unit_seconds,max_RSS_bytes=max_RSS_bytes,max_offline_seconds=max_offline_seconds,precision_goal_approved=False)
+    if estimator!= 'raw':plan.update(estimator=estimator,rounding=ROUNDING)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -161,7 +170,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128
         child_actual_limits=[dict(CPU_seconds=r['result']['child_RLIMIT_CPU_seconds'],AS_bytes=r['result']['child_RLIMIT_AS_bytes']) for r in reports],
         parent_CPU_limit_enforced_here=False,outer_parent_CPU_limit_required=180,
         source_scope='frozen actual conditional EV statistical residual law only; native CDF error/BR/fullchance certification not closed')
-    if requested_units is None:validate_receipt(receipt,seed,expected_provider_source=expected['provider_source_SHA'])
+    if requested_units is None:validate_receipt(receipt,seed,expected_provider_source=expected['provider_source_SHA'],expected_estimator=estimator)
     return receipt
 
 
@@ -197,8 +206,9 @@ def _cache_key(i,u):
     return hashlib.sha256(json.dumps(cache,sort_keys=True).encode()).hexdigest()
 
 
-def validate_receipt(r,seed,*,expected_provider_source=None):
+def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='raw'):
     """Strict first-plan aggregate contract; never validates a strategy/BR PASS."""
+    if expected_estimator not in ('raw',FOLD_RB_ESTIMATOR):raise EvaluationFailure('explicit expected estimator required')
     _shape(r,('schema','seed','policy_digest','source_identity','plan','plan_SHA','reports','approved_first_plan','parent_array_rng_verified','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','formal_pass','full_native_BR_upper','parent_cpu_seconds','wall_seconds','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','child_actual_limits','parent_CPU_limit_enforced_here','outer_parent_CPU_limit_required','source_scope'))
     for k in ('seed','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','outer_parent_CPU_limit_required'):_scalar(r[k],integer=True)
     _scalar(r['parent_cpu_seconds'],high=180);_scalar(r['wall_seconds'],high=900)
@@ -206,6 +216,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None):
     expected_units=units(seed);digest=old_plan.DIGESTS[seed]
     expected_plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(r['source_identity'],sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest(),seed=seed,units=expected_units,looks=[64,128,256],family_delta='1/1000',family_cells=16,half_width_goal='1/20',method='empirical_bernstein',
         unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,precision_goal_approved=False)
+    if expected_estimator!='raw':expected_plan.update(estimator=expected_estimator,rounding=ROUNDING)
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not True
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -257,6 +268,10 @@ def validate_receipt(r,seed,*,expected_provider_source=None):
                 if p['source_scope']!='isolated prototype; caller must independently prove source/arrays/RNG/native identity':raise EvaluationFailure('pipeline source scope')
             token=f"residual-fixed-v1:{plan_SHA}:{seed}:{u['context']}:{u['action']}:{label}"
             want=dict(policy_digest=digest,seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big'),looks=[64,128,256],family_delta='1/1000',family_cells=16,half_width_goal='1/20',method='empirical_bernstein',support=['-50','50'],target='actual fixed-policy residual conditional EV')
+            if expected_estimator!='raw':
+                input_seed=want['seed']
+                want.update(estimator=expected_estimator,rounding=ROUNDING,input_seed=input_seed,
+                    seed=int.from_bytes(hashlib.sha256(f'{expected_estimator}:{digest}:{input_seed}'.encode()).digest()[:16],'big'))
             if not _same(plan,want) or p.get('plan_SHA')!=hashlib.sha256(json.dumps(want,sort_keys=True,separators=(',',':')).encode()).hexdigest() or p.get('formal_precision_cells')!=0 or p.get('formal_pass') is not False or p.get('full_native_BR_upper') is not None:raise EvaluationFailure('cell fixed-family/plan identity')
             if type(n) is not int or not isinstance(curve,list) or not curve or p.get('result')!=curve[-1]:raise EvaluationFailure('complete confidence curve')
             if not m:
