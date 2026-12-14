@@ -82,7 +82,7 @@ def rollout_world(native,game,policy,world,*,hero,expected_digest,verify_unchang
 
 
 class Prepared:
-    def __init__(self,native,game,policy,analysis,label,*,expected_digest,verify_unchanged,enable_draw_cache=False):
+    def __init__(self,native,game,policy,analysis,label,*,expected_digest,verify_unchanged,enable_draw_cache=False,bounded_collision=False):
         if type(enable_draw_cache) is not bool:raise ValueError("explicit draw cache opt-in")
         self._enable_draw_cache=enable_draw_cache;self._draw_cache=None
         cfg=_config(game)
@@ -96,7 +96,7 @@ class Prepared:
             declared=tuple(map(F,analysis.support))
             if len(declared)!=2 or not expected_support[0]<=declared[0]<=declared[1]<=expected_support[1]:raise ValueError('declared support outside native ledger')
         self.support=expected_support
-        self.mixture=ResidualMixture(analysis,label,expected_digest=expected_digest)
+        self.mixture=ResidualMixture(analysis,label,expected_digest=expected_digest,bounded_collision=bounded_collision)
         self._batch_owner=None
     @contextmanager
     def batch(self):
@@ -223,7 +223,7 @@ class PreparedRB(Prepared):
     def __init__(self,*args,**kwargs):
         if kwargs.get('enable_draw_cache',False) is not False:
             raise ValueError('raw draw cache not supported by fold RB')
-        super().__init__(*args,**kwargs)
+        super().__init__(*args,bounded_collision=True,**kwargs)
         self._rb_cache=None
     @contextmanager
     def batch(self):

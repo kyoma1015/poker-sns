@@ -12,6 +12,7 @@ from weakref import WeakKeyDictionary
 from gto.qualification.nonterminal_ev import BlockerIndex
 from gto.qualification.archived_integer_ev import integer_weights
 from gto.qualification.residual_eval.error_priority import number
+from gto.qualification.residual_eval.blocked_cdf import CollisionFallback
 
 
 SAMPLER='residual-exact-cdf-rejection-v2'
@@ -35,7 +36,9 @@ def pick(items,weights,rng):
 
 
 class ResidualMixture:
-    def __init__(self,q,label,*,expected_digest):
+    def __init__(self,q,label,*,expected_digest,bounded_collision=False):
+        if type(bounded_collision) is not bool:raise ValueError('explicit collision mode')
+        self._collision=CollisionFallback() if bounded_collision else None
         if q.digest!=expected_digest:raise ValueError('fixed policy identity')
         self.digest=q.digest;self.label=label;self.z=number(q.den[label]);self.terminal=number(q.terminal[label]);self.terminal_mass=number(q.terminal_mass[label])
         if self.z<=0 or not 0<=self.terminal_mass<=self.z:raise ValueError('positive target and nonnegative terminal mass required')
@@ -72,8 +75,8 @@ class ResidualMixture:
             terminal_mass=str(self.terminal_mass/self.z),residual_mass=str(self.residual/self.z),
             leaf_conditional_probabilities={str(k):str(m/self.residual) for k,m in self.mass.items()} if self.residual else {},
             residual_sampling_defined=bool(self.residual),native_CDF_execution_error_upper=None,
-            full_native_BR_upper=None,formal_precision_cells=0,sampler_namespace=SAMPLER,
-            rejection_attempt_cap=MAX_REJECTIONS,old_MC_seed_stream_preserved=False)
+            full_native_BR_upper=None,formal_precision_cells=0,sampler_namespace=SAMPLER if self._collision is None else 'residual-exact-cdf-bounded-collision-v3',
+            rejection_attempt_cap=MAX_REJECTIONS if self._collision is None else self._collision.attempts,old_MC_seed_stream_preserved=False)
 
     def probability(self,leaf,own,opponent):
         """Exact residual joint probability; useful for a small independent oracle."""
@@ -100,6 +103,9 @@ class ResidualMixture:
         if marginal.get(h,F(0))<=0 or own.get(h,F(0))<=0:raise ValueError('zero compatible own/opponent mass')
         # Positive marginal and positive own reach prove positive compatible
         # opponent mass BEFORE rejection. No per-own opponent CDF is allocated.
+        if self._collision is not None:
+            opponent=self._collision.draw(self._op_cdfs[leaf],h,rng,guard)
+            return leaf,h,opponent,prefix
         for _ in range(MAX_REJECTIONS):
             guard();opponent=self._op_cdfs[leaf].draw(rng)
             if h[0] not in opponent and h[1] not in opponent:return leaf,h,opponent,prefix

@@ -164,13 +164,10 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
     hands={h for hs in groups.values() for h in hs};own={h:F(1) for h in hands}
     reads=0
     if target=='actual':
+        own_steps=[(tuple(prefix[:i]),a) for i,a in enumerate(prefix) if _state(native,game,prefix[:i]).current_player()==hero]
         for h in hands:
-            hist=[]
-            for a in prefix:
-                actor=_state(native,game,hist).current_player()
-                if actor==hero:
-                    reads+=1;offered,p=_row(native,game,policy,tuple(hist),hero,h);own[h]*=p[offered.index(a)]
-                hist.append(a)
+            for hist,a in own_steps:
+                reads+=1;offered,p=_row(native,game,policy,hist,hero,h);own[h]*=p[offered.index(a)]
     if private_law is None:
         got,_,pairs,weights=base.posterior(native,game,policy,prefix)
         if got!=hero:raise ValueError('posterior owner mismatch')
@@ -179,7 +176,11 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
         pairs,weights=private_law;scope='caller declared private-law fixture; NOT original full52 certificate'
     pairs=tuple(tuple(p) for p in pairs);opponent=tuple(F(x) for x in weights)
     den=weighted_mass(groups,pairs,opponent,own);term={k:F(0) for k in labels};mass=term.copy();leaves=[]
-    queue=[(tuple(prefix)+(action,),own,opponent)];expanded=edges=0;priority_scores={}
+    queue=[(tuple(prefix)+(action,),own,opponent)];expanded=edges=0;priority_scores={};pending_mass={}
+    # One exact mass computation per queued history; final partition is independently recomputed.
+    def queued_mass(hist,h,o):
+        if hist not in pending_mass:pending_mass[hist]=weighted_mass(groups,pairs,o,h)
+        return pending_mass[hist]
     while queue:
         if priority=='mass_per_cost' and len(queue)>1:
             def score(item):
@@ -187,13 +188,13 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
                 if hist in priority_scores:return priority_scores[hist]
                 state=_state(native,game,hist)
                 if state.is_terminal() or state.is_chance_node():return F(2)
-                m=weighted_mass(groups,pairs,o,h)
+                m=queued_mass(hist,h,o)
                 importance=max((m[k]/den[k] for k in labels if den[k]),default=F(0))
                 priority_scores[hist]=importance/(1+len(state.legal_actions()))
                 return priority_scores[hist]
             i=max(range(len(queue)),key=lambda j:score(queue[j]))
         else:i=0
-        hist,h,o=queue.pop(i);m=weighted_mass(groups,pairs,o,h)
+        hist,h,o=queue.pop(i);m=queued_mass(hist,h,o);pending_mass.pop(hist,None);priority_scores.pop(hist,None)
         if not any(m.values()):continue
         state=_state(native,game,hist)
         if state.is_terminal():
@@ -232,9 +233,12 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
         if edges+len(branches)>max_edges:
             leaves.append(Leaf(len(leaves),hist,h,o,'edge_budget'));continue
         queue.extend(branches);edges+=len(branches);expanded+=1
-    for k,z in den.items():
-        total=mass[k]+sum((weighted_mass({k:groups[k]},pairs,l.opponent,l.own)[k] for l in leaves),F(0))
-        if total!=z:raise ValueError('terminal/frontier private reach did not partition original mass')
+    # Independent partition proof, sharing the opponent blocker calculation across all classes.
+    totals=mass.copy()
+    for leaf in leaves:
+        part=weighted_mass(groups,pairs,leaf.opponent,leaf.own)
+        for k in labels:totals[k]+=part[k]
+    if totals!=den:raise ValueError('terminal/frontier private reach did not partition original mass')
     if policy.policy_digest!=expected_digest:raise ValueError('policy changed during exact decomposition')
     support=(F(-cfg['stacks'][hero],bb),F(cfg['stacks'][1-hero],bb))
     answer=Decomposition(expected_digest,hero,groups,pairs,den,term,mass,leaves,bb,support,target,scope,reads,expanded)
