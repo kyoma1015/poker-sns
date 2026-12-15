@@ -79,3 +79,36 @@ class NonFold(unittest.TestCase):
         self.assertIsNone(r['conditional_chips']);self.assertEqual(r['nonfold_mass'],'0');self.assertEqual(r['expectation_chips'],'-1')
         for bad in (dict(hero=True,tape=0),dict(hero=0,tape=True)):
             with self.assertRaises(ValueError):integrate(native,game,p,deck,(),expected_digest=p.policy_digest,check=lambda:True,**bad)
+
+    def test_native_wide_action_tail_expectation_exact(self):
+        from gto.qualification.build import load
+        from gto.native.training import NativeGame
+        _,native=load(os.environ['QUALIFICATION_BUILD']);game=NativeGame([100,100]);deck=list(range(52))
+        class Uniform:
+            policy_digest='wide-native-branch-fixture'
+            def row(self,o,average=False):
+                n=sum(a!=0 for a in o.actions)
+                return [F(1,n) if a!=0 else F(0) for a in o.actions]
+        class Draw:
+            def __init__(self,x):self.x=x
+            def randrange(self,n):
+                self.n=n
+                return self.x
+        policy=Uniform()
+        actions=sorted(a for a in base.prepare_state(native,game,deck,()).legal_actions() if a!=0)
+        self.assertGreater(len(actions),8)
+        seen=[]
+        def value(a,obs):
+            seen.append(a)
+            return F(a%11-5)
+        def run(x):
+            rng=Draw(x);seen.clear()
+            result=integrate(native,game,policy,deck,(),hero=0,tape=0,expected_digest=policy.policy_digest,
+                check=lambda:True,continuation_chips=value,tail_rng=rng)
+            self.assertEqual(len(seen),8)
+            self.assertEqual(seen[:7],actions[:7])
+            self.assertEqual(F(result['nonfold_mass']),1)
+            return F(result['expectation_chips']),rng.n
+        first,n=run(0)
+        values=[first]+[run(x)[0] for x in range(1,n)]
+        self.assertEqual(sum(values)/n,sum(F(a%11-5) for a in actions)/len(actions))

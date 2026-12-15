@@ -9,9 +9,10 @@ from gto.qualification import frozen_all_action_ev as base
 from gto.qualification.multiplayer_joint import observation,clone_native
 from gto.qualification.multiplayer_scope import checked_config
 from gto.qualification.residual_eval.fold_rb_weights import checked_weights
+from . import nonfold_partition,rational_wire
 
 
-def integrate(native,game,policy,deck,prefix,*,hero,tape,expected_digest,check,max_branches=8,max_steps=512,seconds=30,continuation_chips=None):
+def integrate(native,game,policy,deck,prefix,*,hero,tape,expected_digest,check,max_branches=8,max_steps=512,seconds=30,continuation_chips=None,tail_rng=None):
     if continuation_chips is not None and not callable(continuation_chips):raise ValueError('explicit continuation operator')
     cfg=checked_config(game)
     if len(cfg['stacks'])!=2 or max(cfg['stacks'])>100 or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate']):raise ValueError('HU<=50BB zero ante/rake scope')
@@ -40,8 +41,11 @@ def integrate(native,game,policy,deck,prefix,*,hero,tape,expected_digest,check,m
     if state.is_terminal():raise ValueError('live decision required')
     o=observation(state);guard();p=base.exact_row(policy,o);guard()
     branches=[(a,w) for a,w in zip(o.actions,p) if a!=0 and w]
-    if len(branches)>max_branches:raise ValueError('bounded nonfold branches')
+    if len(branches)>max_branches and tail_rng is None:raise ValueError('bounded nonfold branches')
     total=F(0);mass=sum((w for _,w in branches),F(0))
+    if tail_rng is not None:
+        branches=nonfold_partition.partition(branches,max_branches,tail_rng)
+        guard()
     for action,weight in branches:
         if continuation_chips is not None:
             guard();value=F(continuation_chips(action,o));guard()
@@ -69,4 +73,4 @@ def integrate(native,game,policy,deck,prefix,*,hero,tape,expected_digest,check,m
         if any(int(v)!=v for v in settlement) or sum(settlement):raise ValueError('exact fold settlement')
         fold=p[o.actions.index(0)]*int(settlement[hero])
     guard()
-    return dict(expectation_chips=str(total+fold),analytic_fold_chips=str(fold),conditional_chips=str(total/mass) if mass else None,nonfold_mass=str(mass),branch_count=len(branches),native_steps=steps,native_step_scope='guarded steps excluding existing clone replay internals; outer watchdog required',scope='fixed-world conditional first nonfold expectation; causal future continuation sampled',old_MC_stream_preserved=False,formal_precision_cells=0)
+    return dict(expectation_chips=rational_wire.text(total+fold),analytic_fold_chips=rational_wire.text(fold),conditional_chips=rational_wire.text(total/mass) if mass else None,nonfold_mass=rational_wire.text(mass),branch_count=len(branches),native_steps=steps,native_step_scope='guarded steps excluding existing clone replay internals; outer watchdog required',scope=('bounded exact-head sampled-tail first action; causal future continuation sampled' if tail_rng is not None else 'fixed-world conditional first nonfold expectation; causal future continuation sampled'),old_MC_stream_preserved=False,formal_precision_cells=0)

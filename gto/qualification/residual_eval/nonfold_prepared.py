@@ -6,8 +6,10 @@ import threading
 from fractions import Fraction as F
 from gto.qualification.residual_eval import residual_rollout as old
 from gto.qualification.residual_eval.nonfold_expectation import integrate
+from . import rational_wire
 
 ESTIMATOR='nonfold-rb-v1'
+WIDE_ESTIMATOR='nonfold-stratified-rb-v1'
 
 class PreparedNonfold(old.PreparedRB):
     estimator=ESTIMATOR
@@ -51,10 +53,19 @@ class PreparedNonfold(old.PreparedRB):
                         self.hero,budget,old._config(self.game),weight_cache=self._rb_cache)*old._config(self.game)['rules']['bb']
                 result=integrate(self.native,self.game,self.policy,world.deck,world.prefix,
                     hero=self.hero,tape=world.tape,expected_digest=self.digest,
-                    check=check,max_branches=self.max_branches,continuation_chips=continuation)
-                value=F(result['expectation_chips'])/old._config(self.game)['rules']['bb']
+                    check=check,max_branches=self.max_branches,continuation_chips=continuation,
+                    tail_rng=rng if self.estimator==WIDE_ESTIMATOR else None)
+                value=rational_wire.parse(result['expectation_chips'])/old._config(self.game)['rules']['bb']
             check();value=old.grid_sample(value,rng);check()
             if not self.support[0]<=value<=self.support[1]:raise ValueError('rounded sample outside support')
             return value
         except Exception:
             self._rb_cache=None;rng.setstate(before);raise
+
+
+class PreparedNonfoldStratified(PreparedNonfold):
+    """Explicit opt-in wide-support estimator; exact top branches, one weighted tail."""
+    estimator=WIDE_ESTIMATOR
+    def __init__(self,*args,max_branches=8,**kwargs):
+        if type(max_branches) is not int or max_branches!=8:raise ValueError('fixed wide-estimator branch cap')
+        super().__init__(*args,max_branches=max_branches,**kwargs)
