@@ -11,6 +11,7 @@ from gto.qualification import draft_storage_gate as gate
 from gto.qualification import latest_frozen_receipt as latest
 from gto.qualification import approved_nonterminal_eval as capture
 from gto.qualification.nonterminal_eval_plan import DIGESTS
+from gto.qualification.residual_eval import failure_diagnostic as diagnostic
 
 MARKER='RESIDUAL_STAGED='
 MAX_SECONDS=900
@@ -123,12 +124,18 @@ def evaluate_folder(folder,seed,env=None):
     if seed not in DIGESTS:raise gate.Blocked('approved seed only')
     pins=source_pins()
     child_env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
-    data=capture.offline_process([sys.executable,'-I',str(Path(__file__).resolve()),'--worker',str(folder),str(seed),sha],child_env,seconds=MAX_SECONDS)
+    data=capture.offline_process([sys.executable,'-I',str(Path(__file__).resolve()),'--worker',str(folder),str(seed),sha],child_env,seconds=MAX_SECONDS,
+        failure_summary=lambda data,code:diagnostic.summarize(data,code,seed=seed,digest=DIGESTS[seed]))
     if authorize(env)!=sha or source_pins()!=pins:raise gate.Blocked('residual approval/source changed')
     return decode(data,seed,sha,pins,expected_estimator=RESIDUAL_ESTIMATOR,expected_plan_name=RESIDUAL_PLAN)
 
 if __name__=='__main__':
-    if len(sys.argv)==5 and sys.argv[1]=='--worker':worker(sys.argv[2],int(sys.argv[3]),sys.argv[4])
+    if len(sys.argv)==5 and sys.argv[1]=='--worker':
+        try:worker(sys.argv[2],int(sys.argv[3]),sys.argv[4])
+        except Exception as exc:
+            report=exc.diagnostic if isinstance(exc,diagnostic.Failure) else diagnostic.record('restore_or_evaluate',category=diagnostic.kind(exc))
+            print(diagnostic.MARKER+json.dumps(diagnostic.validate(report),sort_keys=True),flush=True)
+            raise SystemExit(1) from None
     elif len(sys.argv)==4 and sys.argv[1]=='--capture':
         # Return only an uncommitted frame; never an APPROVED/registry receipt.
         print(MARKER+json.dumps(evaluate_folder(sys.argv[2],int(sys.argv[3])),sort_keys=True),flush=True)

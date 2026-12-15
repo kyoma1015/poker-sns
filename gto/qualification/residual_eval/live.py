@@ -11,6 +11,7 @@ from gto.qualification import nonterminal_eval_plan as old_plan,nonterminal_live
 from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
+from . import failure_diagnostic as diagnostic
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
@@ -18,7 +19,10 @@ MAX_REPLY=transport.MAX_REPLY
 FOLD_RB_ESTIMATOR=residual_rollout.FOLD_RB_ESTIMATOR
 ROUNDING='unbiased-exact-grid-2^-20-BB'
 
-class EvaluationFailure(ValueError):pass
+class EvaluationFailure(diagnostic.Failure):
+    def __init__(self,message,*,stage='child_protocol',context='none',category='protocol'):
+        super().__init__(stage,context,category)
+        self.args=(message,)
 
 
 def units(seed,plan_name='call-v1'):
@@ -46,7 +50,7 @@ def _check(verify,policy,digest,phase):
 
 def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
     start=time.process_time();wall=time.monotonic();digest=unit['policy_digest']
-    work_deadline=options.get('work_deadline',wall+options['unit_seconds'])
+    work_deadline=options.get('work_deadline',wall+options['unit_seconds']);stage='child_limits'
     def verified():
         _check(verify,policy,digest,'CHILD_UNKNOWN');return True
     try:
@@ -58,11 +62,13 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
         _check(verify,policy,digest,'PRE_EVALUATION')
         try:
             if identity(native,game,policy)!=expected:raise EvaluationFailure('child source/native identity changed')
+            stage='prefix'
             context=prefix_shared_transport.PrefixContext(native,game,policy,unit['prefix'],target='actual',verify_unchanged=verified)
             if options.get('plan_name')==raise_plan.NAME:
                 legal=context.actions
                 if unit['action'] not in legal or unit['action']<=1 or unit['action']==max(legal):raise EvaluationFailure('non-Jam raise must be legal')
             is_raise=options.get('plan_name')==raise_plan.NAME
+            stage='decompose'
             q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**(raise_plan.BUDGET if is_raise else old_plan.BUDGET))
             cells={}
             for index,label in enumerate(unit['labels']):
@@ -72,6 +78,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 # Cache only the exact conversion of the actual causal policy row.
                 # Per-decision provider calls, RNG tape and raw estimator remain unchanged.
                 # The cache is batch-local; full source SHA still binds the receipt.
+                stage='prepare'
                 estimator=options.get('estimator','raw')
                 if estimator==FOLD_RB_ESTIMATOR:
                     prepared=residual_rollout.PreparedRB(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
@@ -82,24 +89,27 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
                 remaining=sum(bool(q.den[h]) for h in unit['labels'][index:]) if is_raise else 1
                 budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic(),remaining,reserve=2. if is_raise else 0.),max_RSS_bytes=options['max_RSS_bytes'])
+                stage='sample'
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
                     half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
                     reach_mass=str(prepared.mixture.z),terminal_contribution=str(prepared.mixture.terminal/prepared.mixture.z),
                     residual_mass=str(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
+            stage='post_witness'
             if identity(native,game,policy)!=expected:raise EvaluationFailure('post-evaluation source/native identity changed')
         finally:_check(verify,policy,digest,'POST_EVALUATION')
         result=dict(status='COMPLETED',cells=cells,source_identity=expected,array_rng_verified_in_child=True,
             prefix_sharing=sharing,response_rows=q.response_rows,expanded_public_nodes=q.expanded,unresolved_leaves=len(q.leaves),
             cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             child_RLIMIT_AS_bytes=cap,child_RLIMIT_CPU_seconds=cpu,formal_precision_cells=0,full_native_BR_upper=None)
+        stage='serialize'
         data=json.dumps(result,sort_keys=True,allow_nan=False).encode()
         if len(data)>MAX_REPLY:raise EvaluationFailure('bounded public aggregate reply required')
         conn.send_bytes(data)
     except transport.IntegrityFailure as e:
         conn.send_bytes(json.dumps(dict(status='INTEGRITY_FAILURE',verification_phase=e.phase,cells=None,array_rng_verified_in_child=False)).encode())
     except Exception as e:
-        conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',failure_type=type(e).__name__,cells=None,array_rng_verified_in_child=False)).encode())
+        conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',failure_diagnostic=diagnostic.record(stage,unit['context'],diagnostic.kind(e)),cells=None,array_rng_verified_in_child=False)).encode())
     finally:conn.close()
 
 
@@ -110,14 +120,16 @@ def one(native,game,policy,unit,verify,expected,options):
         cap=min(transport.resource_guard(),MAX_AS)
         fields=dict(line.split(':',1) for line in Path('/proc/self/status').read_text().splitlines() if ':' in line)
         if int(fields['VmSize'].split()[0])*1024+64*1024**2>=cap:raise MemoryError('post-restore virtual memory reserve')
-    except (MemoryError,OSError,ValueError,KeyError):raise EvaluationFailure('memory reserve before child') from None
+    except (MemoryError,OSError,ValueError,KeyError):raise EvaluationFailure('memory reserve before child',stage='resource_reserve',context=unit['context'],category='memory') from None
     ctx=mp.get_context('fork');recv,send=ctx.Pipe(duplex=False);p=ctx.Process(target=_child,args=(send,native,game,policy,unit,verify,expected,dict(options,work_deadline=work),cap),daemon=True)
     p.start();send.close()
     try:
         try:
             result=json.loads(transport._receive_frame(recv.fileno(),work))
             if not isinstance(result,dict):raise EvaluationFailure('child object required')
-            if result.get('status') in transport.FATAL_REPLIES:raise EvaluationFailure('child integrity/protocol failure')
+            if result.get('status') in transport.FATAL_REPLIES:
+                detail=diagnostic.validate(result.get('failure_diagnostic'))
+                raise EvaluationFailure('child integrity/protocol failure',stage=detail['stage'],context=unit['context'],category='integrity' if result.get('status')=='INTEGRITY_FAILURE' else detail['category'])
             if time.monotonic()>=work:raise TimeoutError('absolute residual decode deadline')
             p.join(max(0.,work-time.monotonic()))
             if p.is_alive():raise TimeoutError('absolute residual exit deadline')
@@ -126,7 +138,7 @@ def one(native,game,policy,unit,verify,expected,options):
             except BlockingIOError:trailer=b'extra-or-open-writer'
             if trailer:raise EvaluationFailure('child extra data')
             if time.monotonic()>=work:raise TimeoutError('absolute residual reply deadline')
-        except (TimeoutError,EOFError,OSError,json.JSONDecodeError):raise EvaluationFailure('residual unit timed out or incomplete') from None
+        except (TimeoutError,EOFError,OSError,json.JSONDecodeError):raise EvaluationFailure('residual unit timed out or incomplete',stage='child_deadline',context=unit['context'],category='timeout') from None
         if result.get('status')!='COMPLETED' or result.get('array_rng_verified_in_child') is not True or result.get('source_identity')!=expected or set(result.get('cells') or {})!=set(unit['labels']):
             raise EvaluationFailure('failed/incomplete residual unit')
         return result

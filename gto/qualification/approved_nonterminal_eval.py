@@ -30,7 +30,7 @@ SOURCE_FILES=('approved_nonterminal_eval.py','nonterminal_live_eval.py','nonterm
 def source_pins():
     return {name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in SOURCE_FILES}
 
-def offline_process(argv,env,*,seconds=1200):
+def offline_process(argv,env,*,seconds=1200,failure_summary=None):
     """Bounded private capture; isolated group deadline INCLUDES cleanup/reap.
 
     PIPE+nonblocking reads avoid unbounded communicate() memory or disk staging.
@@ -58,7 +58,10 @@ def offline_process(argv,env,*,seconds=1200):
             else:time.sleep(min(remaining,.01))
             code=child.poll()
             if eof and code is not None:
-                if code:raise gate.Blocked('offline nonterminal evaluation failed')
+                if code:
+                    if failure_summary is not None:
+                        raise gate.Blocked('offline residual evaluation failed: '+failure_summary(bytes(data),code))
+                    raise gate.Blocked('offline nonterminal evaluation failed')
                 return bytes(data)
     except BaseException:
         # Only the newly created session, never a shared runner process group.

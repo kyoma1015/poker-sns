@@ -68,4 +68,15 @@ class Entry(unittest.TestCase):
         defaults=dict(context='all',labels=(),n=0,max_paths=0,residual_only=True)
         for overrides in ({'nonterminal_only':True},{'jam_n':1},{'n':2},{'labels':['AA']},{'residual_only':1}):
             with self.subTest(overrides=overrides),patch.object(original,'select_inputs',side_effect=AssertionError('no reads')),self.assertRaises(ValueError):original.restore_and_evaluate('/no-snapshot',17120101,**dict(defaults,**overrides))
+    def test_failure_diagnostic_exposes_only_fixed_enums(self):
+        from gto.qualification.residual_eval import failure_diagnostic as d
+        seed=17120101;digest=entry.DIGESTS[seed]
+        stage=dict(seed=seed,policy_digest=digest,stage='restore',array_rng_match=True,learning_updates=0,formal_pass=False)
+        data=b'private secret\n'+('READONLY_STAGE='+json.dumps(stage)+'\n'+d.MARKER+json.dumps(d.record('sample','rfi','timeout'))).encode()
+        report=d.summarize(data,1,seed=seed,digest=digest)
+        self.assertEqual(json.loads(report),dict(stage='sample',context='rfi',category='timeout',restore_verified=True,exit_code=1))
+        self.assertNotIn('private secret',report)
+        self.assertEqual(d.validate({'stage':'secret','context':'none','category':'other'})['stage'],'child_protocol')
+        self.assertEqual(json.loads(d.summarize(data+b'\n'+d.MARKER.encode()+b'{}',1,seed=seed,digest=digest))['stage'],'child_exit')
+        self.assertFalse(json.loads(d.summarize(data,1,seed=17120102,digest=digest))['restore_verified'])
 if __name__=='__main__':unittest.main()
