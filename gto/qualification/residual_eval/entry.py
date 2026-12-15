@@ -11,12 +11,14 @@ from gto.qualification import draft_storage_gate as gate
 from gto.qualification import latest_frozen_receipt as latest
 from gto.qualification import approved_nonterminal_eval as capture
 from gto.qualification.nonterminal_eval_plan import DIGESTS
-from gto.qualification.residual_eval import failure_diagnostic as diagnostic,wire
+from gto.qualification.residual_eval import failure_diagnostic as diagnostic,wire,estimator_plan
 
 MARKER='RESIDUAL_STAGED='
 MAX_SECONDS=900
-RESIDUAL_ESTIMATOR='fold-rb-v1'
-RESIDUAL_PLAN='raise-actions-v1'
+# Separate fixed-plan experiment. The exact-SHA approval gate below is unchanged.
+# Historical baseline receipts must still be validated against their execution SHA.
+RESIDUAL_ESTIMATOR=estimator_plan.FRONTIER_RB
+RESIDUAL_PLAN=estimator_plan.FRONTIER
 
 def authorize(env):
     sha=env.get('GITHUB_SHA','')

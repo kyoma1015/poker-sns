@@ -174,6 +174,7 @@ class Remote(unittest.TestCase):
         stream=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
         report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,check=lambda:None,deadline=float('inf')),estimator=entry.RESIDUAL_ESTIMATOR,time_stop=True)
         receipt['reports'][0]['result']['cells'][label]=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=report,formal_precision_cells=0)
+        receipt['reports'][0]['result']['fold_frontier']['rows'][label]=dict(resolved_before='0',resolved_after='0',terminal_before='0',terminal_after='0')
         receipt['defined_cells']=1;receipt['undefined_zero_reach_cells']=11
         self.assertTrue(live.validate_receipt(receipt,17120101,expected_provider_source=provider,expected_estimator=entry.RESIDUAL_ESTIMATOR,expected_plan_name=entry.RESIDUAL_PLAN))
         receipt['restore_timings']=self.frame(17120101,pins)['receipt']['restore_timings']
@@ -188,13 +189,14 @@ class Remote(unittest.TestCase):
         self.assertEqual(json.loads(packed)['schema'],wire.SCHEMA)
         self.assertEqual(wire.unpack(packed,limit=limit),full)
         self.assertEqual(entry.decode(entry.MARKER.encode()+packed,17120101,'a'*40,pins,expected_estimator=entry.RESIDUAL_ESTIMATOR,expected_plan_name=entry.RESIDUAL_PLAN),full)
-        for inject in ('top','unit','metric','plan','variance','stop_reason'):
+        for inject in ('top','unit','metric','plan','variance','stop_reason','fold_mass'):
             changed=copy.deepcopy(receipt)
             if inject=='top':changed['unknown_payload']=[1,2,3]
             elif inject=='unit':changed['reports'][0]['result']['unknown_payload']=[1,2,3]
             elif inject=='metric':changed['reports'][0]['result']['cpu_seconds']=[1,2,3]
             elif inject=='plan':changed['plan']['plan_name']='call-v1'
             elif inject=='variance':changed['reports'][0]['result']['cells']['AA']['report']['curve'][0]['normalized_sample_variance']='1'
+            elif inject=='fold_mass':changed['reports'][0]['result']['fold_frontier']['rows']['AA']['resolved_after']='1/2'
             else:changed['reports'][0]['result']['cells']['AA']['report']['stop_reason']='time_reserve'
             with self.subTest(inject=inject),self.assertRaises(entry.gate.Blocked):remote._checked_frame(dict(frame,receipt=changed),17120101,'a'*40,pins)
     def client(self):
