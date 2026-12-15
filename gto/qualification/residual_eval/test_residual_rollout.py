@@ -38,6 +38,27 @@ class Rollout(unittest.TestCase):
         elif declared_support!='default':q.support=declared_support
         return Prepared(self.native,game,policy,q,'fixture',expected_digest=policy.policy_digest,verify_unchanged=lambda:True)
 
+    def test_turn_runout_sampling_is_integrated_in_fold_rb(self):
+        from gto.qualification.residual_eval import residual_rollout as rb,forced_runout
+        class TurnJam(CheckCall):
+            def row(self,o,average=False):
+                super().row(o,average)
+                a=max(o.actions) if o.round==2 and o.actor==1 else 1
+                return [F(int(x==a)) for x in o.actions]
+        policy=TurnJam();p=self.prepared(policy)
+        world=rb.sample_world(p.mixture,p.hero,random.Random(317));seen=[]
+        value=rb.rollout_world_rb(self.native,p.game,policy,world,hero=p.hero,expected_digest=p.digest,verify_unchanged=lambda:True,budget=Budget(seconds=20),max_runouts=44,runout_counter=seen.append)
+        self.assertEqual(seen,[4])
+        s=rb.base.prepare_state(self.native,p.game,world.deck,world.prefix)
+        while not s.is_terminal() and not (s.is_chance_node() and len(s.audit()['board'])==4 and sum(x>0 for x in s.audit()['remaining'])<2):
+            if s.is_chance_node():s.apply_action(world.deck[4+len(s.audit()['board'])])
+            else:
+                from gto.qualification.multiplayer_joint import observation
+                o=observation(s);row=policy.row(o,True);s.apply_action(o.actions[row.index(F(1))])
+        self.assertFalse(s.is_terminal())
+        expected=forced_runout.value(self.native,s,world.deck[:4],hero=p.hero,stacks=(100,100),bb=2,max_runouts=44,check=lambda:True)
+        self.assertEqual(value,expected)
+
     def test_card_removal_causal_observation_reproducibility_and_zero_sum(self):
         p0,p1=CheckCall(),CheckCall();a,b=self.prepared(p0,0),self.prepared(p1,1)
         ra,rb=random.Random(13),random.Random(13);wa=sample_world(a.mixture,0,ra);wb=sample_world(b.mixture,1,rb)

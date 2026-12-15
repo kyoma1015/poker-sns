@@ -18,15 +18,22 @@ class Fixed:
 
 class Plan(unittest.TestCase):
     def test_explicit_matrix(self):
-        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,'unknown',None):
+        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,'unknown',None):
             for estimator in ('raw',e.FOLD,e.STRATIFIED,e.FRONTIER_RB,'nonfold-rb-v1',None):
-                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB))
+                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB))
                 if allowed:self.assertEqual(e.validate(plan,estimator),plan in e.RAISE_PLANS)
                 else:
                     with self.assertRaises(ValueError):e.validate(plan,estimator)
 
+    def test_runout_plan_schedule_is_separate(self):
+        self.assertEqual(e.looks_for(e.FRONTIER),(64,128,256))
+        self.assertEqual(e.looks_for(e.RUNOUT),(256,512,1024))
+        self.assertEqual(e.RUNOUT_LIMIT,44)
+        self.assertTrue(e.uses_frontier(e.RUNOUT))
+        self.assertFalse(e.uses_frontier(e.RAISE))
+
     def test_custom_and_restore_guards(self):
-        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB)):
+        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB)):
             with self.assertRaises(ValueError):e.validate(plan,estimator,custom=True)
             with self.assertRaises(ValueError):e.restore_contract(False,plan,estimator)
             self.assertTrue(e.restore_contract(True,plan,estimator))

@@ -126,7 +126,7 @@ class Prepared:
 FOLD_RB_ESTIMATOR = 'fold-rb-v1'
 
 
-def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None):
+def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,max_runouts=0,runout_counter=None):
     """Integrate Fold exactly, sample the conditional non-Fold spine.
 
     HU, no ante/rake, valid native ledger. At every visited decision all Fold
@@ -135,6 +135,11 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None):
     Caller must establish a deterministic causal frozen provider and IID worlds.
     """
     from gto.qualification.multiplayer_joint import observation
+    from . import forced_runout
+    if type(max_runouts) is not int or not 0<=max_runouts<=990 or (runout_counter is not None and not callable(runout_counter)):
+        raise ValueError('explicit runout integration budget')
+    def runout_check():
+        budget.check();return True
     s=base.prepare_state(native,game,world.deck,world.prefix[:-1])
     if s.is_terminal() or s.is_chance_node() or world.prefix[-1] not in s.legal_actions():
         raise ValueError('illegal final prefix action')
@@ -157,6 +162,11 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None):
                 raise ValueError('native zero-sum settlement')
             return finish(total+reach*F(int(chips[hero]),bb))
         if s.is_chance_node():
+            if max_runouts:
+                value=forced_runout.value(native,s,world.deck[:4],hero=hero,stacks=stacks,bb=bb,max_runouts=max_runouts,check=runout_check)
+                if value is not None:
+                    if runout_counter is not None:runout_counter(len(s.audit()['board']))
+                    return finish(total+reach*value)
             s.apply_action(world.deck[4+len(s.audit()['board'])]);continue
         o=observation(s);acts=tuple(o.actions)
         if not acts or len(set(acts))!=len(acts) or tuple(s.legal_actions())!=acts or o.actor not in (0,1):
@@ -187,7 +197,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None):
     raise ValueError('fold RB step cap; no partial EV')
 
 
-def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None):
+def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None,max_runouts=0,runout_counter=None):
     if not callable(verify_unchanged) or hero not in (0,1):raise ValueError('frozen policy verifier and HU owner required')
     cfg=_config(game)
     if len(world.deck)!=52 or set(world.deck)!=set(range(52)) or any(type(c) is not int for c in world.deck) or not world.prefix:
@@ -200,7 +210,7 @@ def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unch
             budget.check();_verify(policy,expected_digest,verify_unchanged)
             return value
     try:
-        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache)
+        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache,max_runouts=max_runouts,runout_counter=runout_counter)
     finally:_verify(policy,expected_digest,verify_unchanged)
     budget.check();return value
 

@@ -6,7 +6,17 @@ FOLD = 'fold-rb-v1'
 STRATIFIED = 'nonfold-stratified-rb-v1'
 FRONTIER = 'raise-actions-frontier-fold-v1'
 FRONTIER_RB = 'frontier-fold-rb-v1'
-RAISE_PLANS = (RAISE, WIDE, FRONTIER)
+RUNOUT = 'raise-actions-frontier-runout-1024-v1'
+RUNOUT_LIMIT = 44
+RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT)
+
+
+def looks_for(plan):
+    return (256,512,1024) if plan == RUNOUT else (64,128,256)
+
+
+def uses_frontier(plan):
+    return plan in (FRONTIER,RUNOUT)
 
 
 def validate(plan, estimator, *, custom=False):
@@ -16,7 +26,7 @@ def validate(plan, estimator, *, custom=False):
         return False
     if not custom and ((plan == RAISE and estimator == FOLD) or
                        (plan == WIDE and estimator == STRATIFIED) or
-                       (plan == FRONTIER and estimator == FRONTIER_RB)):
+                       (uses_frontier(plan) and estimator == FRONTIER_RB)):
         return True
     raise ValueError('explicit disjoint residual plan and estimator required')
 

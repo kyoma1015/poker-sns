@@ -70,9 +70,10 @@ class Live(unittest.TestCase):
                 prefix_sharing=dict(prefix_cache_key=live._cache_key(identity,unit),preparation_policy_rows=prep,action_policy_rows=reads,opponent_posterior_shared=True,own_reach_shared=False,action_frontier_shared=False,original_private_law_scope='caller declared private-law fixture; NOT original full52 certificate',original_policy_cells_evaluated=0,formal_precision_cells=0),
                 response_rows=reads,expanded_public_nodes=0,unresolved_leaves=1,cpu_seconds=.1,wall_seconds=.2,peak_RSS_KiB=65536,
                 child_RLIMIT_CPU_seconds=180,child_RLIMIT_AS_bytes=live.MAX_AS,formal_precision_cells=0,full_native_BR_upper=None)
-            if plan_name==live.estimator_plan.FRONTIER:
+            if live.estimator_plan.uses_frontier(plan_name):
                 result['fold_frontier']=dict(provider_rows=0,extracted_leaves=0,original_unresolved_leaves=1,
                     rows={h:None for h in unit['labels']},formal_pass=False)
+            if plan_name==live.estimator_plan.RUNOUT:result['runout_counts']={h:0 for h in unit['labels']}
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -80,6 +81,13 @@ class Live(unittest.TestCase):
         ident['native_SHA']=json.loads((Path(live.__file__).resolve().parent.parent/'snapshot_build_pins.json').read_text())['binaries']['native']
         with patch.object(live,'identity',return_value=ident),patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True,plan_name=plan_name,estimator=estimator)
         return r
+
+    def test_runout_receipt_binds_schedule_and_counts(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.RUNOUT,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.RUNOUT,expected_estimator=e.FRONTIER_RB))
+        self.assertEqual(r['plan']['looks'],[256,512,1024])
+        r['reports'][0]['result']['runout_counts']['AA']=1
+        with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101,expected_plan_name=e.RUNOUT,expected_estimator=e.FRONTIER_RB)
 
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
         import tempfile,hashlib

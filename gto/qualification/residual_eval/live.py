@@ -12,7 +12,7 @@ from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
 from . import failure_diagnostic as diagnostic,wire,rational_wire
-from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math
+from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
@@ -43,7 +43,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout)
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -76,7 +76,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**(raise_plan.BUDGET if is_raise else old_plan.BUDGET))
             base_rows=q.response_rows
             refinement=None
-            if options.get('plan_name')==estimator_plan.FRONTIER:
+            if estimator_plan.uses_frontier(options.get('plan_name')):
                 before=q
                 seconds=min(15.,work_deadline-time.monotonic()-8.)
                 if seconds<=0:raise TimeoutError('no fold refinement wall reserve')
@@ -88,9 +88,10 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                                  terminal_before=rational_wire.text(before.terminal[h]/z),
                                  terminal_after=rational_wire.text(q.terminal[h]/z)) if z else None
                           for h,z in q.den.items()})
-            cells={}
+            cells={};runout_counts={}
             for index,label in enumerate(unit['labels']):
                 if not q.den[label]:
+                    runout_counts[label]=0
                     cells[label]=dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0)
                     continue
                 # Cache only the exact conversion of the actual causal policy row.
@@ -103,7 +104,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 elif estimator==estimator_plan.STRATIFIED:
                     prepared=nonfold_prepared.PreparedNonfoldStratified(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
                 elif estimator==estimator_plan.FRONTIER_RB and refinement is not None:
-                    prepared=frontier_fold.PreparedFrontierFold(native,game,policy,q,label,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified)
+                    prepared=frontier_fold.PreparedFrontierFold(native,game,policy,q,label,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified,max_runouts=estimator_plan.RUNOUT_LIMIT if options.get('plan_name')==estimator_plan.RUNOUT else 0)
                 elif estimator=='raw':
                     prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
                 else:raise EvaluationFailure('unknown planned estimator')
@@ -114,6 +115,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 stage='sample'
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
                     half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise)
+                runout_counts[label]=getattr(prepared,'runout_integrated',0)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
                     reach_mass=rational_wire.text(prepared.mixture.z),terminal_contribution=rational_wire.text(prepared.mixture.terminal/prepared.mixture.z),
                     residual_mass=rational_wire.text(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
@@ -127,6 +129,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
         if refinement is not None:
             frontier_fold_math.verify_aggregate(refinement,cells,len(q.leaves),rational_wire.parse)
             result['fold_frontier']=refinement
+        if options.get('plan_name')==estimator_plan.RUNOUT:result['runout_counts']=runout_counts
         stage='serialize'
         data=wire.pack(result,limit=reply_limit(options))
         conn.send_bytes(data)
@@ -175,8 +178,10 @@ def one(native,game,policy,unit,verify,expected,options):
         p.close()
 
 
-def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128,256),family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,method='empirical_bernstein',estimator='raw',plan_name='call-v1'):
+def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,method='empirical_bernstein',estimator='raw',plan_name='call-v1'):
     is_raise=estimator_plan.validate(plan_name,estimator,custom=requested_units is not None)
+    if looks is None:looks=estimator_plan.looks_for(plan_name)
+    if requested_units is None and tuple(looks)!=estimator_plan.looks_for(plan_name):raise ValueError('fixed plan look schedule')
     if is_raise:family_cells=raise_plan.FAMILY_CELLS
     if not callable(verify) or type(seed) is not int:raise ValueError('fixed seed/witness required')
     if type(unit_seconds) is not int or not 1<=unit_seconds<=180 or type(max_offline_seconds) is not int or not unit_seconds<=max_offline_seconds<=900:raise ValueError('declared absolute wall budgets')
@@ -258,12 +263,13 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     try:is_raise=estimator_plan.validate(expected_plan_name,expected_estimator)
     except ValueError:raise EvaluationFailure('explicit expected plan and estimator required') from None
     family_cells=raise_plan.FAMILY_CELLS if is_raise else 16
+    looks=list(estimator_plan.looks_for(expected_plan_name))
     _shape(r,('schema','seed','policy_digest','source_identity','plan','plan_SHA','reports','approved_first_plan','parent_array_rng_verified','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','formal_pass','full_native_BR_upper','parent_cpu_seconds','wall_seconds','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','child_actual_limits','parent_CPU_limit_enforced_here','outer_parent_CPU_limit_required','source_scope'))
     for k in ('seed','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','outer_parent_CPU_limit_required'):_scalar(r[k],integer=True)
     _scalar(r['parent_cpu_seconds'],high=180);_scalar(r['wall_seconds'],high=900)
     if r['source_scope']!='frozen actual conditional EV statistical residual law only; native CDF error/BR/fullchance certification not closed':raise EvaluationFailure('scope text required')
     expected_units=units(seed,expected_plan_name);digest=old_plan.DIGESTS[seed]
-    expected_plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(r['source_identity'],sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest(),seed=seed,units=expected_units,looks=[64,128,256],family_delta='1/1000',family_cells=family_cells,half_width_goal='1/20',method='empirical_bernstein',
+    expected_plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(r['source_identity'],sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest(),seed=seed,units=expected_units,looks=looks,family_delta='1/1000',family_cells=family_cells,half_width_goal='1/20',method='empirical_bernstein',
         unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,precision_goal_approved=False)
     if expected_estimator!='raw':expected_plan.update(estimator=expected_estimator,rounding=ROUNDING)
     if is_raise:expected_plan.update(plan_name=expected_plan_name,time_policy=residual_pipeline.TIME_POLICY)
@@ -277,7 +283,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout)
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=len(expected_units) or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('complete planned units required')
@@ -285,7 +291,9 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     for row in reports:
         _shape(row,('unit','result'));u,v=row['unit'],row['result']
         fields=('status','cells','source_identity','array_rng_verified_in_child','prefix_sharing','response_rows','expanded_public_nodes','unresolved_leaves','cpu_seconds','wall_seconds','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells','full_native_BR_upper')
-        _shape(v,fields+('fold_frontier',) if expected_plan_name==estimator_plan.FRONTIER else fields)
+        if estimator_plan.uses_frontier(expected_plan_name):fields+=('fold_frontier',)
+        if expected_plan_name==estimator_plan.RUNOUT:fields+=('runout_counts',)
+        _shape(v,fields)
         for k in ('response_rows','expanded_public_nodes','unresolved_leaves','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells'):_scalar(v[k],integer=True)
         _scalar(v['cpu_seconds'],high=180);_scalar(v['wall_seconds'],high=180)
         if not is_raise and (v['expanded_public_nodes']!=0 or v['unresolved_leaves']!=1 or v['response_rows']!=(0 if u['context']=='vs_open3p5' else 26)):raise EvaluationFailure('first Call public frontier counters')
@@ -295,7 +303,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if (sharing['prefix_cache_key']!=_cache_key(i,u) or (not is_raise and sharing['preparation_policy_rows']!=1326) or sharing['action_policy_rows']!=v['response_rows'] or sharing['opponent_posterior_shared'] is not True or sharing['own_reach_shared'] is not False or sharing['action_frontier_shared'] is not False or sharing['original_private_law_scope']!='caller declared private-law fixture; NOT original full52 certificate' or sharing['original_policy_cells_evaluated']!=0 or sharing['formal_precision_cells']!=0):raise EvaluationFailure('prefix sharing contract')
         if v.get('status')!='COMPLETED' or v.get('array_rng_verified_in_child') is not True or not _same(v.get('source_identity'),i) or v.get('formal_precision_cells')!=0 or v.get('full_native_BR_upper') is not None:raise EvaluationFailure('verified complete unit required')
         if set(v.get('cells') or {})!=set(LABELS):raise EvaluationFailure('complete four-label unit required')
-        if expected_plan_name==estimator_plan.FRONTIER:
+        if estimator_plan.uses_frontier(expected_plan_name):
             try:frontier_fold_math.verify_aggregate(v['fold_frontier'],v['cells'],v['unresolved_leaves'],_number)
             except (ValueError,TypeError,KeyError):raise EvaluationFailure('fold frontier aggregate contract') from None
         cpu,as_cap=v.get('child_RLIMIT_CPU_seconds'),v.get('child_RLIMIT_AS_bytes')
@@ -303,6 +311,11 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if v['cpu_seconds']>cpu:raise EvaluationFailure('CPU usage exceeds actual child limit')
         if v['peak_RSS_KiB']*1024>as_cap:raise EvaluationFailure('RSS exceeds actual virtual ceiling')
         limits.append(dict(CPU_seconds=cpu,AS_bytes=as_cap))
+        if expected_plan_name==estimator_plan.RUNOUT:
+            _shape(v['runout_counts'],LABELS)
+            for label,c in v['cells'].items():
+                count=v['runout_counts'][label]
+                _scalar(count,integer=True,high=c.get('report',{}).get('samples',0))
         for label,c in v['cells'].items():
             _scalar(c.get('formal_precision_cells'),integer=True)
             if c.get('formal_precision_cells')!=0:raise EvaluationFailure('no formal precision promotion')
@@ -324,7 +337,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                 _scalar(p['cpu_seconds'],high=180);_scalar(p['wall_seconds'],high=180);_scalar(p['peak_RSS_KiB'],integer=True,high=MAX_AS//1024)
                 if p['source_scope']!='isolated prototype; caller must independently prove source/arrays/RNG/native identity':raise EvaluationFailure('pipeline source scope')
             token=f"residual-fixed-v1:{plan_SHA}:{seed}:{u['context']}:{u['action']}:{label}"
-            want=dict(policy_digest=digest,seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big'),looks=[64,128,256],family_delta='1/1000',family_cells=family_cells,half_width_goal='1/20',method='empirical_bernstein',support=['-50','50'],target='actual fixed-policy residual conditional EV')
+            want=dict(policy_digest=digest,seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big'),looks=looks,family_delta='1/1000',family_cells=family_cells,half_width_goal='1/20',method='empirical_bernstein',support=['-50','50'],target='actual fixed-policy residual conditional EV')
             if expected_estimator!='raw':
                 input_seed=want['seed']
                 want.update(estimator=expected_estimator,rounding=ROUNDING,input_seed=input_seed,
@@ -334,7 +347,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
             if type(n) is not int or not isinstance(curve,list) or not curve or p.get('result')!=curve[-1]:raise EvaluationFailure('complete confidence curve')
             if not m:
                 if c['status']!='EXACT_TERMINAL_SUM' or n!=0 or len(curve)!=1:raise EvaluationFailure('exact terminal scope')
-            elif c['status']!='RESIDUAL_STATISTICAL_INTERVAL' or n not in (64,128,256) or not _hex(p.get('sample_stream_SHA')) or [x.get('n') for x in curve]!=[64,128,256][:len(curve)] or n!=curve[-1]['n']:
+            elif c['status']!='RESIDUAL_STATISTICAL_INTERVAL' or n not in looks or not _hex(p.get('sample_stream_SHA')) or [x.get('n') for x in curve]!=looks[:len(curve)] or n!=curve[-1]['n']:
                 raise EvaluationFailure('declared residual sample looks')
             for j,point in enumerate(curve):
                 point_keys=('interval','interval_width','n','exact_terminal','formal_precision_cells')
@@ -349,7 +362,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                 else:
                     _scalar(point.get('family_cells'),integer=True)
                     if (point.get('exact_terminal') is not False or _number(point['residual_mass'])!=m or point.get('method')!='empirical_bernstein' or _number(point['family_delta'])!=F(1,1000)
-                        or point.get('family_cells')!=family_cells or not _same(point.get('looks'),[64,128,256]) or _number(point['local_delta'])!=F(1,1000*family_cells*3) or point.get('native_CDF_execution_error_upper') is not None or point.get('scope')!='fixed-policy conditional residual IID law; NOT uniform BR'):raise EvaluationFailure('confidence family/execution scope')
+                        or point.get('family_cells')!=family_cells or not _same(point.get('looks'),looks) or _number(point['local_delta'])!=F(1,1000*family_cells*len(looks)) or point.get('native_CDF_execution_error_upper') is not None or point.get('scope')!='fixed-policy conditional residual IID law; NOT uniform BR'):raise EvaluationFailure('confidence family/execution scope')
                     if not lo<=_number(point['estimate'])<=hi:raise EvaluationFailure('estimate outside interval')
                     if expected_estimator!='raw':residual_confidence.verify_moments(point,support=(-50,50),terminal_contribution=t,residual_mass=m)
                     if j<len(curve)-1 and width<=F(1,10):raise EvaluationFailure('continued after first declared goal')
@@ -357,9 +370,9 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                 reached=_number(curve[-1]['interval_width'])<=F(1,10)
                 if p.get('proposed_precision_reached') is not reached:raise EvaluationFailure('precision stopping claim')
                 if is_raise:
-                    reason='precision_goal' if reached else ('max_looks' if n==256 else 'time_reserve')
+                    reason='precision_goal' if reached else ('max_looks' if n==looks[-1] else 'time_reserve')
                     if p.get('stop_reason')!=reason:raise EvaluationFailure('declared time/precision stopping claim')
-                elif n<256 and not reached:raise EvaluationFailure('precision stopping claim')
+                elif n<looks[-1] and not reached:raise EvaluationFailure('precision stopping claim')
     if not _same(r['child_actual_limits'],limits):raise EvaluationFailure('exact resource scalar limits')
     expected_cells=sum(len(u['labels']) for u in expected_units)
     if (r.get('requested_cells')!=expected_cells or r.get('defined_cells')!=defined or r.get('undefined_zero_reach_cells')!=zero or defined+zero!=expected_cells

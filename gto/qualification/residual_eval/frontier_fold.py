@@ -169,9 +169,12 @@ class PreparedFrontierFold(old.PreparedRB):
     """Distinct estimator. Never silently substitute the conditioned law."""
     estimator = ESTIMATOR
 
-    def __init__(self, *args, conditioned, **kwargs):
+    def __init__(self, *args, conditioned, max_runouts=0, **kwargs):
         super().__init__(*args, **kwargs)
+        if type(max_runouts) is not int or max_runouts not in (0,44):raise ValueError('fixed frontier runout option')
         self._conditioned = conditioned
+        self._max_runouts = max_runouts
+        self.runout_integrated = 0
 
     def draw(self, rng, *, budget):
         budget.available()
@@ -207,8 +210,13 @@ class PreparedFrontierFold(old.PreparedRB):
                         inner.used = True
                         return math.conditional_nonfold(o.actions, row)
                 provider = FirstOnly()
+            integrated = []
+            def count(street):
+                if street != 4 or integrated:raise ValueError('exact turn runout accounting')
+                integrated.append(street)
             value = old.rollout_world_rb(self.native, self.game, provider, world, hero=self.hero,
-                expected_digest=self.digest, verify_unchanged=verify, budget=budget, weight_cache=self._rb_cache)
+                expected_digest=self.digest, verify_unchanged=verify, budget=budget, weight_cache=self._rb_cache,
+                **(dict(max_runouts=self._max_runouts,runout_counter=count) if self._max_runouts else {}))
             if record is not None and not provider.used:
                 raise ValueError('conditioned row was not consumed')
             budget.check()
@@ -216,6 +224,7 @@ class PreparedFrontierFold(old.PreparedRB):
             budget.check()
             if not self.support[0] <= value <= self.support[1]:
                 raise ValueError('rounded sample outside support')
+            self.runout_integrated += len(integrated)
             return value
         except Exception:
             self._rb_cache = None
