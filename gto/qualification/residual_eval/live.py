@@ -11,7 +11,7 @@ from gto.qualification import nonterminal_eval_plan as old_plan,nonterminal_live
 from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
-from . import failure_diagnostic as diagnostic,wire
+from . import failure_diagnostic as diagnostic,wire,rational_wire
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
@@ -39,7 +39,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire)
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -93,8 +93,8 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
                     half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
-                    reach_mass=str(prepared.mixture.z),terminal_contribution=str(prepared.mixture.terminal/prepared.mixture.z),
-                    residual_mass=str(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
+                    reach_mass=rational_wire.text(prepared.mixture.z),terminal_contribution=rational_wire.text(prepared.mixture.terminal/prepared.mixture.z),
+                    residual_mass=rational_wire.text(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
             stage='post_witness'
             if identity(native,game,policy)!=expected:raise EvaluationFailure('post-evaluation source/native identity changed')
         finally:_check(verify,policy,digest,'POST_EVALUATION')
@@ -199,7 +199,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128
 
 def _number(value):
     if value is None or isinstance(value,bool):raise EvaluationFailure('finite rational required')
-    try:return F(value)
+    try:return rational_wire.parse(value)
     except (ValueError,TypeError,OverflowError,ZeroDivisionError):raise EvaluationFailure('finite rational required') from None
 
 
@@ -254,7 +254,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire)
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=len(expected_units) or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('complete planned units required')

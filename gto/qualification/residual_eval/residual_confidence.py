@@ -7,11 +7,12 @@ IID residual draws from a fixed distribution; no BR/uniform-policy guarantee.
 """
 from fractions import Fraction as F
 from decimal import Decimal, Context, ROUND_CEILING
+from . import rational_wire
 
 
 def number(x):
     if isinstance(x,bool):raise ValueError('finite exact scalar')
-    try:return F(x)
+    try:return rational_wire.parse(x)
     except (ValueError,TypeError,OverflowError,ZeroDivisionError):raise ValueError('finite exact scalar') from None
 
 
@@ -38,7 +39,7 @@ def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,f
     xs=tuple(map(number,samples));n=len(xs)
     if r==0:
         if xs:raise ValueError('do not sample exact terminal cell')
-        return dict(interval=[str(t),str(t)],interval_width='0',n=0,exact_terminal=True,formal_precision_cells=0)
+        return dict(interval=[rational_wire.text(t),rational_wire.text(t)],interval_width='0',n=0,exact_terminal=True,formal_precision_cells=0)
     if n not in looks:raise ValueError('stopping at an undeclared look')
     if any(not a<=x<=b for x in xs):raise ValueError('sample outside certified support')
     ys=[(x-a)/(b-a) for x in xs];mean=sum(ys,F(0))/n
@@ -46,12 +47,12 @@ def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,f
     local_delta=delta/(family_cells*len(looks));rad=radius_upper(variance,n,local_delta,method)
     lo=max(F(0),mean-rad);hi=min(F(1),mean+rad)
     lower=t+r*(a+(b-a)*lo);upper=t+r*(a+(b-a)*hi)
-    result=dict(interval=[str(lower),str(upper)],interval_width=str(upper-lower),
-        estimate=str(t+r*(a+(b-a)*mean)),residual_mass=str(r),n=n,
+    result=dict(interval=[rational_wire.text(lower),rational_wire.text(upper)],interval_width=rational_wire.text(upper-lower),
+        estimate=rational_wire.text(t+r*(a+(b-a)*mean)),residual_mass=rational_wire.text(r),n=n,
         method=method,family_delta=str(delta),family_cells=family_cells,looks=list(looks),local_delta=str(local_delta),
         exact_terminal=False,scope='fixed-policy conditional residual IID law; NOT uniform BR',
         native_CDF_execution_error_upper=None,formal_precision_cells=0)
-    if report_variance:result['normalized_sample_variance']=str(variance)
+    if report_variance:result['normalized_sample_variance']=rational_wire.text(variance)
     return result
 
 def verify_moments(point,*,support,terminal_contribution,residual_mass):

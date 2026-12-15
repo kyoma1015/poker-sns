@@ -6,6 +6,7 @@ unchanged fixed-policy sampler. No partial-success return on resource failure.
 import hashlib,json,random,time,resource
 from fractions import Fraction as F
 from gto.qualification.residual_eval.residual_confidence import enclose
+from . import rational_wire
 
 
 TIME_POLICY='completed-look-reserve-v1'
@@ -66,7 +67,7 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
             family_delta=family_delta,family_cells=family_cells,looks=looks,method=method,report_variance=(estimator!='raw'))
         if estimator!='raw':budget.check()
         curve.append(result)
-        if F(result['interval_width'])<=2*goal:
+        if rational_wire.parse(result['interval_width'])<=2*goal:
             reason='precision_goal';break
         if time_stop and index+1<len(looks):
             now=time.monotonic()
@@ -76,7 +77,7 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
         samples=len(samples),sample_stream_SHA=hashlib.sha256(json.dumps(list(map(str,samples))).encode()).hexdigest(),
         cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,
         peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-        proposed_precision_reached=F(curve[-1]['interval_width'])<=2*goal,
+        proposed_precision_reached=rational_wire.parse(curve[-1]['interval_width'])<=2*goal,
         source_scope='isolated prototype; caller must independently prove source/arrays/RNG/native identity',
         formal_precision_cells=0,formal_pass=False,full_native_BR_upper=None)
     if time_stop:report['stop_reason']=reason
