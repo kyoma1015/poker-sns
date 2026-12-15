@@ -11,7 +11,7 @@ from gto.qualification import nonterminal_eval_plan as old_plan,nonterminal_live
 from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
-from . import failure_diagnostic as diagnostic
+from . import failure_diagnostic as diagnostic,wire
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
@@ -39,7 +39,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire)
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -103,13 +103,12 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             child_RLIMIT_AS_bytes=cap,child_RLIMIT_CPU_seconds=cpu,formal_precision_cells=0,full_native_BR_upper=None)
         stage='serialize'
-        data=json.dumps(result,sort_keys=True,allow_nan=False).encode()
-        if len(data)>MAX_REPLY:raise EvaluationFailure('bounded public aggregate reply required')
+        data=wire.pack(result,limit=MAX_REPLY)
         conn.send_bytes(data)
     except transport.IntegrityFailure as e:
         conn.send_bytes(json.dumps(dict(status='INTEGRITY_FAILURE',verification_phase=e.phase,cells=None,array_rng_verified_in_child=False)).encode())
     except Exception as e:
-        conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',failure_diagnostic=diagnostic.record(stage,unit['context'],diagnostic.kind(e)),cells=None,array_rng_verified_in_child=False)).encode())
+        conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',failure_diagnostic=diagnostic.record(stage,unit['context'],'reply_cap' if isinstance(e,wire.WireLimit) else ('json_value' if stage=='serialize' and isinstance(e,ValueError) else diagnostic.kind(e))),cells=None,array_rng_verified_in_child=False)).encode())
     finally:conn.close()
 
 
@@ -125,7 +124,7 @@ def one(native,game,policy,unit,verify,expected,options):
     p.start();send.close()
     try:
         try:
-            result=json.loads(transport._receive_frame(recv.fileno(),work))
+            result=wire.unpack(transport._receive_frame(recv.fileno(),work),limit=MAX_REPLY)
             if not isinstance(result,dict):raise EvaluationFailure('child object required')
             if result.get('status') in transport.FATAL_REPLIES:
                 detail=diagnostic.validate(result.get('failure_diagnostic'))
@@ -255,7 +254,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire)
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=len(expected_units) or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('complete planned units required')

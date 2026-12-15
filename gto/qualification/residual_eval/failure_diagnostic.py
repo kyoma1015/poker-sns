@@ -4,7 +4,7 @@ import json
 MARKER='RESIDUAL_FAILURE='
 STAGES=frozenset(('resource_setup','restore_or_evaluate','postcheck','resource_reserve','child_limits','prefix','decompose','prepare','sample','post_witness','serialize','child_protocol','child_exit','child_deadline'))
 CONTEXTS=frozenset(('none','rfi','vs_open3','vs_3bet10p5'))
-KINDS=frozenset(('timeout','memory','integrity','value','type','os','protocol','other'))
+KINDS=frozenset(('timeout','memory','integrity','value','type','os','protocol','other','reply_cap','json_value'))
 
 
 def kind(exc):

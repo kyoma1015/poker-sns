@@ -11,7 +11,7 @@ from gto.qualification import draft_storage_gate as gate
 from gto.qualification import latest_frozen_receipt as latest
 from gto.qualification import approved_nonterminal_eval as capture
 from gto.qualification.nonterminal_eval_plan import DIGESTS
-from gto.qualification.residual_eval import failure_diagnostic as diagnostic
+from gto.qualification.residual_eval import failure_diagnostic as diagnostic,wire
 
 MARKER='RESIDUAL_STAGED='
 MAX_SECONDS=900
@@ -73,9 +73,7 @@ def worker(folder,seed,sha):
     frame=dict(schema='uncommitted-residual-v1',seed=seed,execution_commit=sha,policy_digest=DIGESTS[seed],
         source_sha256=pins,actual_restore_verified=True,optimizer_unchanged=True,
         final_inventory_verified=False,formal_pass=False,receipt=r)
-    data=json.dumps(frame,sort_keys=True,allow_nan=False)
-    if len(data.encode())+len(MARKER)+1>capture.MAX_CAPTURE:raise gate.Blocked('residual aggregate cap')
-    print(MARKER+data,flush=True)
+    print(MARKER+encode_frame(frame),flush=True)
 
 def validate_staged_receipt(receipt,seed,*,expected_provider_source,expected_estimator='raw',expected_plan_name='call-v1'):
     """Restore metrics belong to the wrapper, not the strict live schema."""
@@ -94,12 +92,17 @@ def validate_staged_receipt(receipt,seed,*,expected_provider_source,expected_est
     return validate_receipt(live_receipt,seed,expected_provider_source=expected_provider_source,expected_estimator=expected_estimator,expected_plan_name=expected_plan_name)
 
 
+def encode_frame(frame):
+    # Reserve room for the independently verified restore line and newline.
+    return wire.pack(frame,limit=capture.MAX_CAPTURE-4096).decode('utf-8')
+
+
 def decode(data,seed,sha,pins,*,expected_estimator='raw',expected_plan_name='call-v1'):
     if len(data)>capture.MAX_CAPTURE:raise gate.Blocked('bounded residual aggregate required')
     frames=[];phase="stream"
     try:
         for line in data.decode('utf8').splitlines():
-            if line.startswith(MARKER):frames.append(json.loads(line[len(MARKER):],parse_constant=lambda x:(_ for _ in ()).throw(ValueError('nonfinite'))))
+            if line.startswith(MARKER):frames.append(wire.unpack(line[len(MARKER):].encode('utf-8'),limit=capture.MAX_CAPTURE-4096))
             elif line.startswith('READONLY_STAGE='):
                 r=json.loads(line.split('=',1)[1])
                 if r!=dict(seed=seed,policy_digest=DIGESTS[seed],stage='restore',array_rng_match=True,learning_updates=0,formal_pass=False):raise ValueError('stage mismatch')
@@ -138,5 +141,5 @@ if __name__=='__main__':
             raise SystemExit(1) from None
     elif len(sys.argv)==4 and sys.argv[1]=='--capture':
         # Return only an uncommitted frame; never an APPROVED/registry receipt.
-        print(MARKER+json.dumps(evaluate_folder(sys.argv[2],int(sys.argv[3])),sort_keys=True),flush=True)
+        print(MARKER+encode_frame(evaluate_folder(sys.argv[2],int(sys.argv[3]))),flush=True)
     else:raise SystemExit('explicit isolated --capture folder seed required; no automatic evaluation')

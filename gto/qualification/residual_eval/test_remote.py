@@ -179,6 +179,15 @@ class Remote(unittest.TestCase):
         receipt['restore_timings']=self.frame(17120101,pins)['receipt']['restore_timings']
         good=remote._checked_frame(dict(frame,receipt=receipt),17120101,'a'*40,pins)
         self.assertEqual(good['receipt'],receipt) # prove later rejects are NOT wrong-provider false positives
+        # Force the exact same already validated statistical receipt through the
+        # compressed staged transport; no fixture/provider/schema bypass.
+        from gto.qualification.residual_eval import wire
+        full=dict(frame,receipt=receipt)
+        limit=len(wire._dump(full))-1
+        packed=wire.pack(full,limit=limit)
+        self.assertEqual(json.loads(packed)['schema'],wire.SCHEMA)
+        self.assertEqual(wire.unpack(packed,limit=limit),full)
+        self.assertEqual(entry.decode(entry.MARKER.encode()+packed,17120101,'a'*40,pins,expected_estimator=entry.RESIDUAL_ESTIMATOR,expected_plan_name=entry.RESIDUAL_PLAN),full)
         for inject in ('top','unit','metric','plan','variance','stop_reason'):
             changed=copy.deepcopy(receipt)
             if inject=='top':changed['unknown_payload']=[1,2,3]
