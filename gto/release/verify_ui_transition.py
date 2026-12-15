@@ -69,6 +69,8 @@ PIN = Transition(
         'gto/qualification/residual_eval/residual_pipeline.py': ('1e01f67e9ecb8ed70975b9a2a5e688821966c37d53bf5c51e286bb9b665b7390', '0dc5f50374879ca2c8f1e6e7abb28773a91c4fe13d5346c0e59b1173676727e1'),
     },
     candidate_blobs={
+        'gto/qualification/residual_eval/test_certified_partition.py': '088cc3687d7ea7471f08332c0a5c763c44291fed',
+        'gto/qualification/residual_eval/certified_partition.py': '35eccb4de9456ec70dcf9b0a24cdd5b6e1ed7b62',
         'gto/qualification/residual_eval/test_frontier_deadline.py': 'a32510c137bbf086ecf51666a733ca2b316bdcea',
         'gto/qualification/residual_eval/test_frontier_fold.py': 'e9294040081a72a5efc87ae4d42b63c355e44a9d',
         'gto/qualification/residual_eval/frontier_fold.py': 'ac7702e2cb81f094e5c6dc4d30dc5be967b328be',
@@ -95,7 +97,7 @@ PIN = Transition(
         'gto/qualification/residual_eval/failure_diagnostic.py': '807e25734592f7fec7eee298fb45a34b2a5e7ce4',
         'gto/qualification/residual_eval/test_entry.py': '10b013164aca0a296f599fbe131187625e4c3cf1',
         'gto/qualification/approved_nonterminal_eval.py': '671f64e5c5bb0f7dc00809b4122e69ada2ba938f',
-        '.github/workflows/gto-native-qualification.yml': '0b48eb45e93c71b41cb86bdb15d253fe0216728d',
+        '.github/workflows/gto-native-qualification.yml': '578e5369b1cf2ffeb59484d020242d9a699a2c1e',
         'gto/qualification/frozen_all_action_ev.py': 'a06eca465137f8ee2823d63b59fdf2eada459b24',
         'gto/qualification/frozen_original_eval.py': 'cd0307a04980e63a0d916e29af207b6ee420b294',
         'gto/qualification/nonterminal_ev.py': '76f5a69401d6382a2fe856deb8fe1de8e085275a',
