@@ -16,7 +16,7 @@ class Entry(unittest.TestCase):
         with patch.object(entry,'source_pins',return_value={'fixture':'pinned'}),patch.object(entry.capture,'offline_process',return_value=data) as proc,patch('gto.qualification.residual_eval.live.validate_receipt') as valid:
             result=entry.evaluate_folder('/synthetic-only',17120101,dict(self.env(),GH_TOKEN='fixture-not-credential'))
         self.assertFalse(result['final_inventory_verified']);self.assertFalse(result['formal_pass']);valid.assert_called_once()
-        args,kwargs=proc.call_args;self.assertEqual(kwargs['seconds'],900);self.assertEqual(set(args[1]),{'PATH','OPENBLAS_NUM_THREADS','PYTHONDONTWRITEBYTECODE'})
+        args,kwargs=proc.call_args;self.assertEqual(kwargs['seconds'],900);self.assertEqual(kwargs['max_capture'],4*1024*1024);self.assertEqual(set(args[1]),{'PATH','OPENBLAS_NUM_THREADS','PYTHONDONTWRITEBYTECODE'})
         self.assertNotIn('APPROVED',entry.MARKER)
     def test_bad_source_partial_duplicate_raw_and_nonfinite_fail_closed(self):
         good=self.frame()

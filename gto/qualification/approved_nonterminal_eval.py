@@ -30,7 +30,7 @@ SOURCE_FILES=('approved_nonterminal_eval.py','nonterminal_live_eval.py','nonterm
 def source_pins():
     return {name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in SOURCE_FILES}
 
-def offline_process(argv,env,*,seconds=1200,failure_summary=None):
+def offline_process(argv,env,*,seconds=1200,failure_summary=None,max_capture=MAX_CAPTURE):
     """Bounded private capture; isolated group deadline INCLUDES cleanup/reap.
 
     PIPE+nonblocking reads avoid unbounded communicate() memory or disk staging.
@@ -38,6 +38,7 @@ def offline_process(argv,env,*,seconds=1200,failure_summary=None):
     """
     if isinstance(seconds,bool) or not isinstance(seconds,(int,float)) or not 0.04<=seconds<=1200:
         raise ValueError('bounded offline deadline required')
+    if type(max_capture) is not int or max_capture not in (MAX_CAPTURE,4*1024*1024):raise ValueError('explicit bounded offline capture limit')
     deadline=time.monotonic()+seconds;active_deadline=deadline-min(.2,seconds/4)
     child=subprocess.Popen(argv,env=env,start_new_session=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     data=bytearray();stream=child.stdout
@@ -53,7 +54,7 @@ def offline_process(argv,env,*,seconds=1200,failure_summary=None):
                     except BlockingIOError:continue
                     if not chunk:eof=True
                     else:
-                        if len(data)+len(chunk)>MAX_CAPTURE:raise gate.Blocked('bounded offline aggregate capture exceeded')
+                        if len(data)+len(chunk)>max_capture:raise gate.Blocked('bounded offline aggregate capture exceeded')
                         data.extend(chunk)
             else:time.sleep(min(remaining,.01))
             code=child.poll()

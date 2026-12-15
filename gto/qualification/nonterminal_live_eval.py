@@ -81,8 +81,9 @@ def _child(conn,native,game,policy,unit,verify,virtual_cap):
         conn.send_bytes(json.dumps(dict(status='UNIT_FAILED',cells=None,array_rng_verified_in_child=False,failure_type=type(error).__name__)).encode())
     finally:conn.close()
 
-def _receive_frame(fd,deadline):
+def _receive_frame(fd,deadline,*,max_reply=MAX_REPLY):
     """Read multiprocessing's bounded4byte frame without ANY blocking read."""
+    if type(max_reply) is not int or max_reply not in (MAX_REPLY,1024*1024):raise ValueError('explicit bounded frame limit')
     os.set_blocking(fd,False);buffer=bytearray();size=None
     while True:
         want=4-len(buffer) if size is None else 4+size-len(buffer)
@@ -98,7 +99,7 @@ def _receive_frame(fd,deadline):
         buffer.extend(chunk)
         if size is None and len(buffer)==4:
             size=struct.unpack('!i',buffer)[0]
-            if not 0<size<=MAX_REPLY:raise ValueError('invalid child frame length')
+            if not 0<size<=max_reply:raise ValueError('invalid child frame length')
 
 
 def _reap(process,deadline):

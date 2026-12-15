@@ -56,4 +56,45 @@ class Wire(unittest.TestCase):
     def test_no_truncation_if_wire_limit_unachievable(self):
         with self.assertRaises(wire.WireLimit):wire.pack(self.large(),limit=128)
 
+    def test_raise_unit_and_seed_cross_previous_compressed_caps(self):
+        rng=random.Random(120)
+        units=[dict(status='COMPLETED',cells={k:dict(report=dict(aggregate=rng.randbytes(75000).hex())) for k in ('AA','AKs','72o','K7s')}) for _ in range(3)]
+        for unit in units:
+            with self.assertRaises(wire.WireLimit):wire.pack(unit,limit=262144)
+            data=wire.pack(unit,limit=wire.UNIT_WIRE)
+            self.assertEqual(wire.unpack(data,limit=wire.UNIT_WIRE),unit)
+        seed=dict(reports=units,formal_pass=False)
+        with self.assertRaises(wire.WireLimit):wire.pack(seed,limit=1024*1024-4096)
+        data=wire.pack(seed,limit=wire.MAX_WIRE-4096)
+        self.assertEqual(json.loads(data)['schema'],wire.SCHEMA)
+        self.assertEqual(wire.unpack(data,limit=wire.MAX_WIRE-4096),seed)
+        self.assertLessEqual(len(data),wire.MAX_WIRE-4096)
+
+    def test_real_pipe_legacy_and_raise_bounds(self):
+        import os,struct,time,threading
+        from gto.qualification import nonterminal_live_eval as transport
+        payload=b'x'*(300*1024)
+        fd,writer=os.pipe()
+        def send():
+            with os.fdopen(writer,'wb') as f:f.write(struct.pack('!i',len(payload))+payload)
+        worker=threading.Thread(target=send);worker.start()
+        try:self.assertEqual(transport._receive_frame(fd,time.monotonic()+5,max_reply=wire.UNIT_WIRE),payload)
+        finally:os.close(fd);worker.join(5)
+        self.assertFalse(worker.is_alive())
+        for size,kwargs in ((len(payload),{}),(wire.UNIT_WIRE+1,dict(max_reply=wire.UNIT_WIRE))):
+            fd,writer=os.pipe()
+            try:
+                os.write(writer,struct.pack('!i',size))
+                with self.assertRaises(ValueError):transport._receive_frame(fd,time.monotonic()+1,**kwargs)
+            finally:os.close(fd);os.close(writer)
+
+    def test_real_capture_legacy_and_residual_bounds(self):
+        import os,sys
+        from gto.qualification import approved_nonterminal_eval as capture
+        command=[sys.executable,'-c','import sys;sys.stdout.buffer.write(b"x"*(1024*1024+64))']
+        env={'PATH':os.environ['PATH']}
+        with self.assertRaises(capture.gate.Blocked):capture.offline_process(command,env,seconds=5)
+        self.assertEqual(len(capture.offline_process(command,env,seconds=5,max_capture=wire.MAX_WIRE)),1024*1024+64)
+        with self.assertRaises(ValueError):capture.offline_process(command,env,max_capture=wire.MAX_WIRE+1)
+
 if __name__=='__main__':unittest.main()

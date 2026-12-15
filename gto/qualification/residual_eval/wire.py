@@ -3,7 +3,9 @@ import base64,binascii,hashlib,json,zlib
 
 SCHEMA='residual-zlib-json-v1'
 MAX_RAW=8*1024*1024
-MAX_WIRE=1024*1024
+UNIT_WIRE=1024*1024
+MAX_WIRE=4*1024*1024
+PLAIN_LIMIT=1024*1024
 
 class WireLimit(ValueError):pass
 
@@ -37,7 +39,7 @@ def pack(value,*,limit):
     if not isinstance(value,dict) or value.get('schema')==SCHEMA:raise ValueError('aggregate object required')
     raw=_dump(value)
     if len(raw)>MAX_RAW:raise WireLimit('aggregate raw size cap')
-    if len(raw)<=limit:return raw
+    if len(raw)<=min(limit,PLAIN_LIMIT):return raw
     envelope=dict(schema=SCHEMA,raw_bytes=len(raw),raw_sha256=hashlib.sha256(raw).hexdigest(),
                   payload=base64.b64encode(zlib.compress(raw,level=6)).decode('ascii'))
     data=_dump(envelope)

@@ -16,6 +16,9 @@ from . import failure_diagnostic as diagnostic,wire,rational_wire
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
 MAX_REPLY=transport.MAX_REPLY
+
+def reply_limit(options):
+    return wire.UNIT_WIRE if options.get('plan_name')==raise_plan.NAME else MAX_REPLY
 FOLD_RB_ESTIMATOR=residual_rollout.FOLD_RB_ESTIMATOR
 ROUNDING='unbiased-exact-grid-2^-20-BB'
 
@@ -103,7 +106,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             child_RLIMIT_AS_bytes=cap,child_RLIMIT_CPU_seconds=cpu,formal_precision_cells=0,full_native_BR_upper=None)
         stage='serialize'
-        data=wire.pack(result,limit=MAX_REPLY)
+        data=wire.pack(result,limit=reply_limit(options))
         conn.send_bytes(data)
     except transport.IntegrityFailure as e:
         conn.send_bytes(json.dumps(dict(status='INTEGRITY_FAILURE',verification_phase=e.phase,cells=None,array_rng_verified_in_child=False)).encode())
@@ -124,7 +127,8 @@ def one(native,game,policy,unit,verify,expected,options):
     p.start();send.close()
     try:
         try:
-            result=wire.unpack(transport._receive_frame(recv.fileno(),work),limit=MAX_REPLY)
+            limit=reply_limit(options)
+            result=wire.unpack(transport._receive_frame(recv.fileno(),work,max_reply=limit),limit=limit)
             if not isinstance(result,dict):raise EvaluationFailure('child object required')
             if result.get('status') in transport.FATAL_REPLIES:
                 detail=diagnostic.validate(result.get('failure_diagnostic'))

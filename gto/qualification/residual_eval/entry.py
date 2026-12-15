@@ -94,15 +94,15 @@ def validate_staged_receipt(receipt,seed,*,expected_provider_source,expected_est
 
 def encode_frame(frame):
     # Reserve room for the independently verified restore line and newline.
-    return wire.pack(frame,limit=capture.MAX_CAPTURE-4096).decode('utf-8')
+    return wire.pack(frame,limit=wire.MAX_WIRE-4096).decode('utf-8')
 
 
 def decode(data,seed,sha,pins,*,expected_estimator='raw',expected_plan_name='call-v1'):
-    if len(data)>capture.MAX_CAPTURE:raise gate.Blocked('bounded residual aggregate required')
+    if len(data)>wire.MAX_WIRE:raise gate.Blocked('bounded residual aggregate required')
     frames=[];phase="stream"
     try:
         for line in data.decode('utf8').splitlines():
-            if line.startswith(MARKER):frames.append(wire.unpack(line[len(MARKER):].encode('utf-8'),limit=capture.MAX_CAPTURE-4096))
+            if line.startswith(MARKER):frames.append(wire.unpack(line[len(MARKER):].encode('utf-8'),limit=wire.MAX_WIRE-4096))
             elif line.startswith('READONLY_STAGE='):
                 r=json.loads(line.split('=',1)[1])
                 if r!=dict(seed=seed,policy_digest=DIGESTS[seed],stage='restore',array_rng_match=True,learning_updates=0,formal_pass=False):raise ValueError('stage mismatch')
@@ -128,7 +128,7 @@ def evaluate_folder(folder,seed,env=None):
     pins=source_pins()
     child_env={'PATH':os.environ['PATH'],'OPENBLAS_NUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1'}
     data=capture.offline_process([sys.executable,'-I',str(Path(__file__).resolve()),'--worker',str(folder),str(seed),sha],child_env,seconds=MAX_SECONDS,
-        failure_summary=lambda data,code:diagnostic.summarize(data,code,seed=seed,digest=DIGESTS[seed]))
+        failure_summary=lambda data,code:diagnostic.summarize(data,code,seed=seed,digest=DIGESTS[seed]),max_capture=wire.MAX_WIRE)
     if authorize(env)!=sha or source_pins()!=pins:raise gate.Blocked('residual approval/source changed')
     return decode(data,seed,sha,pins,expected_estimator=RESIDUAL_ESTIMATOR,expected_plan_name=RESIDUAL_PLAN)
 

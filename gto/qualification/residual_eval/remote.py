@@ -47,8 +47,8 @@ def run(seed):
             if not isinstance(name,str) or Path(name).name!=name or name in ('.','..'):raise entry.gate.Blocked('pinned local basename only')
             with (Path(folder)/name).open('xb+') as out:
                 if client.download(asset,out.fileno())!=record['digest'].removeprefix('sha256:'):raise entry.gate.Blocked('download readback SHA mismatch')
-        # evaluate_folder launches a credential-free -I child with900s/1MiB
-        # absolute process-group capture and validates its staged result.
+        # evaluate_folder launches a credential-free -I child with900s/4MiB
+        # absolute bounded process-group capture and validates its staged result.
         frame=entry.evaluate_folder(folder,seed,env)
         _checked_frame(frame,seed,sha,pins)
         last=client.metadata();last_planned=previous.inventory_guard(last,env,seed)
@@ -59,7 +59,7 @@ def run(seed):
         result['publication_commit']=dict(input_manifest_sha256=hashlib.sha256(json.dumps(manifest,sort_keys=True,separators=(',',':')).encode()).hexdigest(),
             input_assets=len(manifest),input_bytes=sum(r['size'] for r in manifest),current_inventory_assets=len(last['assets']),
             current_inventory_bytes=sum(a['size'] for a in last['assets']),uploaded_assets=0,learning_updates=0)
-        data=wire.pack(result,limit=entry.capture.MAX_CAPTURE-len(MARKER)-1).decode('utf-8')
+        data=wire.pack(result,limit=wire.MAX_WIRE-len(MARKER)-1).decode('utf-8')
     print(MARKER+data,flush=True)
     return result
 
