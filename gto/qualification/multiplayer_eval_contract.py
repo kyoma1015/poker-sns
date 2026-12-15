@@ -113,3 +113,40 @@ def finite_oracle(q,pi,*,verify_unchanged,max_terminal_paths=50000):
         infoset_rule='opponent reach and hidden-world mass integrated before shared-action max',
         full_native_BR_upper=None,full_native_NashConv_upper=None,ordinary_registry_admission=False,
         formal_acceptance_complete=0,learning_updates=0)
+
+
+def sparse_finite_oracle(sparse,q,*,verify_unchanged,max_terminal_paths=50000):
+    """Freeze sparse all-seat response into an independent finite native BR tree.
+
+    No collect/step/new sparse rows. The evaluation deck law is q's explicit law,
+    not a full52 certificate. Original unseen-row uniform prior remains explicit.
+    Missing actions in the evaluation tree fail, never project/renormalize them.
+    """
+    from gto.qualification.public_response import Observation
+    if not callable(verify_unchanged):raise ValueError('unchanged verifier required')
+    if checked_config(sparse.game)!=checked_config(q.game) or sparse.N!=q.N:
+        raise ValueError('sparse/native evaluation game mismatch')
+    if sparse.identity['native_binary_sha256']!=q.identity['native_binary_sha256']:
+        raise ValueError('source native binary mismatch')
+    if verify_unchanged() is False:raise ValueError('unchanged verifier rejected sparse evaluation')
+    before=sparse.state()['digest'];profile=sparse.profile();pi={}
+    for key,actions in q.actions.items():
+        row=json.loads(key)
+        for field in ('own','board','remaining','street','live','dead','folded','actions'):row[field]=tuple(row[field])
+        row['history']=tuple(tuple(h) for h in row['history'])
+        obs=Observation(**row);weights=profile.response.provider(obs)
+        if (not isinstance(weights,dict) or any(type(a) is not int or a not in actions for a,w in weights.items() if w)
+            or any(not math.isfinite(float(w)) or w<0 for w in weights.values())
+            or abs(math.fsum(weights.values())-1)>1e-12):
+            raise ValueError('finite action tree does not cover frozen sparse response')
+        import numpy as np
+        pi[key]=np.asarray([float(weights.get(a,0)) for a in actions])
+    def unchanged():
+        if verify_unchanged() is False:raise ValueError('unchanged verifier rejected sparse evaluation')
+        if sparse.state()['digest']!=before:raise ValueError('sparse arrays/RNG/rows changed')
+    result=finite_oracle(q,pi,verify_unchanged=unchanged,max_terminal_paths=max_terminal_paths)
+    result.update(sparse_state_digest=before,sparse_policy_digest=profile.identity['provider_digest'],
+        sparse_rows_before=len(sparse.actions),sparse_rows_after=len(sparse.actions),
+        prior_scope='original SparseJoint unseen-row uniform prior; no evaluator fallback',
+        evaluation_law_scope='declared finite native deck law, independent of sparse training draws')
+    return result

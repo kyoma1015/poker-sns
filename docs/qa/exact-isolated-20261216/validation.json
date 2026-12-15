@@ -1,0 +1,20 @@
+{
+  "timestamp_UTC": "2026-12-15T15:47:03.538043+00:00",
+  "base": "7055e42525d97b24f3c73aad7d21f494fbeb7aa9",
+  "tests": [
+    "gto.qualification.test_native_exact_witness",
+    "gto.qualification.test_multiplayer_sparse_bridge",
+    "gto.qualification.residual_eval.test_nonfold_expectation",
+    "gto.qualification.residual_eval.test_nonfold_pipeline"
+  ],
+  "run": 14,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "CPU_seconds": 0.533056642,
+  "wall_seconds": 0.5352113810004084,
+  "process_lifetime_peak_RSS_KiB": 37640,
+  "scope": "new synthetic/native fixtures only; NO protected policy evaluation, learning, asset IO",
+  "formal_acceptance": "0/12",
+  "formal_EV_precision_cells": 0
+}

@@ -1,0 +1,44 @@
+{
+  "base": "7055e42525d97b24f3c73aad7d21f494fbeb7aa9",
+  "files": [
+    {
+      "path": "gto/qualification/native_exact_witness.py",
+      "sha256": "da8eab6d66a3f914a0daec634df378f8bc817d32dfe2da5ef6b9c70aadd2dc06"
+    },
+    {
+      "path": "gto/qualification/test_native_exact_witness.py",
+      "sha256": "5ff431b86ad4eb2d85c34ee4d864e7169e0503da312660082904169700781e8a"
+    },
+    {
+      "path": "gto/qualification/multiplayer_eval_contract.py",
+      "sha256": "4d4f6c1f2cefde30fdc6e62e389d01802bfe634374a3d8a9a40336223b757228"
+    },
+    {
+      "path": "gto/qualification/test_multiplayer_sparse_bridge.py",
+      "sha256": "35aa2f2b40ca9cfc8e0b3bdb9ba23a2da3da5f840991e25de5c1c78c41424b4e"
+    },
+    {
+      "path": "gto/qualification/residual_eval/nonfold_expectation.py",
+      "sha256": "298e4fe99fc1764546f5ce68f5b1730c9bd572f269f7c5dedd72feace4db54b7"
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_nonfold_expectation.py",
+      "sha256": "9ff7105c137c54a7c1588b627b6c06e02080cfd05fae7f7fdb8940036243be55"
+    },
+    {
+      "path": "gto/qualification/residual_eval/nonfold_prepared.py",
+      "sha256": "10e0d9aea37780955474b3f8f7e6b401cbc9768c0c30c775de7a715c6c998f6c"
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_nonfold_pipeline.py",
+      "sha256": "238e497a669a14cf0c24445592b746420b55d2b5cad7117e312aecfbc228ca81"
+    },
+    {
+      "path": "gto/qualification/residual_eval/residual_pipeline.py",
+      "sha256": "f99b5b43a874ce40fd6bf8cd3ead464d6f138b76c483d3bc7edf18cb0f2cff98"
+    }
+  ],
+  "formal_pass": false,
+  "protected_policy_evaluated": false,
+  "learning_updates": 0
+}
