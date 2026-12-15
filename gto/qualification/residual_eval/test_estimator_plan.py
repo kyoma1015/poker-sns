@@ -18,15 +18,15 @@ class Fixed:
 
 class Plan(unittest.TestCase):
     def test_explicit_matrix(self):
-        for plan in (e.CALL,e.RAISE,e.WIDE,'unknown',None):
-            for estimator in ('raw',e.FOLD,e.STRATIFIED,'nonfold-rb-v1',None):
-                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED))
+        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,'unknown',None):
+            for estimator in ('raw',e.FOLD,e.STRATIFIED,e.FRONTIER_RB,'nonfold-rb-v1',None):
+                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB))
                 if allowed:self.assertEqual(e.validate(plan,estimator),plan in e.RAISE_PLANS)
                 else:
                     with self.assertRaises(ValueError):e.validate(plan,estimator)
 
     def test_custom_and_restore_guards(self):
-        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED)):
+        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB)):
             with self.assertRaises(ValueError):e.validate(plan,estimator,custom=True)
             with self.assertRaises(ValueError):e.restore_contract(False,plan,estimator)
             self.assertTrue(e.restore_contract(True,plan,estimator))
@@ -50,5 +50,19 @@ class Plan(unittest.TestCase):
             with self.assertRaises(ValueError):p.evaluate(Fixed(),seed=77,looks=(64,),family_delta=F(1,1000),family_cells=24,
                 half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=64),estimator=estimator,time_stop=True)
         self.assertFalse(e.time_stop_allowed('raw'));self.assertFalse(e.time_stop_allowed('nonfold-rb-v1'))
+
+    def test_frontier_explicit_pipeline_and_distinct_seed(self):
+        class Fold(Fixed):
+            estimator=e.FRONTIER_RB
+        with patch.object(p,'next_look_fits',return_value=False):
+            args=dict(seed=77,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,
+                half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,deadline=0,check=lambda:None),time_stop=True)
+            a=p.evaluate(Fold(),estimator=e.FRONTIER_RB,**args)
+            b=p.evaluate(Fixed(),estimator=e.STRATIFIED,**args)
+        self.assertNotEqual(a['plan_SHA'],b['plan_SHA'])
+        self.assertNotEqual(a['plan']['seed'],b['plan']['seed'])
+        self.assertEqual(a['samples'],64)
+        self.assertEqual(a['stop_reason'],'time_reserve')
+        self.assertFalse(a['formal_pass'])
 
 if __name__=='__main__':unittest.main()

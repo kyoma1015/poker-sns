@@ -12,7 +12,7 @@ from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
 from . import failure_diagnostic as diagnostic,wire,rational_wire
-from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition
+from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
@@ -43,7 +43,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math)
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -74,6 +74,20 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             is_raise=options.get('plan_name') in estimator_plan.RAISE_PLANS
             stage='decompose'
             q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**(raise_plan.BUDGET if is_raise else old_plan.BUDGET))
+            base_rows=q.response_rows
+            refinement=None
+            if options.get('plan_name')==estimator_plan.FRONTIER:
+                before=q
+                seconds=min(15.,work_deadline-time.monotonic()-8.)
+                if seconds<=0:raise TimeoutError('no fold refinement wall reserve')
+                q,conditioned,stats=frontier_fold.refine(native,game,policy,q,verify=verified,seconds=seconds)
+                refinement=dict(provider_rows=stats['provider_rows'],extracted_leaves=stats['extracted_leaves'],
+                    original_unresolved_leaves=len(before.leaves),formal_pass=False,
+                    rows={h:dict(resolved_before=rational_wire.text(before.terminal_mass[h]/z),
+                                 resolved_after=rational_wire.text(q.terminal_mass[h]/z),
+                                 terminal_before=rational_wire.text(before.terminal[h]/z),
+                                 terminal_after=rational_wire.text(q.terminal[h]/z)) if z else None
+                          for h,z in q.den.items()})
             cells={}
             for index,label in enumerate(unit['labels']):
                 if not q.den[label]:
@@ -88,6 +102,8 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                     prepared=residual_rollout.PreparedRB(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
                 elif estimator==estimator_plan.STRATIFIED:
                     prepared=nonfold_prepared.PreparedNonfoldStratified(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
+                elif estimator==estimator_plan.FRONTIER_RB and refinement is not None:
+                    prepared=frontier_fold.PreparedFrontierFold(native,game,policy,q,label,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified)
                 elif estimator=='raw':
                     prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
                 else:raise EvaluationFailure('unknown planned estimator')
@@ -105,9 +121,12 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             if identity(native,game,policy)!=expected:raise EvaluationFailure('post-evaluation source/native identity changed')
         finally:_check(verify,policy,digest,'POST_EVALUATION')
         result=dict(status='COMPLETED',cells=cells,source_identity=expected,array_rng_verified_in_child=True,
-            prefix_sharing=sharing,response_rows=q.response_rows,expanded_public_nodes=q.expanded,unresolved_leaves=len(q.leaves),
+            prefix_sharing=sharing,response_rows=base_rows,expanded_public_nodes=q.expanded,unresolved_leaves=len(q.leaves),
             cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
             child_RLIMIT_AS_bytes=cap,child_RLIMIT_CPU_seconds=cpu,formal_precision_cells=0,full_native_BR_upper=None)
+        if refinement is not None:
+            frontier_fold_math.verify_aggregate(refinement,cells,len(q.leaves),rational_wire.parse)
+            result['fold_frontier']=refinement
         stage='serialize'
         data=wire.pack(result,limit=reply_limit(options))
         conn.send_bytes(data)
@@ -258,14 +277,15 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math)
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=len(expected_units) or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('complete planned units required')
     defined=zero=0;limits=[]
     for row in reports:
         _shape(row,('unit','result'));u,v=row['unit'],row['result']
-        _shape(v,('status','cells','source_identity','array_rng_verified_in_child','prefix_sharing','response_rows','expanded_public_nodes','unresolved_leaves','cpu_seconds','wall_seconds','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells','full_native_BR_upper'))
+        fields=('status','cells','source_identity','array_rng_verified_in_child','prefix_sharing','response_rows','expanded_public_nodes','unresolved_leaves','cpu_seconds','wall_seconds','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells','full_native_BR_upper')
+        _shape(v,fields+('fold_frontier',) if expected_plan_name==estimator_plan.FRONTIER else fields)
         for k in ('response_rows','expanded_public_nodes','unresolved_leaves','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells'):_scalar(v[k],integer=True)
         _scalar(v['cpu_seconds'],high=180);_scalar(v['wall_seconds'],high=180)
         if not is_raise and (v['expanded_public_nodes']!=0 or v['unresolved_leaves']!=1 or v['response_rows']!=(0 if u['context']=='vs_open3p5' else 26)):raise EvaluationFailure('first Call public frontier counters')
@@ -275,6 +295,9 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if (sharing['prefix_cache_key']!=_cache_key(i,u) or (not is_raise and sharing['preparation_policy_rows']!=1326) or sharing['action_policy_rows']!=v['response_rows'] or sharing['opponent_posterior_shared'] is not True or sharing['own_reach_shared'] is not False or sharing['action_frontier_shared'] is not False or sharing['original_private_law_scope']!='caller declared private-law fixture; NOT original full52 certificate' or sharing['original_policy_cells_evaluated']!=0 or sharing['formal_precision_cells']!=0):raise EvaluationFailure('prefix sharing contract')
         if v.get('status')!='COMPLETED' or v.get('array_rng_verified_in_child') is not True or not _same(v.get('source_identity'),i) or v.get('formal_precision_cells')!=0 or v.get('full_native_BR_upper') is not None:raise EvaluationFailure('verified complete unit required')
         if set(v.get('cells') or {})!=set(LABELS):raise EvaluationFailure('complete four-label unit required')
+        if expected_plan_name==estimator_plan.FRONTIER:
+            try:frontier_fold_math.verify_aggregate(v['fold_frontier'],v['cells'],v['unresolved_leaves'],_number)
+            except (ValueError,TypeError,KeyError):raise EvaluationFailure('fold frontier aggregate contract') from None
         cpu,as_cap=v.get('child_RLIMIT_CPU_seconds'),v.get('child_RLIMIT_AS_bytes')
         if type(cpu) is not int or not 0<cpu<=180 or type(as_cap) is not int or not 0<as_cap<=MAX_AS:raise EvaluationFailure('actual child resource limits')
         if v['cpu_seconds']>cpu:raise EvaluationFailure('CPU usage exceeds actual child limit')

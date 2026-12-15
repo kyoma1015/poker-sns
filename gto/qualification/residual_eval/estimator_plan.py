@@ -4,7 +4,9 @@ RAISE = 'raise-actions-v1'
 WIDE = 'raise-actions-stratified-v1'
 FOLD = 'fold-rb-v1'
 STRATIFIED = 'nonfold-stratified-rb-v1'
-RAISE_PLANS = (RAISE, WIDE)
+FRONTIER = 'raise-actions-frontier-fold-v1'
+FRONTIER_RB = 'frontier-fold-rb-v1'
+RAISE_PLANS = (RAISE, WIDE, FRONTIER)
 
 
 def validate(plan, estimator, *, custom=False):
@@ -13,7 +15,8 @@ def validate(plan, estimator, *, custom=False):
     if plan == CALL and estimator in ('raw', FOLD):
         return False
     if not custom and ((plan == RAISE and estimator == FOLD) or
-                       (plan == WIDE and estimator == STRATIFIED)):
+                       (plan == WIDE and estimator == STRATIFIED) or
+                       (plan == FRONTIER and estimator == FRONTIER_RB)):
         return True
     raise ValueError('explicit disjoint residual plan and estimator required')
 
@@ -27,4 +30,4 @@ def restore_contract(residual_only, plan, estimator):
 
 
 def time_stop_allowed(estimator):
-    return estimator in (FOLD, STRATIFIED)
+    return estimator in (FOLD, STRATIFIED, FRONTIER_RB)

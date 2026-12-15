@@ -65,11 +65,15 @@ class Live(unittest.TestCase):
         def reply(native,game,policy,unit,verify,identity,options):
             prep=0 if unit['context']=='rfi' else 1326
             reads=26 if unit['context']=='vs_3bet10p5' else 0
-            return dict(status='COMPLETED',source_identity=identity,array_rng_verified_in_child=True,
+            result=dict(status='COMPLETED',source_identity=identity,array_rng_verified_in_child=True,
                 cells={h:dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0) for h in unit['labels']},
                 prefix_sharing=dict(prefix_cache_key=live._cache_key(identity,unit),preparation_policy_rows=prep,action_policy_rows=reads,opponent_posterior_shared=True,own_reach_shared=False,action_frontier_shared=False,original_private_law_scope='caller declared private-law fixture; NOT original full52 certificate',original_policy_cells_evaluated=0,formal_precision_cells=0),
                 response_rows=reads,expanded_public_nodes=0,unresolved_leaves=1,cpu_seconds=.1,wall_seconds=.2,peak_RSS_KiB=65536,
                 child_RLIMIT_CPU_seconds=180,child_RLIMIT_AS_bytes=live.MAX_AS,formal_precision_cells=0,full_native_BR_upper=None)
+            if plan_name==live.estimator_plan.FRONTIER:
+                result['fold_frontier']=dict(provider_rows=0,extracted_leaves=0,original_unresolved_leaves=1,
+                    rows={h:None for h in unit['labels']},formal_pass=False)
+            return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
         from pathlib import Path
@@ -162,5 +166,16 @@ class Live(unittest.TestCase):
         self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.WIDE,expected_estimator=e.STRATIFIED))
         report['stop_reason']='max_looks'
         with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101,expected_plan_name=e.WIDE,expected_estimator=e.STRATIFIED)
+
+    def test_frontier_receipt_rejects_wrong_plan_or_forged_mass(self):
+        e=live.estimator_plan
+        r=self.receipt(plan_name=e.FRONTIER,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.FRONTIER,expected_estimator=e.FRONTIER_RB))
+        with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101,expected_plan_name=e.RAISE,expected_estimator=e.FOLD)
+        for mutate in (lambda x:x.pop('fold_frontier'),lambda x:x['fold_frontier'].update(provider_rows=4097),
+                       lambda x:x['fold_frontier']['rows'].update(AA=dict(resolved_before='0',resolved_after='1')),
+                       lambda x:x['fold_frontier'].update(extracted_leaves=1,provider_rows=1)):
+            bad=copy.deepcopy(r);mutate(bad['reports'][0]['result'])
+            with self.assertRaises(live.EvaluationFailure):live.validate_receipt(bad,17120101,expected_plan_name=e.FRONTIER,expected_estimator=e.FRONTIER_RB)
 
 if __name__=='__main__':unittest.main()
