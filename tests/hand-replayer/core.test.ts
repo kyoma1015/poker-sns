@@ -3,7 +3,7 @@ import {test} from 'node:test'
 import {startRound,applyAction} from '../../src/hand-replayer/betting'
 import {sidePots,publicSeat,refundUncalled} from '../../src/hand-replayer/core'
 import {rankSeven,settlePots} from '../../src/hand-replayer/showdown'
-import {begin,move,deal,finish,confirmStartingStack} from '../../src/hand-replayer/hand'
+import {begin,move,deal,finish,confirmStartingStack,prepareSetup,selectSetupHero,changeBlindBasis} from '../../src/hand-replayer/hand'
 import type {Seat} from '../../src/hand-replayer/core'
 const seat=(stack=100,committed=0):Seat=>({stack,committed,folded:false,reveal:'never'})
 test('HU order and chip conservation',()=>{
@@ -266,4 +266,35 @@ test('all four suit marks use vector paths and the same four-colour palette as r
   assert.ok(commands.some(c=>c[0]==='set'&&c[1]==='fillStyle'&&c[2]===colors[suit]))
   assert.ok(!commands.some(c=>c[0]==='fillText'))
  }
+})
+
+test('7-max LJ HERO with blank BTN and 6000/12000 BB ante begins correctly',()=>{
+ const original={seats:Array.from({length:7},(_,i):Seat=>({...seat(0),unknownStack:true,reveal:i===0?'start':'never'})),button:0,hero:0,sb:500,bb:1000,ante:1000,anteMode:'bb' as const}
+ const selected=selectSetupHero(original,4)
+ assert.equal(selected.seats[0].reveal,'never')
+ assert.equal(selected.seats[4].reveal,'start')
+ const c=changeBlindBasis(selected,12000)
+ assert.equal(c.sb,6000);assert.equal(c.ante,12000)
+ c.seats[4]={...c.seats[4],stack:420000,unknownStack:false,cards:['As','Qs']}
+ c.seats[1]={...c.seats[1],stack:264000,unknownStack:false,cards:['Ad','Jc']}
+ c.seats[0]={...c.seats[0],reveal:'start'} // old stale visibility setting
+ assert.throws(()=>begin(c),/Invalid or duplicate cards/)
+ const ready=prepareSetup(c)
+ assert.equal(ready.seats[0].reveal,'never')
+ assert.equal(c.seats[0].reveal,'start') // no mutation of original
+ assert.equal(ready.seats[4].reveal,'start')
+ const f=begin(ready)
+ assert.equal(f.round.next,3);assert.equal(f.round.high,12000)
+ assert.equal(f.round.players[1].paid,6000)
+ assert.equal(f.round.players[2].committed,24000)
+ assert.equal(f.round.players[4].stack,420000)
+ assert.equal(f.round.players[1].stack,258000)
+})
+test('setup rejects partial and duplicate hands with seat-specific errors, permits unknown visible hands',()=>{
+ const c={seats:[{...seat(),reveal:'start' as const},{...seat(),reveal:'showdown' as const}],button:0,hero:0,sb:1,bb:2,ante:0,anteMode:'bb' as const}
+ assert.doesNotThrow(()=>begin(prepareSetup(c)))
+ assert.throws(()=>prepareSetup({...c,seats:[{...c.seats[0],cards:['As']},c.seats[1]]}),/HERO.*2枚/)
+ assert.throws(()=>prepareSetup({...c,seats:[{...c.seats[0],cards:['As','Kd']},{...c.seats[1],cards:['As','Qc']}]}),/BB.*重複/)
+ assert.throws(()=>prepareSetup({...c,sb:6000}),/SB.*BB以下/)
+ assert.equal(changeBlindBasis(c,12000).ante,0)
 })

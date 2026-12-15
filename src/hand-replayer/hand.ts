@@ -3,8 +3,43 @@ import type {Round,Action} from './betting'
 import {validateCards} from './core'
 import type {Seat} from './core'
 import {settlePots} from './showdown'
+import {positionName} from './positions'
 export type HandConfig={seats:Seat[];button:number;hero:number;sb:number;bb:number;ante:number;anteMode:'bb'|'each'}
 export type Frame={round:Round;board:string[];street:number;label:string;note:string; winners?:Record<number,number[]>}
+/** Keep the former HERO's explicit known-card visibility, but never require unknown cards. */
+export function selectSetupHero(c:HandConfig,hero:number):HandConfig{
+ if(!Number.isInteger(hero)||hero<0||hero>=c.seats.length)throw Error('HEROのポジションが不正です')
+ if(hero===c.hero)return c
+ return {...c,hero,seats:c.seats.map((s,i)=>i===hero?{...s,reveal:'start'}:i===c.hero&&(s.cards?.length??0)===0?{...s,reveal:'never'}:s)}
+}
+/** Blind entry is in chips, with relative amounts retained when the BB basis changes. */
+export function changeBlindBasis(c:HandConfig,bb:number):HandConfig{
+ if(!Number.isSafeInteger(bb)||bb<=0)return c
+ const sb=Math.max(1,Math.round(c.sb/c.bb*bb)),ante=Math.round(c.ante/c.bb*bb)
+ if(!Number.isSafeInteger(sb)||!Number.isSafeInteger(ante))return c
+ return {...c,bb,sb,ante}
+}
+/** Normalize only empty hands; never silently discard partial, invalid or duplicate cards. */
+export function prepareSetup(c:HandConfig):HandConfig{
+ const seen=new Map<string,string>()
+ const seats=c.seats.map((s,i)=>{
+  const pos=positionName(c.seats.length,c.button,i)+(i===c.hero?'（HERO）':'')
+  const cards=s.cards??[]
+  if(cards.length===0)return {...s,reveal:'never' as const}
+  if(cards.length!==2)throw Error(pos+'：ハンドは2枚入力するか、両方を解除してください。')
+  for(const card of cards){
+   if(!/^[AKQJT2-9][shdc]$/.test(card))throw Error(pos+'：不正なカードです。')
+   const previous=seen.get(card)
+   if(previous)throw Error(pos+'：'+card+' が '+previous+' と重複しています。')
+   seen.set(card,pos)
+  }
+  return s
+ })
+ if(!Number.isSafeInteger(c.sb)||c.sb<=0||c.sb>c.bb)throw Error('SBは1点以上、BB以下の点数を入力してください。')
+ if(!Number.isSafeInteger(c.ante)||c.ante<0)throw Error('アンティ額を確認してください。')
+ validateCards(seats,[])
+ return {...c,seats}
+}
 export function begin(c:HandConfig):Frame{
  validateCards(c.seats,[])
  if(c.seats[c.hero]?.unknownStack)throw Error('HEROの開始スタックを入力してください')
