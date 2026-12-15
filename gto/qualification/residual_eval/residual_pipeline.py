@@ -6,7 +6,7 @@ unchanged fixed-policy sampler. No partial-success return on resource failure.
 import hashlib,json,random,time,resource
 from fractions import Fraction as F
 from gto.qualification.residual_eval.residual_confidence import enclose
-from . import rational_wire
+from . import rational_wire,estimator_plan
 
 
 TIME_POLICY='completed-look-reserve-v1'
@@ -26,7 +26,7 @@ def next_look_fits(deadline,now,elapsed,completed_paths,next_paths):
 
 
 def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw',time_stop=False):
-    if type(time_stop) is not bool or (time_stop and estimator!='fold-rb-v1'):raise ValueError('explicit Fold-RB time policy')
+    if type(time_stop) is not bool or (time_stop and not estimator_plan.time_stop_allowed(estimator)):raise ValueError('explicit bounded RB time policy')
     if estimator not in ('raw','fold-rb-v1','nonfold-rb-v1','nonfold-stratified-rb-v1') or getattr(prepared,'estimator','raw')!=estimator:raise ValueError('explicit fixed estimator identity')
     if type(seed) is not int:raise ValueError('explicit experiment seed')
     if not isinstance(looks,(tuple,list)) or not looks or any(type(n) is not int or n<2 for n in looks) or tuple(looks)!=tuple(sorted(set(looks))) or max(looks)>budget.max_paths:raise ValueError('declared looks within bounded path budget')

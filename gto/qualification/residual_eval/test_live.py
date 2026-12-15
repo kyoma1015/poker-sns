@@ -126,4 +126,41 @@ class Live(unittest.TestCase):
             q=copy.deepcopy(r);mutate(q)
             with self.assertRaises((live.EvaluationFailure,KeyError,ValueError)):live.validate_receipt(q,17120101)
 
+    def test_wide_fixed_plan_receipt_and_source_pins(self):
+        from gto.qualification.residual_eval import estimator_plan as e
+        r=self.receipt(plan_name=e.WIDE,estimator=e.STRATIFIED)
+        self.assertEqual(r['requested_cells'],12)
+        self.assertEqual(r['plan']['family_cells'],24)
+        self.assertEqual(r['plan']['plan_name'],e.WIDE)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.WIDE,expected_estimator=e.STRATIFIED))
+        self.assertEqual(live.reply_limit(r['plan']),live.wire.UNIT_WIRE)
+        for plan,est in ((e.RAISE,e.FOLD),(e.WIDE,e.FOLD),(e.CALL,'raw')):
+            with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101,expected_plan_name=plan,expected_estimator=est)
+        for filename in ('nonfold_partition.py','nonfold_expectation.py','nonfold_prepared.py','estimator_plan.py'):
+            self.assertIn(filename,r['source_identity']['sources'])
+            bad=copy.deepcopy(r);bad['source_identity']['sources'][filename]='0'*64
+            with self.assertRaises(live.EvaluationFailure):live.validate_receipt(bad,17120101,expected_plan_name=e.WIDE,expected_estimator=e.STRATIFIED)
+
+    def test_wide_nonzero_statistical_receipt(self):
+        from contextlib import contextmanager
+        import hashlib
+        from gto.qualification.residual_eval import estimator_plan as e
+        r=self.receipt(plan_name=e.WIDE,estimator=e.STRATIFIED);u=r['reports'][0]['unit'];digest=r['policy_digest']
+        token=f"residual-fixed-v1:{r['plan_SHA']}:17120101:{u['context']}:{u['action']}:AA"
+        stream=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
+        class Fixed:
+            estimator=e.STRATIFIED
+            support=(F(-50),F(50));mixture=SimpleNamespace(terminal=F(0),z=F(1),residual=F(1))
+            @contextmanager
+            def batch(self):yield self
+            def draw(self,rng,*,budget):return F(rng.randrange(-2,3))
+        q=Fixed();q.digest=digest
+        with patch.object(live.residual_pipeline,'next_look_fits',return_value=False):
+            report=live.residual_pipeline.evaluate(q,seed=stream,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,deadline=0,check=lambda:None),estimator=e.STRATIFIED,time_stop=True)
+        r['reports'][0]['result']['cells']['AA']=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=report,formal_precision_cells=0)
+        r['defined_cells']=1;r['undefined_zero_reach_cells']=11
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.WIDE,expected_estimator=e.STRATIFIED))
+        report['stop_reason']='max_looks'
+        with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101,expected_plan_name=e.WIDE,expected_estimator=e.STRATIFIED)
+
 if __name__=='__main__':unittest.main()

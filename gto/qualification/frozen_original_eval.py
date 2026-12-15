@@ -86,10 +86,8 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
     if type(residual_only) is not bool or (residual_only and
         (nonterminal_only or fixed_task is not None or context!='all' or labels or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges)))):
         raise ValueError('residual pilot cannot enter old tasks or override fixed proposal')
-    if residual_estimator not in ('raw','fold-rb-v1') or (not residual_only and residual_estimator!='raw'):
-        raise ValueError('estimator requires explicit residual-only task')
-    if residual_plan not in ('call-v1','raise-actions-v1') or (residual_plan!='call-v1' and (not residual_only or residual_estimator!='fold-rb-v1')):
-        raise ValueError('raise plan requires explicit residual-only Fold-RB task')
+    from gto.qualification.residual_eval.estimator_plan import restore_contract
+    restore_contract(residual_only,residual_plan,residual_estimator)
     contexts=evaluation_contexts(context)
     if type(br_n) is not int or not 0<=br_n<=128:
         raise ValueError('bounded original-policy evaluation request')

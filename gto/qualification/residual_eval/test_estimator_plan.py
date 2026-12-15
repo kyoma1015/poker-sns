@@ -1,0 +1,54 @@
+import unittest
+from contextlib import contextmanager
+from fractions import Fraction as F
+from types import SimpleNamespace
+from unittest.mock import patch
+from . import estimator_plan as e,residual_pipeline as p
+
+
+class Fixed:
+    digest='fixture'
+    estimator=e.STRATIFIED
+    support=(F(-50),F(50))
+    mixture=SimpleNamespace(z=F(1),terminal=F(0),residual=F(1))
+    @contextmanager
+    def batch(self):yield self
+    def draw(self,rng,*,budget):return F(rng.randrange(-3,4),2)
+
+
+class Plan(unittest.TestCase):
+    def test_explicit_matrix(self):
+        for plan in (e.CALL,e.RAISE,e.WIDE,'unknown',None):
+            for estimator in ('raw',e.FOLD,e.STRATIFIED,'nonfold-rb-v1',None):
+                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED))
+                if allowed:self.assertEqual(e.validate(plan,estimator),plan in e.RAISE_PLANS)
+                else:
+                    with self.assertRaises(ValueError):e.validate(plan,estimator)
+
+    def test_custom_and_restore_guards(self):
+        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED)):
+            with self.assertRaises(ValueError):e.validate(plan,estimator,custom=True)
+            with self.assertRaises(ValueError):e.restore_contract(False,plan,estimator)
+            self.assertTrue(e.restore_contract(True,plan,estimator))
+        self.assertFalse(e.restore_contract(False,e.CALL,'raw'))
+        with self.assertRaises(ValueError):e.restore_contract(False,e.CALL,e.FOLD)
+
+    def test_wide_pipeline_completed_look_stop(self):
+        with patch.object(p,'next_look_fits',return_value=False):
+            r=p.evaluate(Fixed(),seed=77,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,
+                half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,deadline=0,check=lambda:None),
+                estimator=e.STRATIFIED,time_stop=True)
+        self.assertEqual(r['samples'],64)
+        self.assertEqual(r['stop_reason'],'time_reserve')
+        self.assertEqual(r['plan']['stop_rule'],p.TIME_POLICY)
+        self.assertEqual(r['plan']['estimator'],e.STRATIFIED)
+        self.assertFalse(r['formal_pass']);self.assertIsNone(r['full_native_BR_upper'])
+        self.assertIn('normalized_sample_variance',r['result'])
+
+    def test_no_implicit_wide_estimator_or_legacy_time_change(self):
+        for estimator in ('raw',e.FOLD,'nonfold-rb-v1'):
+            with self.assertRaises(ValueError):p.evaluate(Fixed(),seed=77,looks=(64,),family_delta=F(1,1000),family_cells=24,
+                half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=64),estimator=estimator,time_stop=True)
+        self.assertFalse(e.time_stop_allowed('raw'));self.assertFalse(e.time_stop_allowed('nonfold-rb-v1'))
+
+if __name__=='__main__':unittest.main()

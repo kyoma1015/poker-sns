@@ -1,0 +1,30 @@
+"""Finite, disjoint residual evaluation plans; never authorizes remote execution."""
+CALL = 'call-v1'
+RAISE = 'raise-actions-v1'
+WIDE = 'raise-actions-stratified-v1'
+FOLD = 'fold-rb-v1'
+STRATIFIED = 'nonfold-stratified-rb-v1'
+RAISE_PLANS = (RAISE, WIDE)
+
+
+def validate(plan, estimator, *, custom=False):
+    if type(plan) is not str or type(estimator) is not str or type(custom) is not bool:
+        raise ValueError('explicit plan and estimator identity')
+    if plan == CALL and estimator in ('raw', FOLD):
+        return False
+    if not custom and ((plan == RAISE and estimator == FOLD) or
+                       (plan == WIDE and estimator == STRATIFIED)):
+        return True
+    raise ValueError('explicit disjoint residual plan and estimator required')
+
+
+def restore_contract(residual_only, plan, estimator):
+    if type(residual_only) is not bool:
+        raise ValueError('explicit residual-only mode')
+    if not residual_only and (plan != CALL or estimator != 'raw'):
+        raise ValueError('estimator requires explicit residual-only task')
+    return validate(plan, estimator)
+
+
+def time_stop_allowed(estimator):
+    return estimator in (FOLD, STRATIFIED)

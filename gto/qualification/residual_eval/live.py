@@ -12,13 +12,14 @@ from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
 from . import failure_diagnostic as diagnostic,wire,rational_wire
+from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
 MAX_REPLY=transport.MAX_REPLY
 
 def reply_limit(options):
-    return wire.UNIT_WIRE if options.get('plan_name')==raise_plan.NAME else MAX_REPLY
+    return wire.UNIT_WIRE if options.get('plan_name') in estimator_plan.RAISE_PLANS else MAX_REPLY
 FOLD_RB_ESTIMATOR=residual_rollout.FOLD_RB_ESTIMATOR
 ROUNDING='unbiased-exact-grid-2^-20-BB'
 
@@ -29,7 +30,7 @@ class EvaluationFailure(diagnostic.Failure):
 
 
 def units(seed,plan_name='call-v1'):
-    if plan_name==raise_plan.NAME:return raise_plan.units(seed,old_plan.DIGESTS)
+    if plan_name in estimator_plan.RAISE_PLANS:return raise_plan.units(seed,old_plan.DIGESTS)
     if plan_name!='call-v1':raise ValueError('unknown residual plan')
     if type(seed) is not int or seed not in old_plan.DIGESTS:raise ValueError('explicit frozen seed')
     return [dict(seed=seed,context=name,prefix=list(prefix),action=1,labels=list(LABELS),target='actual',policy_digest=old_plan.DIGESTS[seed])
@@ -42,7 +43,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition)
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -67,10 +68,10 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             if identity(native,game,policy)!=expected:raise EvaluationFailure('child source/native identity changed')
             stage='prefix'
             context=prefix_shared_transport.PrefixContext(native,game,policy,unit['prefix'],target='actual',verify_unchanged=verified)
-            if options.get('plan_name')==raise_plan.NAME:
+            if options.get('plan_name') in estimator_plan.RAISE_PLANS:
                 legal=context.actions
                 if unit['action'] not in legal or unit['action']<=1 or unit['action']==max(legal):raise EvaluationFailure('non-Jam raise must be legal')
-            is_raise=options.get('plan_name')==raise_plan.NAME
+            is_raise=options.get('plan_name') in estimator_plan.RAISE_PLANS
             stage='decompose'
             q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**(raise_plan.BUDGET if is_raise else old_plan.BUDGET))
             cells={}
@@ -85,6 +86,8 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 estimator=options.get('estimator','raw')
                 if estimator==FOLD_RB_ESTIMATOR:
                     prepared=residual_rollout.PreparedRB(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
+                elif estimator==estimator_plan.STRATIFIED:
+                    prepared=nonfold_prepared.PreparedNonfoldStratified(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
                 elif estimator=='raw':
                     prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
                 else:raise EvaluationFailure('unknown planned estimator')
@@ -154,15 +157,13 @@ def one(native,game,policy,unit,verify,expected,options):
 
 
 def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128,256),family_delta=F(1,1000),family_cells=16,half_width_goal=F(1,20),unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,method='empirical_bernstein',estimator='raw',plan_name='call-v1'):
-    if plan_name not in ('call-v1',raise_plan.NAME):raise ValueError('unknown residual plan')
-    if plan_name==raise_plan.NAME and (requested_units is not None or estimator!=FOLD_RB_ESTIMATOR):raise ValueError('fixed raise plan requires Fold-RB')
-    if plan_name==raise_plan.NAME:family_cells=raise_plan.FAMILY_CELLS
-    if estimator not in ('raw',FOLD_RB_ESTIMATOR):raise ValueError('explicit fixed estimator')
+    is_raise=estimator_plan.validate(plan_name,estimator,custom=requested_units is not None)
+    if is_raise:family_cells=raise_plan.FAMILY_CELLS
     if not callable(verify) or type(seed) is not int:raise ValueError('fixed seed/witness required')
     if type(unit_seconds) is not int or not 1<=unit_seconds<=180 or type(max_offline_seconds) is not int or not unit_seconds<=max_offline_seconds<=900:raise ValueError('declared absolute wall budgets')
     if type(max_RSS_bytes) is not int or not 0<max_RSS_bytes<=MAX_AS:raise ValueError('declared process RSS ceiling')
     proposed=units(seed,plan_name) if requested_units is None else list(requested_units)
-    if not proposed or len(proposed)>(3 if plan_name==raise_plan.NAME else 2):raise ValueError('bounded first residual plan')
+    if not proposed or len(proposed)>(3 if is_raise else 2):raise ValueError('bounded first residual plan')
     cfg=checked_config(game)
     if cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate']):raise ValueError('isolated HU50 zero ante/rake first plan')
     if not isinstance(looks,(tuple,list)) or not looks or tuple(looks)!=tuple(sorted(set(looks))) or any(type(x) is not int or not 2<=x<=1024 for x in looks):raise ValueError('declared bounded looks')
@@ -177,7 +178,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128
     plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(expected,sort_keys=True,separators=(',',':')).encode()).hexdigest(),seed=seed,units=proposed,looks=list(looks),family_delta=str(F(family_delta)),family_cells=family_cells,half_width_goal=str(F(half_width_goal)),method=method,
         unit_seconds=unit_seconds,max_RSS_bytes=max_RSS_bytes,max_offline_seconds=max_offline_seconds,precision_goal_approved=False)
     if estimator!= 'raw':plan.update(estimator=estimator,rounding=ROUNDING)
-    if plan_name==raise_plan.NAME:plan.update(plan_name=plan_name,time_policy=residual_pipeline.TIME_POLICY)
+    if is_raise:plan.update(plan_name=plan_name,time_policy=residual_pipeline.TIME_POLICY)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -235,10 +236,9 @@ def _cache_key(i,u):
 
 def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='raw',expected_plan_name='call-v1'):
     """Strict first-plan aggregate contract; never validates a strategy/BR PASS."""
-    if expected_plan_name not in ('call-v1',raise_plan.NAME) or (expected_plan_name==raise_plan.NAME and expected_estimator!=FOLD_RB_ESTIMATOR):raise EvaluationFailure('explicit expected plan required')
-    is_raise=expected_plan_name==raise_plan.NAME
+    try:is_raise=estimator_plan.validate(expected_plan_name,expected_estimator)
+    except ValueError:raise EvaluationFailure('explicit expected plan and estimator required') from None
     family_cells=raise_plan.FAMILY_CELLS if is_raise else 16
-    if expected_estimator not in ('raw',FOLD_RB_ESTIMATOR):raise EvaluationFailure('explicit expected estimator required')
     _shape(r,('schema','seed','policy_digest','source_identity','plan','plan_SHA','reports','approved_first_plan','parent_array_rng_verified','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','formal_pass','full_native_BR_upper','parent_cpu_seconds','wall_seconds','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','child_actual_limits','parent_CPU_limit_enforced_here','outer_parent_CPU_limit_required','source_scope'))
     for k in ('seed','requested_cells','defined_cells','undefined_zero_reach_cells','learning_updates','formal_precision_cells','configured_child_CPU_seconds','configured_child_AS_ceiling_bytes','outer_parent_CPU_limit_required'):_scalar(r[k],integer=True)
     _scalar(r['parent_cpu_seconds'],high=180);_scalar(r['wall_seconds'],high=900)
@@ -258,7 +258,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire)
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition)
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=len(expected_units) or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('complete planned units required')
