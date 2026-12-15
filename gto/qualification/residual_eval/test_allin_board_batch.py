@@ -1,0 +1,57 @@
+"""Native test of exact board-first all-in contribution against direct settlement."""
+import os
+import unittest
+from fractions import Fraction as F
+from math import comb
+from gto.native.training import NativeGame
+from gto.qualification.build import load
+from gto.qualification import nonterminal_ev as n
+from gto.qualification.multiplayer_scope import checked_config
+from . import allin_board_batch as b
+
+
+class Fixed:
+    policy_digest='allin-board-fixture'
+
+
+class BoardBatch(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        _,cls.native=load(os.environ.get('QUALIFICATION_BUILD','/tmp/native-qualification'))
+
+    def test_exact_native_allin_contribution_and_partial_interval(self):
+        game=NativeGame([100,100]);policy=Fixed()
+        s=n._state(self.native,game,());jam=max(s.legal_actions());prefix=(jam,1)
+        s=n._state(self.native,game,prefix);self.assertTrue(s.is_chance_node())
+        a=s.audit();matched=min(a['live'])
+        own={(48,49):F(2,3),(46,47):F(1,7)}
+        pairs=((50,51),(48,50),(0,1));op=(F(2),F(3,5),F(4,9))
+        groups={'X':list(own)};den=n.weighted_mass(groups,pairs,op,own)
+        q=n.Decomposition(policy.policy_digest,0,groups,pairs,den,{'X':F(0)},{'X':F(0)},
+            [n.Leaf(0,prefix,own,op,'allin_showdown',(F(-matched,2),F(matched)))],2,(F(-50),F(50)),'actual','fixture',0,0)
+        q.identity=dict(game=checked_config(game),native_SHA=b.sha(self.native.__file__),source_SHA=b.sha(n.__file__))
+        result=b.evaluate(self.native,game,policy,q,expected_digest=policy.policy_digest,verify_unchanged=lambda:True,max_boards=3,seconds=20)
+        self.assertEqual(result['boards_integrated'],3);self.assertEqual(result['rank_evaluations'],3243)
+        mass=ev=F(0)
+        for i in range(3):
+            board=b.board_at(i)
+            for h,w in own.items():
+                for o,v in zip(pairs,op):
+                    if len(set(h+o+board))!=9:continue
+                    s=n.base.prepare_state(self.native,game,h+o,prefix)
+                    for c in board:
+                        self.assertTrue(s.is_chance_node());s.apply_action(c)
+                    self.assertTrue(s.is_terminal());m=w*v/comb(48,5);mass+=m;ev+=m*F(int(s.returns()[0]),2)
+        row=result['rows']['X'];z=den['X']
+        self.assertEqual(F(row['integrated']),mass/z)
+        self.assertEqual(tuple(map(F,row['interval'])),((ev-50*(z-mass))/z,(ev+50*(z-mass))/z))
+        self.assertFalse(result['formal_pass'])
+
+    def test_board_permutation_prefix_and_bounds(self):
+        boards=[b.board_at(i) for i in range(4096)]
+        self.assertEqual(len(set(boards)),4096)
+        self.assertTrue(all(tuple(sorted(set(x)))==x and len(x)==5 for x in boards))
+        for index in (-1,b.TOTAL,True):
+            with self.assertRaises(ValueError):b.board_at(index)
+
+if __name__=='__main__':unittest.main()
