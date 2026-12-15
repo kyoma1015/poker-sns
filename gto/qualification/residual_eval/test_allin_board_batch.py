@@ -51,6 +51,10 @@ class BoardBatch(unittest.TestCase):
         d=b.evaluate(self.native,game,policy,q,expected_digest=policy.policy_digest,verify_unchanged=lambda:True,max_boards=2,start_board=1,seconds=20)
         self.assertEqual(a['board_plan'],d['board_plan'])
         self.assertEqual(a['board_plan'],result['board_plan'])
+        self.assertEqual(a['board_plan']['law_sha256'],b.law_identity(q))
+        before=b.law_identity(q);q.terminal['X']+=F(1,100)
+        self.assertNotEqual(b.law_identity(q),before)
+        q.terminal['X']-=F(1,100)
         # Trusted local receipt comparison in this test, not remote authentication.
         computed=[a['board_shard'],d['board_shard']]
         merged=b.shards.compose(a['board_plan'],computed,verify=lambda plan,receipt:plan==a['board_plan'] and receipt in computed)

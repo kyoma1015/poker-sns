@@ -13,8 +13,8 @@ import hashlib
 import time
 
 from gto.qualification import nonterminal_ev as n
-from . import residual_rollout as old, rational_wire as wire, board_shard_contract as shards, allin_board_math
-from .allin_board_math import rank_mass_ev, combine
+from . import residual_rollout as old, rational_wire as wire, board_shard_contract as shards, allin_board_math, allin_integer_kernel
+from .allin_board_math import combine
 
 TOTAL = comb(52,5)
 PRIVATE_BOARD_COUNT = comb(48,5)
@@ -52,13 +52,15 @@ def law_identity(q):
             own=[[list(h),weight(w)] for h,w in sorted(l.own.items())],
             opponent=list(map(weight,l.opponent)))))
     return shards.digest(dict(digest=q.digest,hero=q.hero,identity=q.identity,target=q.target,
-        groups={k:sorted(hs) for k,hs in q.groups.items()},pairs=list(q.pairs),leaves=leaves))
+        groups={k:sorted(hs) for k,hs in q.groups.items()},pairs=list(q.pairs),leaves=leaves,bb=q.bb,
+        support=list(map(weight,q.support)),den={k:weight(x) for k,x in q.den.items()},
+        terminal={k:weight(x) for k,x in q.terminal.items()},terminal_mass={k:weight(x) for k,x in q.terminal_mass.items()}))
 
 
 def engine_identity():
     return shards.digest(dict(order='coprime-lexicographic-v1',stride=STRIDE,total=TOTAL,
         private_board_count=PRIVATE_BOARD_COUNT,batch=sha(__file__),arithmetic=sha(allin_board_math.__file__),
-        contract=sha(shards.__file__),wire=sha(wire.__file__)))
+        contract=sha(shards.__file__),wire=sha(wire.__file__),integer_kernel=sha(allin_integer_kernel.__file__)))
 
 
 def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=256,start_board=0,seconds=15.):
@@ -98,7 +100,7 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
             matched=min(a['live']);c0,c1=F(-matched,q.bb),F(2*matched,q.bb)
             if l.coefficients!=(c0,c1) or not support[0]<=c0<=c0+c1<=support[1]:
                 raise ValueError('exact native matched-pot coefficients')
-            allin.append((l.own,dict(zip(q.pairs,l.opponent)),c0,c1))
+            allin.append(allin_integer_kernel.Prepared(l.own,dict(zip(q.pairs,l.opponent)),q.groups,c0,c1))
             for k in eligible:eligible[k]+=m[k]
         if total!=q.den:raise ValueError('original full mass partition')
         law_sha=law_identity(q)
@@ -118,9 +120,9 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
                 ranked.append((rank,h))
             ranked.sort();ranks,holes=zip(*ranked)
             bm={k:F(0) for k in q.den};bv=bm.copy()
-            for own,op,c0,c1 in allin:
+            for kernel in allin:
                 guard()
-                m,v=rank_mass_ev(holes,ranks,own,op,q.groups,c0,c1)
+                m,v=kernel.evaluate(holes,ranks)
                 for k in bm:bm[k]+=m[k]/PRIVATE_BOARD_COUNT;bv[k]+=v[k]/PRIVATE_BOARD_COUNT
             guard()
             # Atomic board commit: no partial leaf sum or duplicate board.
