@@ -67,6 +67,35 @@ class BoardBatch(unittest.TestCase):
         with self.assertRaises(ValueError):
             b.evaluate(self.native,game,policy,q,expected_digest=policy.policy_digest,verify_unchanged=lambda:True,max_boards=2,start_board=b.TOTAL-1,seconds=20)
 
+    def test_native_stream_driver_independent_settlement(self):
+        from .board_shard_driver import evaluate_native
+        game=NativeGame([100,100]);policy=Fixed()
+        s=n._state(self.native,game,());prefix=(max(s.legal_actions()),1)
+        matched=min(n._state(self.native,game,prefix).audit()['live'])
+        h=(4,9);o=(27,38);own={h:F(3,5)};pairs=(o,);op=(F(7,11),)
+        groups={'X':[h]};den=n.weighted_mass(groups,pairs,op,own)
+        q=n.Decomposition(policy.policy_digest,0,groups,pairs,den,{'X':F(0)},{'X':F(0)},
+            [n.Leaf(0,prefix,own,op,'allin_showdown',(F(-matched,2),F(matched)))],2,(F(-50),F(50)),'actual','fixture',0,0)
+        q.identity=dict(game=checked_config(game),native_SHA=b.sha(self.native.__file__),source_SHA=b.sha(n.__file__))
+        verified=[]
+        def verify(plan,receipt):
+            mass=ev=F(0)
+            for i in range(receipt['start'],receipt['stop']):
+                board=b.board_at(i)
+                if len(set(h+o+board))!=9:continue
+                state=n.base.prepare_state(self.native,game,h+o,prefix)
+                for card in board:state.apply_action(card)
+                self.assertTrue(state.is_terminal())
+                m=own[h]*op[0]/comb(48,5);mass+=m;ev+=m*F(int(state.returns()[0]),2)
+            self.assertEqual(receipt,b.shards.shard(plan,receipt['start'],receipt['stop'],{'X':mass},{'X':ev}))
+            verified.append((receipt['start'],receipt['stop']));return True
+        result=evaluate_native(self.native,game,policy,q,expected_digest=policy.policy_digest,
+            verify_unchanged=lambda:True,verify=verify,check=lambda:True,
+            start=7,board_limit=4,batch_size=2,max_batches=4,seconds_per_batch=20)
+        self.assertEqual(verified,[(7,9),(9,11)])
+        self.assertEqual((result['boards_integrated'],result['next_board'],result['stop_reason']),(4,11,'range_complete'))
+        self.assertFalse(result['formal_pass'])
+
     def test_board_permutation_prefix_and_bounds(self):
         boards=[b.board_at(i) for i in range(4096)]
         self.assertEqual(len(set(boards)),4096)
