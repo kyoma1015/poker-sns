@@ -28,6 +28,8 @@ def refine(native, game, policy, q, *, verify, max_rows=MAX_ROWS, max_leaves=MAX
 
     Select by exact blocker-compatible mass per provider row. Each selected
     leaf is an atomic split; a deadline cannot publish incomplete row coverage.
+    Stop starting/committing work at 80% of the budget, reserving the rest for
+    the final independent partition and witness. Hard timeout still fails closed.
     Caller still needs an outer process watchdog for hostile native callbacks.
     """
     if type(max_rows) is not int or not 1 <= max_rows <= MAX_ROWS or type(max_leaves) is not int or not 1 <= max_leaves <= MAX_LEAVES:
@@ -45,12 +47,17 @@ def refine(native, game, policy, q, *, verify, max_rows=MAX_ROWS, max_leaves=MAX
         raise ValueError('bounded unique original frontier')
     if policy.policy_digest != q.digest or verify() is not True:
         raise ValueError('frozen policy witness required')
-    deadline = time.monotonic() + seconds
+    start = time.monotonic()
+    deadline = start + seconds
+    soft_deadline = start + seconds * 0.8
     def guard():
         if policy.policy_digest != q.digest or check is not None and check() is False:
             raise ValueError('fold frontier witness/resource changed')
         if time.monotonic() >= deadline:
             raise TimeoutError('fold frontier cooperative deadline')
+    def soft_expired():
+        guard()
+        return time.monotonic() >= soft_deadline
     def mass(h, o):
         return native_ev.weighted_mass(q.groups, q.pairs, o, h)
     leaves = {l.ident: l for l in q.leaves}
@@ -87,7 +94,8 @@ def refine(native, game, policy, q, *, verify, max_rows=MAX_ROWS, max_leaves=MAX
         if any(q.terminal_mass[k] + sum(v[k] for v in original_masses.values()) != q.den[k] for k in q.den):
             raise ValueError('original terminal/frontier partition')
         for _, ident, actor, offered, cost in sorted(candidates, key=lambda x: (-x[0], x[1])):
-            guard()
+            if soft_expired():
+                break
             if len(conditioned) >= max_leaves or rows + cost > max_rows:
                 continue
             leaf = leaves[ident]
@@ -95,13 +103,17 @@ def refine(native, game, policy, q, *, verify, max_rows=MAX_ROWS, max_leaves=MAX
             probs = {}
             for hole, weight in vector.items():
                 if weight:
-                    guard()
+                    if soft_expired():
+                        break
                     actions, p = native_ev._row(native, game, policy, leaf.prefix, actor, hole)
                     rows += 1
                     guard()
                     if tuple(actions) != offered:
                         raise ValueError('native Fold row identity changed')
                     probs[hole] = p[offered.index(0)]
+            # Never transfer a partially evaluated acting reach vector.
+            if len(probs) != cost or soft_expired():
+                break
             folded, continued = math.split(vector, probs)
             if actor == q.hero:
                 fh, fo, rh, ro = folded, leaf.opponent, continued, leaf.opponent
@@ -122,7 +134,8 @@ def refine(native, game, policy, q, *, verify, max_rows=MAX_ROWS, max_leaves=MAX
             if not state.is_terminal() or len(returns) != 2 or any(int(v) != v for v in returns) or sum(returns) or F(int(returns[q.hero]), q.bb) != value:
                 raise ValueError('native terminal Fold settlement mismatch')
             nt, nm = math.transfer(q.den, terminal, terminal_mass, original_masses[ident], f, r, value)
-            guard()
+            if soft_expired():
+                break
             # Commit the whole exact split only after both blocker partitions
             # and terminal settlement have independently passed.
             terminal, terminal_mass = nt, nm
@@ -138,6 +151,7 @@ def refine(native, game, policy, q, *, verify, max_rows=MAX_ROWS, max_leaves=MAX
             m = mass(leaf.own, leaf.opponent)
             for k in totals:
                 totals[k] += m[k]
+        guard()
         if totals != q.den:
             raise ValueError('refined terminal/frontier partition')
         result = copy.copy(q)
