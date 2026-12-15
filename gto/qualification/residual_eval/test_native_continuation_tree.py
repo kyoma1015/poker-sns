@@ -45,6 +45,37 @@ class NativeContinuation(unittest.TestCase):
         self.assertEqual(r['interval'],(sum(direct)/44,)*2)
         self.assertEqual(r['unresolved'],0)
 
+    def test_forced_turn_runout_matches_native_settlement(self):
+        law=self.law(None)
+        private=(0,1,2,3);prefix=(8,1)
+        s=old.base.prepare_state(self.native,law.game,private,prefix)
+        hist=[];board=(4,5,6,7)
+        while len(s.audit()['board'])<4:
+            self.assertFalse(s.is_terminal())
+            if s.is_chance_node():a=board[len(s.audit()['board'])];hist.append(('chance',a))
+            else:a=1;hist.append(('action',a))
+            s.apply_action(a)
+        self.assertFalse(s.is_chance_node())
+        a=max(s.legal_actions());hist.append(('action',a));s.apply_action(a)
+        self.assertIn(1,s.legal_actions());hist.append(('action',1));s.apply_action(1)
+        self.assertTrue(s.is_chance_node())
+        node=n.Position(0,(0,1),(2,3),tuple(hist))
+        expected=[]
+        for c in range(8,52):
+            z=old.base.prepare_state(self.native,law.game,private,prefix)
+            for _,a in hist:z.apply_action(a)
+            z.apply_action(c);self.assertTrue(z.is_terminal())
+            expected.append(F(int(z.returns()[0]),2))
+        law.max_runouts=44
+        result=law.expand(node)
+        self.assertIsInstance(result,t.Terminal)
+        self.assertEqual(result.value,sum(expected)/44)
+        r=t.enclose(node,law.expand,support=law.support,max_nodes=1)
+        self.assertEqual(r['interval'],(result.value,)*2)
+        self.assertEqual(r['unresolved'],0)
+        law.max_runouts=43
+        self.assertEqual(len(law.expand(node)),44)
+
     def test_private_mass_and_physical_card_removal(self):
         law=self.law(None)
         m=law.m;m.pairs=((2,3),(0,5),(4,5));m.leaves={0:({(0,1):F(1)},(F(1),F(100),F(3)),{(0,1):F(4)},(8,1))};m.mass={0:F(4)};m.residual=F(4)

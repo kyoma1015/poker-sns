@@ -8,7 +8,7 @@ not a point estimate or a BR certificate.
 from fractions import Fraction as F
 from dataclasses import dataclass
 import time
-from . import continuation_tree as tree, residual_rollout as old, rational_wire as wire
+from . import continuation_tree as tree, residual_rollout as old, rational_wire as wire, forced_runout
 from gto.qualification.multiplayer_joint import observation
 
 
@@ -21,10 +21,12 @@ class Position:
 
 
 class NativeLaw:
-    def __init__(self,native,game,policy,prepared,check):
+    def __init__(self,native,game,policy,prepared,check,max_runouts=0):
         self.native,self.game,self.policy=native,game,policy
         self.m=prepared.mixture;self.hero=prepared.hero;self.support=prepared.support
         self.cfg=old._config(game);self.check=check
+        if type(max_runouts) is not int or not 0<=max_runouts<=990:raise ValueError('bounded runout budget')
+        self.max_runouts=max_runouts
         if self.hero not in (0,1) or self.m.residual<=0:
             raise ValueError('positive unconditioned native HU residual required')
 
@@ -62,6 +64,9 @@ class NativeLaw:
         def child(kind,a):return Position(node.leaf,node.own,node.opponent,node.history+((kind,a),))
         if s.is_chance_node():
             if len(board)>=5:raise ValueError('unexpected public chance')
+            if self.max_runouts:
+                v=forced_runout.value(self.native,s,private,hero=self.hero,stacks=self.cfg['stacks'],bb=self.cfg['rules']['bb'],max_runouts=self.max_runouts,check=self.check)
+                if v is not None:return tree.Terminal(v)
             cards=[c for c in range(52) if c not in seen]
             return [(F(1,len(cards)),child('chance',c)) for c in cards]
         o=observation(s);acts=tuple(s.legal_actions())
@@ -70,7 +75,7 @@ class NativeLaw:
         return [(w,child('action',a)) for a,w in zip(acts,p) if w]
 
 
-def evaluate(native,game,policy,analysis,label,*,expected_digest,verify_unchanged,max_nodes=4096,max_frontier=8192,seconds=15.):
+def evaluate(native,game,policy,analysis,label,*,expected_digest,verify_unchanged,max_nodes=4096,max_frontier=8192,seconds=15.,max_runouts=0):
     """Use the same native residual mixture, deterministically integrate chance
     and policy actions, and return a conservative full conditional-EV interval.
     Caller must provide original, unconditioned decomposition provenance and
@@ -78,6 +83,7 @@ def evaluate(native,game,policy,analysis,label,*,expected_digest,verify_unchange
     """
     if not callable(verify_unchanged) or type(seconds) not in (int,float) or not 0<seconds<=30:
         raise ValueError('explicit bounded native continuation witness')
+    if type(max_runouts) is not int or not 0<=max_runouts<=990:raise ValueError('bounded runout budget')
     start=time.monotonic();deadline=start+seconds
     def check():
         if time.monotonic()>=deadline:raise TimeoutError('native continuation hard deadline')
@@ -92,7 +98,7 @@ def evaluate(native,game,policy,analysis,label,*,expected_digest,verify_unchange
         if not r:
             result=dict(interval=(t,t),resolved=F(1),unresolved=F(0),terminal_value=t,nodes=0,frontier=0,stop_reason='exact_terminal',formal_pass=False)
         else:
-            law=NativeLaw(native,game,policy,p,check)
+            law=NativeLaw(native,game,policy,p,check,max_runouts=max_runouts)
             result=tree.enclose(None,law.expand,support=p.support,max_nodes=max_nodes,max_frontier=max_frontier,priority='depth_mass',check=check,stop=lambda:time.monotonic()>=start+seconds*.8)
             result.update(interval=tuple(t+r*v for v in result['interval']),resolved=1-r*result['unresolved'],unresolved=r*result['unresolved'],terminal_value=t+r*result['terminal_value'])
         if result['resolved']+result['unresolved']!=1:raise ValueError('complete conditional EV mass')
