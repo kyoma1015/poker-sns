@@ -172,20 +172,21 @@ class Remote(unittest.TestCase):
         unit=receipt['reports'][0]['unit'];label='AA'
         token=f"residual-fixed-v1:{receipt['plan_SHA']}:17120101:{unit['context']}:{unit['action']}:{label}"
         stream=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
-        report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,check=lambda:None),estimator=entry.RESIDUAL_ESTIMATOR)
+        report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=(64,128,256),family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=256,check=lambda:None,deadline=float('inf')),estimator=entry.RESIDUAL_ESTIMATOR,time_stop=True)
         receipt['reports'][0]['result']['cells'][label]=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=report,formal_precision_cells=0)
         receipt['defined_cells']=1;receipt['undefined_zero_reach_cells']=11
         self.assertTrue(live.validate_receipt(receipt,17120101,expected_provider_source=provider,expected_estimator=entry.RESIDUAL_ESTIMATOR,expected_plan_name=entry.RESIDUAL_PLAN))
         receipt['restore_timings']=self.frame(17120101,pins)['receipt']['restore_timings']
         good=remote._checked_frame(dict(frame,receipt=receipt),17120101,'a'*40,pins)
         self.assertEqual(good['receipt'],receipt) # prove later rejects are NOT wrong-provider false positives
-        for inject in ('top','unit','metric','plan','variance'):
+        for inject in ('top','unit','metric','plan','variance','stop_reason'):
             changed=copy.deepcopy(receipt)
             if inject=='top':changed['unknown_payload']=[1,2,3]
             elif inject=='unit':changed['reports'][0]['result']['unknown_payload']=[1,2,3]
             elif inject=='metric':changed['reports'][0]['result']['cpu_seconds']=[1,2,3]
             elif inject=='plan':changed['plan']['plan_name']='call-v1'
-            else:changed['reports'][0]['result']['cells']['AA']['report']['curve'][0]['normalized_sample_variance']='1'
+            elif inject=='variance':changed['reports'][0]['result']['cells']['AA']['report']['curve'][0]['normalized_sample_variance']='1'
+            else:changed['reports'][0]['result']['cells']['AA']['report']['stop_reason']='time_reserve'
             with self.subTest(inject=inject),self.assertRaises(entry.gate.Blocked):remote._checked_frame(dict(frame,receipt=changed),17120101,'a'*40,pins)
     def client(self):
         with patch.object(remote,'os',SimpleNamespace(environ=self.env())),patch.object(remote.urllib.request,'build_opener',return_value=Mock()):return remote.ResidualGET()

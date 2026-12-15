@@ -64,4 +64,38 @@ class FoldRBContract(unittest.TestCase):
         with self.assertRaises(TimeoutError):self.run_cell(budget=Expired())
 
 
+class TimeReserve(unittest.TestCase):
+    def test_equal_remaining_share_and_reserve(self):
+        self.assertEqual(p.cell_seconds(180,18,4,reserve=2),40)
+        self.assertEqual(p.cell_seconds(180,18,1,reserve=2),60)
+        with self.assertRaises(TimeoutError):p.cell_seconds(180,179,1,reserve=2)
+
+    def test_prediction_conservative(self):
+        self.assertTrue(p.next_look_fits(100,50,5,64,128))
+        self.assertFalse(p.next_look_fits(100,85,5,64,128))
+
+    def test_complete_look_time_stop_keeps_precision_false(self):
+        from unittest.mock import patch
+        budget=Budget();budget.max_paths=256;budget.deadline=100.5
+        with patch.object(p.time,'monotonic',return_value=100.):
+            report=FoldRBContract().run_cell(budget=budget,looks=(64,128,256),time_stop=True)
+        self.assertEqual(report['samples'],64)
+        self.assertEqual(report['stop_reason'],'time_reserve')
+        self.assertFalse(report['proposed_precision_reached']);self.assertFalse(report['formal_pass'])
+        self.assertEqual(report['plan']['stop_rule'],p.TIME_POLICY)
+        c.verify_moments(report['result'],support=(-50,50),terminal_contribution=0,residual_mass=1)
+
+    def test_full_look_and_no_legacy_schema_change(self):
+        budget=Budget();budget.max_paths=256;budget.deadline=float('inf')
+        report=FoldRBContract().run_cell(budget=budget,looks=(64,128,256),time_stop=True)
+        self.assertEqual(report['samples'],256);self.assertEqual(report['stop_reason'],'max_looks')
+        old=FoldRBContract().run_cell(budget=budget,looks=(64,128,256))
+        self.assertNotIn('stop_reason',old);self.assertNotIn('stop_rule',old['plan'])
+
+    def test_interrupted_batch_still_fails_closed(self):
+        class Interrupted(Fixed):
+            def draw(self,rng,*,budget):raise TimeoutError('fixture incomplete draw')
+        with self.assertRaises(TimeoutError):FoldRBContract().run_cell(prepared=Interrupted(),time_stop=True)
+
+
 if __name__=='__main__':unittest.main()

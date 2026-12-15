@@ -62,9 +62,10 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             if options.get('plan_name')==raise_plan.NAME:
                 legal=context.actions
                 if unit['action'] not in legal or unit['action']<=1 or unit['action']==max(legal):raise EvaluationFailure('non-Jam raise must be legal')
-            q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**old_plan.BUDGET)
-            cells={};sampler_seconds=time.monotonic()
-            for label in unit['labels']:
+            is_raise=options.get('plan_name')==raise_plan.NAME
+            q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**(raise_plan.BUDGET if is_raise else old_plan.BUDGET))
+            cells={}
+            for index,label in enumerate(unit['labels']):
                 if not q.den[label]:
                     cells[label]=dict(status='ZERO_ACTUAL_REACH',interval=None,EV=None,reach_mass='0',samples=0,formal_precision_cells=0)
                     continue
@@ -79,9 +80,10 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 else:raise EvaluationFailure('unknown planned estimator')
                 token=f"residual-fixed-v1:{options['plan_SHA']}:{unit['seed']}:{unit['context']}:{unit['action']}:{label}"
                 draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
-                budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic()),max_RSS_bytes=options['max_RSS_bytes'])
+                remaining=sum(bool(q.den[h]) for h in unit['labels'][index:]) if is_raise else 1
+                budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic(),remaining,reserve=2. if is_raise else 0.),max_RSS_bytes=options['max_RSS_bytes'])
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
-                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator)
+                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
                     reach_mass=str(prepared.mixture.z),terminal_contribution=str(prepared.mixture.terminal/prepared.mixture.z),
                     residual_mass=str(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
@@ -160,7 +162,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=(64,128
     plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(expected,sort_keys=True,separators=(',',':')).encode()).hexdigest(),seed=seed,units=proposed,looks=list(looks),family_delta=str(F(family_delta)),family_cells=family_cells,half_width_goal=str(F(half_width_goal)),method=method,
         unit_seconds=unit_seconds,max_RSS_bytes=max_RSS_bytes,max_offline_seconds=max_offline_seconds,precision_goal_approved=False)
     if estimator!= 'raw':plan.update(estimator=estimator,rounding=ROUNDING)
-    if plan_name==raise_plan.NAME:plan['plan_name']=plan_name
+    if plan_name==raise_plan.NAME:plan.update(plan_name=plan_name,time_policy=residual_pipeline.TIME_POLICY)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -230,7 +232,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     expected_plan=dict(algorithm_identity_SHA=hashlib.sha256(json.dumps(r['source_identity'],sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest(),seed=seed,units=expected_units,looks=[64,128,256],family_delta='1/1000',family_cells=family_cells,half_width_goal='1/20',method='empirical_bernstein',
         unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,precision_goal_approved=False)
     if expected_estimator!='raw':expected_plan.update(estimator=expected_estimator,rounding=ROUNDING)
-    if is_raise:expected_plan['plan_name']=expected_plan_name
+    if is_raise:expected_plan.update(plan_name=expected_plan_name,time_policy=residual_pipeline.TIME_POLICY)
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not (not is_raise)
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -277,6 +279,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
             pipeline_keys=('plan','plan_SHA','result','curve','samples','formal_precision_cells','formal_pass','full_native_BR_upper')
             if m:
                 pipeline_keys+=('sample_stream_SHA','cpu_seconds','wall_seconds','peak_RSS_KiB','proposed_precision_reached','source_scope')
+            if m and is_raise:pipeline_keys+=('stop_reason',)
             _shape(p,pipeline_keys)
             _scalar(p.get('formal_precision_cells'),integer=True)
             if m:
@@ -288,6 +291,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                 input_seed=want['seed']
                 want.update(estimator=expected_estimator,rounding=ROUNDING,input_seed=input_seed,
                     seed=int.from_bytes(hashlib.sha256(f'{expected_estimator}:{digest}:{input_seed}'.encode()).digest()[:16],'big'))
+            if is_raise:want['stop_rule']=residual_pipeline.TIME_POLICY
             if not _same(plan,want) or p.get('plan_SHA')!=hashlib.sha256(json.dumps(want,sort_keys=True,separators=(',',':')).encode()).hexdigest() or p.get('formal_precision_cells')!=0 or p.get('formal_pass') is not False or p.get('full_native_BR_upper') is not None:raise EvaluationFailure('cell fixed-family/plan identity')
             if type(n) is not int or not isinstance(curve,list) or not curve or p.get('result')!=curve[-1]:raise EvaluationFailure('complete confidence curve')
             if not m:
@@ -311,7 +315,13 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                     if not lo<=_number(point['estimate'])<=hi:raise EvaluationFailure('estimate outside interval')
                     if expected_estimator!='raw':residual_confidence.verify_moments(point,support=(-50,50),terminal_contribution=t,residual_mass=m)
                     if j<len(curve)-1 and width<=F(1,10):raise EvaluationFailure('continued after first declared goal')
-            if m and (p.get('proposed_precision_reached') is not (_number(curve[-1]['interval_width'])<=F(1,10)) or (n<256 and not p['proposed_precision_reached'])):raise EvaluationFailure('precision stopping claim')
+            if m:
+                reached=_number(curve[-1]['interval_width'])<=F(1,10)
+                if p.get('proposed_precision_reached') is not reached:raise EvaluationFailure('precision stopping claim')
+                if is_raise:
+                    reason='precision_goal' if reached else ('max_looks' if n==256 else 'time_reserve')
+                    if p.get('stop_reason')!=reason:raise EvaluationFailure('declared time/precision stopping claim')
+                elif n<256 and not reached:raise EvaluationFailure('precision stopping claim')
     if not _same(r['child_actual_limits'],limits):raise EvaluationFailure('exact resource scalar limits')
     expected_cells=sum(len(u['labels']) for u in expected_units)
     if (r.get('requested_cells')!=expected_cells or r.get('defined_cells')!=defined or r.get('undefined_zero_reach_cells')!=zero or defined+zero!=expected_cells

@@ -8,13 +8,24 @@ from fractions import Fraction as F
 from gto.qualification.residual_eval.residual_confidence import enclose
 
 
-def cell_seconds(deadline,now):
-    remaining=deadline-now
+TIME_POLICY='completed-look-reserve-v1'
+
+
+def cell_seconds(deadline,now,remaining_cells=1,*,reserve=0.):
+    if type(remaining_cells) is not int or remaining_cells<1 or reserve<0:raise ValueError('positive remaining cell count and reserve')
+    remaining=deadline-now-reserve
     if not 0<remaining:raise TimeoutError('residual unit wall reserve exhausted')
-    return min(60.,remaining)
+    return min(60.,remaining/remaining_cells)
 
 
-def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw'):
+def next_look_fits(deadline,now,elapsed,completed_paths,next_paths):
+    """Prediction only; never relax the hard deadline or reuse interrupted draws."""
+    if not 0<completed_paths or not 0<next_paths or elapsed<0:raise ValueError('completed look timing')
+    return deadline-now>max(1.,2.*elapsed*next_paths/completed_paths)
+
+
+def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw',time_stop=False):
+    if type(time_stop) is not bool or (time_stop and estimator!='fold-rb-v1'):raise ValueError('explicit Fold-RB time policy')
     if estimator not in ('raw','fold-rb-v1') or getattr(prepared,'estimator','raw')!=estimator:raise ValueError('explicit fixed estimator identity')
     if type(seed) is not int:raise ValueError('explicit experiment seed')
     if not isinstance(looks,(tuple,list)) or not looks or any(type(n) is not int or n<2 for n in looks) or tuple(looks)!=tuple(sorted(set(looks))) or max(looks)>budget.max_paths:raise ValueError('declared looks within bounded path budget')
@@ -34,12 +45,15 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
         plan['input_seed']=seed
         seed=int.from_bytes(hashlib.sha256(f'{estimator}:{prepared.digest}:{seed}'.encode()).digest()[:16],'big')
         plan['seed']=seed
+    if time_stop:plan['stop_rule']=TIME_POLICY
     plan_sha=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     rng=random.Random(seed);samples=[];curve=[];start=time.process_time();wall=time.monotonic()
     if not prepared.mixture.residual:
         exact=enclose([],support=prepared.support,terminal_contribution=prepared.mixture.terminal/prepared.mixture.z,residual_mass=0,family_delta=family_delta,family_cells=family_cells,looks=looks,method=method)
         return dict(plan=plan,plan_SHA=plan_sha,result=exact,curve=[exact],samples=0,formal_precision_cells=0,formal_pass=False,full_native_BR_upper=None)
-    for at in looks:
+    reason='max_looks'
+    for index,at in enumerate(looks):
+        previous=len(samples);batch_start=time.monotonic()
         # Full snapshot witness only at declared batch boundaries. No sample or
         # CI is returned if either witness fails. Per-decision digest stays live.
         with prepared.batch():
@@ -52,11 +66,18 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
             family_delta=family_delta,family_cells=family_cells,looks=looks,method=method,report_variance=(estimator!='raw'))
         if estimator!='raw':budget.check()
         curve.append(result)
-        if F(result['interval_width'])<=2*goal:break
-    return dict(plan=plan,plan_SHA=plan_sha,result=curve[-1],curve=curve,
+        if F(result['interval_width'])<=2*goal:
+            reason='precision_goal';break
+        if time_stop and index+1<len(looks):
+            now=time.monotonic()
+            if not next_look_fits(budget.deadline,now,now-batch_start,at-previous,looks[index+1]-at):
+                reason='time_reserve';break
+    report=dict(plan=plan,plan_SHA=plan_sha,result=curve[-1],curve=curve,
         samples=len(samples),sample_stream_SHA=hashlib.sha256(json.dumps(list(map(str,samples))).encode()).hexdigest(),
         cpu_seconds=time.process_time()-start,wall_seconds=time.monotonic()-wall,
         peak_RSS_KiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         proposed_precision_reached=F(curve[-1]['interval_width'])<=2*goal,
         source_scope='isolated prototype; caller must independently prove source/arrays/RNG/native identity',
         formal_precision_cells=0,formal_pass=False,full_native_BR_upper=None)
+    if time_stop:report['stop_reason']=reason
+    return report
