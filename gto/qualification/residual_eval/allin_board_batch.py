@@ -13,7 +13,7 @@ import hashlib
 import time
 
 from gto.qualification import nonterminal_ev as n
-from . import residual_rollout as old, rational_wire as wire
+from . import residual_rollout as old, rational_wire as wire, board_shard_contract as shards, allin_board_math
 from .allin_board_math import rank_mass_ev, combine
 
 TOTAL = comb(52,5)
@@ -41,7 +41,27 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=256,seconds=15.):
+def law_identity(q):
+    """Hash the exact reach law without exposing the private vectors."""
+    def weight(x):
+        return wire.text(shards.number(x))
+    leaves=[]
+    for l in q.leaves:
+        leaves.append(shards.digest(dict(ident=l.ident,prefix=list(l.prefix),kind=l.kind,
+            coefficients=None if l.coefficients is None else list(map(weight,l.coefficients)),
+            own=[[list(h),weight(w)] for h,w in sorted(l.own.items())],
+            opponent=list(map(weight,l.opponent)))))
+    return shards.digest(dict(digest=q.digest,hero=q.hero,identity=q.identity,target=q.target,
+        groups={k:sorted(hs) for k,hs in q.groups.items()},pairs=list(q.pairs),leaves=leaves))
+
+
+def engine_identity():
+    return shards.digest(dict(order='coprime-lexicographic-v1',stride=STRIDE,total=TOTAL,
+        private_board_count=PRIVATE_BOARD_COUNT,batch=sha(__file__),arithmetic=sha(allin_board_math.__file__),
+        contract=sha(shards.__file__),wire=sha(wire.__file__)))
+
+
+def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=256,start_board=0,seconds=15.):
     """One rank vector per visited board, reused across every class/all-in leaf.
 
     Exact original policy reach is consumed from the existing decomposition;
@@ -50,6 +70,8 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
     """
     if type(max_boards) is not int or not 1<=max_boards<=4096 or type(seconds) not in (int,float) or not 0<seconds<=30 or not callable(verify_unchanged):
         raise ValueError('bounded board work and explicit frozen witness')
+    if type(start_board) is not int or not 0<=start_board<TOTAL or start_board+max_boards>TOTAL:
+        raise ValueError('bounded disjoint board range')
     cfg=old._config(game);start=time.monotonic();deadline=start+seconds
     def guard():
         if time.monotonic()>=deadline:raise TimeoutError('all-in board hard deadline')
@@ -79,8 +101,12 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
             allin.append((l.own,dict(zip(q.pairs,l.opponent)),c0,c1))
             for k in eligible:eligible[k]+=m[k]
         if total!=q.den:raise ValueError('original full mass partition')
+        law_sha=law_identity(q)
+        plan=shards.prepare(law_sha,engine_identity(),den=q.den,terminal=q.terminal,
+                           terminal_mass=q.terminal_mass,eligible=eligible,support=support)
+        guard()
         mass={k:F(0) for k in q.den};ev=mass.copy();done=0;ranks_computed=0
-        for index in range(max_boards if allin else 0):
+        for index in range(start_board,start_board+(max_boards if allin else 0)):
             guard()
             if time.monotonic()>=start+seconds*.8:break
             board=board_at(index);excluded=set(board)
@@ -109,7 +135,10 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
                 r['interval_width']=wire.text(wire.parse(r['interval'][1])-wire.parse(r['interval'][0]))
                 for field in ('resolved','residual','integrated'):r[field]=wire.text(r[field])
                 r['eligible_allin_mass']=wire.text(eligible[k]/q.den[k])
+        if law_identity(q)!=law_sha:raise ValueError('decomposition law changed during board evaluation')
+        receipt=shards.shard(plan,start_board,start_board+done,mass,ev) if done else None
         return dict(policy_digest=expected_digest,rows=rows,boards_integrated=done,total_unordered_boards=TOTAL,
+                    board_plan=plan,board_shard=receipt,
                     rank_evaluations=ranks_computed,allin_leaves=len(allin),board_order='fixed coprime permutation of lexicographic combinations',
                     formal_pass=False,formal_precision_cells=0,ordinary_registry_admission=False,full_native_BR_upper=None)
     finally:

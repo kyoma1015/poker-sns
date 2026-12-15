@@ -46,6 +46,22 @@ class BoardBatch(unittest.TestCase):
         self.assertEqual(F(row['integrated']),mass/z)
         self.assertEqual(tuple(map(F,row['interval'])),((ev-50*(z-mass))/z,(ev+50*(z-mass))/z))
         self.assertFalse(result['formal_pass'])
+        # One contiguous run must equal two independently computed disjoint ranges.
+        a=b.evaluate(self.native,game,policy,q,expected_digest=policy.policy_digest,verify_unchanged=lambda:True,max_boards=1,start_board=0,seconds=20)
+        d=b.evaluate(self.native,game,policy,q,expected_digest=policy.policy_digest,verify_unchanged=lambda:True,max_boards=2,start_board=1,seconds=20)
+        self.assertEqual(a['board_plan'],d['board_plan'])
+        self.assertEqual(a['board_plan'],result['board_plan'])
+        # Trusted local receipt comparison in this test, not remote authentication.
+        computed=[a['board_shard'],d['board_shard']]
+        merged=b.shards.compose(a['board_plan'],computed,verify=lambda plan,receipt:plan==a['board_plan'] and receipt in computed)
+        self.assertEqual(merged['boards_integrated'],3)
+        for key in ('interval','interval_width','integrated','residual','eligible_allin_mass'):
+            self.assertEqual(merged['rows']['X'][key],row[key])
+        self.assertFalse(merged['formal_pass'])
+        with self.assertRaises(ValueError):
+            b.shards.compose(a['board_plan'],[a['board_shard'],result['board_shard']],verify=lambda p,s:True)
+        with self.assertRaises(ValueError):
+            b.evaluate(self.native,game,policy,q,expected_digest=policy.policy_digest,verify_unchanged=lambda:True,max_boards=2,start_board=b.TOTAL-1,seconds=20)
 
     def test_board_permutation_prefix_and_bounds(self):
         boards=[b.board_at(i) for i in range(4096)]
