@@ -15,6 +15,7 @@ import time
 from gto.qualification import nonterminal_ev as n
 from . import residual_rollout as old, rational_wire as wire, board_shard_contract as shards, allin_board_math, allin_integer_kernel
 from .allin_board_math import combine
+from . import native_rank_order
 
 TOTAL = comb(52,5)
 PRIVATE_BOARD_COUNT = comb(48,5)
@@ -60,7 +61,7 @@ def law_identity(q):
 def engine_identity():
     return shards.digest(dict(order='coprime-lexicographic-v1',stride=STRIDE,total=TOTAL,
         private_board_count=PRIVATE_BOARD_COUNT,batch=sha(__file__),arithmetic=sha(allin_board_math.__file__),
-        contract=sha(shards.__file__),wire=sha(wire.__file__),integer_kernel=sha(allin_integer_kernel.__file__)))
+        contract=sha(shards.__file__),wire=sha(wire.__file__),integer_kernel=sha(allin_integer_kernel.__file__),rank_order=sha(native_rank_order.__file__)))
 
 
 def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=256,start_board=0,seconds=15.):
@@ -116,9 +117,8 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
             ranked=[]
             for h in hs:
                 guard();rank=native.rank7(list(h)+list(board))
-                if type(rank) is not int:raise ValueError('integer native showdown rank')
                 ranked.append((rank,h))
-            ranked.sort();ranks,holes=zip(*ranked)
+            holes,ranks=native_rank_order.order(ranked)
             bm={k:F(0) for k in q.den};bv=bm.copy()
             for kernel in allin:
                 guard()
