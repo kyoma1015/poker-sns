@@ -116,7 +116,7 @@ PIN = Transition(
         'gto/qualification/residual_eval/test_wire.py': 'fd75b9a02f5849a930d1b16f73b705541cedb0a2',
         'gto/qualification/residual_eval/wire.py': 'ab78d8e02c1e80b9405734c53428d119c786dec9',
         'gto/qualification/residual_eval/failure_diagnostic.py': '807e25734592f7fec7eee298fb45a34b2a5e7ce4',
-        'gto/qualification/residual_eval/test_entry.py': '10b013164aca0a296f599fbe131187625e4c3cf1',
+        'gto/qualification/residual_eval/test_entry.py': '4a997fa17fa424f6270fcc8898d69d6a039e6cd3',
         'gto/qualification/approved_nonterminal_eval.py': '671f64e5c5bb0f7dc00809b4122e69ada2ba938f',
         '.github/workflows/gto-native-qualification.yml': '2cb0d3f306137857ad8c2e2644de23ab7b5c3d2c',
         'gto/qualification/frozen_all_action_ev.py': 'a06eca465137f8ee2823d63b59fdf2eada459b24',
