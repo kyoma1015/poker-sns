@@ -73,7 +73,7 @@ class Live(unittest.TestCase):
             if live.estimator_plan.uses_frontier(plan_name):
                 result['fold_frontier']=dict(provider_rows=0,extracted_leaves=0,original_unresolved_leaves=1,
                     rows={h:None for h in unit['labels']},formal_pass=False)
-            if plan_name==live.estimator_plan.RUNOUT:result['runout_counts']={h:0 for h in unit['labels']}
+            if live.estimator_plan.uses_runout(plan_name):result['runout_counts']={h:0 for h in unit['labels']}
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -88,6 +88,12 @@ class Live(unittest.TestCase):
         self.assertEqual(r['plan']['looks'],[256,512,1024])
         r['reports'][0]['result']['runout_counts']['AA']=1
         with self.assertRaises(live.EvaluationFailure):live.validate_receipt(r,17120101,expected_plan_name=e.RUNOUT,expected_estimator=e.FRONTIER_RB)
+        deep=self.receipt(plan_name=e.RUNOUT_DEEP,estimator=e.FRONTIER_RB)
+        self.assertEqual(deep['plan']['looks'],[1024,2048,4096,8192])
+        self.assertTrue(live.validate_receipt(deep,17120101,expected_plan_name=e.RUNOUT_DEEP,expected_estimator=e.FRONTIER_RB))
+        with self.assertRaises(live.EvaluationFailure):live.validate_receipt(deep,17120101,expected_plan_name=e.RUNOUT,expected_estimator=e.FRONTIER_RB)
+        deep['reports'][0]['result']['runout_counts']['AA']=1
+        with self.assertRaises(live.EvaluationFailure):live.validate_receipt(deep,17120101,expected_plan_name=e.RUNOUT_DEEP,expected_estimator=e.FRONTIER_RB)
 
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
         import tempfile,hashlib

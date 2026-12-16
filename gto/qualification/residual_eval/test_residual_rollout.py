@@ -27,6 +27,13 @@ class JamFold(CheckCall):
         return [F(int(a==action)) for a in o.actions]
 
 class Rollout(unittest.TestCase):
+
+    def test_deep_path_budget_remains_explicitly_bounded(self):
+        b=Budget(max_paths=8192,seconds=60.)
+        self.assertEqual(b.max_paths,8192)
+        for n in (8193,0):
+            with self.assertRaises(ValueError):Budget(max_paths=n)
+        with self.assertRaises(ValueError):Budget(max_paths=8192,seconds=61.)
     @classmethod
     def setUpClass(cls):_,cls.native=load(__import__('os').environ.get('QUALIFICATION_BUILD','/tmp/native-qualification'))
     def prepared(self,policy,hero=0,prefix=(9,1),declared_support='default'):

@@ -24,7 +24,7 @@ class World:
 
 class Budget:
     def __init__(self,*,max_paths=64,seconds=5.,max_RSS_bytes=256*1024**2):
-        if type(max_paths) is not int or not 1<=max_paths<=1024 or not math.isfinite(seconds) or not 0<seconds<=60 or type(max_RSS_bytes) is not int or max_RSS_bytes<=0:raise ValueError('explicit bounded work/RSS budget')
+        if type(max_paths) is not int or not 1<=max_paths<=8192 or not math.isfinite(seconds) or not 0<seconds<=60 or type(max_RSS_bytes) is not int or max_RSS_bytes<=0:raise ValueError('explicit bounded work/RSS budget')
         self.max_paths=max_paths;self.deadline=time.monotonic()+seconds;self.max_RSS_bytes=max_RSS_bytes;self.started=0
     def check(self):
         if time.monotonic()>self.deadline:raise TimeoutError('cooperative residual rollout deadline')

@@ -104,7 +104,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 elif estimator==estimator_plan.STRATIFIED:
                     prepared=nonfold_prepared.PreparedNonfoldStratified(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified)
                 elif estimator==estimator_plan.FRONTIER_RB and refinement is not None:
-                    prepared=frontier_fold.PreparedFrontierFold(native,game,policy,q,label,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified,max_runouts=estimator_plan.RUNOUT_LIMIT if options.get('plan_name')==estimator_plan.RUNOUT else 0)
+                    prepared=frontier_fold.PreparedFrontierFold(native,game,policy,q,label,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified,max_runouts=estimator_plan.RUNOUT_LIMIT if estimator_plan.uses_runout(options.get('plan_name')) else 0)
                 elif estimator=='raw':
                     prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
                 else:raise EvaluationFailure('unknown planned estimator')
@@ -129,7 +129,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
         if refinement is not None:
             frontier_fold_math.verify_aggregate(refinement,cells,len(q.leaves),rational_wire.parse)
             result['fold_frontier']=refinement
-        if options.get('plan_name')==estimator_plan.RUNOUT:result['runout_counts']=runout_counts
+        if estimator_plan.uses_runout(options.get('plan_name')):result['runout_counts']=runout_counts
         stage='serialize'
         data=wire.pack(result,limit=reply_limit(options))
         conn.send_bytes(data)
@@ -190,7 +190,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,fa
     if not proposed or len(proposed)>(3 if is_raise else 2):raise ValueError('bounded first residual plan')
     cfg=checked_config(game)
     if cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate']):raise ValueError('isolated HU50 zero ante/rake first plan')
-    if not isinstance(looks,(tuple,list)) or not looks or tuple(looks)!=tuple(sorted(set(looks))) or any(type(x) is not int or not 2<=x<=1024 for x in looks):raise ValueError('declared bounded looks')
+    if not isinstance(looks,(tuple,list)) or not looks or tuple(looks)!=tuple(sorted(set(looks))) or any(type(x) is not int or not 2<=x<=estimator_plan.path_cap(plan_name) for x in looks):raise ValueError('declared bounded looks')
     if F(half_width_goal)<=0:raise ValueError('positive proposed precision goal')
     residual_confidence.enclose([0]*looks[0],support=(-50,50),terminal_contribution=0,residual_mass=1,family_delta=family_delta,family_cells=family_cells,looks=looks,method=method)
     labels_count=0
@@ -292,7 +292,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         _shape(row,('unit','result'));u,v=row['unit'],row['result']
         fields=('status','cells','source_identity','array_rng_verified_in_child','prefix_sharing','response_rows','expanded_public_nodes','unresolved_leaves','cpu_seconds','wall_seconds','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells','full_native_BR_upper')
         if estimator_plan.uses_frontier(expected_plan_name):fields+=('fold_frontier',)
-        if expected_plan_name==estimator_plan.RUNOUT:fields+=('runout_counts',)
+        if estimator_plan.uses_runout(expected_plan_name):fields+=('runout_counts',)
         _shape(v,fields)
         for k in ('response_rows','expanded_public_nodes','unresolved_leaves','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells'):_scalar(v[k],integer=True)
         _scalar(v['cpu_seconds'],high=180);_scalar(v['wall_seconds'],high=180)
@@ -311,7 +311,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if v['cpu_seconds']>cpu:raise EvaluationFailure('CPU usage exceeds actual child limit')
         if v['peak_RSS_KiB']*1024>as_cap:raise EvaluationFailure('RSS exceeds actual virtual ceiling')
         limits.append(dict(CPU_seconds=cpu,AS_bytes=as_cap))
-        if expected_plan_name==estimator_plan.RUNOUT:
+        if estimator_plan.uses_runout(expected_plan_name):
             _shape(v['runout_counts'],LABELS)
             for label,c in v['cells'].items():
                 count=v['runout_counts'][label]

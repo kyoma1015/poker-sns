@@ -31,7 +31,7 @@ class Entry(unittest.TestCase):
         with patch.dict(os.environ,env,clear=True),patch.object(entry.os,'sched_getaffinity',return_value={2}),patch.object(entry.os,'sched_setaffinity') as affinity,patch.object(entry.resource,'getrlimit',return_value=(-1,-1)),patch.object(entry.resource,'setrlimit') as limit,patch.object(entry.sys,'addaudithook'),patch.object(entry,'source_pins',return_value={'fixture':'pinned'}),patch.object(entry.latest,'select_latest',return_value=(None,None,None,dict(policy_digest=entry.DIGESTS[seed],actual_restore_verified=False,expected_arrays={},expected_rng=[]))),patch.object(original,'restore_and_evaluate',return_value=result) as restore,redirect_stdout(io.StringIO()) as stdout:
             entry.worker('/synthetic-only',seed,'d'*40)
         self.assertEqual(restore.call_args.kwargs['residual_estimator'],'frontier-fold-rb-v1')
-        self.assertEqual(restore.call_args.kwargs['residual_plan'],'raise-actions-frontier-runout-1024-v1')
+        self.assertEqual(restore.call_args.kwargs['residual_plan'],'raise-actions-frontier-runout-8192-v1')
         self.assertTrue(restore.call_args.kwargs['residual_only']);self.assertFalse(restore.call_args.kwargs.get('nonterminal_only',False));affinity.assert_called_once_with(0,{2});limit.assert_called_once()
         frame=json.loads(stdout.getvalue().split(entry.MARKER)[1]);self.assertTrue(frame['actual_restore_verified']);self.assertFalse(frame['final_inventory_verified'])
     def test_restore_timing_wrapper_preserves_strict_live_schema(self):
