@@ -1,5 +1,5 @@
 """Lossless wire regression for oversized exact public aggregate strings."""
-import base64,hashlib,json,random,unittest,zlib
+import base64,hashlib,json,lzma,random,unittest,zlib
 from fractions import Fraction
 from gto.qualification.residual_eval import wire
 
@@ -69,6 +69,40 @@ class Wire(unittest.TestCase):
         self.assertEqual(json.loads(data)['schema'],wire.SCHEMA)
         self.assertEqual(wire.unpack(data,limit=wire.MAX_WIRE-4096),seed)
         self.assertLessEqual(len(data),wire.MAX_WIRE-4096)
+
+    def test_xz_fallback_preserves_large_exact_aggregate_with_existing_cap(self):
+        # Long repeated exact decimal strings exceed zlib's sliding window,
+        # mirroring the large rational moments in the seven-look receipts.
+        rng=random.Random(8120)
+        pieces=[''.join(str(rng.randrange(10)) for _ in range(16000)) for _ in range(5)]
+        value=dict(cells={str(i):dict(curve=[dict(estimate=x,interval=[x,x]) for x in pieces]) for i in range(6)})
+        raw=wire._dump(value)
+        legacy=wire._dump(dict(schema=wire.SCHEMA,raw_bytes=len(raw),raw_sha256=hashlib.sha256(raw).hexdigest(),
+            payload=base64.b64encode(zlib.compress(raw,6)).decode()))
+        limit=len(legacy)*3//4
+        self.assertLess(limit,wire.UNIT_WIRE)
+        data=wire.pack(value,limit=limit)
+        self.assertEqual(json.loads(data)['schema'],wire.XZ_SCHEMA)
+        self.assertLess(len(data),len(legacy))
+        self.assertEqual(wire.unpack(data,limit=limit),value)
+        self.assertEqual(wire.unpack(legacy,limit=wire.UNIT_WIRE),value)
+
+    def test_xz_bounded_decoder_rejects_tampering_expansion_and_nested_envelope(self):
+        raw=wire._dump(dict(status='COMPLETED',payload='x'*80000))
+        compressed=lzma.compress(raw,preset=3)
+        env=dict(schema=wire.XZ_SCHEMA,raw_bytes=len(raw),raw_sha256=hashlib.sha256(raw).hexdigest(),
+            payload=base64.b64encode(compressed).decode())
+        self.assertEqual(wire.unpack(wire._dump(env),limit=wire.UNIT_WIRE),json.loads(raw))
+        for update in (dict(raw_bytes=32),dict(raw_bytes=wire.MAX_RAW+1),dict(raw_sha256='0'*64),dict(extra=True),
+            dict(payload=base64.b64encode(compressed[:-1]).decode()),
+            dict(payload=base64.b64encode(compressed+lzma.compress(b'{}')).decode()),
+            dict(payload=base64.b64encode(lzma.compress(raw,preset=9)).decode())):
+            with self.subTest(update=list(update)),self.assertRaises(ValueError):
+                wire.unpack(wire._dump(dict(env,**update)),limit=wire.UNIT_WIRE)
+        nested=wire._dump(env)
+        env.update(raw_bytes=len(nested),raw_sha256=hashlib.sha256(nested).hexdigest(),payload=base64.b64encode(lzma.compress(nested)).decode())
+        with self.assertRaises(ValueError):wire.unpack(wire._dump(env),limit=wire.UNIT_WIRE)
+        with self.assertRaises(ValueError):wire.pack(dict(schema=wire.XZ_SCHEMA),limit=1024)
 
     def test_real_pipe_legacy_and_raise_bounds(self):
         import os,struct,time,threading

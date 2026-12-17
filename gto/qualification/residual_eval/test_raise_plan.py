@@ -20,6 +20,12 @@ class RaisePlanTest(unittest.TestCase):
                 with self.assertRaises(ValueError):p.check_frontier(u,dict(result,**{key:value}),sharing)
             with self.assertRaises(ValueError):p.check_frontier(u,result,dict(preparation_policy_rows=pre+1))
 
+    def test_recovery_preserves_existing_frontier_and_runout_budget(self):
+        e=p.estimator_plan
+        self.assertEqual(p.budget_manifest(e.RECOVERY),p.budget_manifest(e.DEEP_4BET))
+        for u in p.units(1,{1:'a'*64}):
+            self.assertEqual(p.budget_for(e.RECOVERY,u),p.budget_for(e.DEEP_4BET,u))
+
     def test_deep_4bet_only_budget_and_receipt_limits(self):
         e=p.estimator_plan
         units=p.units(1,{1:'a'*64})

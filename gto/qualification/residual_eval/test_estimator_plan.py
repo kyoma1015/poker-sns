@@ -18,9 +18,9 @@ class Fixed:
 
 class Plan(unittest.TestCase):
     def test_explicit_matrix(self):
-        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,e.RUNOUT_DEEP,e.DEEP_4BET,'unknown',None):
+        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,e.RUNOUT_DEEP,e.DEEP_4BET,e.RECOVERY,'unknown',None):
             for estimator in ('raw',e.FOLD,e.STRATIFIED,e.FRONTIER_RB,'nonfold-rb-v1',None):
-                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB))
+                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB))
                 if allowed:self.assertEqual(e.validate(plan,estimator),plan in e.RAISE_PLANS)
                 else:
                     with self.assertRaises(ValueError):e.validate(plan,estimator)
@@ -42,8 +42,39 @@ class Plan(unittest.TestCase):
         self.assertTrue(e.uses_frontier(e.RUNOUT))
         self.assertFalse(e.uses_frontier(e.RAISE))
 
+    def test_recovery_manifest_separates_family_looks_and_legacy(self):
+        manifest=e.look_manifest(e.RECOVERY)
+        self.assertEqual(e.looks_for(e.RECOVERY),e.DEEP_LOOKS)
+        self.assertEqual(e.path_cap(e.RECOVERY),8192)
+        self.assertEqual(e.unit_looks(e.RECOVERY,'rfi',e.DEEP_LOOKS,manifest),e.RECOVERY_LOOKS)
+        self.assertEqual(e.unit_looks(e.RECOVERY,'vs_open3',e.DEEP_LOOKS,manifest),e.RECOVERY_LOOKS)
+        self.assertEqual(e.unit_looks(e.RECOVERY,'vs_3bet10p5',e.DEEP_LOOKS,manifest),e.DEEP_LOOKS)
+        self.assertTrue(e.uses_runout(e.RECOVERY));self.assertTrue(e.uses_frontier(e.RECOVERY))
+        self.assertTrue(e.deep_frontier(e.RECOVERY))
+        self.assertEqual(e.RUNOUT_LIMIT,44)
+        self.assertEqual(e.unit_looks(e.DEEP_4BET,'rfi',e.DEEP_LOOKS),e.DEEP_LOOKS)
+        for ctx,default,m in [('rfi',e.DEEP_LOOKS,None),('unknown',e.DEEP_LOOKS,manifest),('rfi',e.RECOVERY_LOOKS,manifest),('rfi',e.DEEP_LOOKS,dict(manifest,rfi=[1024,8192]))]:
+            with self.assertRaises(ValueError):e.unit_looks(e.RECOVERY,ctx,default,m)
+        with self.assertRaises(ValueError):e.unit_looks(e.DEEP_4BET,'rfi',e.DEEP_LOOKS,manifest)
+        with self.assertRaises(ValueError):e.look_manifest(e.DEEP_4BET)
+
+    def test_recovery_family_confidence_multiplier_and_stop(self):
+        class Fold(Fixed):
+            estimator=e.FRONTIER_RB
+        manifest=e.look_manifest(e.RECOVERY)
+        for ctx,count in [('rfi',7),('vs_open3',7),('vs_3bet10p5',4)]:
+            looks=e.unit_looks(e.RECOVERY,ctx,e.DEEP_LOOKS,manifest)
+            with patch.object(p,'next_look_fits',return_value=False):
+                r=p.evaluate(Fold(),seed=77,looks=looks,family_delta=F(1,1000),family_cells=24,
+                    half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=8192,deadline=0,check=lambda:None),
+                    estimator=e.FRONTIER_RB,time_stop=True)
+            self.assertEqual(r['samples'],1024)
+            self.assertEqual(F(r['result']['local_delta']),F(1,1000*24*count))
+            self.assertEqual(r['result']['looks'],list(looks))
+            self.assertFalse(r['formal_pass']);self.assertEqual(r['stop_reason'],'time_reserve')
+
     def test_custom_and_restore_guards(self):
-        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB)):
+        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB)):
             with self.assertRaises(ValueError):e.validate(plan,estimator,custom=True)
             with self.assertRaises(ValueError):e.restore_contract(False,plan,estimator)
             self.assertTrue(e.restore_contract(True,plan,estimator))

@@ -23,11 +23,11 @@ def budget_for(plan_name, unit):
     matches=[(prefix,action) for name,prefix,action in CONTEXTS if name==context]
     if len(matches)!=1 or (tuple(unit['prefix']),unit['action'])!=matches[0]:
         raise ValueError('fixed raise frontier unit')
-    return dict(DEEP_4BET_BUDGET if plan_name==estimator_plan.DEEP_4BET and context=='vs_3bet10p5' else BUDGET)
+    return dict(DEEP_4BET_BUDGET if estimator_plan.deep_frontier(plan_name) and context=='vs_3bet10p5' else BUDGET)
 
 
 def budget_manifest(plan_name):
-    if plan_name!=estimator_plan.DEEP_4BET:
+    if not estimator_plan.deep_frontier(plan_name):
         raise ValueError('new explicit budget manifest only')
     return {name:budget_for(plan_name,dict(context=name,prefix=prefix,action=action))
             for name,prefix,action in CONTEXTS}

@@ -142,6 +142,22 @@ class Live(unittest.TestCase):
         with self.assertRaises(live.EvaluationFailure):
             live.validate_receipt(bad,17120101,expected_plan_name=e.DEEP_4BET,expected_estimator=e.FRONTIER_RB)
 
+    def test_recovery_receipt_binds_context_specific_looks(self):
+        e=live.estimator_plan
+        r=self.receipt(plan_name=e.RECOVERY,estimator=e.FRONTIER_RB)
+        self.assertEqual(r['plan']['looks_by_context'],e.look_manifest(e.RECOVERY))
+        self.assertEqual(r['plan']['frontier_budgets'],live.raise_plan.budget_manifest(e.DEEP_4BET))
+        self.assertEqual(r['plan']['looks'],list(e.DEEP_LOOKS))
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.RECOVERY,expected_estimator=e.FRONTIER_RB))
+        for ctx in ('rfi','vs_3bet10p5'):
+            bad=copy.deepcopy(r)
+            bad['plan']['looks_by_context'][ctx]=[1024,8192]
+            bad['plan_SHA']=hashlib.sha256(json.dumps(bad['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            with self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.RECOVERY,expected_estimator=e.FRONTIER_RB)
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(r,17120101,expected_plan_name=e.DEEP_4BET,expected_estimator=e.FRONTIER_RB)
+
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
         import tempfile,hashlib
         from pathlib import Path

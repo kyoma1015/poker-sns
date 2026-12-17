@@ -74,8 +74,9 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             is_raise=options.get('plan_name') in estimator_plan.RAISE_PLANS
             stage='decompose'
             budget=raise_plan.budget_for(options.get('plan_name'),unit) if is_raise else old_plan.BUDGET
-            if options.get('plan_name')==estimator_plan.DEEP_4BET and options.get('frontier_budgets')!=raise_plan.budget_manifest(estimator_plan.DEEP_4BET):
+            if estimator_plan.deep_frontier(options.get('plan_name')) and options.get('frontier_budgets')!=raise_plan.budget_manifest(options['plan_name']):
                 raise EvaluationFailure('explicit deep 4BET frontier budget identity')
+            unit_looks=estimator_plan.unit_looks(options.get('plan_name'),unit['context'],options['looks'],options.get('looks_by_context'))
             q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**budget)
             base_rows=q.response_rows
             refinement=None
@@ -114,9 +115,9 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 token=f"residual-fixed-v1:{options['plan_SHA']}:{unit['seed']}:{unit['context']}:{unit['action']}:{label}"
                 draw_seed=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
                 remaining=sum(bool(q.den[h]) for h in unit['labels'][index:]) if is_raise else 1
-                budget=residual_rollout.Budget(max_paths=max(options['looks']),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic(),remaining,reserve=2. if is_raise else 0.),max_RSS_bytes=options['max_RSS_bytes'])
+                budget=residual_rollout.Budget(max_paths=max(unit_looks),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic(),remaining,reserve=2. if is_raise else 0.),max_RSS_bytes=options['max_RSS_bytes'])
                 stage='sample'
-                report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=tuple(options['looks']),family_delta=options['family_delta'],family_cells=options['family_cells'],
+                report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=unit_looks,family_delta=options['family_delta'],family_cells=options['family_cells'],
                     half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise)
                 runout_counts[label]=getattr(prepared,'runout_integrated',0)
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
@@ -206,7 +207,8 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,fa
         unit_seconds=unit_seconds,max_RSS_bytes=max_RSS_bytes,max_offline_seconds=max_offline_seconds,precision_goal_approved=False)
     if estimator!= 'raw':plan.update(estimator=estimator,rounding=ROUNDING)
     if is_raise:plan.update(plan_name=plan_name,time_policy=residual_pipeline.TIME_POLICY)
-    if plan_name==estimator_plan.DEEP_4BET:plan['frontier_budgets']=raise_plan.budget_manifest(plan_name)
+    if estimator_plan.deep_frontier(plan_name):plan['frontier_budgets']=raise_plan.budget_manifest(plan_name)
+    if plan_name==estimator_plan.RECOVERY:plan['looks_by_context']=estimator_plan.look_manifest(plan_name)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -277,7 +279,8 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,precision_goal_approved=False)
     if expected_estimator!='raw':expected_plan.update(estimator=expected_estimator,rounding=ROUNDING)
     if is_raise:expected_plan.update(plan_name=expected_plan_name,time_policy=residual_pipeline.TIME_POLICY)
-    if expected_plan_name==estimator_plan.DEEP_4BET:expected_plan['frontier_budgets']=raise_plan.budget_manifest(expected_plan_name)
+    if estimator_plan.deep_frontier(expected_plan_name):expected_plan['frontier_budgets']=raise_plan.budget_manifest(expected_plan_name)
+    if expected_plan_name==estimator_plan.RECOVERY:expected_plan['looks_by_context']=estimator_plan.look_manifest(expected_plan_name)
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not (not is_raise)
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -295,6 +298,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     defined=zero=0;limits=[]
     for row in reports:
         _shape(row,('unit','result'));u,v=row['unit'],row['result']
+        looks=list(estimator_plan.unit_looks(expected_plan_name,u['context'],expected_plan['looks'],expected_plan.get('looks_by_context')))
         fields=('status','cells','source_identity','array_rng_verified_in_child','prefix_sharing','response_rows','expanded_public_nodes','unresolved_leaves','cpu_seconds','wall_seconds','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells','full_native_BR_upper')
         if estimator_plan.uses_frontier(expected_plan_name):fields+=('fold_frontier',)
         if estimator_plan.uses_runout(expected_plan_name):fields+=('runout_counts',)
