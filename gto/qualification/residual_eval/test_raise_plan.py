@@ -20,4 +20,29 @@ class RaisePlanTest(unittest.TestCase):
                 with self.assertRaises(ValueError):p.check_frontier(u,dict(result,**{key:value}),sharing)
             with self.assertRaises(ValueError):p.check_frontier(u,result,dict(preparation_policy_rows=pre+1))
 
+    def test_deep_4bet_only_budget_and_receipt_limits(self):
+        e=p.estimator_plan
+        units=p.units(1,{1:'a'*64})
+        manifest=p.budget_manifest(e.DEEP_4BET)
+        for u,pre in zip(units,(0,1326,1326)):
+            ctx=u['context']
+            self.assertEqual(p.budget_for(e.RUNOUT_DEEP,u),p.BUDGET)
+            budget=p.budget_for(e.DEEP_4BET,u)
+            self.assertEqual(budget,manifest[ctx])
+            expected=p.DEEP_4BET_BUDGET if ctx=='vs_3bet10p5' else p.BUDGET
+            self.assertEqual(budget,expected)
+            result=dict(response_rows=budget['max_response_rows'],expanded_public_nodes=budget['max_nodes'],unresolved_leaves=129)
+            sharing=dict(preparation_policy_rows=pre)
+            p.check_frontier(u,result,sharing,plan_name=e.DEEP_4BET)
+            for key in ('response_rows','expanded_public_nodes','unresolved_leaves'):
+                with self.assertRaises(ValueError):
+                    p.check_frontier(u,dict(result,**{key:result[key]+1}),sharing,plan_name=e.DEEP_4BET)
+            if ctx=='vs_3bet10p5':
+                with self.assertRaises(ValueError):p.check_frontier(u,result,sharing,plan_name=e.RUNOUT_DEEP)
+            budget['max_nodes']=1
+            self.assertEqual(p.budget_for(e.DEEP_4BET,u),expected)
+        with self.assertRaises(ValueError):p.budget_for(e.DEEP_4BET,dict(units[-1],action=1))
+        with self.assertRaises(ValueError):p.budget_for('invalid',units[-1])
+        with self.assertRaises(ValueError):p.budget_manifest(e.RUNOUT_DEEP)
+
 if __name__=='__main__':unittest.main()

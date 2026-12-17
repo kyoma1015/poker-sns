@@ -9,25 +9,26 @@ FRONTIER_RB = 'frontier-fold-rb-v1'
 RUNOUT = 'raise-actions-frontier-runout-1024-v1'
 RUNOUT_LIMIT = 44
 RUNOUT_DEEP = 'raise-actions-frontier-runout-8192-v1'
+DEEP_4BET = 'raise-actions-frontier-runout-8192-deep4bet-v1'
 DEEP_LOOKS = (1024,2048,4096,8192)
-RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP)
+RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP, DEEP_4BET)
 
 
 def looks_for(plan):
-    if plan == RUNOUT_DEEP:return DEEP_LOOKS
+    if plan in (RUNOUT_DEEP, DEEP_4BET):return DEEP_LOOKS
     return (256,512,1024) if plan == RUNOUT else (64,128,256)
 
 
 def uses_frontier(plan):
-    return plan in (FRONTIER,RUNOUT,RUNOUT_DEEP)
+    return plan in (FRONTIER,RUNOUT,RUNOUT_DEEP,DEEP_4BET)
 
 
 def uses_runout(plan):
-    return plan in (RUNOUT,RUNOUT_DEEP)
+    return plan in (RUNOUT,RUNOUT_DEEP,DEEP_4BET)
 
 
 def path_cap(plan):
-    return DEEP_LOOKS[-1] if plan == RUNOUT_DEEP else 1024
+    return DEEP_LOOKS[-1] if plan in (RUNOUT_DEEP,DEEP_4BET) else 1024
 
 
 def validate(plan, estimator, *, custom=False):

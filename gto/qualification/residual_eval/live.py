@@ -73,7 +73,10 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 if unit['action'] not in legal or unit['action']<=1 or unit['action']==max(legal):raise EvaluationFailure('non-Jam raise must be legal')
             is_raise=options.get('plan_name') in estimator_plan.RAISE_PLANS
             stage='decompose'
-            q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**(raise_plan.BUDGET if is_raise else old_plan.BUDGET))
+            budget=raise_plan.budget_for(options.get('plan_name'),unit) if is_raise else old_plan.BUDGET
+            if options.get('plan_name')==estimator_plan.DEEP_4BET and options.get('frontier_budgets')!=raise_plan.budget_manifest(estimator_plan.DEEP_4BET):
+                raise EvaluationFailure('explicit deep 4BET frontier budget identity')
+            q,sharing=context.decompose(unit['action'],labels=tuple(unit['labels']),**budget)
             base_rows=q.response_rows
             refinement=None
             if estimator_plan.uses_frontier(options.get('plan_name')):
@@ -203,6 +206,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,fa
         unit_seconds=unit_seconds,max_RSS_bytes=max_RSS_bytes,max_offline_seconds=max_offline_seconds,precision_goal_approved=False)
     if estimator!= 'raw':plan.update(estimator=estimator,rounding=ROUNDING)
     if is_raise:plan.update(plan_name=plan_name,time_policy=residual_pipeline.TIME_POLICY)
+    if plan_name==estimator_plan.DEEP_4BET:plan['frontier_budgets']=raise_plan.budget_manifest(plan_name)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -273,6 +277,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         unit_seconds=180,max_RSS_bytes=MAX_AS,max_offline_seconds=900,precision_goal_approved=False)
     if expected_estimator!='raw':expected_plan.update(estimator=expected_estimator,rounding=ROUNDING)
     if is_raise:expected_plan.update(plan_name=expected_plan_name,time_policy=residual_pipeline.TIME_POLICY)
+    if expected_plan_name==estimator_plan.DEEP_4BET:expected_plan['frontier_budgets']=raise_plan.budget_manifest(expected_plan_name)
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not (not is_raise)
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -299,7 +304,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if not is_raise and (v['expanded_public_nodes']!=0 or v['unresolved_leaves']!=1 or v['response_rows']!=(0 if u['context']=='vs_open3p5' else 26)):raise EvaluationFailure('first Call public frontier counters')
         sharing=v['prefix_sharing'];_shape(sharing,('prefix_cache_key','preparation_policy_rows','action_policy_rows','opponent_posterior_shared','own_reach_shared','action_frontier_shared','original_private_law_scope','original_policy_cells_evaluated','formal_precision_cells'))
         for k in ('preparation_policy_rows','action_policy_rows','original_policy_cells_evaluated','formal_precision_cells'):_scalar(sharing[k],integer=True)
-        if is_raise:raise_plan.check_frontier(u,v,sharing)
+        if is_raise:raise_plan.check_frontier(u,v,sharing,plan_name=expected_plan_name)
         if (sharing['prefix_cache_key']!=_cache_key(i,u) or (not is_raise and sharing['preparation_policy_rows']!=1326) or sharing['action_policy_rows']!=v['response_rows'] or sharing['opponent_posterior_shared'] is not True or sharing['own_reach_shared'] is not False or sharing['action_frontier_shared'] is not False or sharing['original_private_law_scope']!='caller declared private-law fixture; NOT original full52 certificate' or sharing['original_policy_cells_evaluated']!=0 or sharing['formal_precision_cells']!=0):raise EvaluationFailure('prefix sharing contract')
         if v.get('status')!='COMPLETED' or v.get('array_rng_verified_in_child') is not True or not _same(v.get('source_identity'),i) or v.get('formal_precision_cells')!=0 or v.get('full_native_BR_upper') is not None:raise EvaluationFailure('verified complete unit required')
         if set(v.get('cells') or {})!=set(LABELS):raise EvaluationFailure('complete four-label unit required')

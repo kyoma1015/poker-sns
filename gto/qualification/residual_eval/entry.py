@@ -18,7 +18,7 @@ MAX_SECONDS=900
 # Separate fixed-plan experiment. The exact-SHA approval gate below is unchanged.
 # Historical baseline receipts must still be validated against their execution SHA.
 RESIDUAL_ESTIMATOR=estimator_plan.FRONTIER_RB
-RESIDUAL_PLAN=estimator_plan.RUNOUT_DEEP
+RESIDUAL_PLAN=estimator_plan.DEEP_4BET
 
 def authorize(env):
     sha=env.get('GITHUB_SHA','')

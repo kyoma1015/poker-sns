@@ -1,5 +1,5 @@
 """Synthetic/native and mock residual live boundaries; no protected artifacts."""
-import copy,json,multiprocessing as mp,os,struct,time,unittest
+import copy,hashlib,json,multiprocessing as mp,os,struct,time,unittest
 from fractions import Fraction as F
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -94,6 +94,53 @@ class Live(unittest.TestCase):
         with self.assertRaises(live.EvaluationFailure):live.validate_receipt(deep,17120101,expected_plan_name=e.RUNOUT,expected_estimator=e.FRONTIER_RB)
         deep['reports'][0]['result']['runout_counts']['AA']=1
         with self.assertRaises(live.EvaluationFailure):live.validate_receipt(deep,17120101,expected_plan_name=e.RUNOUT_DEEP,expected_estimator=e.FRONTIER_RB)
+
+    def test_deep_4bet_exact_terminal_mass_grows_native(self):
+        from itertools import combinations
+        from gto.qualification import nonterminal_ev as n
+        e=live.estimator_plan
+        class Fixed:
+            policy_digest='synthetic-deep-4bet-exact-frontier'
+            def row(self,o,average=False):
+                if len(o.history)<3:
+                    target=(8,23,38)[len(o.history)]
+                    return [F(int(a==target)) for a in o.actions]
+                raises=tuple(a for a in o.actions if a>=4)[:3]
+                weights=({0:F(1,4),1:F(1,4),**{a:F(1,2*len(raises)) for a in raises}}
+                         if raises else {0:F(1,2),1:F(1,2)})
+                return [weights.get(a,F(0)) for a in o.actions]
+        unit=live.raise_plan.units(17120101,live.old_plan.DIGESTS)[-1]
+        pairs=tuple(combinations(range(52),2))
+        game=NativeGame([100,100]);policy=Fixed()
+        args=dict(expected_digest=policy.policy_digest,labels=tuple(unit['labels']),target='actual',
+                  private_law=(pairs,tuple(F(1) for _ in pairs)))
+        def evaluate(plan):
+            return n.decompose(self.native,game,policy,tuple(unit['prefix']),unit['action'],
+                               **args,**live.raise_plan.budget_for(plan,unit))
+        old,new=evaluate(e.RUNOUT_DEEP),evaluate(e.DEEP_4BET)
+        self.assertEqual(old.den,new.den)
+        self.assertEqual(old.expanded,8)
+        self.assertGreater(new.expanded,old.expanded)
+        old_rows,new_rows=old.enclose()['rows'],new.enclose()['rows']
+        for k in old.den:
+            self.assertGreater(new.terminal_mass[k],old.terminal_mass[k])
+            # Full exact partition is independently checked by decompose and enclose.
+            self.assertLess(F(new_rows[k]['residual_mass']),F(old_rows[k]['residual_mass']))
+
+    def test_deep_4bet_receipt_binds_budget_and_legacy_plan(self):
+        e=live.estimator_plan
+        r=self.receipt(plan_name=e.DEEP_4BET,estimator=e.FRONTIER_RB)
+        self.assertEqual(r['plan']['frontier_budgets'],live.raise_plan.budget_manifest(e.DEEP_4BET))
+        self.assertEqual(r['plan']['looks'],[1024,2048,4096,8192])
+        self.assertEqual(r['plan']['max_offline_seconds'],900)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.DEEP_4BET,expected_estimator=e.FRONTIER_RB))
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(r,17120101,expected_plan_name=e.RUNOUT_DEEP,expected_estimator=e.FRONTIER_RB)
+        bad=copy.deepcopy(r)
+        bad['plan']['frontier_budgets']['rfi']['max_nodes']=32
+        bad['plan_SHA']=hashlib.sha256(json.dumps(bad['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(bad,17120101,expected_plan_name=e.DEEP_4BET,expected_estimator=e.FRONTIER_RB)
 
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
         import tempfile,hashlib
