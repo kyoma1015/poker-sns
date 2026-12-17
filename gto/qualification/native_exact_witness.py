@@ -2,14 +2,21 @@
 No sampling, optimizer step, snapshot IO or protected policy access.
 """
 import hashlib,json,time
-MAX_WORLDS=32
+from pathlib import Path
+MAX_WORLDS=96 # Supports 44 river cards for each of two fixed-private laws; product cap unchanged.
 MAX_WORLD_NODES=200000
 from gto.qualification.multiplayer_joint import Joint
 from gto.qualification.native_frontier_intervals import envelopes,uncertainty
 from gto.qualification.interval_br import enclose
 
 
-def generate(native,game,decks,weights,policy=None,*,max_nodes=10000,max_seconds=10,cut_depth=None,quantify_uncertainty=False):
+def proof_hash(record):
+    """All proof claims are bound; only runtime metrics and self-hash excluded."""
+    payload={k:v for k,v in record.items() if k not in ('cpu_seconds','wall_seconds','witness_SHA256')}
+    return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+
+
+def generate(native,game,decks,weights,policy=None,*,max_nodes=10000,max_seconds=10,cut_depth=None,quantify_uncertainty=False,public_prefix=(),public_board=()):
     """Enumerate native legal subtree to integer settlement before issuing cuts.
     An exhausted cap raises; a partial tree cannot produce a witness. Policy is
     explicit finite infoset rows, or the new fixture's uniform rows (not GTO).
@@ -24,7 +31,7 @@ def generate(native,game,decks,weights,policy=None,*,max_nodes=10000,max_seconds
         raise ValueError('bounded finite worlds and world-node product required')
     if type(quantify_uncertainty) is not bool:raise ValueError('explicit uncertainty flag')
     cpu=time.process_time();wall=time.monotonic()
-    q=Joint(native,game,decks,weights,max_nodes=max_nodes,max_seconds=max_seconds,action_scope='native')
+    q=Joint(native,game,decks,weights,max_nodes=max_nodes,max_seconds=max_seconds,action_scope='native',public_prefix=public_prefix,public_board=public_board)
     pi=q.policy() if policy is None else policy
     cuts=[]
     def visit(k,depth):
@@ -53,7 +60,21 @@ def generate(native,game,decks,weights,policy=None,*,max_nodes=10000,max_seconds
               full_native_BR_upper=None,full_native_NashConv_upper=None,all_chance_error_upper=None,
               formal_pass=False,learning_updates=0)
     # Identity uses existing native/source hashes; no private-policy promotion.
-    encoded=json.dumps(body,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
-    body['witness_SHA256']=hashlib.sha256(encoded).hexdigest()
+    body['proof_source_SHA256']={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in ('native_exact_witness.py','multiplayer_joint.py','native_frontier_intervals.py','interval_br.py')}
+    body['witness_SHA256']=proof_hash(body)
     body['cpu_seconds']=time.process_time()-cpu;body['wall_seconds']=time.monotonic()-wall
     return body
+
+
+def turn_rivers(native,game,holes,board,public_prefix,*,max_nodes=4000,max_seconds=10):
+    """Complete remaining river chance ONLY given fixed four private cards/turn.
+    All 44 available river cards have equal conditional probability; no private
+    range or full-root chance certificate is implied. Caller hard timeout needed.
+    """
+    if game.num_players()!=2 or len(holes)!=4 or len(board)!=4 or any(type(c) is not int or not 0<=c<52 for c in tuple(holes)+tuple(board)) or len(set(tuple(holes)+tuple(board)))!=8:raise ValueError('four disjoint private cards and turn board required')
+    remaining=[c for c in range(52) if c not in set(tuple(holes)+tuple(board))]
+    decks=[list(holes)+list(board)+[r]+[c for c in remaining if c!=r] for r in remaining]
+    result=generate(native,game,decks,[1/44]*44,max_nodes=max_nodes,max_seconds=max_seconds,public_prefix=public_prefix,public_board=board)
+    result.update(conditional_future_chance_error_upper=0,conditional_chance_scope='all44 river cards given fixed private4 and turn board4; uniform remaining deck',river_cards=remaining,fixed_private_law=True)
+    result['witness_SHA256']=proof_hash(result)
+    return result

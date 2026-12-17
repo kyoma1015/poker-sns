@@ -1,0 +1,99 @@
+{
+  "base": "fb05b0e52ce1a3cda81a8826a247f76a66c5d289",
+  "timestamp_UTC": "2026-12-17T04:00:25.364532+00:00",
+  "modules": [
+    "gto.qualification.residual_eval.test_deterministic_continuation",
+    "gto.qualification.test_native_exact_witness",
+    "gto.qualification.test_ledger_continuation_support",
+    "gto.qualification.test_rational_policy_envelope"
+  ],
+  "tests": 20,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "CPU_seconds": 2.125194587,
+  "wall_seconds": 2.127764337000002,
+  "process_lifetime_peak_RSS_KiB": 66660,
+  "protected_evaluation": false,
+  "learning_updates": 0,
+  "formal_acceptance": "0/12",
+  "turn_example": {
+    "terminal_mass": "1",
+    "residual_mass": "0",
+    "EV": "10/11",
+    "EV_interval": [
+      "10/11",
+      "10/11"
+    ],
+    "certified_payoff_support": [
+      "-1",
+      "1"
+    ],
+    "exact_payoff_variance": "21/121",
+    "visited_nodes": 135,
+    "chance_nodes": 1,
+    "terminal_paths": 44,
+    "CPU_seconds": 0.009291170999999987,
+    "wall_seconds": 0.009291058000002295,
+    "full_native_BR_upper": null
+  },
+  "HU50_flop_example": {
+    "terminal_mass": "1",
+    "residual_mass": "0",
+    "EV": "412/495",
+    "EV_interval": [
+      "412/495",
+      "412/495"
+    ],
+    "certified_payoff_support": [
+      "-1",
+      "1"
+    ],
+    "exact_payoff_variance": "75281/245025",
+    "visited_nodes": 6078,
+    "chance_nodes": 46,
+    "terminal_paths": 1980,
+    "CPU_seconds": 1.49109608,
+    "wall_seconds": 1.4913893479999842,
+    "full_native_BR_upper": null
+  },
+  "conditional_BR_example": {
+    "nodes": 17,
+    "worlds": 44,
+    "conditional_chance_error": 0,
+    "full_chance_error": null,
+    "owners": [
+      {
+        "BR_interval": [
+          0.24999999999999997,
+          0.25000000000000006
+        ],
+        "gain_interval": [
+          0.40624999999999994,
+          0.40625000000000006
+        ]
+      },
+      {
+        "BR_interval": [
+          0.49999999999999994,
+          0.5000000000000001
+        ],
+        "gain_interval": [
+          0.34374999999999994,
+          0.34375000000000006
+        ]
+      }
+    ]
+  },
+  "ledger_example": {
+    "interval_bb": [
+      "-1",
+      "3"
+    ],
+    "physical_width_chips": 240,
+    "ledger_width_chips": 8,
+    "caller_global_support_proof_required": true
+  },
+  "local_command": "QUALIFICATION_BUILD=/tmp/native-qualification PYTHONPATH=/tmp/pr120-fb05-exact:/workspace/poker-sns OPENBLAS_NUM_THREADS=1 python -B -W error::ResourceWarning /tmp/pr120-run-deterministic-validation.py",
+  "CI_command": "python -B -W error::ResourceWarning -m unittest gto.qualification.residual_eval.test_deterministic_continuation gto.qualification.test_native_exact_witness gto.qualification.test_ledger_continuation_support gto.qualification.test_rational_policy_envelope -v"
+}

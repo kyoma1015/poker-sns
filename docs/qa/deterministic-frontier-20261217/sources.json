@@ -1,0 +1,44 @@
+{
+  "base": "fb05b0e52ce1a3cda81a8826a247f76a66c5d289",
+  "files": [
+    {
+      "path": "gto/qualification/multiplayer_joint.py",
+      "sha256": "7ecddb4f6c083da199f27f67140ceb9f42969269713404a60c94fa7098ddbd75"
+    },
+    {
+      "path": "gto/qualification/native_exact_witness.py",
+      "sha256": "225cc6cfdb52a343018bd2dbdb4926a603c212a4bd092f90ac66c368ef438446"
+    },
+    {
+      "path": "gto/qualification/test_native_exact_witness.py",
+      "sha256": "f71b7f74c1735e0e0551b1b1fe3b9524320d9129ceb6563e01ba72dce0498033"
+    },
+    {
+      "path": "gto/qualification/ledger_continuation_support.py",
+      "sha256": "8981e6f5f284e270dace7712b72976fd465f26b95373a5c6d5fc074334113e15"
+    },
+    {
+      "path": "gto/qualification/test_ledger_continuation_support.py",
+      "sha256": "c060dd8075a24a8c34c5f7c75f7a360c56effede9520fee29d69559d082a7934"
+    },
+    {
+      "path": "gto/qualification/rational_policy_envelope.py",
+      "sha256": "42fe264d821399329bf41fb8a77460e34b630d2a9985120b947bc4cb89ae36e5"
+    },
+    {
+      "path": "gto/qualification/test_rational_policy_envelope.py",
+      "sha256": "f3f9a0a0c3db139b10f14ccde3a22ccfbe543d66ccb9f21fa89d68abd6e0e54e"
+    },
+    {
+      "path": "gto/qualification/residual_eval/deterministic_continuation.py",
+      "sha256": "ca58dc0d4a9324cacac591d5cc7c3971ada8765f942a4c9c963dfa91c0f3c804"
+    },
+    {
+      "path": "gto/qualification/residual_eval/test_deterministic_continuation.py",
+      "sha256": "947e71e5147d3849eb3178ccc6f7141943d004db2d20685e5fe51ad871b37b00"
+    }
+  ],
+  "scope": "isolated mathematical kernels; no protected original-policy evaluation",
+  "learning_updates": 0,
+  "formal_pass": false
+}

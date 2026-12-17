@@ -1,0 +1,27 @@
+name: GTO PR120 deterministic frontier isolated regressions
+on:
+  push:
+    branches: ['codex/pr120-deterministic-frontier-isolated-20261217']
+permissions:
+  contents: read
+jobs:
+  exact-native-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: Deterministic continuation and information-constrained native bounds
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -B -W error::ResourceWarning -m unittest gto.qualification.residual_eval.test_deterministic_continuation gto.qualification.test_native_exact_witness gto.qualification.test_ledger_continuation_support gto.qualification.test_rational_policy_envelope -v
