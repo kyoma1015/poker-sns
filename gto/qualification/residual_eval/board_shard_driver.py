@@ -60,7 +60,8 @@ def run_batches(evaluate_range, *, expected_digest, verify, check, start=0,
 
 
 def evaluate_native(native,game,policy,q,*,expected_digest,verify_unchanged,
-                    verify,check,seconds_per_batch=15.,**schedule):
+                    verify,check,seconds_per_batch=15.,board_order=None,
+                    verify_rank_suit_equivariance=None,**schedule):
     """Opt-in connection to the existing native all-in board adapter only."""
     from . import allin_board_batch as b
     if not callable(verify_unchanged) or not callable(check) or not callable(verify):
@@ -68,8 +69,18 @@ def evaluate_native(native,game,policy,q,*,expected_digest,verify_unchanged,
     def guard():
         return (check() is True and policy.policy_digest==expected_digest and
                 verify_unchanged() is True)
+    if board_order is None:board_order=b.LEGACY_ORDER
+    native_rank_calls=0;kernel_evaluations=0
     def evaluate_range(start,count):
-        return b.evaluate(native,game,policy,q,expected_digest=expected_digest,
-            verify_unchanged=guard,start_board=start,max_boards=count,seconds=seconds_per_batch)
-    return run_batches(evaluate_range,expected_digest=expected_digest,verify=verify,
+        nonlocal native_rank_calls,kernel_evaluations
+        result=b.evaluate(native,game,policy,q,expected_digest=expected_digest,
+            verify_unchanged=guard,start_board=start,max_boards=count,seconds=seconds_per_batch,
+            board_order=board_order,verify_rank_suit_equivariance=verify_rank_suit_equivariance)
+        if board_order!=b.LEGACY_ORDER:
+            native_rank_calls+=result['native_rank_calls'];kernel_evaluations+=result['kernel_evaluations']
+        return result
+    result=run_batches(evaluate_range,expected_digest=expected_digest,verify=verify,
                        check=guard,**schedule)
+    if board_order!=b.LEGACY_ORDER:
+        result.update(board_order=board_order,native_rank_calls=native_rank_calls,kernel_evaluations=kernel_evaluations)
+    return result

@@ -15,11 +15,12 @@ import time
 from gto.qualification import nonterminal_ev as n
 from . import residual_rollout as old, rational_wire as wire, board_shard_contract as shards, allin_board_math, allin_integer_kernel
 from .allin_board_math import combine
-from . import native_rank_order
+from . import native_rank_order, suit_orbit_rank
 
 TOTAL = comb(52,5)
 PRIVATE_BOARD_COUNT = comb(48,5)
 STRIDE = 104729
+LEGACY_ORDER = 'coprime-lexicographic-v1'
 
 
 def board_at(index):
@@ -58,13 +59,17 @@ def law_identity(q):
         terminal={k:weight(x) for k,x in q.terminal.items()},terminal_mass={k:weight(x) for k,x in q.terminal_mass.items()}))
 
 
-def engine_identity():
-    return shards.digest(dict(order='coprime-lexicographic-v1',stride=STRIDE,total=TOTAL,
+def engine_identity(board_order=LEGACY_ORDER):
+    if board_order not in (LEGACY_ORDER,suit_orbit_rank.ORDER):raise ValueError('explicit board ordering')
+    identity=dict(order=board_order,stride=STRIDE,total=TOTAL,
         private_board_count=PRIVATE_BOARD_COUNT,batch=sha(__file__),arithmetic=sha(allin_board_math.__file__),
-        contract=sha(shards.__file__),wire=sha(wire.__file__),integer_kernel=sha(allin_integer_kernel.__file__),rank_order=sha(native_rank_order.__file__)))
+        contract=sha(shards.__file__),wire=sha(wire.__file__),integer_kernel=sha(allin_integer_kernel.__file__),rank_order=sha(native_rank_order.__file__))
+    if board_order==suit_orbit_rank.ORDER:identity['orbit_source']=sha(suit_orbit_rank.__file__)
+    return shards.digest(identity)
 
 
-def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=256,start_board=0,seconds=15.):
+def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=256,start_board=0,seconds=15.,
+             board_order=LEGACY_ORDER,verify_rank_suit_equivariance=None):
     """One rank vector per visited board, reused across every class/all-in leaf.
 
     Exact original policy reach is consumed from the existing decomposition;
@@ -75,10 +80,26 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
         raise ValueError('bounded board work and explicit frozen witness')
     if type(start_board) is not int or not 0<=start_board<TOTAL or start_board+max_boards>TOTAL:
         raise ValueError('bounded disjoint board range')
-    cfg=old._config(game);start=time.monotonic();deadline=start+seconds
+    if board_order not in (LEGACY_ORDER,suit_orbit_rank.ORDER):
+        raise ValueError('explicit board ordering')
+    orbit_mode=board_order==suit_orbit_rank.ORDER
+    if orbit_mode and not callable(verify_rank_suit_equivariance):
+        raise ValueError('native binary suit-equivariance witness required')
+    if not orbit_mode and verify_rank_suit_equivariance is not None:
+        raise ValueError('rank witness only for orbit mode')
+    # Explicit external proof for the exact binary, not sampled policy symmetry
+    # or an inference from its file name. The ordinary path remains unchanged.
+    start=time.monotonic();deadline=start+seconds
+    binary_sha=sha(native.__file__) if orbit_mode else None
+    def suit_witness():
+        if orbit_mode and (sha(native.__file__)!=binary_sha or verify_rank_suit_equivariance(binary_sha) is not True):
+            raise ValueError('native rank suit-equivariance not verified')
+    suit_witness()
+    cfg=old._config(game)
     def guard():
         if time.monotonic()>=deadline:raise TimeoutError('all-in board hard deadline')
         if policy.policy_digest!=expected_digest:raise ValueError('frozen policy identity changed')
+        return True
     if verify_unchanged() is not True:raise ValueError('frozen witness required')
     guard()
     if q.digest!=expected_digest or q.target!='actual' or q.hero not in (0,1) or q.bb!=cfg['rules']['bb'] or q.identity.get('game')!=cfg or q.identity.get('native_SHA')!=sha(native.__file__) or q.identity.get('source_SHA')!=sha(n.__file__):
@@ -105,31 +126,41 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
             for k in eligible:eligible[k]+=m[k]
         if total!=q.den:raise ValueError('original full mass partition')
         law_sha=law_identity(q)
-        plan=shards.prepare(law_sha,engine_identity(),den=q.den,terminal=q.terminal,
+        plan=shards.prepare(law_sha,engine_identity(board_order),den=q.den,terminal=q.terminal,
                            terminal_mass=q.terminal_mass,eligible=eligible,support=support)
         guard()
         mass={k:F(0) for k in q.den};ev=mass.copy();done=0;ranks_computed=0
-        for index in range(start_board,start_board+(max_boards if allin else 0)):
+        rank_stream=suit_orbit_rank.RankStream(native.rank7,guard) if orbit_mode else None
+        # No policy-wide symmetry assumption. Only exact, immutable,
+        # board-independent leaf reach vectors and labels can collapse.
+        collapse=orbit_mode and bool(allin) and all(suit_orbit_rank.invariant(k) for k in allin)
+        kernel_evaluations=0
+        while allin and done<max_boards:
+            index=start_board+done
             guard()
             if time.monotonic()>=start+seconds*.8:break
-            board=board_at(index);excluded=set(board)
-            hs=list(combinations((c for c in range(52) if c not in excluded),2))
-            ranked=[]
-            for h in hs:
-                guard();rank=native.rank7(list(h)+list(board))
-                ranked.append((rank,h))
-            holes,ranks=native_rank_order.order(ranked)
+            if orbit_mode:
+                holes,ranks,count=rank_stream.block(index,max_boards-done,collapse=collapse)
+            else:
+                board=board_at(index);excluded=set(board)
+                hs=list(combinations((c for c in range(52) if c not in excluded),2))
+                ranked=[]
+                for h in hs:
+                    guard();rank=native.rank7(list(h)+list(board))
+                    ranked.append((rank,h))
+                holes,ranks=native_rank_order.order(ranked)
+                count=1
             bm={k:F(0) for k in q.den};bv=bm.copy()
             for kernel in allin:
                 guard()
                 m,v=kernel.evaluate(holes,ranks)
-                for k in bm:bm[k]+=m[k]/PRIVATE_BOARD_COUNT;bv[k]+=v[k]/PRIVATE_BOARD_COUNT
+                for k in bm:bm[k]+=m[k]*count/PRIVATE_BOARD_COUNT;bv[k]+=v[k]*count/PRIVATE_BOARD_COUNT
             guard()
             # Atomic board commit: no partial leaf sum or duplicate board.
             for k in mass:
                 mass[k]+=bm[k];ev[k]+=bv[k]
                 if mass[k]>eligible[k]:raise ValueError('board mass exceeds all-in stratum')
-            done+=1;ranks_computed+=len(holes)
+            done+=count;ranks_computed+=len(holes)*count;kernel_evaluations+=len(allin)
         rows=combine(q.den,q.terminal,q.terminal_mass,mass,ev,support)
         for k,r in rows.items():
             if r is not None:
@@ -139,10 +170,19 @@ def evaluate(native,game,policy,q,*,expected_digest,verify_unchanged,max_boards=
                 r['eligible_allin_mass']=wire.text(eligible[k]/q.den[k])
         if law_identity(q)!=law_sha:raise ValueError('decomposition law changed during board evaluation')
         receipt=shards.shard(plan,start_board,start_board+done,mass,ev) if done else None
-        return dict(policy_digest=expected_digest,rows=rows,boards_integrated=done,total_unordered_boards=TOTAL,
+        result=dict(policy_digest=expected_digest,rows=rows,boards_integrated=done,total_unordered_boards=TOTAL,
                     board_plan=plan,board_shard=receipt,
-                    rank_evaluations=ranks_computed,allin_leaves=len(allin),board_order='fixed coprime permutation of lexicographic combinations',
+                    rank_evaluations=ranks_computed,allin_leaves=len(allin),board_order='fixed coprime permutation of lexicographic combinations' if not orbit_mode else suit_orbit_rank.ORDER,
                     formal_pass=False,formal_precision_cells=0,ordinary_registry_admission=False,full_native_BR_upper=None)
+        if orbit_mode:
+            # Keep legacy receipt count as represented logical rank entries;
+            # native rank invocations and kernel work are separately measured.
+            result.update(native_rank_calls=rank_stream.native_rank_calls,
+                          kernel_evaluations=kernel_evaluations,
+                          suit_invariant_reach=collapse)
+        return result
     finally:
-        if verify_unchanged() is not True:raise ValueError('post-board frozen witness failed')
-        guard()
+        try:suit_witness()
+        finally:
+            if verify_unchanged() is not True:raise ValueError('post-board frozen witness failed')
+            guard()

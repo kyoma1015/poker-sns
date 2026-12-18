@@ -7,7 +7,8 @@ from gto.native.training import NativeGame
 from gto.qualification.build import load
 from gto.qualification import nonterminal_ev as n
 from gto.qualification.multiplayer_scope import checked_config
-from . import allin_board_batch as b
+from . import allin_board_batch as b, suit_orbit_rank as orbit
+from .test_suit_orbit_rank import OrbitRank  # collected by existing native CI module
 
 
 class Fixed:
@@ -95,6 +96,53 @@ class BoardBatch(unittest.TestCase):
         self.assertEqual(verified,[(7,9),(9,11)])
         self.assertEqual((result['boards_integrated'],result['next_board'],result['stop_reason']),(4,11,'range_complete'))
         self.assertFalse(result['formal_pass'])
+
+    def test_native_suit_orbit_arbitrary_reach_and_shard_identity(self):
+        game=NativeGame([100,100]);policy=Fixed()
+        root=n._state(self.native,game,());prefix=(max(root.legal_actions()),1)
+        matched=min(n._state(self.native,game,prefix).audit()['live'])
+        # Deliberately suit-asymmetric weights; two independent blocker cases.
+        own={(48,49):F(2,3),(46,47):F(1,7)}
+        pairs=((50,51),(48,50),(0,1));op=(F(2),F(3,5),F(4,9))
+        groups={'X':list(own)};den=n.weighted_mass(groups,pairs,op,own)
+        q=n.Decomposition(policy.policy_digest,0,groups,pairs,den,{'X':F(0)},{'X':F(0)},
+            [n.Leaf(0,prefix,own,op,'allin_showdown',(F(-matched,2),F(matched)))],2,(F(-50),F(50)),'actual','fixture',0,0)
+        binary_sha=b.sha(self.native.__file__)
+        q.identity=dict(game=checked_config(game),native_SHA=binary_sha,source_SHA=b.sha(n.__file__))
+        kwargs=dict(expected_digest=policy.policy_digest,verify_unchanged=lambda:True,seconds=20,board_order=orbit.ORDER)
+        with self.assertRaises(ValueError):
+            b.evaluate(self.native,game,policy,q,start_board=100000,max_boards=2,**kwargs)
+        with self.assertRaises(ValueError):
+            b.evaluate(self.native,game,policy,q,start_board=100000,max_boards=2,
+                       verify_rank_suit_equivariance=lambda sha:False,**kwargs)
+        kwargs['verify_rank_suit_equivariance']=lambda sha:sha==binary_sha
+        start=100000;count=12
+        r=b.evaluate(self.native,game,policy,q,start_board=start,max_boards=count,**kwargs)
+        self.assertEqual(r['boards_integrated'],count)
+        self.assertFalse(r['suit_invariant_reach'])
+        self.assertEqual(r['rank_evaluations'],1081*count)
+        self.assertEqual(r['native_rank_calls'],1081)
+        self.assertNotEqual(r['board_plan']['engine_sha256'],b.engine_identity())
+        mass=ev=F(0)
+        for i in range(start,start+count):
+            board=orbit.board_at(i)
+            for h,w in own.items():
+                for o,v in zip(pairs,op):
+                    if len(set(h+o+board))!=9:continue
+                    state=n.base.prepare_state(self.native,game,h+o,prefix)
+                    for card in board:state.apply_action(card)
+                    self.assertTrue(state.is_terminal())
+                    m=w*v/comb(48,5);mass+=m;ev+=m*F(int(state.returns()[0]),2)
+        self.assertEqual(r['board_shard'],b.shards.shard(r['board_plan'],start,start+count,{'X':mass},{'X':ev}))
+        a=b.evaluate(self.native,game,policy,q,start_board=start,max_boards=5,**kwargs)
+        d=b.evaluate(self.native,game,policy,q,start_board=start+5,max_boards=7,**kwargs)
+        receipts=[a['board_shard'],d['board_shard']]
+        merged=b.shards.compose(r['board_plan'],receipts,verify=lambda plan,receipt:receipt in receipts)
+        self.assertEqual(merged['rows']['X']['interval'],r['rows']['X']['interval'])
+        with self.assertRaises(ValueError):
+            legacy=b.evaluate(self.native,game,policy,q,start_board=start,max_boards=1,
+                expected_digest=policy.policy_digest,verify_unchanged=lambda:True)
+            b.shards.compose(r['board_plan'],[legacy['board_shard']],verify=lambda p,s:True)
 
     def test_board_permutation_prefix_and_bounds(self):
         boards=[b.board_at(i) for i in range(4096)]
