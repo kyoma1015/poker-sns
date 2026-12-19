@@ -169,12 +169,14 @@ class PreparedFrontierFold(old.PreparedRB):
     """Distinct estimator. Never silently substitute the conditioned law."""
     estimator = ESTIMATOR
 
-    def __init__(self, *args, conditioned, max_runouts=0, **kwargs):
+    def __init__(self, *args, conditioned, max_runouts=0, runout_kernel=None, **kwargs):
         super().__init__(*args, **kwargs)
-        if type(max_runouts) is not int or max_runouts not in (0,44):raise ValueError('fixed frontier runout option')
+        if type(max_runouts) is not int or max_runouts not in (0,44,990) or (max_runouts==990)!=(runout_kernel is not None):raise ValueError('fixed frontier runout option')
         self._conditioned = conditioned
         self._max_runouts = max_runouts
         self.runout_integrated = 0
+        self.flop_integrated = 0
+        self._runout_kernel = runout_kernel
 
     def _sample_world(self, rng, budget):
         return old.sample_world(self.mixture, self.hero, rng, check=budget.check)
@@ -182,7 +184,7 @@ class PreparedFrontierFold(old.PreparedRB):
     def _value(self, world, provider, verify, budget, count):
         return old.rollout_world_rb(self.native, self.game, provider, world, hero=self.hero,
             expected_digest=self.digest, verify_unchanged=verify, budget=budget, weight_cache=self._rb_cache,
-            **(dict(max_runouts=self._max_runouts,runout_counter=count) if self._max_runouts else {}))
+            **(dict(max_runouts=self._max_runouts,runout_counter=count,runout_kernel=self._runout_kernel) if self._max_runouts else {}))
 
     def draw(self, rng, *, budget):
         budget.available()
@@ -220,7 +222,7 @@ class PreparedFrontierFold(old.PreparedRB):
                 provider = FirstOnly()
             integrated = []
             def count(street):
-                if street != 4 or integrated:raise ValueError('exact turn runout accounting')
+                if street not in ((3,4) if self._runout_kernel is not None else (4,)) or integrated:raise ValueError('exact runout accounting')
                 integrated.append(street)
             value = self._value(world,provider,verify,budget,count)
             if record is not None and not provider.used:
@@ -231,6 +233,7 @@ class PreparedFrontierFold(old.PreparedRB):
             if not self.support[0] <= value <= self.support[1]:
                 raise ValueError('rounded sample outside support')
             self.runout_integrated += len(integrated)
+            self.flop_integrated += integrated.count(3)
             return value
         except Exception:
             self._rb_cache = None

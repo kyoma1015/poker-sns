@@ -4,7 +4,7 @@ from itertools import combinations
 from math import comb
 
 
-def value(native, state, private, *, hero, stacks, bb, max_runouts, check):
+def value(native, state, private, *, hero, stacks, bb, max_runouts, check, kernel=None):
     """Return exact conditional BB payoff or None when not eligible.
 
     Caller must establish HU zero ante/rake scope and original private law.
@@ -33,6 +33,14 @@ def value(native, state, private, *, hero, stacks, bb, max_runouts, check):
     count=comb(len(deck),need)
     if count>max_runouts:return None
     matched=min(live);score=0;done=0
+    if kernel is not None and len(board)==3:
+        # The full legal flop continuation has exactly 990 unordered tails.
+        # The bound/pin is established by the separately gated live plan.
+        win,tie,loss=kernel.counts(private,board)
+        guard()
+        if any(type(x) is not int or x<0 for x in (win,tie,loss)) or win+tie+loss!=count:
+            raise ValueError('complete bounded flop integral')
+        return F(matched*(win-loss)*(1 if hero==0 else -1),bb*count)
     def rank(cards):
         r=native.rank7(list(cards))
         if type(r) not in (list,tuple) or not 1<=len(r)<=16 or any(type(x) is not int for x in r):
