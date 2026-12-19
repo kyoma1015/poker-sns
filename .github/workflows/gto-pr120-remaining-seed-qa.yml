@@ -1,0 +1,23 @@
+name: GTO PR120 remaining seed scope QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-remaining-seed-qa.yml'
+      - 'gto/qualification/test_readonly_remaining_seed.py'
+permissions:
+  contents: read
+jobs:
+  remaining-seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/gto-pr120-approved-readonly.yml
+            gto/qualification/acceleration_restore_pins.json
+            gto/qualification/test_readonly_remaining_seed.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -B -m unittest gto.qualification.test_readonly_remaining_seed -v

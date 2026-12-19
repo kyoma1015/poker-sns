@@ -1,0 +1,34 @@
+[
+  {
+    "seed": 17124101,
+    "players": 9,
+    "pure_CPU": 24.149333085000002,
+    "updates": 74,
+    "strategic_infosets": 19809,
+    "reason": "sparse infosetcap; incompletebatch",
+    "max_nodes": 20000,
+    "max_infosets": 20000,
+    "max_seconds_per_step": 2,
+    "rollback_rng_t_rows": true,
+    "peak_RSS_bytes": 390066176,
+    "LOCAL_shard": "/tmp/capacity-9max-17124101.json.gz",
+    "SHA": "21c4a66928a9e19706fbc38191b63aa3b39847497a8a0b07c8061f723c003265",
+    "scope": "resource probe; no quality adoption, full uniform52 native game with restricted preflop support"
+  },
+  {
+    "seed": 17124102,
+    "players": 9,
+    "pure_CPU": 22.06314931400001,
+    "updates": 74,
+    "strategic_infosets": 19729,
+    "reason": "sparse infosetcap; incompletebatch",
+    "max_nodes": 20000,
+    "max_infosets": 20000,
+    "max_seconds_per_step": 2,
+    "rollback_rng_t_rows": true,
+    "peak_RSS_bytes": 390066176,
+    "LOCAL_shard": "/tmp/capacity-9max-17124102.json.gz",
+    "SHA": "ae19af064766ad4af9f7c201cbea3d3fab122819a40fc7e4746e6b2aa8a66a84",
+    "scope": "resource probe; no quality adoption, full uniform52 native game with restricted preflop support"
+  }
+]

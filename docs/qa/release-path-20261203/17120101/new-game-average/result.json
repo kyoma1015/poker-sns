@@ -1,0 +1,86 @@
+{
+  "additional_CPU": 0.0,
+  "additional_updates": 0,
+  "allow_training": false,
+  "curve": [],
+  "final": {
+    "current": {
+      "coarse": {
+        "BR_BB_bb": 3.244610413893141,
+        "BR_SB_bb": 3.2640589371394118,
+        "EV_bb": -0.22495770450235023,
+        "NashConv_bb": 6.508669351032553,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 3.7731000249649744,
+        "BR_SB_bb": 3.7893489260514306,
+        "EV_bb": -0.22495770450235023,
+        "NashConv_bb": 7.562448951016405,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      }
+    },
+    "historical": {
+      "coarse": {
+        "BR_BB_bb": 1.9102626341237414,
+        "BR_SB_bb": 6.536427418347859,
+        "EV_bb": 0.047563443617779776,
+        "NashConv_bb": 8.4466900524716,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.3453264245215513,
+        "BR_SB_bb": 6.927686933870886,
+        "EV_bb": 0.047563443617779776,
+        "NashConv_bb": 9.273013358392436,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      }
+    },
+    "new_game": {
+      "coarse": {
+        "BR_BB_bb": 2.4594136475815906,
+        "BR_SB_bb": 6.599666357335042,
+        "EV_bb": 0.45891999031999287,
+        "NashConv_bb": 9.059080004916632,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.9209049441995543,
+        "BR_SB_bb": 6.995192659805003,
+        "EV_bb": 0.45891999031999287,
+        "NashConv_bb": 9.916097604004557,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      }
+    }
+  },
+  "final_catalog_seed": 34302802,
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "local_t": 3,
+  "next_step": {
+    "array_hashes": {
+      "A": "919e9ab31f15f4c28bacc57f493ffe33efcf960e70c2e34cfb57dfba34160e07",
+      "R": "c16f25d87276b97aaca1771fe69a1cc8c845da05420c73eb2acd0c1c2d0c2a7b",
+      "prior": "4a477b0f0330d5c92af6a671f22bf2d6528929717bcd66f7ef0806306001f66d",
+      "visits": "1f10c297dd7de557f559f9b8629b8aa96dfdebacd708c8e444b725e1b06a10a0"
+    },
+    "fresh_average_sha": "69677848519a03d1dd2ca3797212539f9d5bb249f616498c514ff6d5cde634bc",
+    "next_draw": 18095519041410528975
+  },
+  "peak_RSS_bytes": 5292027904,
+  "seed": 17120101,
+  "selection": false,
+  "source_sha": "906c5ab29a503885f341ad2174fca7f67f3b4838328c04b235c2d4a24c2117e1"
+}

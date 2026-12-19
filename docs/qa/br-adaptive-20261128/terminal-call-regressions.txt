@@ -1,0 +1,8 @@
+test_noninvariant_range_rejected (gto.qualification.test_terminal_call.Call.test_noninvariant_range_rejected) ... ok
+test_uniform_legal_prior_counterfactual_likelihood (gto.qualification.test_terminal_call.Call.test_uniform_legal_prior_counterfactual_likelihood) ... ok
+test_vs_fourbet_jam_counts_only_opponent_actions (gto.qualification.test_terminal_call.Call.test_vs_fourbet_jam_counts_only_opponent_actions) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.089s
+
+OK

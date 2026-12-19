@@ -1,0 +1,41 @@
+{
+  "records": [
+    {
+      "seed": 17150201,
+      "mode": "chance_only",
+      "variance_trace": 43.39436614481312,
+      "mean_squared_error_to_exact_oracle": 0.6740218282557346,
+      "CPU_seconds": 10.076097554,
+      "trials": 128,
+      "formal_pass": 0
+    },
+    {
+      "seed": 17150201,
+      "mode": "committed_baseline",
+      "variance_trace": 38.905567530727104,
+      "mean_squared_error_to_exact_oracle": 0.5069875173699406,
+      "CPU_seconds": 10.35995214,
+      "trials": 128,
+      "formal_pass": 0
+    },
+    {
+      "seed": 17150202,
+      "mode": "chance_only",
+      "variance_trace": 55.11629335372453,
+      "mean_squared_error_to_exact_oracle": 0.5703388864439712,
+      "CPU_seconds": 7.781321342999998,
+      "trials": 128,
+      "formal_pass": 0
+    },
+    {
+      "seed": 17150202,
+      "mode": "committed_baseline",
+      "variance_trace": 53.121737147741996,
+      "mean_squared_error_to_exact_oracle": 0.5051381193516784,
+      "CPU_seconds": 10.081511156000001,
+      "trials": 128,
+      "formal_pass": 0
+    }
+  ],
+  "scope": "fixed-policy raw-gradient pilot; no strategy quality or Nash claim"
+}

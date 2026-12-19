@@ -1,0 +1,21 @@
+name: GTO PR120 fixed receipt aggregation QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-fixed-aggregate-qa.yml'
+      - 'gto/qualification/test_fixed_eval_aggregate.py'
+permissions:
+  contents: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+      - run: python3 -B -m unittest gto.qualification.test_fixed_eval_aggregate -v

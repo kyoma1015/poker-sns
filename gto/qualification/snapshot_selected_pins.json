@@ -1,0 +1,14 @@
+{
+  "17120101": {
+    "full_policy_digest": "93aad4292e80b4a61e582be982b48677d45f189bcb16a4784dfa80e404c89234",
+    "base_policy_digest": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+    "module_sha": "b0a934563ade118ddf1a0524dd14ae6db94f6f6ac205ff8add66f13baba8572e",
+    "native_sha": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9"
+  },
+  "17120102": {
+    "full_policy_digest": "b15fedb8f553dad41192d2e45bbfac7b15fc901d1f8e7c8b7e6392e4280efed2",
+    "base_policy_digest": "95b21546f078d5e25530e763e52ea8d3c8527b294efb222ed8426d87b337b86c",
+    "module_sha": "b0a934563ade118ddf1a0524dd14ae6db94f6f6ac205ff8add66f13baba8572e",
+    "native_sha": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9"
+  }
+}

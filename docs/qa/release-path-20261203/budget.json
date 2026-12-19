@@ -1,0 +1,31 @@
+{
+  "base": "41dc95be038051a5ef178490d25b7b0fd9fe1d4e",
+  "unchanged_scope": "2..9 players/20 stacks/all positions/RFI+3bet/EV/ante/rake/unequal; formal12 unchanged",
+  "acceptance_before_execution": {
+    "bounds": "interval BR contains exhaustive oracle; narrows monotonically; missing target chance/action envelope remains UNKNOWN",
+    "HU": "batch2 vs sequential1+1; final SAME15-size game; include expansion CPU, exclude restore/evaluation/checkpoint IO; fresh dev ranks128worlds; 45CPU gate requires >=.05BB same-union finite-NC improvement, open4.5 pilot<1BB; expand90 only then; independent final catalogs/worlds never used to select",
+    "multi": "positive-target opponent proposal requires lazy average; K4 raw gradient/path exact; restore/RNG and budget rollback exact; 20k row/node limits unchanged; bothseed variance*time and quality before adoption",
+    "EV": "same-digest reachable terminalCall; expand labels and report interval widths; no approved A7/formal pass claim"
+  },
+  "limits": {
+    "CPU": 2,
+    "RAM_GiB": 8,
+    "process_guard_GiB": 7,
+    "scalars_cap": 11000000,
+    "root_new_max": 2,
+    "public_nodes_max": 6500,
+    "disk_free_initial_MB": 281,
+    "new_numeric_shard_budget_MB": 100,
+    "study_data_immutable": true
+  },
+  "seeds": {
+    "rank": 17181201,
+    "training": 17181301,
+    "dev_catalog": 17181401,
+    "pilot": 17181501,
+    "final_catalog": 17181601,
+    "final_native": 17181701,
+    "N_final": 17181901
+  },
+  "automatic_resume": false
+}

@@ -1,0 +1,98 @@
+{
+  "formal_pass": 0,
+  "change_from_previous": 0,
+  "criteria": [
+    {
+      "id": 1,
+      "name": "RFI",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "HU50 research169 rows/digest; full-native quality certificate and approved release matrix missing"
+    },
+    {
+      "id": 2,
+      "name": "vs-open/3bet",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "vs-open169 rows/digest; native3bet/off-tree quality and matrix missing"
+    },
+    {
+      "id": 3,
+      "name": "vs3bet/4bet",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "vs3bet10.5 frequencies169;4bet-jam/nonterminal EV and quality missing"
+    },
+    {
+      "id": 4,
+      "name": "169 mixed frequencies",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "RFI/vs-open/vs3bet each169; all positions/stacks/profiles not certified"
+    },
+    {
+      "id": 5,
+      "name": "validated EV",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "formal precision0; same-digest nonterminal169/action EV and approvedA7 evidence missing"
+    },
+    {
+      "id": 6,
+      "name": "MTT/ring",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "MTT/ICM/ring decisions and certified profile-specific strategies missing"
+    },
+    {
+      "id": 7,
+      "name": "2..9 players",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "tiny all-action3player oracle added;6max/9max quality still unproved"
+    },
+    {
+      "id": 8,
+      "name": "20 stacks",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "20stack concrete values remainA1 unapproved; no certified matrix"
+    },
+    {
+      "id": 9,
+      "name": "positions",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "2..9 full seat mapping requirements retained; no qualified all-seat matrix"
+    },
+    {
+      "id": 10,
+      "name": "ante/rake/unequal",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "cashflow/sidepot/refund oracles protected; input-domain strategy quality missing"
+    },
+    {
+      "id": 11,
+      "name": "legal sizes",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "HU50 support15/99,84root raises omitted; full successors/error upper unknown"
+    },
+    {
+      "id": 12,
+      "name": "Poker ID search",
+      "formal_pass": false,
+      "dependencies_and_missing_evidence": "FINAL.md",
+      "current_missing_evidence": "protected search foundation; qualified registry entriesRFI0/3bet0"
+    }
+  ],
+  "A1_A7_approved": false,
+  "qualified_strategies": {
+    "RFI": 0,
+    "3bet": 0
+  },
+  "base": "632e22ac6f674c2428e38fbb2b1b47d933e5ebc2",
+  "evidence": "summary.json; seed1/2-final-projection.json; RESTORE.json; final-asset-anonymity.json; native-frontier-small-game.json",
+  "producing_code_head": "44f58247034d96cbcc2d4047e710d98ae3ca9891"
+}

@@ -1,0 +1,18 @@
+{
+  "base": "86cab69d0ef1989a4e2a3aff984dc8ff7688a406",
+  "rules_module": "/tmp/native-qualification/pokerid_rules.py",
+  "rules_source_sha": "456225cf675a1b8ecf9ac7b16b7e3b6185900fe3dea75fe8f1687ad12354ea5a",
+  "native_module": "/tmp/native-qualification/_qualification_native.cpython-312-x86_64-linux-gnu.so",
+  "native_binary_sha": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+  "CPU_cgroup": "200000 100000",
+  "RAM_cgroup": "8589934592",
+  "disk_free_now": 56672256,
+  "persistent_mounts": "workspace and tmp same overlay; tmpfs is not durable; no alternate persistent volume verified",
+  "object_recompression_dry_run": {
+    "five_largest_old_bytes": 284859914,
+    "packed_bytes": 284839877,
+    "saved_bytes": 20037,
+    "applied": false
+  },
+  "history_deletion": false
+}

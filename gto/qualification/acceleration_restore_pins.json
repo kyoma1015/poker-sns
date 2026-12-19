@@ -1,0 +1,94 @@
+{
+  "schema": "actual-approved-snapshot-chain-v1",
+  "producing_code_head": "5baef5c06cbe8bf419840d7a57dd890c2deac605",
+  "draft_release_ID": 470806129,
+  "release_draft": true,
+  "seeds": [
+    {
+      "seed": 17120101,
+      "mode": "historical",
+      "policy_digest": "257d273b275a4a70f79d4a29dc03bdbc26dd30236128d3b210aff79d2bbab3ee",
+      "numeric_restore_order": [
+        {
+          "id": 839287870,
+          "name": "seed-17120101-t91-independent-v1.tar",
+          "size": 390901760,
+          "digest": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523"
+        },
+        {
+          "id": 843845697,
+          "name": "seed-17120101-learning-xor-v2-selected-numeric-v1.tar",
+          "size": 71434240,
+          "digest": "sha256:f126426143f8ec2be9895592bd9814f7a3658610b481fc3b29bcff809cfe0bee"
+        },
+        {
+          "id": 844598269,
+          "name": "seed-17120101-completed-quality-v1-selected-numeric-v1.tar",
+          "size": 68823040,
+          "digest": "sha256:f49e0292a7a4713c35f4b7b194f223351d00d37a4e4c445ecf66c997125f4019"
+        },
+        {
+          "digest": "sha256:a3d3d2b1f53304ba158e242509c33351df5570c8a436b76801337ebdb208eebf",
+          "id": 845385356,
+          "name": "seed-17120101-capacity-quality-v2-selected-numeric-v1.tar",
+          "size": 84285440
+        }
+      ],
+      "policy_creator_source": {
+        "digest": "sha256:bc729134e07f0a8be43952b0684f233582daa050cddf148bab3a70f56ce3132c",
+        "id": 845385883,
+        "name": "seed-17120101-capacity-quality-v2-source-v1.py",
+        "size": 23010
+      },
+      "actual_XOR_depth": 3,
+      "report_asset": {
+        "id": 845385981,
+        "bytes": 24458,
+        "SHA": "7324d3a12eca7bde56ed7a675a6a03c347c9a0cba5bb0019aa9aaf6daced6b7a"
+      },
+      "parent_recipe_recalculation_required": false,
+      "original_LOCAL_shards_required": false,
+      "selected_numeric_report": true
+    },
+    {
+      "seed": 17120102,
+      "mode": "current",
+      "policy_digest": "ee82e5d9e541076d09c1fbe1a95898c5b5bc8b98437a9168957a0a6037ee9074",
+      "numeric_restore_order": [
+        {
+          "id": 839310503,
+          "name": "seed-17120102-t91-independent-v1.tar",
+          "size": 422051840,
+          "digest": "sha256:c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f"
+        },
+        {
+          "id": 843857948,
+          "name": "seed-17120102-learning-xor-v2-selected-numeric-v1.tar",
+          "size": 55971840,
+          "digest": "sha256:18737689044b5a9ff19e5fbfa51f2b1a3dd61e0027da5cab8732d36428ea756d"
+        },
+        {
+          "digest": "sha256:78a18e2c0da1ed72ab5d9d85b8e7a3e86f4b1f23e1846a77594c3575a6a5cf39",
+          "id": 845323782,
+          "name": "seed-17120102-capacity-quality-v2-selected-numeric-v1.tar",
+          "size": 83292160
+        }
+      ],
+      "policy_creator_source": {
+        "digest": "sha256:53c8b09824068ee321ee743b5f2ce945a913a0b624882ae7a88afa747ccef22a",
+        "id": 845324008,
+        "name": "seed-17120102-capacity-quality-v2-source-v1.py",
+        "size": 22485
+      },
+      "actual_XOR_depth": 2,
+      "report_asset": {
+        "id": 845324064,
+        "bytes": 24514,
+        "SHA": "b279f505d918fa658e9aca4341b2c7d6c1a1fc29ecbcf04e41b8074c8991deff"
+      },
+      "parent_recipe_recalculation_required": false,
+      "original_LOCAL_shards_required": false,
+      "selected_numeric_report": true
+    }
+  ]
+}

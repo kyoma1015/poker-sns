@@ -1,0 +1,25 @@
+{"seed": 17120101, "mode": "previous", "n": 8192, "wall": 86.67045155799997}
+{"seed": 17120101, "mode": "previous", "n": 16384, "wall": 114.75482562799971}
+{"seed": 17120101, "mode": "previous", "n": 24576, "wall": 140.97113221699965}
+{"seed": 17120101, "mode": "previous", "n": 32768, "wall": 165.7755144599996}
+{"seed": 17120101, "mode": "previous", "EV_context": "rfi", "proposal": 7, "CPU": 1.0129000003189503e-05}
+{"seed": 17120101, "mode": "previous", "EV_context": "vs_open3p5", "proposal": 7, "CPU": 1.2871456609999825}
+{"seed": 17120101, "mode": "previous", "EV_context": "vs_3bet10p5", "proposal": 7, "CPU": 33.76796350799998}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/poker-sns/gto/qualification/br_adaptive_final.py", line 163, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--seed',type=int,required=True);p.add_argument('--n',type=int,default=32768);a=p.parse_args();run(a.seed,a.n)
+                                                                                                                                              ^^^^^^^^^^^^^^^
+  File "/workspace/poker-sns/gto/qualification/br_adaptive_final.py", line 156, in run
+    extra_EV(p,rules,folder,seed)
+  File "/workspace/poker-sns/gto/qualification/br_adaptive_final.py", line 131, in extra_EV
+    tick=time.process_time();rr[label]=range_ev.cell(own,pairs,L[ids]/Z,C[ids],b.live[1-hero]/2,delta=delta,seed=17170501+seed+model.CLASSES.index(label),max_power=26 if name=='call_vs_4bet_jam' else 25);rr[label].update(action=1 if name=='call_vs_4bet_jam' else 102,CPU=time.process_time()-tick)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-sns/gto/qualification/range_ev.py", line 39, in cell
+    target=2**power;n=target-count;mean,tv=equity(own,pairs,probs,n,rng.getrandbits(64));total+=n*mean;count=target;average=total/count;spend=delta/(2*k*(k+1));eb=radius(average,count,spend);hoeffding=math.sqrt(math.log(2/spend)/(2*count));hw=100*Cmass*(min(eb,hoeffding)+tv)+1e-10;value=profit+Cmass*(100*average-50-profit);trace.append(dict(n=count,halfwidth=hw,EB_halfwidth=100*Cmass*(eb+tv)+1e-10,Hoeffding_halfwidth=100*Cmass*(hoeffding+tv)+1e-10))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/poker-sns/gto/qualification/range_ev.py", line 22, in equity
+    cdf=np.cumsum(prob,dtype=float);cdf[-1]=1.;value=C.c_double();a=np.ascontiguousarray(pairs,dtype=np.int32).ravel();lib=build();rc=lib.range_equity(model.ints(own),model.ints(prefix),len(prefix),a.ctypes.data_as(model.IP),cdf.ctypes.data_as(model.DP),len(pairs),n,seed,C.byref(value))
+                                                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

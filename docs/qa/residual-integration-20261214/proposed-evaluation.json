@@ -1,0 +1,48 @@
+{
+  "proposal_only": true,
+  "cells_requested": 16,
+  "known_defined_from_prior": 15,
+  "looks": [
+    64,
+    128,
+    256
+  ],
+  "max_samples_requested": 4096,
+  "known_positive_max_samples": 3840,
+  "family_delta": "1/1000",
+  "family_cells": 16,
+  "declared_looks": 3,
+  "proposed_goal_halfwidth_BB": "1/20",
+  "conservative_halfwidths": [
+    {
+      "samples": 64,
+      "preclip_radius_bound_BB": 76.12891674577885,
+      "zero_variance_preclip_radius_BB": 45.05648389262933
+    },
+    {
+      "samples": 128,
+      "preclip_radius_bound_BB": 44.23570916083208,
+      "zero_variance_preclip_radius_BB": 22.350854214453918
+    },
+    {
+      "samples": 256,
+      "preclip_radius_bound_BB": 26.576158435540357,
+      "zero_variance_preclip_radius_BB": 11.131601902884892
+    }
+  ],
+  "hoeffding_worst_case_samples_for_halfwidth_0p05": 22944207,
+  "RAM_process_RSS_ceiling_GiB": 12,
+  "min_available_memory_GiB": 1,
+  "child_virtual_limit": "min(12GiB,postrestore_VM+512MiB)",
+  "unit_wall_seconds": 180,
+  "offline_wall_seconds_per_seed": 900,
+  "offline_cpu_affinity_logical_cpus": 1,
+  "offline_CPU_seconds_upper_per_seed": 900,
+  "parent_CPU_seconds_limit": 180,
+  "unit_CPU_seconds_limit": 180,
+  "workflow_evaluate_timeout_minutes_per_seed": 30,
+  "privacy_timeout_minutes": 70,
+  "real_policy_rate_variance_UNKNOWN": true,
+  "not_quality_guarantee": true,
+  "conservative_radius_is_before_support_clipping": true
+}

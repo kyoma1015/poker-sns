@@ -1,0 +1,26 @@
+{
+  "rank_cases": 8281,
+  "min_twice_equity_board_count": 40572,
+  "denominator": 3424608,
+  "equity_lower_num": 49,
+  "equity_lower_den": 4136,
+  "minimum_example": [
+    40572,
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      4
+    ],
+    "trips_vs_pair"
+  ],
+  "suit_assignment_counts": [
+    600,
+    150,
+    42
+  ],
+  "source_sha": "2bc61b164f90bd296655914b435c36a7c6edebb28fb50d56dedbcfa0d204f037",
+  "scope": "uniform52 preflop showdown, every legal private rank/suit pairing; lower bound, not exact equity"
+}

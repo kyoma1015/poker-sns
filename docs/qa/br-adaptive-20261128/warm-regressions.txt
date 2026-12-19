@@ -1,0 +1,8 @@
+test_common_optimizer_history_exact_new_action_zero (gto.qualification.test_br_support.Support.test_common_optimizer_history_exact_new_action_zero) ... ok
+test_history_mapping_reordered_nodes_and_no_probability_loss (gto.qualification.test_br_support.Support.test_history_mapping_reordered_nodes_and_no_probability_loss) ... ok
+test_native_expansion_preserves_initial_policy_and_updates_responses (gto.qualification.test_br_support.Support.test_native_expansion_preserves_initial_policy_and_updates_responses) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 15.855s
+
+OK

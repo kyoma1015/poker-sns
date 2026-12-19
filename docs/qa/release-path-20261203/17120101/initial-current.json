@@ -1,0 +1,21 @@
+{
+  "current": {
+    "BR_BB_bb": 2.6614166467098057,
+    "BR_SB_bb": 6.825518053243818,
+    "EV_bb": 0.00866054292509236,
+    "NashConv_bb": 9.486934699953624,
+    "full_native_BR_upper": null,
+    "physical_infosets": true,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "historical": {
+    "BR_BB_bb": 2.416661831150239,
+    "BR_SB_bb": 6.829128194770219,
+    "EV_bb": 0.06379911416754638,
+    "NashConv_bb": 9.245790025920458,
+    "full_native_BR_upper": null,
+    "physical_infosets": true,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "scope": "development only; before any new15-game update, SAME catalog as the average ablation"
+}

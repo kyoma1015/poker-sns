@@ -1,0 +1,100 @@
+{
+  "plan": {
+    "policy_digest": "synthetic-checkcall",
+    "seed": 93210,
+    "looks": [
+      32,
+      64
+    ],
+    "family_delta": "1/10",
+    "family_cells": 1,
+    "half_width_goal": "1/100",
+    "method": "empirical_bernstein",
+    "support": [
+      "-50",
+      "50"
+    ],
+    "target": "actual fixed-policy residual conditional EV"
+  },
+  "plan_SHA": "aebfd3a66f620ee600bd70f9047745bdfc01ca56c341c859d8a213c212dc0faa",
+  "result": {
+    "interval": [
+      "-1882658933144039609574604070455495745233969930616588011419381057027101744694839/125000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "2429533933144039609574604070455495745233969930616588011419381057027101744694839/125000000000000000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "interval_width": "2156096433144039609574604070455495745233969930616588011419381057027101744694839/62500000000000000000000000000000000000000000000000000000000000000000000000000",
+    "estimate": "35/16",
+    "residual_mass": "1",
+    "n": 64,
+    "method": "empirical_bernstein",
+    "family_delta": "1/10",
+    "family_cells": 1,
+    "looks": [
+      32,
+      64
+    ],
+    "local_delta": "1/20",
+    "exact_terminal": false,
+    "scope": "fixed-policy conditional residual IID law; NOT uniform BR",
+    "native_CDF_execution_error_upper": null,
+    "formal_precision_cells": 0
+  },
+  "curve": [
+    {
+      "interval": [
+        "-32248216518280132438424534528557194200503857063113195138201405851715365025797781/1000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "36623216518280132438424534528557194200503857063113195138201405851715365025797781/1000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "interval_width": "34435716518280132438424534528557194200503857063113195138201405851715365025797781/500000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "estimate": "35/16",
+      "residual_mass": "1",
+      "n": 32,
+      "method": "empirical_bernstein",
+      "family_delta": "1/10",
+      "family_cells": 1,
+      "looks": [
+        32,
+        64
+      ],
+      "local_delta": "1/20",
+      "exact_terminal": false,
+      "scope": "fixed-policy conditional residual IID law; NOT uniform BR",
+      "native_CDF_execution_error_upper": null,
+      "formal_precision_cells": 0
+    },
+    {
+      "interval": [
+        "-1882658933144039609574604070455495745233969930616588011419381057027101744694839/125000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "2429533933144039609574604070455495745233969930616588011419381057027101744694839/125000000000000000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "interval_width": "2156096433144039609574604070455495745233969930616588011419381057027101744694839/62500000000000000000000000000000000000000000000000000000000000000000000000000",
+      "estimate": "35/16",
+      "residual_mass": "1",
+      "n": 64,
+      "method": "empirical_bernstein",
+      "family_delta": "1/10",
+      "family_cells": 1,
+      "looks": [
+        32,
+        64
+      ],
+      "local_delta": "1/20",
+      "exact_terminal": false,
+      "scope": "fixed-policy conditional residual IID law; NOT uniform BR",
+      "native_CDF_execution_error_upper": null,
+      "formal_precision_cells": 0
+    }
+  ],
+  "samples": 64,
+  "sample_stream_SHA": "fc01d2ddb9573b484691a3f89b554f1838e022ce733dd9ac56fbbb47d9cd3718",
+  "cpu_seconds": 1.303880549,
+  "wall_seconds": 1.3040432880006847,
+  "peak_RSS_KiB": 31520,
+  "proposed_precision_reached": false,
+  "source_scope": "isolated prototype; caller must independently prove source/arrays/RNG/native identity",
+  "formal_precision_cells": 0,
+  "formal_pass": false,
+  "full_native_BR_upper": null,
+  "experiment": "synthetic-checkcall-AA-vs-KK-only-not-protected-policy",
+  "original_policy_evaluated": false
+}

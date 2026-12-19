@@ -1,0 +1,18 @@
+{
+  "EV_artifact_SHA": "a7af10dff916c0a124457eb9f36c64889b2c4db52b071240b70b380b4c7236d9",
+  "all169_terminal_Call_target_unchanged": true,
+  "exact_counterfactual_fold_cells": 676,
+  "formal_precision_cells": 0,
+  "full_root_native_BR_upper": null,
+  "module_sha": "b0a934563ade118ddf1a0524dd14ae6db94f6f6ac205ff8add66f13baba8572e",
+  "not_new_CFR_reoptimization": true,
+  "original": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+  "original_rebind_sha": "c9b73216d0d9179f4fc7474697c87caa723c0e00024901c93d04d9eb7216fec0",
+  "preflop_completed": "8e5fe4d48c0fe61eff35e8ca1e5658224553ad754c243569fecbe01d52ebf3ef",
+  "preflop_frequency_rows_unchanged": 507,
+  "proposal_CF_EV_cells": 3,
+  "reason": "river guard inactive at every preflop decision; Fold is terminal and Call[8,23,102,1] leaves no remaining chips/player decisions",
+  "river_completed_recipe": "93aad4292e80b4a61e582be982b48677d45f189bcb16a4784dfa80e404c89234",
+  "source_sha": "9519070939ead76eb397bcf86c7b81865909f1c71b87a30b9a5478163375854c",
+  "strong_artifact_SHA": "cbdd1fbe634f8d29940b576ff4b9ba03b15ba24a3719d600aa42d2c7fc6d75c7"
+}

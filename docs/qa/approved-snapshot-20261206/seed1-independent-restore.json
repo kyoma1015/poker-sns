@@ -1,0 +1,113 @@
+{
+  "job_id": 145932305914,
+  "head": "64a472ce3a416885e76754603738165635ab3d57",
+  "phases": [
+    {
+      "authenticated_SHA_exact": true,
+      "evidence": {
+        "asset_api_http": 404,
+        "asset_browser_http": 404,
+        "authenticated_download_http": 200,
+        "authenticated_upload_http": null,
+        "browser_url": "https://github.com/kyoma1015/poker-sns/releases/download/untagged-414a415de70845751720/access-probe-20261206.json",
+        "checkpoint_bytes_uploaded": 0,
+        "context": "GitHub-hosted direct HTTPS; no proxy or request credential, anonymous rate-limit control",
+        "cookie_jar": false,
+        "core_rate_limit": 60,
+        "existing_probe_reused": true,
+        "independently_unauthenticated": true,
+        "probe_asset_id": 839072629,
+        "probe_bytes": 148,
+        "probe_sha256": "227c800350da4a82c5b92bda3bef83a0dbd515cebc31e68d544d4a35a13c7215",
+        "public_control_http": 200,
+        "readback_SHA_exact": true,
+        "release_api_http": 404,
+        "request_authorization": false
+      },
+      "phase": "current_probe_verified"
+    },
+    {
+      "CPU": 197.203746725,
+      "all4_SHA_exact": true,
+      "phase": "selected_materialized",
+      "seed": 17120101,
+      "selected": "current",
+      "t": 91,
+      "wall": 201.18091865899999
+    },
+    {
+      "CPU": 95.061422967,
+      "arrays": 17,
+      "bytes": 390901760,
+      "cores": 1,
+      "fallback_rows": 1305,
+      "phase": "full_bundle_encoded",
+      "seed": 17120101,
+      "sha256": "20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "wall": 98.98023425899999
+    },
+    {
+      "asset_id": 839287870,
+      "bytes": 390901760,
+      "digest": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "phase": "snapshot_uploaded_not_yet_PASS",
+      "seed": 17120101
+    },
+    {
+      "asset_id": 839287870,
+      "bytes": 390901760,
+      "phase": "actual_snapshot_readback_SHA",
+      "seed": 17120101,
+      "sha256": "20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "wall": 9.095751079000024
+    },
+    {
+      "CPU": 29.541219858999998,
+      "RNG_exact": true,
+      "adopted_learning_updates": 0,
+      "all_arrays_exact": true,
+      "denied_original_or_network_attempts": [],
+      "formal_pass": 0,
+      "frozen_fallback_responses_exact": true,
+      "frozen_response_count": 1305,
+      "full_native_BR_upper": null,
+      "full_policy_digest": "93aad4292e80b4a61e582be982b48677d45f189bcb16a4784dfa80e404c89234",
+      "isolated_restore": true,
+      "nextstep_exact": true,
+      "original_LOCAL_shards_not_used": true,
+      "parent_recompute_not_used": true,
+      "peak_RSS_bytes": 7627210752,
+      "phase": "independent_restore_PASS",
+      "seed": 17120101,
+      "source_build_exact": true,
+      "validation_updates": 1,
+      "wall": 31.87969864400003
+    },
+    {
+      "CPU": 29.541219858999998,
+      "RNG_exact": true,
+      "actual_asset_SHA": "20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+      "adopted_learning_updates": 0,
+      "all_arrays_exact": true,
+      "asset_bytes": 390901760,
+      "asset_id": 839287870,
+      "denied_original_or_network_attempts": [],
+      "formal_pass": 0,
+      "frozen_fallback_responses_exact": true,
+      "frozen_response_count": 1305,
+      "full_native_BR_upper": null,
+      "full_policy_digest": "93aad4292e80b4a61e582be982b48677d45f189bcb16a4784dfa80e404c89234",
+      "isolated_restore": true,
+      "nextstep_exact": true,
+      "original_LOCAL_shards_not_used": true,
+      "parent_recompute_not_used": true,
+      "peak_RSS_bytes": 7627210752,
+      "phase": "independent_restore_PASS_asset_privacy_pending",
+      "readback_SHA_exact": true,
+      "seed": 17120101,
+      "source_build_exact": true,
+      "validation_updates": 1,
+      "wall": 31.87969864400003
+    }
+  ]
+}

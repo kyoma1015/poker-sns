@@ -1,0 +1,113 @@
+[
+  {
+    "players": 3,
+    "status": "COMPLETE_BOUNDED_PILOT",
+    "completed_updates": 3,
+    "infosets": 48,
+    "total_nodes": 225,
+    "pure_CPU": 0.03776518800000003,
+    "steps": [
+      {
+        "iteration": 1,
+        "nodes": 77,
+        "infosets": 18,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 8.999999999999998,
+        "max_CF_scale": 1.0
+      },
+      {
+        "iteration": 2,
+        "nodes": 79,
+        "infosets": 36,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 6.000000000000001,
+        "max_CF_scale": 1.0000000000000004
+      },
+      {
+        "iteration": 3,
+        "nodes": 69,
+        "infosets": 48,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 8.999999999999998,
+        "max_CF_scale": 1.0
+      }
+    ],
+    "rollback_if_no_updates": null,
+    "peak_RSS_bytes": 30654464,
+    "quality_measured": false
+  },
+  {
+    "players": 6,
+    "status": "COMPLETE_BOUNDED_PILOT",
+    "completed_updates": 3,
+    "infosets": 325,
+    "total_nodes": 713,
+    "pure_CPU": 0.12395676700000002,
+    "steps": [
+      {
+        "iteration": 1,
+        "nodes": 228,
+        "infosets": 118,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 729.0000000000007,
+        "max_CF_scale": 1.0000000000000018
+      },
+      {
+        "iteration": 2,
+        "nodes": 218,
+        "infosets": 217,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 1458.0000000000016,
+        "max_CF_scale": 1.1036789297658864
+      },
+      {
+        "iteration": 3,
+        "nodes": 267,
+        "infosets": 325,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 1944.0000000000018,
+        "max_CF_scale": 1.0000000000000009
+      }
+    ],
+    "rollback_if_no_updates": null,
+    "peak_RSS_bytes": 32096256,
+    "quality_measured": false
+  },
+  {
+    "players": 9,
+    "status": "COMPLETE_BOUNDED_PILOT",
+    "completed_updates": 3,
+    "infosets": 701,
+    "total_nodes": 1254,
+    "pure_CPU": 0.237800601,
+    "steps": [
+      {
+        "iteration": 1,
+        "nodes": 432,
+        "infosets": 256,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 78732.00000000003,
+        "max_CF_scale": 1.0000000000000018
+      },
+      {
+        "iteration": 2,
+        "nodes": 401,
+        "infosets": 454,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 236195.99999999994,
+        "max_CF_scale": 1.0000000000000018
+      },
+      {
+        "iteration": 3,
+        "nodes": 421,
+        "infosets": 701,
+        "max_average_weight": 0.00904977375565611,
+        "sampled_average_weight_diagnostic": 472391.99999999907,
+        "max_CF_scale": 1.0000000000000018
+      }
+    ],
+    "rollback_if_no_updates": null,
+    "peak_RSS_bytes": 34062336,
+    "quality_measured": false
+  }
+]

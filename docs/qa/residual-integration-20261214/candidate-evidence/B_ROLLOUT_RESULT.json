@@ -1,0 +1,38 @@
+{
+  "scope": "isolated synthetic-native candidate only",
+  "files": {
+    "residual_rollout.py": {
+      "bytes": 6345,
+      "SHA": "0151e581e2b12e404eebe4bbdb9be5e5113e7a2961909a902b172e532c7b3e3c"
+    },
+    "test_residual_rollout.py": {
+      "bytes": 6960,
+      "SHA": "abfd1676ba0335c3679f66ca8dbd77613f497861fa66ed45c24b53dd9b3431d0"
+    },
+    "RESIDUAL_ROLLOUT.md": {
+      "bytes": 3875,
+      "SHA": "73b7105a60164eabb7add98e46c2622e754a46189eb882406c75cc5e64c88ce0"
+    }
+  },
+  "tests": "7 unique PASS /0.238s direct execution",
+  "command": "PYTHONPATH=/tmp/pr120-residual-release-20261213:/tmp/pr120-bounds-priority:/tmp/pr120-reconciled python -B /tmp/pr120-residual-release-20261213/test_residual_rollout.py",
+  "budget": {
+    "default_max_paths": 64,
+    "default_seconds": 5,
+    "default_process_peak_RSS_bytes": 268435456,
+    "step_cap": 512,
+    "hard_watchdog": false
+  },
+  "batch_full_witness_calls": 2,
+  "default_full_witness_per_decision_retained": true,
+  "stable_digest_array_mutation_detection": "batch exit",
+  "digest_mutation_detection": "every decision",
+  "protected_snapshot_reads": 0,
+  "protected_policy_evaluations": 0,
+  "learning_updates": 0,
+  "asset_GET_or_write": 0,
+  "remote_integration": false,
+  "formal_precision_cells": 0,
+  "full_native_BR_upper": null,
+  "native_CDF_execution_error_upper": null
+}

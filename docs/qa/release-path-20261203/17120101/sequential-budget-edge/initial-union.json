@@ -1,0 +1,9 @@
+{
+  "BR_BB_bb": 2.776273504517506,
+  "BR_SB_bb": 6.794044855595336,
+  "EV_bb": -0.01721338658441108,
+  "NashConv_bb": 9.570318360112843,
+  "full_native_BR_upper": null,
+  "physical_infosets": true,
+  "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+}

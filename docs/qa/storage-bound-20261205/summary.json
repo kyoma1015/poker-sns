@@ -1,0 +1,316 @@
+{
+  "base": "86cab69d0ef1989a4e2a3aff984dc8ff7688a406",
+  "source_commit": "81f43e6526768a73ef3c9c15e13dcee3fb7cb057",
+  "formal_acceptance": 0,
+  "qualified_RFI": 0,
+  "qualified_3bet": 0,
+  "formal_EV_precision": 0,
+  "root_support": 15,
+  "root_legal": 99,
+  "omitted_raises": 84,
+  "public_nodes": 4496,
+  "full_root_native_BR_upper": null,
+  "full_root_error_factors": {
+    "all_chance": null,
+    "omitted_sizes": null,
+    "abstraction": null,
+    "continuation": null,
+    "arithmetic": null,
+    "information_range_cover": null
+  },
+  "disk": {
+    "free_before": 83632128,
+    "free_after": 95047680,
+    "names_preserved": true,
+    "all_SHA_exact": true,
+    "sealed_read_only": true,
+    "groups": 13,
+    "saved_physical_estimate": 11379674,
+    "no_artifact_or_git_history_deleted": true
+  },
+  "end_free_bytes": 55660544,
+  "seeds": {
+    "17120101": {
+      "original_policy_digest": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+      "completed_policy_digest": "8e5fe4d48c0fe61eff35e8ca1e5658224553ad754c243569fecbe01d52ebf3ef",
+      "uniform_counterfactual_river_NC_upper": 1.5470400775585658,
+      "local_quantized_NC": 1.4283688323755466,
+      "local_BR_transfer_errors": [
+        0.0928755435146269,
+        0.025795701668391804
+      ],
+      "local_exact_eval_CPU": 0.9754663520000122,
+      "terminal_completion_positive_probes": 2,
+      "fixed24p5BB_EV_gain_lower": 0.0002809420151785715,
+      "fixed25BB_EV_gain_lower": 0.00043049167906961436,
+      "EV_vector_variance_CPU_ratio": 0.7942977381047608,
+      "all169_Call_halfwidth_minmax": [
+        0.20156777779877058,
+        0.44094035406147986
+      ],
+      "all169_Call_CPU": 25.305433691000005,
+      "strong_proposal_cells": 3,
+      "strong_halfwidths": {
+        "AA": 0.037625534256171274,
+        "KK": 0.049697759057376424,
+        "QQ": 0.03757264887910538
+      },
+      "strong_CPU": 34.851319775,
+      "exact_counterfactual_Fold_cells": 676,
+      "unchanged_frequency_rows": 507,
+      "nut_completion": {
+        "full_source_recipe_digest": "93aad4292e80b4a61e582be982b48677d45f189bcb16a4784dfa80e404c89234",
+        "changed_rows": 32,
+        "quantized_NC_before": 1.4283688323755468,
+        "quantized_NC_after": 0.34880553955870025,
+        "original_counterfactual_NC_after_upper": 0.467476784741719,
+        "guaranteed_original_local_NC_decrease_lower": 0.8422208024508079,
+        "CPU": 0.9010844709999999
+      }
+    },
+    "17120102": {
+      "original_policy_digest": "95b21546f078d5e25530e763e52ea8d3c8527b294efb222ed8426d87b337b86c",
+      "completed_policy_digest": "894c6339e00296979256cebd6c2c4274c4b544677819917fb348579875632a42",
+      "uniform_counterfactual_river_NC_upper": 23.357149213332743,
+      "local_quantized_NC": 23.357149197806002,
+      "local_BR_transfer_errors": [
+        1.7732036728396278e-13,
+        1.5526559321421077e-08
+      ],
+      "local_exact_eval_CPU": 0.901452847999991,
+      "terminal_completion_positive_probes": 2,
+      "fixed24p5BB_EV_gain_lower": 0.0002809420151785715,
+      "fixed25BB_EV_gain_lower": 0.00043049167906961436,
+      "EV_vector_variance_CPU_ratio": 0.7541649306792239,
+      "all169_Call_halfwidth_minmax": [
+        0.16733680097087586,
+        0.41783112049561266
+      ],
+      "all169_Call_CPU": 39.390748296999995,
+      "strong_proposal_cells": 3,
+      "strong_halfwidths": {
+        "AA": 0.03949222854833221,
+        "KK": 0.04709518665536899,
+        "QQ": 0.04979984472062002
+      },
+      "strong_CPU": 31.586306469999997,
+      "exact_counterfactual_Fold_cells": 676,
+      "unchanged_frequency_rows": 507,
+      "nut_completion": {
+        "full_source_recipe_digest": "b15fedb8f553dad41192d2e45bbfac7b15fc901d1f8e7c8b7e6392e4280efed2",
+        "changed_rows": 32,
+        "quantized_NC_before": 23.357149197806006,
+        "quantized_NC_after": 22.263212607107157,
+        "original_counterfactual_NC_after_upper": 22.263212622633894,
+        "guaranteed_original_local_NC_decrease_lower": 1.0939365596453567,
+        "CPU": 0.8543676309999999
+      }
+    }
+  },
+  "storage": {
+    "RNG_exact": true,
+    "actual_numeric_delta": true,
+    "all4_restored_SHA_exact": true,
+    "array_SHA": {
+      "A": "ae8b477be3b154751c5cac38158c97c8dca615ae57bac259d208da6c156d22f2",
+      "R": "e4baba9a5eff95a371b73b35f5d27e0640a146e242b7be25c66ca2804a0114e2",
+      "prior": "12dbc79d7e151efa2fce261c759a6445bc23d93541f8a8ef465e2d6239a48021",
+      "visits": "068cbb28a50e6196a705c1408b4942ba638f9dd6e214be15b5706133804651fe"
+    },
+    "formal_pass": 0,
+    "free_after": 57176064,
+    "nextstep_SHA": {
+      "A": "f578911edbfdec4e1e5e9f86f700e1d282c2544537fe6c052c0bfee83e76bbdf",
+      "R": "657b8b334b6d8b64fa065606a14c5334601c6a12b687c4a543cfc0293b71cf3b",
+      "prior": "aa2d41d7efa5e1abb1430bea23a6925af560f610599f124fea4c39d890e9d7f6",
+      "visits": "43ff4cc5636d877b193448f4d22db6f9e49990eb193f0d724d9a88cd78d6d3b9"
+    },
+    "nextstep_all4_SHA_exact": true,
+    "original_selected_CP_all4_SHA_exact": true,
+    "parent_computational_checkpoint": "docs/qa/release-path-20261203/17120101/warm-response/checkpoint.json",
+    "peak_RSS_bytes": 6447321088,
+    "receipt": {
+      "S": 8668635,
+      "compressed_array_bytes": 37136820,
+      "identity_sha256": "1ba0d3d36e23dde92aafcb70f83f0498e4c9c29ad05b158f7dbfbdcb2ec8eaa0",
+      "logical_array_bytes": 225384510,
+      "numeric_shards_saved": true,
+      "schema": "streamed-xor-numeric-v1",
+      "t": 92
+    },
+    "seed": 17120101,
+    "source_sha": "d6cf4e1740c072506d20df938f289f85bc5688653af02c3ae0e5266cef49d10e",
+    "standalone": false,
+    "times": {
+      "estimate_wall": 1.9429644899998948,
+      "nextstep_validation_CPU": 32.518963430000014,
+      "pure_learning_CPU": 8.164540923000004,
+      "restore_wall": 7.439149741000165,
+      "save_wall": 7.795298150999997,
+      "setup_wall": 225.850438767
+    }
+  },
+  "original_nextstep": {
+    "RNG_exact": true,
+    "all4_R_A_prior_visits_SHA_exact": true,
+    "curve": [
+      {
+        "catalog_seed": 17251201,
+        "evaluation_CPU": 5.437676812999996,
+        "finite": {
+          "BR_BB_bb": 2.7888700729156346,
+          "BR_SB_bb": 3.298362174781629,
+          "EV_bb": -0.1594407304038754,
+          "NashConv_bb": 6.087232247697264,
+          "full_native_BR_upper": null,
+          "physical_infosets": true,
+          "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+        },
+        "mode": "current",
+        "selection": false,
+        "state": "selected"
+      },
+      {
+        "catalog_seed": 17251201,
+        "evaluation_CPU": 5.384146794999992,
+        "finite": {
+          "BR_BB_bb": 2.717714226870545,
+          "BR_SB_bb": 3.265520207657304,
+          "EV_bb": -0.14464123476857924,
+          "NashConv_bb": 5.98323443452785,
+          "full_native_BR_upper": null,
+          "physical_infosets": true,
+          "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+        },
+        "mode": "current",
+        "selection": false,
+        "state": "one_storage_validation_update"
+      }
+    ],
+    "formal_pass": 0,
+    "nextstep_SHA": {
+      "A": "f578911edbfdec4e1e5e9f86f700e1d282c2544537fe6c052c0bfee83e76bbdf",
+      "R": "657b8b334b6d8b64fa065606a14c5334601c6a12b687c4a543cfc0293b71cf3b",
+      "prior": "aa2d41d7efa5e1abb1430bea23a6925af560f610599f124fea4c39d890e9d7f6",
+      "visits": "43ff4cc5636d877b193448f4d22db6f9e49990eb193f0d724d9a88cd78d6d3b9"
+    },
+    "not_adopted_new_state": true,
+    "original_pre_serialization_Game_vs_restored_Game": true,
+    "peak_RSS_bytes": 7626166272,
+    "source_sha": "413a5c025cf76a4336614c82cb4be2ffa670d979a15f5c11d8c9ad1023630a84"
+  },
+  "seed2_existing_numeric": {
+    "actual_original_bytes_LOCAL_only": true,
+    "all4_existing_numeric_SHA_match": true,
+    "array_t": 76,
+    "formal_pass": 0,
+    "new_numeric_not_saved": "32MiB safety reserve would be violated; no large learning",
+    "nextstep_all4_and_RNG_exact": true,
+    "not_the_same_checkpoint": true,
+    "restore_wall": 3.7307873760000803,
+    "seed": 17120102,
+    "selected_checkpoint_t": 91,
+    "selected_recipe_SHA_match": true,
+    "setup_wall": 206.39684699800023,
+    "source_actual_numeric_shards": "docs/qa/release-path-20261203/17120102/final/batch-numeric"
+  },
+  "multiplayer": {
+    "formal_pass": 0,
+    "full_native_BR_upper": null,
+    "rows": [
+      {
+        "nextstep_comparison_CPU": 0.09133983300000004,
+        "no_quality_claim": true,
+        "original_checkpoint_sha": "350f8784ea8932399126a51e196632ea661d7a250a53c5a03d59ce713caddf8e",
+        "players": 3,
+        "raw_load_CPU": 0.008741598000000073,
+        "raw_referenced_bytes": 672870,
+        "restore_digest_exact": true,
+        "result": "all_R_A_visits_RNG_nextstep_exact",
+        "row_cap_unchanged": 20000,
+        "rows": 141,
+        "seed": 17124101,
+        "shared_load_CPU": 0.014941036999999935,
+        "shared_referenced_bytes": 639802
+      },
+      {
+        "nextstep_comparison_CPU": 0.07759472300000003,
+        "no_quality_claim": true,
+        "original_checkpoint_sha": "15b51b68685e2abd0aa0cb1060a2d7add5d5204911754e43f44b5f9251b330d3",
+        "players": 3,
+        "raw_load_CPU": 0.008433414999999944,
+        "raw_referenced_bytes": 522775,
+        "restore_digest_exact": true,
+        "result": "all_R_A_visits_RNG_nextstep_exact",
+        "row_cap_unchanged": 20000,
+        "rows": 136,
+        "seed": 17124102,
+        "shared_load_CPU": 0.008942026000000047,
+        "shared_referenced_bytes": 491289
+      },
+      {
+        "nextstep_comparison_CPU": 1.8595161879999997,
+        "no_quality_claim": true,
+        "original_checkpoint_sha": "b7075b6fd4d959d7a59a38ecaf0bb71a21796b373300b9f04136c78dc82e6b85",
+        "players": 6,
+        "raw_load_CPU": 0.47914413600000005,
+        "raw_referenced_bytes": 11940864,
+        "restore_digest_exact": true,
+        "result": "all_R_A_visits_RNG_nextstep_exact",
+        "row_cap_unchanged": 20000,
+        "rows": 6994,
+        "seed": 17124101,
+        "shared_load_CPU": 0.38877854200000006,
+        "shared_referenced_bytes": 9676749
+      },
+      {
+        "nextstep_comparison_CPU": 2.0244330050000006,
+        "no_quality_claim": true,
+        "original_checkpoint_sha": "b0474836b1a4f98a60cf9a921d738300c560cf6510b242f15c39f74a655ed4d3",
+        "players": 6,
+        "raw_load_CPU": 0.47970137899999976,
+        "raw_referenced_bytes": 13419618,
+        "restore_digest_exact": true,
+        "result": "all_R_A_visits_RNG_nextstep_exact",
+        "row_cap_unchanged": 20000,
+        "rows": 7997,
+        "seed": 17124102,
+        "shared_load_CPU": 0.4690774449999999,
+        "shared_referenced_bytes": 10856037
+      },
+      {
+        "nextstep_comparison_CPU": 2.965654036,
+        "no_quality_claim": true,
+        "original_checkpoint_sha": "177adb6e0aa046186bf85e581e722acdbc683b33a2a777ab45ede0a14e59bb7e",
+        "players": 9,
+        "raw_load_CPU": 0.8105166019999999,
+        "raw_referenced_bytes": 20394065,
+        "restore_digest_exact": true,
+        "result": "all_R_A_visits_RNG_nextstep_exact",
+        "row_cap_unchanged": 20000,
+        "rows": 11452,
+        "seed": 17124101,
+        "shared_load_CPU": 0.5889043560000005,
+        "shared_referenced_bytes": 16732751
+      },
+      {
+        "nextstep_comparison_CPU": 3.819298240000002,
+        "no_quality_claim": true,
+        "original_checkpoint_sha": "edb5ed44c69fcd92f8117c7e423b5e63e6fd3c6f2d6dc3d0c38247733af728ea",
+        "players": 9,
+        "raw_load_CPU": 0.5232847109999987,
+        "raw_referenced_bytes": 19736615,
+        "restore_digest_exact": true,
+        "result": "all_R_A_visits_RNG_nextstep_exact",
+        "row_cap_unchanged": 20000,
+        "rows": 11094,
+        "seed": 17124102,
+        "shared_load_CPU": 0.5954123970000005,
+        "shared_referenced_bytes": 16257756
+      }
+    ],
+    "source_sha": "4ba5a887b229b589ae6fc54cb901f82fbea5f7f1497dc9d56e41513d7de2cbab"
+  },
+  "full_game_relative_delta_NashConv_upper": 0,
+  "relative_bound_scope": "terminal dominance ONLY for declared HU zero-ante/rake chipEV; NOT an absolute native bound"
+}

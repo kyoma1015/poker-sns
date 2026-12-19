@@ -1,0 +1,130 @@
+{
+  "EV": {
+    "interval": [
+      -0.4534538072911787,
+      0.178583445346537
+    ],
+    "mean": -0.13743518097232085,
+    "n": 32768,
+    "radius": 0.31601862631885785,
+    "variance": 75.16822811632896
+  },
+  "attacks": [
+    {
+      "EV": {
+        "interval": [
+          -2.2933571005695668,
+          -1.5218222040735443
+        ],
+        "mean": -1.9075896523215554,
+        "n": 32768,
+        "radius": 0.3857674482480112,
+        "variance": 127.08951797996966
+      },
+      "attack_id": "43bedfefe4d7848f6d5fb444e4c4aafe23f426246fc7e5de19ef0b15e17addfb",
+      "continuation": "call",
+      "gain": {
+        "interval": [
+          -2.264106284247174,
+          -1.276202658451295
+        ],
+        "mean": -1.7701544713492345,
+        "n": 32768,
+        "radius": 0.49395181289793944,
+        "variance": 148.49273265214438
+      },
+      "native_BR_gain_lower": 0.0,
+      "opening": 100
+    },
+    {
+      "EV": {
+        "interval": [
+          -2.2933571005695668,
+          -1.5218222040735443
+        ],
+        "mean": -1.9075896523215554,
+        "n": 32768,
+        "radius": 0.3857674482480112,
+        "variance": 127.08951797996966
+      },
+      "attack_id": "63766c90bee9c447a37b809a794c6bdab63f16de0d0575e64e9f6d1ccf8ac761",
+      "continuation": "jam",
+      "gain": {
+        "interval": [
+          -2.264106284247174,
+          -1.276202658451295
+        ],
+        "mean": -1.7701544713492345,
+        "n": 32768,
+        "radius": 0.49395181289793944,
+        "variance": 148.49273265214438
+      },
+      "native_BR_gain_lower": 0.0,
+      "opening": 100
+    },
+    {
+      "EV": {
+        "interval": [
+          -2.2962763383234606,
+          -1.524819446181748
+        ],
+        "mean": -1.9105478922526042,
+        "n": 32768,
+        "radius": 0.38572844607085643,
+        "variance": 127.05669666785717
+      },
+      "attack_id": "4e4e8f0444dbbed4c5a6bd9bb3fb1c883e6c655d1349f43a9ac1aa6a2f2b86a4",
+      "continuation": "call",
+      "gain": {
+        "interval": [
+          -2.2669092217022855,
+          -1.2793162008582812
+        ],
+        "mean": -1.7731127112802834,
+        "n": 32768,
+        "radius": 0.4937965104220021,
+        "variance": 148.351489326782
+      },
+      "native_BR_gain_lower": 0.0,
+      "opening": 101
+    },
+    {
+      "EV": {
+        "interval": [
+          -2.2962763383234606,
+          -1.524819446181748
+        ],
+        "mean": -1.9105478922526042,
+        "n": 32768,
+        "radius": 0.38572844607085643,
+        "variance": 127.05669666785717
+      },
+      "attack_id": "5e08d6642d3d9afeac0a8ea5532573370534b7db85e1416885045208647d9ad7",
+      "continuation": "jam",
+      "gain": {
+        "interval": [
+          -2.2669092217022855,
+          -1.2793162008582812
+        ],
+        "mean": -1.7731127112802834,
+        "n": 32768,
+        "radius": 0.4937965104220021,
+        "variance": 148.351489326782
+      },
+      "native_BR_gain_lower": 0.0,
+      "opening": 101
+    }
+  ],
+  "digest": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+  "events": 64,
+  "family": 0.999,
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "n": 32768,
+  "native_BR_gain_lower": 0.0,
+  "scope": "fixed unilateral owner0 policy vs each frozen opponent; lower bounds only, not a Nash certificate",
+  "seconds": 36.924614831001236,
+  "seed": 17183701,
+  "selection": false,
+  "source_sha": "085f1c56541e6285544eb87c8f470e8a0a59dd53c92b6f76745db53e787665f9"
+}

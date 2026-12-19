@@ -1,0 +1,99 @@
+{
+  "analytic_new_terminal_responses": [
+    {
+      "actor": 0,
+      "all169_frequency": {
+        "call": 1,
+        "fold": 0
+      },
+      "exact_universal_dominance": true,
+      "legal_actions": [
+        0,
+        1
+      ],
+      "prefix": [
+        100,
+        102
+      ]
+    },
+    {
+      "actor": 0,
+      "all169_frequency": {
+        "call": 1,
+        "fold": 0
+      },
+      "exact_universal_dominance": true,
+      "legal_actions": [
+        0,
+        1
+      ],
+      "prefix": [
+        101,
+        102
+      ]
+    },
+    {
+      "actor": 1,
+      "all169_frequency": {
+        "call": 1,
+        "fold": 0
+      },
+      "exact_universal_dominance": true,
+      "legal_actions": [
+        0,
+        1
+      ],
+      "prefix": [
+        52,
+        100,
+        102
+      ]
+    }
+  ],
+  "exact_counterfactual_fold_cells": 676,
+  "formal_precision_cells": 0,
+  "guard_source_sha": "2bc61b164f90bd296655914b435c36a7c6edebb28fb50d56dedbcfa0d204f037",
+  "guarded": "894c6339e00296979256cebd6c2c4274c4b544677819917fb348579875632a42",
+  "not_new_CFR_reoptimization": true,
+  "ordinary_registry_admission": false,
+  "original": "95b21546f078d5e25530e763e52ea8d3c8527b294efb222ed8426d87b337b86c",
+  "original_Fold_artifact_sha": "5335db1067316e07a921744098209feb30bc147f7db37f3b64030a408db28234",
+  "original_frequency_artifact_sha": "6476bec219abe69543ebbcb492b40fc39df9716254ffcbc80f42ac43551a4046",
+  "proof": [
+    {
+      "context": "rfi",
+      "guard_inactive_for_every_private_hand": true,
+      "prefix": [],
+      "reason": "eligibility reads only native public ledger"
+    },
+    {
+      "context": "vs_open3p5",
+      "guard_inactive_for_every_private_hand": true,
+      "prefix": [
+        9
+      ],
+      "reason": "eligibility reads only native public ledger"
+    },
+    {
+      "context": "vs_3bet10p5",
+      "guard_inactive_for_every_private_hand": true,
+      "prefix": [
+        8,
+        23
+      ],
+      "reason": "eligibility reads only native public ledger"
+    },
+    {
+      "context": "vs_4bet_jam",
+      "guard_inactive_for_every_private_hand": true,
+      "prefix": [
+        8,
+        23,
+        102
+      ],
+      "reason": "eligibility reads only native public ledger"
+    }
+  ],
+  "source_sha": "c8f3e66b02db784b85acc3485c357052bdc3a99c533d5000151a23eb0d669f5d",
+  "unchanged_frequency_rows": 507
+}

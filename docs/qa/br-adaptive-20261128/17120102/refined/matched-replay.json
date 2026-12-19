@@ -1,0 +1,13 @@
+{
+  "array_hashes": {
+    "A": "4fec3c555056c2a1998f8a733455c71a5d2eaeedc1d05b54dfd6ab38fb9789b2",
+    "R": "fb0b236b206195e389229be7d4e47aeddc7d7feb5b3f09aad10b95d2cca22812",
+    "prior": "0a2daeb55dcabf53f44227e79973d1c49efea32cf14ff894cb775507e1c2f804",
+    "visits": "f25401c195cdedaa592bfde1421b9d54254246f8b7b9e899ad5425ae77cc7bfe"
+  },
+  "extra_CPU": 6.624136058999966,
+  "extra_draws": [
+    1176653539594733172
+  ],
+  "updates": 6
+}

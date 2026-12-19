@@ -1,0 +1,91 @@
+{
+  "approval_variable_changes": 0,
+  "base": "6e86f14f80bf66647f9b5b3b140ae27525e0a6d2",
+  "deadline_fixtures": [
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.8032122629992955,
+      "new_children_remaining": 0,
+      "status": "HARD_TIMEOUT",
+      "worker": "complete_but_stuck"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.002326346999325324,
+      "new_children_remaining": 0,
+      "status": "COMPLETED",
+      "worker": "valid_exit"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.002409232998616062,
+      "new_children_remaining": 0,
+      "status": "INTEGRITY_FAILURE",
+      "worker": "integrity_but_stuck"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.002189719998568762,
+      "new_children_remaining": 0,
+      "status": "INVALID_CHILD_REPLY",
+      "worker": "oversized"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.8022979380002653,
+      "new_children_remaining": 0,
+      "status": "HARD_TIMEOUT",
+      "worker": "partial_header"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.8047327040003438,
+      "new_children_remaining": 0,
+      "status": "HARD_TIMEOUT",
+      "worker": "partial_payload"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.8015826379996724,
+      "new_children_remaining": 0,
+      "status": "HARD_TIMEOUT",
+      "worker": "trickle"
+    },
+    {
+      "budget_seconds": 1,
+      "elapsed_seconds": 0.0027765930026362184,
+      "new_children_remaining": 0,
+      "status": "INVALID_CHILD_REPLY",
+      "worker": "empty_exit"
+    }
+  ],
+  "existing_integrity_fix_reused": true,
+  "final_focused_seconds": 3.667,
+  "final_focused_tests": 44,
+  "learning_updates": 0,
+  "new48cell_run_started": false,
+  "new_test_count": 32,
+  "old_evaluation_runs_repeated": 0,
+  "older_audit_reference": "132695c88b524ff3b145270f02a8392636c6bcab",
+  "post_exit_fatal_boundary_regressions": {
+    "clock": 1.01,
+    "deadline": 1,
+    "exitcode": 7,
+    "fatal_preserved": true,
+    "tests": 2,
+    "trailer": "extra"
+  },
+  "protected_asset_operations": 0,
+  "related_seconds": 38.304,
+  "related_tests": 69,
+  "source_SHA256": {
+    "approved_nonterminal_eval.py": "c958f5ea10de738341a6cd3512aa084469c62de2a7a007c498f88335c2892b77",
+    "nonterminal_cell_contract.py": "7bc409a441b4584c1d2b126dff95693f1edcb0b0cef403c55da06b0cccefbd14",
+    "nonterminal_live_eval.py": "6b62fa24cef31b6b6989d04f68f8d76cb3575e26ed6595f473fb3ec7a545bdc9",
+    "test_nonterminal_cell_contract.py": "b25c39e8e40c3de2dc5a7564335798d1e3c571d03bb7c412304387b1283b57de",
+    "test_nonterminal_deadline.py": "d65dae2460f70cde17392d73083dbf439c43dc82381315af693092a45c557ddf",
+    "test_nonterminal_fail_closed.py": "24c251005fe2f444b649ea85f3efcf430848152bbd2046de96e562f1372d4ef5",
+    "test_nonterminal_inventory_commit.py": "21a5c652a6c811e6a0f32492c8c49cd012f2cee11ff84b1319e5229ce88e2b56",
+    "test_nonterminal_live_eval.py": "f903db8d69ca241b921978d5978ef734875816d4ce5834234140eb223c0f048e"
+  }
+}

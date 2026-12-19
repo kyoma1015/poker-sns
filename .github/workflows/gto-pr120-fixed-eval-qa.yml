@@ -1,0 +1,31 @@
+name: GTO PR120 fixed evaluation integration QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-fixed-eval-qa.yml'
+      - 'gto/qualification/test_fixed_eval_program.py'
+permissions:
+  contents: read
+jobs:
+  fixed-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+            .github/workflows/gto-pr120-approved-readonly.yml
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: New fixed evaluation integration regressions only
+        run: python -B -m unittest gto.qualification.test_fixed_eval_program -v

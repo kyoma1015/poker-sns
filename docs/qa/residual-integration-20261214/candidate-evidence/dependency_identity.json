@@ -1,0 +1,399 @@
+{
+  "remote_base": "078df6188b774857ffb41ec997e31cdd621073ab",
+  "files": [
+    {
+      "module": "gto.qualification.measured_ev",
+      "path": "gto/qualification/measured_ev.py",
+      "local_git_blob": "c70627aa49b07ecd783d2866173864a312bd6fd4",
+      "remote_git_blob": "c70627aa49b07ecd783d2866173864a312bd6fd4",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.archived_measured_169",
+      "path": "gto/qualification/archived_measured_169.py",
+      "local_git_blob": "ebe5126f2a7a4e6f300e8f621d0bf2bb63baefd1",
+      "remote_git_blob": "ebe5126f2a7a4e6f300e8f621d0bf2bb63baefd1",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.archived_integer_ev",
+      "path": "gto/qualification/archived_integer_ev.py",
+      "local_git_blob": "f761d25e7625bc2d103fc74deccf9b01af77f68e",
+      "remote_git_blob": "f761d25e7625bc2d103fc74deccf9b01af77f68e",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.frozen_all_action_ev",
+      "path": "gto/qualification/frozen_all_action_ev.py",
+      "local_git_blob": "2c39b970249e23a82a4edbb9f4ce7d55e0759940",
+      "remote_git_blob": "2c39b970249e23a82a4edbb9f4ce7d55e0759940",
+      "match": true
+    },
+    {
+      "module": "gto.hand169",
+      "path": "gto/hand169.py",
+      "local_git_blob": "e1757b99ff0d8c8072cc080c5427e42aa1107a33",
+      "remote_git_blob": "e1757b99ff0d8c8072cc080c5427e42aa1107a33",
+      "match": true
+    },
+    {
+      "module": "gto.native.hand169_bridge",
+      "path": "gto/native/hand169_bridge.py",
+      "local_git_blob": "8ee8dd30f7aa1a4d3ed5b631f7b785544346e200",
+      "remote_git_blob": "8ee8dd30f7aa1a4d3ed5b631f7b785544346e200",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.model",
+      "path": "gto/abstract/model.py",
+      "local_git_blob": "b85b5c96580abd35c2b1620f004357b42d0e389f",
+      "remote_git_blob": "b85b5c96580abd35c2b1620f004357b42d0e389f",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.study",
+      "path": "gto/abstract/study.py",
+      "local_git_blob": "1ba6eec42f6a634a3e271c1b260dbba1f3fdcf16",
+      "remote_git_blob": "1ba6eec42f6a634a3e271c1b260dbba1f3fdcf16",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.precision_archive",
+      "path": "gto/abstract/precision_archive.py",
+      "local_git_blob": "dfab1e168c947e80ba92fd283866b3a5c58d3a06",
+      "remote_git_blob": "dfab1e168c947e80ba92fd283866b3a5c58d3a06",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.precision_runouts",
+      "path": "gto/abstract/precision_runouts.py",
+      "local_git_blob": "d162dd6e9857d7b73a8e5340fb5e00ff86f65ab2",
+      "remote_git_blob": "d162dd6e9857d7b73a8e5340fb5e00ff86f65ab2",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.precision",
+      "path": "gto/abstract/precision.py",
+      "local_git_blob": "c4cedd8d618ce365126375a4d2544de59ae40c2d",
+      "remote_git_blob": "c4cedd8d618ce365126375a4d2544de59ae40c2d",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.frozen_flop_reach",
+      "path": "gto/abstract/frozen_flop_reach.py",
+      "local_git_blob": "739b1db64d6f55893eaed6b99f8d406f8cf223ea",
+      "remote_git_blob": "739b1db64d6f55893eaed6b99f8d406f8cf223ea",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.flop_tree_ablation",
+      "path": "gto/abstract/flop_tree_ablation.py",
+      "local_git_blob": "641731551a1738ed552b5be9a2bc5669523ddfa1",
+      "remote_git_blob": "641731551a1738ed552b5be9a2bc5669523ddfa1",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.flop_conditional",
+      "path": "gto/abstract/flop_conditional.py",
+      "local_git_blob": "e95962da33cbf6bc74467705f609a64e485069ca",
+      "remote_git_blob": "e95962da33cbf6bc74467705f609a64e485069ca",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.flop_exact",
+      "path": "gto/abstract/flop_exact.py",
+      "local_git_blob": "d39dba84e863a4d69985f028198bdb9846394c63",
+      "remote_git_blob": "d39dba84e863a4d69985f028198bdb9846394c63",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.continuation_learning",
+      "path": "gto/abstract/continuation_learning.py",
+      "local_git_blob": "140757c5628c9dd0bd619474103f1df6ee45a24c",
+      "remote_git_blob": "140757c5628c9dd0bd619474103f1df6ee45a24c",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.continuation_game",
+      "path": "gto/abstract/continuation_game.py",
+      "local_git_blob": "93cf524c4f5a734886befcdec3711c33ed12b078",
+      "remote_git_blob": "93cf524c4f5a734886befcdec3711c33ed12b078",
+      "match": true
+    },
+    {
+      "module": "gto.native.ev_audit",
+      "path": "gto/native/ev_audit.py",
+      "local_git_blob": "2797385265e7c1541d11f1b04b50afba41c987fb",
+      "remote_git_blob": "2797385265e7c1541d11f1b04b50afba41c987fb",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.generalization_features",
+      "path": "gto/abstract/generalization_features.py",
+      "local_git_blob": "016523398a700ff0b2aa0c8cf5f09f9306c485f0",
+      "remote_git_blob": "016523398a700ff0b2aa0c8cf5f09f9306c485f0",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.range_features",
+      "path": "gto/abstract/range_features.py",
+      "local_git_blob": "f6dc49b3324eea15f175a74407272f22ef6391cf",
+      "remote_git_blob": "f6dc49b3324eea15f175a74407272f22ef6391cf",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.gap_models",
+      "path": "gto/abstract/gap_models.py",
+      "local_git_blob": "41626d5bd9e7ddafda7041d12192719d52a43933",
+      "remote_git_blob": "41626d5bd9e7ddafda7041d12192719d52a43933",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.street_tree",
+      "path": "gto/abstract/street_tree.py",
+      "local_git_blob": "3009410c304f7425d180944b14fd772fda93ff83",
+      "remote_git_blob": "3009410c304f7425d180944b14fd772fda93ff83",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.call_reach",
+      "path": "gto/abstract/call_reach.py",
+      "local_git_blob": "a1fb8e70bcb1f5297151ae815ab6c8160f0682a8",
+      "remote_git_blob": "a1fb8e70bcb1f5297151ae815ab6c8160f0682a8",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.chance_coverage",
+      "path": "gto/abstract/chance_coverage.py",
+      "local_git_blob": "0e158e192b3fc7f63a7509af35051d8a91aefa36",
+      "remote_git_blob": "0e158e192b3fc7f63a7509af35051d8a91aefa36",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.gap_calibration",
+      "path": "gto/abstract/gap_calibration.py",
+      "local_git_blob": "46c15b26fb08a02a3f930afe0ef6e9cf91e5827c",
+      "remote_git_blob": "46c15b26fb08a02a3f930afe0ef6e9cf91e5827c",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.gap_adapter",
+      "path": "gto/abstract/gap_adapter.py",
+      "local_git_blob": "7d95b2998f4e04ff4c30b7c22777d527d845af84",
+      "remote_git_blob": "7d95b2998f4e04ff4c30b7c22777d527d845af84",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.value_response",
+      "path": "gto/abstract/value_response.py",
+      "local_git_blob": "d84eefd5679bb8c36a64508da5b678a52efacd5c",
+      "remote_git_blob": "d84eefd5679bb8c36a64508da5b678a52efacd5c",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.factorial_game",
+      "path": "gto/abstract/factorial_game.py",
+      "local_git_blob": "e107a290fdf22c70e13c58fb7a8ed02c41054f8e",
+      "remote_git_blob": "e107a290fdf22c70e13c58fb7a8ed02c41054f8e",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.range_game",
+      "path": "gto/abstract/range_game.py",
+      "local_git_blob": "08986fba6270f693791cb1a3a9aa488482a7a4fe",
+      "remote_git_blob": "08986fba6270f693791cb1a3a9aa488482a7a4fe",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.range_study",
+      "path": "gto/abstract/range_study.py",
+      "local_git_blob": "20a810fab0c57f0aa653dff31ad8ce447524e8e9",
+      "remote_git_blob": "20a810fab0c57f0aa653dff31ad8ce447524e8e9",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.gap_study",
+      "path": "gto/abstract/gap_study.py",
+      "local_git_blob": "5f6d6cb6f48cb58da56f838022660a6a005ebd5a",
+      "remote_git_blob": "5f6d6cb6f48cb58da56f838022660a6a005ebd5a",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.factorial_transfer",
+      "path": "gto/abstract/factorial_transfer.py",
+      "local_git_blob": "66cf51d0769a745ec8f06355b3186a300e525795",
+      "remote_git_blob": "66cf51d0769a745ec8f06355b3186a300e525795",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.street_study",
+      "path": "gto/abstract/street_study.py",
+      "local_git_blob": "a4686967400f516bcb4ff8cfce796473280e8036",
+      "remote_git_blob": "a4686967400f516bcb4ff8cfce796473280e8036",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.call_study",
+      "path": "gto/abstract/call_study.py",
+      "local_git_blob": "50f57de0c5e49faf636bb5d20e3a3de6a3b197dc",
+      "remote_git_blob": "50f57de0c5e49faf636bb5d20e3a3de6a3b197dc",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.root_interval",
+      "path": "gto/abstract/root_interval.py",
+      "local_git_blob": "6911b4aa73a22a103e1237d0fa33800233527493",
+      "remote_git_blob": "6911b4aa73a22a103e1237d0fa33800233527493",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.fullsupport",
+      "path": "gto/abstract/fullsupport.py",
+      "local_git_blob": "4e5c27ff6766469e5377945aea1a011a9c686868",
+      "remote_git_blob": "4e5c27ff6766469e5377945aea1a011a9c686868",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.policy",
+      "path": "gto/qualification/policy.py",
+      "local_git_blob": "869ec4dc08be0ad21e038b0844c82ffb3e9e23eb",
+      "remote_git_blob": "869ec4dc08be0ad21e038b0844c82ffb3e9e23eb",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.public_response",
+      "path": "gto/qualification/public_response.py",
+      "local_git_blob": "488ee1d72621a7ff93d9e291635fc474f18fd41e",
+      "remote_git_blob": "488ee1d72621a7ff93d9e291635fc474f18fd41e",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.joint_reach",
+      "path": "gto/abstract/joint_reach.py",
+      "local_git_blob": "72f73ceb0cfc3c90a8c6510b9fe6678f4d4ebb7f",
+      "remote_git_blob": "72f73ceb0cfc3c90a8c6510b9fe6678f4d4ebb7f",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.independent_preflop",
+      "path": "gto/abstract/independent_preflop.py",
+      "local_git_blob": "04a2e2626651cbce3ab5b5234b221e668167597e",
+      "remote_git_blob": "04a2e2626651cbce3ab5b5234b221e668167597e",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.suit_exact",
+      "path": "gto/abstract/suit_exact.py",
+      "local_git_blob": "13d881e803098ef671c7064500694e380ef9dea7",
+      "remote_git_blob": "13d881e803098ef671c7064500694e380ef9dea7",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.joint_stream_cache",
+      "path": "gto/abstract/joint_stream_cache.py",
+      "local_git_blob": "380d56609a9dc4a2e57771c3743b59de4cda4ddf",
+      "remote_git_blob": "380d56609a9dc4a2e57771c3743b59de4cda4ddf",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.joint_reach_study",
+      "path": "gto/abstract/joint_reach_study.py",
+      "local_git_blob": "de07496373027d8254c574105d10469fb9a49c9f",
+      "remote_git_blob": "de07496373027d8254c574105d10469fb9a49c9f",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.joint_stream",
+      "path": "gto/abstract/joint_stream.py",
+      "local_git_blob": "5fba033568a9d5a412652fadeab1058ec114e8b6",
+      "remote_git_blob": "5fba033568a9d5a412652fadeab1058ec114e8b6",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.joint_vector",
+      "path": "gto/abstract/joint_vector.py",
+      "local_git_blob": "f7f6ea26af49bb00260722c5d299565fd52eed52",
+      "remote_git_blob": "f7f6ea26af49bb00260722c5d299565fd52eed52",
+      "match": true
+    },
+    {
+      "module": "gto.abstract.matched_history",
+      "path": "gto/abstract/matched_history.py",
+      "local_git_blob": "c2e73304d570db62301eb5405032169e84fcb632",
+      "remote_git_blob": "c2e73304d570db62301eb5405032169e84fcb632",
+      "match": true
+    },
+    {
+      "module": "gto.native.build_reconstructed",
+      "path": "gto/native/build_reconstructed.py",
+      "local_git_blob": "64697ec26508e634b5af4e804a40e5fa6da0a7f4",
+      "remote_git_blob": "64697ec26508e634b5af4e804a40e5fa6da0a7f4",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.build",
+      "path": "gto/qualification/build.py",
+      "local_git_blob": "2f172dd3acfb9782c0013b41760e978b97e0635f",
+      "remote_git_blob": "2f172dd3acfb9782c0013b41760e978b97e0635f",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.evaluate",
+      "path": "gto/qualification/evaluate.py",
+      "local_git_blob": "f6d2135a39014997faceaa2485b88d5c6dc3f689",
+      "remote_git_blob": "f6d2135a39014997faceaa2485b88d5c6dc3f689",
+      "match": true
+    },
+    {
+      "module": "gto.native.checkpoints",
+      "path": "gto/native/checkpoints.py",
+      "local_git_blob": "dd26b7cab84b1e5de3dbabda41c04087e2746ce1",
+      "remote_git_blob": "dd26b7cab84b1e5de3dbabda41c04087e2746ce1",
+      "match": true
+    },
+    {
+      "module": "gto.native.training",
+      "path": "gto/native/training.py",
+      "local_git_blob": "f0c84159c4f78aef35f1c9a6b3786908d7d30d8e",
+      "remote_git_blob": "f0c84159c4f78aef35f1c9a6b3786908d7d30d8e",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.native_mccfr",
+      "path": "gto/qualification/native_mccfr.py",
+      "local_git_blob": "a58196c939e09cc9a64a63bea35a9c6a1fe2bdd0",
+      "remote_git_blob": "a58196c939e09cc9a64a63bea35a9c6a1fe2bdd0",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.multiplayer_scope",
+      "path": "gto/qualification/multiplayer_scope.py",
+      "local_git_blob": "4ec8af69912839a1edc5da238cfd55003c19b23a",
+      "remote_git_blob": "4ec8af69912839a1edc5da238cfd55003c19b23a",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.multiplayer_joint",
+      "path": "gto/qualification/multiplayer_joint.py",
+      "local_git_blob": "18dfecb3924a19a81f9efcf413cc20bd7a5569c8",
+      "remote_git_blob": "18dfecb3924a19a81f9efcf413cc20bd7a5569c8",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.nonterminal_ev",
+      "path": "gto/qualification/nonterminal_ev.py",
+      "local_git_blob": "be87d522c560edd8354ed48245f88b59bd62a4c6",
+      "remote_git_blob": "be87d522c560edd8354ed48245f88b59bd62a4c6",
+      "match": true
+    },
+    {
+      "module": "gto.qualification.nonterminal_cell_contract",
+      "path": "gto/qualification/nonterminal_cell_contract.py",
+      "local_git_blob": "1fb554ca411c5a1a98e1c6d5268605b0761fb0d2",
+      "remote_git_blob": "1fb554ca411c5a1a98e1c6d5268605b0761fb0d2",
+      "match": true
+    }
+  ],
+  "matched": 56,
+  "mismatched": []
+}

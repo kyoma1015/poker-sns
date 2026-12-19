@@ -1,0 +1,11 @@
+{
+  "cancelled_run": 47485012469,
+  "cancelled_job": 145564529870,
+  "head_before_fix": "6f70bdd75ffb7803ccd6106def4bceb35185ab18",
+  "observed": "checkout ~8minutes thenCANCELLED; test steps not started",
+  "underlying_transport_cause": "UNKNOWN",
+  "change": "non-cone sparse checkout required9paths only; all previous checks/8minute timeout/versions retained",
+  "local": "shared-object isolated sparse checkout; build907832bytes; cmp exact; Node3PASS;2.7MB",
+  "browser_local": "not run; full browser check retained in automatic CI",
+  "manual_success_CI_rerun": false
+}

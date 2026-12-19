@@ -1,0 +1,10 @@
+{
+  "actual_computational_checkpoint_restore": true,
+  "all4_arrays_and_next_fresh_RNG_exact": true,
+  "all4_next_arrays_SHA_exact": true,
+  "best_updates": 14,
+  "digest": "b7af40dda05a22cd52ebab62b0c439e66652e2e0438228327bfcaf708ef0f69e",
+  "last_updates": 14,
+  "numeric_shards_saved": false,
+  "source_sha": "b62e96c7df6d66fb1e785c89e65fa0586aca8d77b37af3aabb830d374aee589a"
+}

@@ -1,0 +1,39 @@
+{
+  "producing_code_head": "44f58247034d96cbcc2d4047e710d98ae3ca9891",
+  "formal_acceptance": 0,
+  "qualified_RFI": 0,
+  "qualified_3bet": 0,
+  "formal_EV_precision_cells": 0,
+  "root_support": 15,
+  "root_legal_actions": 99,
+  "omitted_root_raises": 84,
+  "total_assets": 18,
+  "asset_bytes": 1010800540,
+  "remaining_total": 62941284,
+  "used_by_seed": {
+    "17120101": 532001789,
+    "17120102": 478798603
+  },
+  "remaining_by_seed": {
+    "17120101": 4869123,
+    "17120102": 58072309
+  },
+  "source_SHA": "5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+  "independent_full_native_upper": null,
+  "full_initial_release_quality_CPU_RAM_storage_cache_miss": null,
+  "CI_all_success": true,
+  "CI_families": 8,
+  "CI_runs": 9,
+  "scalar_interval_planning": {
+    "current_estimator_min_halfwidth_at_2048_zero_variance": 2.9407112451597732,
+    "min_n_for_halfwidth_p05_zero_variance": 120394,
+    "scope": "bounded paired scalar EV interval only; not a BR certificate or169/action EV quality estimate"
+  },
+  "asset_cap_extension_proposal": {
+    "per_seed_bytes": 805306368,
+    "total_bytes": 1610612736,
+    "additional_cost_JPY": 0,
+    "approved": false,
+    "scope": "same unpublished Draft release, next bounded quality curves only; not a full-release resource guarantee"
+  }
+}

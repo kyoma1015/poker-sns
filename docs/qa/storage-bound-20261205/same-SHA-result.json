@@ -1,0 +1,10 @@
+{
+  "free_before": 83632128,
+  "free_after": 95047680,
+  "names_preserved": true,
+  "all_SHA_exact": true,
+  "sealed_read_only": true,
+  "groups": 13,
+  "saved_physical_estimate": 11379674,
+  "no_artifact_or_git_history_deleted": true
+}

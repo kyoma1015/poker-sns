@@ -1,0 +1,309 @@
+{
+  "CPU": 0.180618838,
+  "all_saved_R_A_recomputed_exact": true,
+  "arithmetic": "binary-rational normalized model, outward float bounds",
+  "checkpoint_sha": "b1b4a3beadf112b81b13b9a966fab23220c8caf2765a1f2964a15ed6f01f3c91",
+  "current_native_sha": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+  "formal_pass": 0,
+  "frontier_envelopes": "verified by exhaustive descendant terminal payoff enumeration in THIS oracle; not on-policy intervals",
+  "full_native_BR_upper": null,
+  "identity_differences": {
+    "native_binary_sha256": [
+      "190f7bbf49f367eae43b6ca9553f027815987acc44dfd9247318e3968d61a627",
+      "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9"
+    ],
+    "source_sha256": [
+      "b2f070ce653862c7a4769d04be6e9fd5ea47ae3ec223e0b9838a1a107fa268b8",
+      "fece246fa944b78729849528dafe8ef90d75428f9bd6ae2d099027ae053deb5c"
+    ]
+  },
+  "iterations": 32,
+  "owners": [
+    {
+      "curve": [
+        {
+          "BR_interval": [
+            -10.750000000000002,
+            10.26365032692424
+          ],
+          "EV_interval": [
+            -10.750000000000002,
+            10.26365032692424
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 3,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            21.013650326924243
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 4
+        },
+        {
+          "BR_interval": [
+            -0.518096879339941,
+            -0.4672834504308671
+          ],
+          "EV_interval": [
+            -0.5317504065080049,
+            -0.480936977598931
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 2,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            0.06446695607713757
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 55
+        },
+        {
+          "BR_interval": [
+            -0.5045072280697019,
+            -0.4860413189787927
+          ],
+          "EV_interval": [
+            -0.5186292193958602,
+            -0.5001633103049508
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 1,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            0.03258790041706724
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 246
+        },
+        {
+          "BR_interval": [
+            -0.4980362684737423,
+            -0.4980362684737422
+          ],
+          "EV_interval": [
+            -0.5125051429092632,
+            -0.512505142909263
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 0,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            0.014468874435520845,
+            0.014468874435520848
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 327
+        }
+      ],
+      "independent_path_BR": -0.49803626847374227,
+      "owner": 0
+    },
+    {
+      "curve": [
+        {
+          "BR_interval": [
+            -10.250000000000002,
+            10.764304013663537
+          ],
+          "EV_interval": [
+            -10.250000000000002,
+            10.764304013663537
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 3,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            21.01430401366354
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 4
+        },
+        {
+          "BR_interval": [
+            0.49516951441730245,
+            0.5466366300656736
+          ],
+          "EV_interval": [
+            0.4945873045231691,
+            0.5460544201715403
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 2,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            0.052049325542504334
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 55
+        },
+        {
+          "BR_interval": [
+            0.5116598821600568,
+            0.5301257912509661
+          ],
+          "EV_interval": [
+            0.5108540516256959,
+            0.5293199607166053
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 1,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            0.01927173962526997
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 246
+        },
+        {
+          "BR_interval": [
+            0.5217752140995877,
+            0.5217752140995879
+          ],
+          "EV_interval": [
+            0.5205691311274215,
+            0.5205691311274218
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 0,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            0.0012060829721662063,
+            0.0012060829721662067
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 327
+        }
+      ],
+      "independent_path_BR": 0.5217752140995878,
+      "owner": 1
+    },
+    {
+      "curve": [
+        {
+          "BR_interval": [
+            -5e-324,
+            9.500000000000002
+          ],
+          "EV_interval": [
+            -0.014304013663535446,
+            0.01527275045501989
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 3,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            9.514304013663537
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 4
+        },
+        {
+          "BR_interval": [
+            -5e-324,
+            9.500000000000002
+          ],
+          "EV_interval": [
+            -0.014304013663535446,
+            0.01527275045501989
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 2,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            -5e-324,
+            9.514304013663537
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 55
+        },
+        {
+          "BR_interval": [
+            -5e-324,
+            6.125000000000001
+          ],
+          "EV_interval": [
+            -0.010690741320745122,
+            -0.001615615058118856
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 1,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            0.001615615058118856,
+            6.135690741320746
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 246
+        },
+        {
+          "BR_interval": [
+            -5e-324,
+            5e-324
+          ],
+          "EV_interval": [
+            -0.00806398821815855,
+            -0.008063988218158546
+          ],
+          "arithmetic": "exact binary-rational normalized inputs, outward float export",
+          "formal_pass": false,
+          "frontier_nodes": 0,
+          "full_native_BR_upper": null,
+          "gain_interval": [
+            0.008063988218158546,
+            0.00806398821815855
+          ],
+          "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+          "visited_public_nodes": 327
+        }
+      ],
+      "independent_path_BR": 0.0,
+      "owner": 2
+    }
+  ],
+  "point_measure": {
+    "EV_bb": [
+      -0.512505142909263,
+      0.5205691311274215,
+      -0.008063988218158546
+    ],
+    "action_scope": "native preflop fold/call/3BB/10BB/shove; explicit postflop check/call",
+    "full_native_BR_upper": null,
+    "full_native_NashConv": null,
+    "infosets": 673,
+    "iterations": 32,
+    "nodes": 327,
+    "ordinary_registry_admission": false,
+    "players": 3,
+    "restricted_BR_bb": [
+      -0.49803626847374227,
+      0.5217752140995878,
+      0.0
+    ],
+    "restricted_gain_bb": [
+      0.014468874435520696,
+      0.0012060829721662891,
+      0.008063988218158546
+    ],
+    "sum_restricted_unilateral_gains_bb": 0.023738945625845533
+  },
+  "same_native_build_restored": false,
+  "saved_checkpoint": "docs/qa/legal-size-20261124/multiplayer/expanded-3max-checkpoint.json"
+}

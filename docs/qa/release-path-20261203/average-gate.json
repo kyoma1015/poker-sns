@@ -1,0 +1,30 @@
+{
+  "hypothesis": "historical A from pre-expansion game masks newly learned sizes in a short average-strategy gate",
+  "preliminary_observation": {
+    "seed1_current_new_size_mean_probability": [
+      0.1892217324,
+      0.1907308968
+    ],
+    "seed1_historical_average": [
+      0.0026466451,
+      0.0026683245
+    ],
+    "seed2_current": [
+      0.1148496588,
+      0.1156604673
+    ],
+    "seed2_historical_average": [
+      0,
+      0
+    ]
+  },
+  "intervention": "capture existing raw own-reach average, separate local-time linear average. Keep all inherited R/A and SAME learned regret trajectory exact",
+  "oracle": "local average equals reference with new-game clock t=0, warm regrets, A=0; inherited R/A exactly match unchanged old controller",
+  "dev_gate": "same15-action game/catalog; new-game average fineNC at least .1BB below historical before extra training; stage45CPU then90 only if fineNC decreases>=.05BB",
+  "dev_catalog": 17182601,
+  "final_catalog": 17182701,
+  "native_final": 17182801,
+  "max_additional_CPU_per_seed": 90,
+  "selection_final_split": true,
+  "formal_criteria_unchanged": true
+}

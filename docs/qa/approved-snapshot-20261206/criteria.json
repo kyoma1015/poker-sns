@@ -1,0 +1,17 @@
+{
+  "repo": "kyoma1015/poker-sns",
+  "release_tag": "gto-pr120-checkpoints-20261205",
+  "target_sha": "262f0ee5a16c292c8efd1dbd02ac2f2efc544ddf",
+  "authorized_per_seed_bytes": 536870912,
+  "authorized_total_bytes": 1073741824,
+  "draft_required": true,
+  "public_release_forbidden": true,
+  "no_new_billing_or_contract": true,
+  "sensitive_payload_forbidden": true,
+  "anonymous_asset_download_must_fail_before_checkpoint_upload": true,
+  "numeric_only_not_complete": true,
+  "readback_sha_arrays_fallback_nextstep_rng_required": true,
+  "local_disk_reserve_bytes": 33554432,
+  "no_parent_recompute_on_independent_restore": true,
+  "no_existing_release_mutation": true
+}
