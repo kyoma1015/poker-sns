@@ -14,16 +14,17 @@ from .residual_mixture import ExactCDF
 
 MAX_ORIENTED = 128
 MAX_CACHE = 64
+POPULATION_ORIENTED = 4096
 
 
-def manifest():
-    return dict(sampler='exact-physical-complement-cdf-v1',max_oriented=MAX_ORIENTED,
+def manifest(population=False):
+    return dict(sampler='exact-physical-complement-cdf-v1',max_oriented=POPULATION_ORIENTED if population else MAX_ORIENTED,
                 max_cached_rows=MAX_CACHE,weight_scope='original physical reach only')
 
 
-def physical_exclusions(selected,canonical):
+def physical_exclusions(selected,canonical,*,population=False):
     selected=frozenset(selected)
-    if len(selected)>MAX_ORIENTED:raise ValueError('bounded exact orbit exclusions')
+    if type(population) is not bool or len(selected)>(POPULATION_ORIENTED if population else MAX_ORIENTED):raise ValueError('bounded exact orbit exclusions')
     rows={}
     for orbit in selected:
         if (type(orbit) is not tuple or len(orbit)!=4 or len(set(orbit))!=4
@@ -58,12 +59,12 @@ class DirectRow:
 
 
 class DirectComplement:
-    def __init__(self,proposal,selected,allin,credit,*,canonical,check=lambda:None):
+    def __init__(self,proposal,selected,allin,credit,*,canonical,check=lambda:None,population=False):
         if not callable(check) or type(credit) not in (F,int):raise ValueError('exact complement guard/credit')
         def guard():
             if check() is False:raise TimeoutError('direct complement preparation guard')
         guard()
-        self.proposal=proposal;self.allin=frozenset(allin);self.excluded=physical_exclusions(selected,canonical)
+        self.proposal=proposal;self.allin=frozenset(allin);self.excluded=physical_exclusions(selected,canonical,population=population)
         self.z,self.terminal,self.terminal_mass=proposal.z,proposal.terminal,proposal.terminal_mass
         self.pair_index={p:i for i,p in enumerate(proposal.pairs)}
         if len(self.pair_index)!=len(proposal.pairs):raise ValueError('unique physical opponent pairs')

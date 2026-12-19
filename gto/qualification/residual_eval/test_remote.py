@@ -176,6 +176,11 @@ class Remote(unittest.TestCase):
         report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=looks,family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=max(looks),check=lambda:None,deadline=float('inf')),estimator=entry.RESIDUAL_ESTIMATOR,time_stop=True,support_stop=True)
         receipt['reports'][0]['result']['cells'][label]=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=report,formal_precision_cells=0)
         receipt['reports'][0]['result']['fold_frontier']['rows'][label]=dict(resolved_before='0',resolved_after='0',terminal_before='0',terminal_after='0')
+        # All contexts now carry the exact partition, including empty
+        # forced-showdown populations; preserve its independent mass identity.
+        b=live.pair_orbit_credit;meta=receipt['reports'][0]['result']['pair_orbit']
+        den={h:F(h==label) for h in unit['labels']};zero={h:F(0) for h in den}
+        meta['plan']=b.shards.prepare('a'*64,b.engine(True,True),den=den,terminal=zero,terminal_mass=zero,eligible=zero,support=(-50,50))
         receipt['defined_cells']=1;receipt['undefined_zero_reach_cells']=11
         self.assertTrue(live.validate_receipt(receipt,17120101,expected_provider_source=provider,expected_estimator=entry.RESIDUAL_ESTIMATOR,expected_plan_name=entry.RESIDUAL_PLAN))
         receipt['restore_timings']=self.frame(17120101,pins)['receipt']['restore_timings']

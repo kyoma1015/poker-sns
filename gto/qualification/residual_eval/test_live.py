@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from gto.qualification.residual_eval import live
 from .test_pair_orbit_credit import PairOrbitCredit
+from .test_rank_population import Population
 from .test_board_complement import BoardComplement  # existing native CI collects this suite
 from gto.qualification.build import load
 from gto.native.training import NativeGame
@@ -82,13 +83,14 @@ class Live(unittest.TestCase):
                     den=zero,terminal=zero,terminal_mass=zero,eligible=zero,support=(-50,50)),
                     shard=None,boards=0,native_rank_calls=0,kernel_evaluations=0,allin_leaves=0,formal_pass=False)
             if plan_name in live.estimator_plan.PAIR_PLANS:result['flop_runout_counts']={h:0 for h in unit['labels']}
-            if plan_name in live.estimator_plan.PAIR_PLANS and unit['context']=='vs_3bet10p5':
+            if plan_name==live.estimator_plan.PAIR_POPULATION or plan_name in live.estimator_plan.PAIR_PLANS and unit['context']=='vs_3bet10p5':
                 b=live.pair_orbit_credit;zero={h:F(0) for h in unit['labels']}
-                result['pair_orbit']=dict(plan=b.shards.prepare('a'*64,b.engine(plan_name==live.estimator_plan.PAIR_DIRECT),den=zero,terminal=zero,
+                result['pair_orbit']=dict(plan=b.shards.prepare('a'*64,b.engine(plan_name in live.estimator_plan.DIRECT_PAIR_PLANS,plan_name==live.estimator_plan.PAIR_POPULATION),den=zero,terminal=zero,
                     terminal_mass=zero,eligible=zero,support=(-50,50)),covered_orbits=0,eligible_orbits=0,
                     allin_leaves=0,mass={h:'0' for h in zero},ev={h:'0' for h in zero},
                     selection_SHA=b.shards.digest([]),formal_pass=False)
-                if plan_name==live.estimator_plan.PAIR_DIRECT:result['pair_orbit']['kernel_evaluations']=0
+                if plan_name in live.estimator_plan.DIRECT_PAIR_PLANS:result['pair_orbit']['kernel_evaluations']=0
+                if plan_name==live.estimator_plan.PAIR_POPULATION:result['pair_orbit'].update(population_binary_SHA=None,population_witnesses=0)
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -220,6 +222,23 @@ class Live(unittest.TestCase):
                 live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_DIRECT,expected_estimator=e.FRONTIER_RB)
         with self.assertRaises(live.EvaluationFailure):
             live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_ORBIT,expected_estimator=e.FRONTIER_RB)
+
+    def test_population_receipt_is_distinct_and_binds_witnesses(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_POPULATION,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_POPULATION,expected_estimator=e.FRONTIER_RB))
+        self.assertEqual(r['plan']['pair_policy']['rank_population'],live.rank_population.manifest())
+        self.assertTrue(all('pair_orbit' in row['result'] for row in r['reports']))
+        for mutation in (
+            lambda x:x['reports'][-1]['result']['pair_orbit'].update(population_witnesses=3),
+            lambda x:x['reports'][-1]['result']['pair_orbit'].update(population_binary_SHA='bad'),
+            lambda x:x['reports'][-1]['result']['pair_orbit'].pop('population_binary_SHA'),
+            lambda x:x['plan']['pair_policy']['rank_population'].update(source_SHA='0'*64),
+            lambda x:x['source_identity']['sources'].pop('rank_population.py')):
+            bad=copy.deepcopy(r);mutation(bad)
+            with self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_POPULATION,expected_estimator=e.FRONTIER_RB)
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_DIRECT,expected_estimator=e.FRONTIER_RB)
 
     def test_exact_support_stop_rfi_and_3bet_no_fabricated_samples(self):
         from contextlib import contextmanager

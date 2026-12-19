@@ -3,8 +3,9 @@
 The frozen policy is never assumed suit symmetric. Only the payoff of a forced
 showdown is invariant under global suit relabeling; preserve every physical
 reach product, and remove exactly the credited private stratum from sampling.
-The existing pinned active library already exports precision_exact; no builds,
-policy changes, asset writes, or separate evaluation authorization here.
+The existing pinned active library exports precision_exact and remains the
+reference. Only the explicit population plan builds a child-private temporary
+rank kernel; no policy changes, asset writes or evaluation authorization here.
 """
 import ctypes as C
 import time
@@ -14,7 +15,7 @@ from math import comb
 from types import SimpleNamespace
 from . import (allin_board_batch as batch, allin_integer_kernel as ints,
     board_shard_contract as shards, rational_wire as wire, frontier_fold,
-    frontier_fold_math, pair_complement, residual_rollout as old)
+    frontier_fold_math, pair_complement, rank_population, residual_rollout as old)
 
 ACTIVE_SHA='33e86d3a4babeb8ad3ae4a69e284739949d5f4886b47a20eb9cfb7c5f34dca2a'
 NATIVE_SHA='b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9'
@@ -22,19 +23,24 @@ SOURCE_SHA='7b1ac459ea0794c76b64321fe3242eae710c4b1995bcbd1b4030257df328e79a'
 SOURCE=Path(__file__).resolve().parents[2]/'abstract/precision_native.cc'
 BOARD_COUNT=comb(48,5)
 MAX_ORBITS=64
+POPULATION_KERNELS=2048
 SECONDS=20.
 REJECTION_CAP=100000
 
-def manifest(direct=False):
-    if type(direct) is not bool:raise ValueError("explicit private orbit mode")
+def manifest(direct=False,population=False):
+    if type(direct) is not bool or type(population) is not bool or population and not direct:raise ValueError("explicit private orbit mode")
+    cap=POPULATION_KERNELS if population else MAX_ORBITS
     result=dict(context='vs_3bet10p5',active_SHA=ACTIVE_SHA,native_SHA=NATIVE_SHA,
                 equity_source_SHA=SOURCE_SHA,board_count=BOARD_COUNT,seconds=int(SECONDS),
                 max_orbits=MAX_ORBITS,rejection_cap=REJECTION_CAP,flop_runouts=990,order='max-class-mass-then-canonical-v1')
     if direct:
-        result.update(max_orbits=2*MAX_ORBITS,max_kernel_evaluations=MAX_ORBITS,
+        result.update(max_orbits=2*cap,max_kernel_evaluations=cap,
                       order='max-combined-class-mass-then-seat-unordered-v1',
-                      complement=pair_complement.manifest(),support_stop='exact-physical-support-before-sampling-v1')
+                      complement=pair_complement.manifest(population),support_stop='exact-physical-support-before-sampling-v1')
         del result['rejection_cap']
+    if population:
+        result['context']=['rfi','vs_open3','vs_3bet10p5']
+        result['rank_population']=rank_population.manifest()
     return result
 
 def canonical(h,o):
@@ -81,13 +87,13 @@ def bind(native,policy):
     # Do not modify that library's ctypes function settings or any frozen state.
     return EquityKernel(native,policy.base.base.q.lib._name)
 
-def engine(direct=False):
-    identity=dict(manifest=manifest(direct),implementation=batch.sha(__file__))
+def engine(direct=False,population=False):
+    identity=dict(manifest=manifest(direct,population),implementation=batch.sha(__file__))
     if direct:identity['complement_source']=batch.sha(pair_complement.__file__)
     return shards.digest(identity)
 
-def capture(native,game,policy,q,*,verify,seconds=SECONDS,direct=False):
-    if type(direct) is not bool or type(seconds) not in (int,float) or not 0<seconds<=SECONDS or not callable(verify):
+def capture(native,game,policy,q,*,verify,seconds=SECONDS,direct=False,population=False):
+    if type(direct) is not bool or type(population) is not bool or population and not direct or type(seconds) not in (int,float) or not 0<seconds<=SECONDS or not callable(verify):
         raise ValueError('bounded pair-orbit credit')
     t=time.monotonic();hard=t+seconds;soft=t+seconds*.85
     def guard():
@@ -99,7 +105,9 @@ def capture(native,game,policy,q,*,verify,seconds=SECONDS,direct=False):
         raise ValueError('original actual native decomposition')
     if len(q.leaves)>129 or len({l.ident for l in q.leaves})!=len(q.leaves) or len(set(q.pairs))!=len(q.pairs):
         raise ValueError('bounded unique physical reach')
-    kernel=bind(native,policy);law=batch.law_identity(q)
+    kernel=bind(native,policy)
+    cap=POPULATION_KERNELS if population else MAX_ORBITS
+    law=batch.law_identity(q)
     totals=dict(q.terminal_mass);eligible={k:F(0) for k in q.den}
     groups={};cache={};orbits={};allin=set()
     for k,hs in q.groups.items():
@@ -155,9 +163,14 @@ def capture(native,game,policy,q,*,verify,seconds=SECONDS,direct=False):
                 for k,(m,_,_) in orbits[orbit].items():masses[k]=masses.get(k,F(0))+m
             return max((m/q.den[k] for k,m in masses.items() if q.den[k]),default=F(0))
         ordered=sorted(jobs,key=lambda o:(-priority(o),o))
-        plan=shards.prepare(law,engine(direct),den=q.den,terminal=q.terminal,terminal_mass=q.terminal_mass,eligible=eligible,support=q.support)
+        # No compilation/reference work for an empty eligible population.
+        population_ready=False
+        if population and ordered and time.monotonic()<soft:
+            kernel=rank_population.Kernel(kernel,seconds=min(8.,hard-time.monotonic()))
+            guard();population_ready=True
+        plan=shards.prepare(law,engine(direct,population),den=q.den,terminal=q.terminal,terminal_mass=q.terminal_mass,eligible=eligible,support=q.support)
         mass={k:F(0) for k in eligible};ev=mass.copy();selected=set();evaluations=0
-        for key in ordered[:MAX_ORBITS]:
+        for key in (ordered[:cap] if not population or population_ready else ()):
             guard()
             if time.monotonic()>=soft:break
             win,tie,loss=kernel.counts(key)
@@ -177,28 +190,41 @@ def capture(native,game,policy,q,*,verify,seconds=SECONDS,direct=False):
             mass={k:wire.text(v) for k,v in mass.items()},ev={k:wire.text(v) for k,v in ev.items()},
             selection_SHA=shards.digest(sorted(selected)),formal_pass=False)
         if direct:meta['kernel_evaluations']=evaluations
+        if population:
+            meta['population_binary_SHA']=kernel.binary_SHA if population_ready else None
+            meta['population_witnesses']=kernel.witness_count if population_ready else 0
         if batch.law_identity(q)!=law:raise ValueError('private law changed')
-        checked(meta,direct=direct)
+        checked(meta,direct=direct,population=population)
         return meta,frozenset(selected),frozenset(allin),mass,ev
     finally:
         try:guard()
         finally:
             if verify() is not True:raise ValueError('post-pair frozen witness')
 
-def checked(meta,*,direct=False):
+def checked(meta,*,direct=False,population=False):
+    cap=POPULATION_KERNELS if population else MAX_ORBITS
     fields={'plan','covered_orbits','eligible_orbits','allin_leaves','mass','ev','selection_SHA','formal_pass'}
     if direct:fields.add('kernel_evaluations')
-    if type(direct) is not bool or not isinstance(meta,dict) or set(meta)!=fields or meta['formal_pass'] is not False:
+    if population:fields.update(('population_binary_SHA','population_witnesses'))
+    if type(direct) is not bool or type(population) is not bool or population and not direct or not isinstance(meta,dict) or set(meta)!=fields or meta['formal_pass'] is not False:
         raise ValueError('private orbit receipt shape')
     plan=shards.checked_plan(meta['plan'])
-    if plan['engine_sha256']!=engine(direct):raise ValueError('private orbit engine identity')
+    if plan['engine_sha256']!=engine(direct,population):raise ValueError('private orbit engine identity')
     n,e,l=(meta[k] for k in ('covered_orbits','eligible_orbits','allin_leaves'))
-    if any(type(x) is not int for x in (n,e,l)) or not 0<=n<=min(e,MAX_ORBITS*(2 if direct else 1)) or not 0<=e<=1326*1326 or not 0<=l<=129 or n and not l:
+    if any(type(x) is not int for x in (n,e,l)) or not 0<=n<=min(e,cap*(2 if direct else 1)) or not 0<=e<=1326*1326 or not 0<=l<=129 or n and not l:
         raise ValueError('bounded private orbit coverage')
     if direct:
         steps=meta['kernel_evaluations']
-        if type(steps) is not int or not 0<=steps<=MAX_ORBITS or not steps<=n<=2*steps:
+        if type(steps) is not int or not 0<=steps<=cap or not steps<=n<=2*steps:
             raise ValueError('bounded seat-reversed kernel count')
+    if population:
+        witnesses=meta['population_witnesses']
+        if type(witnesses) is not int:raise ValueError('population witness count')
+        if witnesses==len(rank_population.WITNESSES):
+            shards.sha_check(meta['population_binary_SHA'])
+            if not e:raise ValueError('empty eligible population must not compile')
+        elif witnesses!=0 or n or meta['population_binary_SHA'] is not None:
+            raise ValueError('population witness count/binary required for credited mass')
     shards.sha_check(meta['selection_SHA'])
     if not n and meta['selection_SHA']!=shards.digest([]):raise ValueError('empty orbit selection digest')
     keys=set(plan['den'])
@@ -212,8 +238,8 @@ def checked(meta,*,direct=False):
     if n and not any(m.values()):raise ValueError('nonempty orbit selection lacks reach')
     return plan,m,v
 
-def verify_aggregate(meta,fold,cells,remaining_leaves,parse,*,direct=False):
-    plan,m,v=checked(meta,direct=direct)
+def verify_aggregate(meta,fold,cells,remaining_leaves,parse,*,direct=False,population=False):
+    plan,m,v=checked(meta,direct=direct,population=population)
     if set(plan['den'])!=set(cells) or meta['allin_leaves']>remaining_leaves or tuple(map(parse,plan['support']))!=(F(-50),F(50)):
         raise ValueError('orbit credit class/support')
     shadow={}
@@ -250,14 +276,14 @@ class PreparedPairCredit(frontier_fold.PreparedFrontierFold):
 
 class PreparedDirectPairCredit(PreparedPairCredit):
     """New explicitly pinned estimator, no full-world orbit rejection."""
-    def __init__(self,*args,pair_credit,prepare_check=lambda:None,**kwargs):
+    def __init__(self,*args,pair_credit,prepare_check=lambda:None,population=False,**kwargs):
         super().__init__(*args,pair_credit=pair_credit,**kwargs)
         meta,selected,allin,m,_=pair_credit
-        checked(meta,direct=True)
+        checked(meta,direct=True,population=population)
         if meta['selection_SHA']!=shards.digest(sorted(selected)) or len(selected)!=meta['covered_orbits'] or len(allin)!=meta['allin_leaves']:
             raise ValueError('direct complement selected strata identity')
         self._direct=pair_complement.DirectComplement(self._proposal,selected,allin,m[self._proposal.label],
-                                                      canonical=canonical,check=prepare_check)
+                                                      canonical=canonical,check=prepare_check,population=population)
         if self._direct.residual!=self.mixture.residual:raise ValueError('direct complement transferred mass identity')
 
     def _sample_world(self,rng,budget):

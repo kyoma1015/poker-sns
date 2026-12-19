@@ -252,3 +252,65 @@ class PairOrbitCredit(unittest.TestCase):
             self.assertLess(F(r['cells'][label]['residual_mass']),F(1,10**6))
             self.assertEqual(r['cells'][label]['report']['samples'],4)
             self.assertEqual(r['flop_runout_counts'][label],4)
+
+    def test_population_native_capture_matches_exact_complete_mass(self):
+        game,p,q=self.mirrored_fixture()
+        with self.pins(),patch.object(b,'POPULATION_KERNELS',64):
+            direct=b.capture(self.native,game,p,q,verify=lambda:True,direct=True,population=True)
+            meta,selected,allin,m,v=direct
+            self.assertEqual(meta['covered_orbits'],meta['eligible_orbits'])
+            self.assertEqual(meta['population_witnesses'],4)
+            self.assertEqual(m,q.den)
+            self.assertEqual(len(meta['population_binary_SHA']),64)
+            slow=b.bind(self.native,p);leaf=q.leaves[0]
+            for label in q.groups:
+                want=F(0)
+                for h in q.groups[label]:
+                    for o,ow in zip(q.pairs,leaf.opponent):
+                        w=leaf.own.get(h,F(0))*ow
+                        if not w or set(h)&set(o):continue
+                        win,tie,loss=slow.counts(h+o)
+                        want+=50*w*F(win-loss,b.BOARD_COUNT)
+                self.assertEqual(v[label],want)
+            prepared=b.PreparedDirectPairCredit(self.native,game,p,q,'A',expected_digest=p.policy_digest,
+                verify_unchanged=lambda:True,conditioned={},max_runouts=44,pair_credit=direct,population=True)
+            self.assertEqual(prepared.mixture.residual,0)
+            with self.assertRaises(ValueError):b.checked(meta,direct=True)
+
+    def test_population_zero_eligible_does_not_compile_or_credit(self):
+        from gto.qualification.nonterminal_ev import Leaf
+        game,p,q=self.fixture()
+        leaf=q.leaves[0]
+        q.leaves=[Leaf(leaf.ident,(8,1),leaf.own,leaf.opponent,'postflop_continuation')]
+        with self.pins(),patch.object(b.rank_population,'Kernel',side_effect=AssertionError('empty population compiled')):
+            credit=b.capture(self.native,game,p,q,verify=lambda:True,direct=True,population=True)
+            meta,selected,allin,m,v=credit
+            self.assertEqual((meta['population_witnesses'],meta['population_binary_SHA']),(0,None))
+            self.assertEqual(meta['eligible_orbits'],0)
+            self.assertFalse(selected or allin or any(m.values()) or any(v.values()))
+            sampler=b.PreparedDirectPairCredit(self.native,game,p,q,'X',expected_digest=p.policy_digest,
+                verify_unchanged=lambda:True,conditioned={},max_runouts=44,pair_credit=credit,population=True)
+            self.assertEqual(sampler.mixture.residual,q.den['X'])
+
+    def test_population_child_all_three_contexts_use_exact_transfer(self):
+        plan=e.PAIR_POPULATION
+        game,p,q=self.mirrored_fixture()
+        with self.pins(),patch.object(b,'POPULATION_KERNELS',64):
+            for context,prefix,action in raise_plan.CONTEXTS:
+                unit=dict(seed=17120101,context=context,prefix=list(prefix),action=action,
+                          labels=['A','K','Z'],target='actual',policy_digest=p.policy_digest)
+                ctx=SimpleNamespace(actions=(0,1,action,100),decompose=lambda *a,**k:(q,{}))
+                with patch.object(live.prefix_shared_transport,'PrefixContext',return_value=ctx):
+                    ident=live.identity(self.native,game,p)
+                    options=dict(plan_name=plan,frontier_budgets=raise_plan.budget_manifest(plan),
+                        looks=list(e.DEEP_LOOKS),looks_by_context=e.look_manifest(plan),
+                        pair_policy=b.manifest(True,True),plan_SHA='3'*64,unit_seconds=28,
+                        max_RSS_bytes=live.MAX_AS,estimator=e.FRONTIER_RB,family_delta=F(1,1000),
+                        family_cells=24,half_width_goal=F(1,20),method='empirical_bernstein')
+                    result=live.one(self.native,game,p,unit,lambda:True,ident,options)
+                self.assertEqual(result['pair_orbit']['population_witnesses'],4)
+                self.assertEqual(result['pair_orbit']['covered_orbits'],result['pair_orbit']['eligible_orbits'])
+                for h in ('A','K'):
+                    self.assertEqual(result['cells'][h]['status'],'EXACT_TERMINAL_SUM')
+                    self.assertEqual(result['cells'][h]['report']['samples'],0)
+                self.assertEqual(result['cells']['Z']['status'],'ZERO_ACTUAL_REACH')
