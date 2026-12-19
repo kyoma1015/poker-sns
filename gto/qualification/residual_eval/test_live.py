@@ -4,6 +4,7 @@ from fractions import Fraction as F
 from types import SimpleNamespace
 from unittest.mock import patch
 from gto.qualification.residual_eval import live
+from .test_board_complement import BoardComplement  # existing native CI collects this suite
 from gto.qualification.build import load
 from gto.native.training import NativeGame
 
@@ -74,6 +75,11 @@ class Live(unittest.TestCase):
                 result['fold_frontier']=dict(provider_rows=0,extracted_leaves=0,original_unresolved_leaves=1,
                     rows={h:None for h in unit['labels']},formal_pass=False)
             if live.estimator_plan.uses_runout(plan_name):result['runout_counts']={h:0 for h in unit['labels']}
+            if plan_name==live.estimator_plan.BOARD_COMPLEMENT and unit['context']=='vs_3bet10p5':
+                b=live.board_complement;zero={h:F(0) for h in unit['labels']}
+                result['board_complement']=dict(plan=b.shards.prepare('a'*64,b.batch.engine_identity(b.orbit.ORDER),
+                    den=zero,terminal=zero,terminal_mass=zero,eligible=zero,support=(-50,50)),
+                    shard=None,boards=0,native_rank_calls=0,kernel_evaluations=0,allin_leaves=0,formal_pass=False)
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -157,6 +163,22 @@ class Live(unittest.TestCase):
                 live.validate_receipt(bad,17120101,expected_plan_name=e.RECOVERY,expected_estimator=e.FRONTIER_RB)
         with self.assertRaises(live.EvaluationFailure):
             live.validate_receipt(r,17120101,expected_plan_name=e.DEEP_4BET,expected_estimator=e.FRONTIER_RB)
+
+    def test_board_complement_plan_requires_context_bound_4bet_receipt(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.BOARD_COMPLEMENT,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.BOARD_COMPLEMENT,expected_estimator=e.FRONTIER_RB))
+        self.assertEqual(r['plan']['looks_by_context'],e.look_manifest(e.RECOVERY))
+        self.assertEqual(r['plan']['board_policy'],live.board_complement.manifest())
+        self.assertNotIn('board_complement',r['reports'][0]['result'])
+        self.assertIn('board_complement',r['reports'][-1]['result'])
+        for mutation in (
+            lambda x:x['reports'][-1]['result'].pop('board_complement'),
+            lambda x:x['reports'][0]['result'].update(board_complement=x['reports'][-1]['result']['board_complement']),
+            lambda x:x['reports'][-1]['result']['board_complement'].update(boards=1),
+            lambda x:x['plan']['board_policy'].update(max_boards=1)):
+            bad=copy.deepcopy(r);mutation(bad)
+            with self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.BOARD_COMPLEMENT,expected_estimator=e.FRONTIER_RB)
 
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
         import tempfile,hashlib

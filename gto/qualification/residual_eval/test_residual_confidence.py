@@ -1,4 +1,6 @@
-import unittest,math
+import unittest,math,random
+from unittest.mock import patch
+from gto.qualification.residual_eval import residual_confidence as rc
 from fractions import Fraction as F
 from gto.qualification.residual_eval.residual_confidence import enclose
 
@@ -26,6 +28,22 @@ class Confidence(unittest.TestCase):
         z=self.q(xs,looks=(256,),residual_mass=F(1,5),terminal_contribution=F(-2,7));lo,hi=map(F,z['interval'])
         self.assertEqual((lo,hi),(F(-2,7)+a/5,F(-2,7)+b/5));self.assertLess(F(z['interval_width']),F(1,10))
         exact=self.q([],residual_mass=0,terminal_contribution=F(7,9));self.assertEqual(exact['interval'],['7/9','7/9'])
+    def test_grid_exact_moments_and_serialized_intervals_match_dense_oracle(self):
+        rng=random.Random(357)
+        def dense(xs,a,b):
+            ys=[(x-a)/(b-a) for x in xs];m=sum(ys,F(0))/len(xs)
+            return m,sum((y-m)**2 for y in ys)/(len(xs)-1)
+        for size in (2,64,1024,3072,8192):
+            grid=[F(rng.randrange(-50*(1<<20),50*(1<<20)+1),1<<20) for _ in range(size)]
+            for xs in (grid,[F(0)]*size,grid[:-1]+[F(1,3)]):
+                for method in ('empirical_bernstein','hoeffding'):
+                    options=dict(support=(-50,50),terminal_contribution=F(-2,7),residual_mass=F(711,1000),
+                        family_delta=F(1,1000),family_cells=24,looks=(size,),method=method,report_variance=True)
+                    expected=rc.normalized_moments(tuple(xs),F(-50),F(50))
+                    self.assertEqual(expected,dense(xs,F(-50),F(50)))
+                    actual=rc.enclose(xs,**options)
+                    with patch.object(rc,'normalized_moments',side_effect=dense):
+                        self.assertEqual(actual,rc.enclose(xs,**options))
     def test_contract_rejects_bad_inputs_or_unplanned_stopping(self):
         for args in (dict(looks=(63,)),dict(looks=(64,64)),dict(family_cells=0),dict(family_delta=0),dict(residual_mass=-1),dict(method='min')):
             with self.subTest(args=args),self.assertRaises(ValueError):self.q([0]*64,**args)

@@ -11,33 +11,35 @@ RUNOUT_LIMIT = 44
 RUNOUT_DEEP = 'raise-actions-frontier-runout-8192-v1'
 DEEP_4BET = 'raise-actions-frontier-runout-8192-deep4bet-v1'
 RECOVERY = 'raise-actions-frontier-runout-8192-multilook-recovery-v1'
+BOARD_COMPLEMENT = "raise-actions-frontier-runout-8192-board-complement-v1"
+CONTEXT_LOOK_PLANS = (RECOVERY, BOARD_COMPLEMENT)
 # The two frozen receipts show premature 2048/4096-sample stops in RFI/3BET.
 # Predeclare more affordable intermediate looks, but keep the four-look 4BET
 # family unchanged. The 180s unit/900s outer/max8192 limits do not change.
 DEEP_LOOKS = (1024,2048,4096,8192)
 RECOVERY_LOOKS = (1024,3072,4096,5120,6144,7168,8192)
 RECOVERY_CONTEXTS = ('rfi','vs_open3','vs_3bet10p5')
-RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP, DEEP_4BET, RECOVERY)
+RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT)
 
 
 def looks_for(plan):
-    if plan in (RUNOUT_DEEP, DEEP_4BET, RECOVERY):return DEEP_LOOKS
+    if plan in (RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT):return DEEP_LOOKS
     return (256,512,1024) if plan == RUNOUT else (64,128,256)
 
 
 def deep_frontier(plan):
-    return plan in (DEEP_4BET,RECOVERY)
+    return plan in (DEEP_4BET,RECOVERY,BOARD_COMPLEMENT)
 
 
 def look_manifest(plan):
-    if plan != RECOVERY:raise ValueError('explicit recovery look manifest only')
+    if plan not in CONTEXT_LOOK_PLANS:raise ValueError('explicit recovery look manifest only')
     return {ctx:list(DEEP_LOOKS if ctx=='vs_3bet10p5' else RECOVERY_LOOKS)
             for ctx in RECOVERY_CONTEXTS}
 
 
 def unit_looks(plan, context, default, manifest=None):
     # Legacy/custom first Call routes retain their caller-declared schedule.
-    if plan!=RECOVERY:
+    if plan not in CONTEXT_LOOK_PLANS:
         if manifest is not None:raise ValueError('unexpected look manifest')
         return tuple(default)
     if tuple(default)!=DEEP_LOOKS or manifest!=look_manifest(plan) or context not in RECOVERY_CONTEXTS:
@@ -46,15 +48,15 @@ def unit_looks(plan, context, default, manifest=None):
 
 
 def uses_frontier(plan):
-    return plan in (FRONTIER,RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY)
+    return plan in (FRONTIER,RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT)
 
 
 def uses_runout(plan):
-    return plan in (RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY)
+    return plan in (RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT)
 
 
 def path_cap(plan):
-    return DEEP_LOOKS[-1] if plan in (RUNOUT_DEEP,DEEP_4BET,RECOVERY) else 1024
+    return DEEP_LOOKS[-1] if plan in (RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT) else 1024
 
 
 def validate(plan, estimator, *, custom=False):

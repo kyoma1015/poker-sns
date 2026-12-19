@@ -18,9 +18,9 @@ class Fixed:
 
 class Plan(unittest.TestCase):
     def test_explicit_matrix(self):
-        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,e.RUNOUT_DEEP,e.DEEP_4BET,e.RECOVERY,'unknown',None):
+        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,e.RUNOUT_DEEP,e.DEEP_4BET,e.RECOVERY,e.BOARD_COMPLEMENT,'unknown',None):
             for estimator in ('raw',e.FOLD,e.STRATIFIED,e.FRONTIER_RB,'nonfold-rb-v1',None):
-                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB))
+                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB),(e.BOARD_COMPLEMENT,e.FRONTIER_RB))
                 if allowed:self.assertEqual(e.validate(plan,estimator),plan in e.RAISE_PLANS)
                 else:
                     with self.assertRaises(ValueError):e.validate(plan,estimator)
@@ -74,7 +74,7 @@ class Plan(unittest.TestCase):
             self.assertFalse(r['formal_pass']);self.assertEqual(r['stop_reason'],'time_reserve')
 
     def test_custom_and_restore_guards(self):
-        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB)):
+        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB),(e.BOARD_COMPLEMENT,e.FRONTIER_RB)):
             with self.assertRaises(ValueError):e.validate(plan,estimator,custom=True)
             with self.assertRaises(ValueError):e.restore_contract(False,plan,estimator)
             self.assertTrue(e.restore_contract(True,plan,estimator))

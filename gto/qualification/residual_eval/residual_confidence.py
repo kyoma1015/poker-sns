@@ -29,6 +29,29 @@ def radius_upper(variance,n,delta,method):
     return F(c.add(rad,linear).next_plus(c))
 
 
+def normalized_moments(xs,a,b):
+    """Exact bounded-grid fast path; non-grid rational inputs retain old law.
+
+    Native RB draws are already unbiased-rounded onto 2^-20 BB. Compute
+    sufficient statistics with bounded integers before the two rational
+    normalizations, avoiding per-sample Fraction subtraction/squaring.
+    """
+    scale=1<<20;n=len(xs)
+    if n<2 or a>=b:raise ValueError('defined sample moments')
+    total=squares=0
+    for x in xs:
+        d=x.denominator
+        if scale%d:break
+        grid=x.numerator*(scale//d)
+        total+=grid;squares+=grid*grid
+    else:
+        mean=(F(total,n*scale)-a)/(b-a)
+        variance=F(n*squares-total*total,n*(n-1)*scale*scale)/(b-a)**2
+        return mean,variance
+    ys=[(x-a)/(b-a) for x in xs];mean=sum(ys,F(0))/n
+    return mean,sum((x-mean)**2 for x in ys)/(n-1)
+
+
 def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,family_cells,looks,method='empirical_bernstein',report_variance=False):
     a,b=map(number,support);t,r,delta=map(number,(terminal_contribution,residual_mass,family_delta))
     if not a<b or not 0<=r<=1 or not 0<delta<1:raise ValueError('declared physical support/mass/family error')
@@ -42,8 +65,7 @@ def enclose(samples,*,support,terminal_contribution,residual_mass,family_delta,f
         return dict(interval=[rational_wire.text(t),rational_wire.text(t)],interval_width='0',n=0,exact_terminal=True,formal_precision_cells=0)
     if n not in looks:raise ValueError('stopping at an undeclared look')
     if any(not a<=x<=b for x in xs):raise ValueError('sample outside certified support')
-    ys=[(x-a)/(b-a) for x in xs];mean=sum(ys,F(0))/n
-    variance=sum((x-mean)**2 for x in ys)/(n-1)
+    mean,variance=normalized_moments(xs,a,b)
     local_delta=delta/(family_cells*len(looks));rad=radius_upper(variance,n,local_delta,method)
     lo=max(F(0),mean-rad);hi=min(F(1),mean+rad)
     lower=t+r*(a+(b-a)*lo);upper=t+r*(a+(b-a)*hi)

@@ -176,6 +176,14 @@ class PreparedFrontierFold(old.PreparedRB):
         self._max_runouts = max_runouts
         self.runout_integrated = 0
 
+    def _sample_world(self, rng, budget):
+        return old.sample_world(self.mixture, self.hero, rng, check=budget.check)
+
+    def _value(self, world, provider, verify, budget, count):
+        return old.rollout_world_rb(self.native, self.game, provider, world, hero=self.hero,
+            expected_digest=self.digest, verify_unchanged=verify, budget=budget, weight_cache=self._rb_cache,
+            **(dict(max_runouts=self._max_runouts,runout_counter=count) if self._max_runouts else {}))
+
     def draw(self, rng, *, budget):
         budget.available()
         before = rng.getstate()
@@ -183,7 +191,7 @@ class PreparedFrontierFold(old.PreparedRB):
             raise ValueError('residual batch owner mismatch')
         verify = (lambda: True) if self._batch_owner is not None else self.verify
         try:
-            world = old.sample_world(self.mixture, self.hero, rng, check=budget.check)
+            world = self._sample_world(rng,budget)
             record = self._conditioned.get(world.leaf)
             provider = self.policy
             if record is not None:
@@ -214,9 +222,7 @@ class PreparedFrontierFold(old.PreparedRB):
             def count(street):
                 if street != 4 or integrated:raise ValueError('exact turn runout accounting')
                 integrated.append(street)
-            value = old.rollout_world_rb(self.native, self.game, provider, world, hero=self.hero,
-                expected_digest=self.digest, verify_unchanged=verify, budget=budget, weight_cache=self._rb_cache,
-                **(dict(max_runouts=self._max_runouts,runout_counter=count) if self._max_runouts else {}))
+            value = self._value(world,provider,verify,budget,count)
             if record is not None and not provider.used:
                 raise ValueError('conditioned row was not consumed')
             budget.check()
