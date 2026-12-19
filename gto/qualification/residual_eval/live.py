@@ -12,7 +12,7 @@ from gto.qualification.multiplayer_scope import checked_config
 from . import prefix_shared_transport,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,fold_rb_weights,raise_plan,blocked_cdf
 from .witness_adapter import strict_witness
 from . import failure_diagnostic as diagnostic,wire,rational_wire
-from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout,board_complement,pair_orbit_credit
+from . import estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout,board_complement,pair_orbit_credit,pair_complement
 
 LABELS=('AA','AKs','72o','K7s')
 MAX_AS=12*1024**3
@@ -43,7 +43,7 @@ def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout,board_complement,pair_orbit_credit)+board_complement.sources()
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout,board_complement,pair_orbit_credit,pair_complement)+board_complement.sources()
     return dict(policy_digest=policy.policy_digest,native_SHA=_sha(native.__file__),game=checked_config(game),provider_source_SHA=_sha(provider),
                 sources={Path(m.__file__).name:_sha(m.__file__) for m in modules},live_source_SHA=_sha(__file__))
 
@@ -100,13 +100,14 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                     if seconds<=0:raise TimeoutError('no board complement wall reserve')
                     board_credit=board_complement.capture(native,game,policy,q,verify=verified,seconds=seconds)
             pair_credit=None;runout_kernel=None
-            if options.get('plan_name')==estimator_plan.PAIR_ORBIT:
-                if options.get('pair_policy')!=pair_orbit_credit.manifest():raise EvaluationFailure('private orbit plan identity')
+            direct=options.get('plan_name')==estimator_plan.PAIR_DIRECT
+            if options.get('plan_name') in estimator_plan.PAIR_PLANS:
+                if options.get('pair_policy')!=pair_orbit_credit.manifest(direct):raise EvaluationFailure('private orbit plan identity')
                 runout_kernel=pair_orbit_credit.bind(native,policy)
                 if unit['context']=='vs_3bet10p5':
                     seconds=min(pair_orbit_credit.SECONDS,work_deadline-time.monotonic()-8.)
                     if seconds<=0:raise TimeoutError('no private orbit wall reserve')
-                    pair_credit=pair_orbit_credit.capture(native,game,policy,q,verify=verified,seconds=seconds)
+                    pair_credit=pair_orbit_credit.capture(native,game,policy,q,verify=verified,seconds=seconds,direct=direct)
             cells={};runout_counts={};flop_counts={}
             for index,label in enumerate(unit['labels']):
                 if not q.den[label]:
@@ -126,7 +127,8 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                     factory=board_complement.PreparedBoardComplement if board_credit is not None else frontier_fold.PreparedFrontierFold
                     extra={} if board_credit is None else dict(board_credit=board_credit)
                     if pair_credit is not None:
-                        factory=pair_orbit_credit.PreparedPairCredit;extra=dict(pair_credit=pair_credit)
+                        factory=pair_orbit_credit.PreparedDirectPairCredit if direct else pair_orbit_credit.PreparedPairCredit;extra=dict(pair_credit=pair_credit)
+                        if direct:extra['prepare_check']=lambda:time.monotonic()<work_deadline-2.
                     prepared=factory(native,game,policy,q,label,**extra,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified,runout_kernel=runout_kernel,max_runouts=990 if runout_kernel is not None else estimator_plan.RUNOUT_LIMIT if estimator_plan.uses_runout(options.get('plan_name')) else 0)
                 elif estimator=='raw':
                     prepared=residual_rollout.Prepared(native,game,policy,q,label,expected_digest=digest,verify_unchanged=verified,enable_draw_cache=True)
@@ -137,10 +139,11 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 budget=residual_rollout.Budget(max_paths=max(unit_looks),seconds=residual_pipeline.cell_seconds(work_deadline,time.monotonic(),remaining,reserve=2. if is_raise else 0.),max_RSS_bytes=options['max_RSS_bytes'])
                 stage='sample'
                 report=residual_pipeline.evaluate(prepared,seed=draw_seed,looks=unit_looks,family_delta=options['family_delta'],family_cells=options['family_cells'],
-                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise)
+                    half_width_goal=options['half_width_goal'],budget=budget,method=options['method'],estimator=estimator,time_stop=is_raise,
+                    **(dict(support_stop=True) if direct else {}))
                 runout_counts[label]=getattr(prepared,'runout_integrated',0)
                 flop_counts[label]=getattr(prepared,'flop_integrated',0)
-                cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_STATISTICAL_INTERVAL',
+                cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_SUPPORT_INTERVAL' if report.get('stop_reason')=='deterministic_support' else 'RESIDUAL_STATISTICAL_INTERVAL',
                     reach_mass=rational_wire.text(prepared.mixture.z),terminal_contribution=rational_wire.text(prepared.mixture.terminal/prepared.mixture.z),
                     residual_mass=rational_wire.text(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
             stage='post_witness'
@@ -152,7 +155,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             child_RLIMIT_AS_bytes=cap,child_RLIMIT_CPU_seconds=cpu,formal_precision_cells=0,full_native_BR_upper=None)
         if refinement is not None:
             if pair_credit is not None:
-                pair_orbit_credit.verify_aggregate(pair_credit[0],refinement,cells,len(q.leaves),rational_wire.parse)
+                pair_orbit_credit.verify_aggregate(pair_credit[0],refinement,cells,len(q.leaves),rational_wire.parse,direct=direct)
                 result['pair_orbit']=pair_credit[0]
             elif board_credit is None:frontier_fold_math.verify_aggregate(refinement,cells,len(q.leaves),rational_wire.parse)
             else:
@@ -160,7 +163,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 result['board_complement']=board_credit[0]
             result['fold_frontier']=refinement
         if estimator_plan.uses_runout(options.get('plan_name')):result['runout_counts']=runout_counts
-        if options.get('plan_name')==estimator_plan.PAIR_ORBIT:result['flop_runout_counts']=flop_counts
+        if options.get('plan_name') in estimator_plan.PAIR_PLANS:result['flop_runout_counts']=flop_counts
         stage='serialize'
         data=wire.pack(result,limit=reply_limit(options))
         conn.send_bytes(data)
@@ -237,7 +240,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,fa
     if estimator_plan.deep_frontier(plan_name):plan['frontier_budgets']=raise_plan.budget_manifest(plan_name)
     if plan_name in estimator_plan.CONTEXT_LOOK_PLANS:plan['looks_by_context']=estimator_plan.look_manifest(plan_name)
     if plan_name==estimator_plan.BOARD_COMPLEMENT:plan['board_policy']=board_complement.manifest()
-    if plan_name==estimator_plan.PAIR_ORBIT:plan['pair_policy']=pair_orbit_credit.manifest()
+    if plan_name in estimator_plan.PAIR_PLANS:plan['pair_policy']=pair_orbit_credit.manifest(plan_name==estimator_plan.PAIR_DIRECT)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -311,7 +314,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if estimator_plan.deep_frontier(expected_plan_name):expected_plan['frontier_budgets']=raise_plan.budget_manifest(expected_plan_name)
     if expected_plan_name in estimator_plan.CONTEXT_LOOK_PLANS:expected_plan['looks_by_context']=estimator_plan.look_manifest(expected_plan_name)
     if expected_plan_name==estimator_plan.BOARD_COMPLEMENT:expected_plan['board_policy']=board_complement.manifest()
-    if expected_plan_name==estimator_plan.PAIR_ORBIT:expected_plan['pair_policy']=pair_orbit_credit.manifest()
+    if expected_plan_name in estimator_plan.PAIR_PLANS:expected_plan['pair_policy']=pair_orbit_credit.manifest(expected_plan_name==estimator_plan.PAIR_DIRECT)
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not (not is_raise)
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -322,7 +325,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if (i.get('policy_digest')!=digest or i.get('native_SHA')!=pin['binaries']['native'] or i.get('live_source_SHA')!=_sha(__file__) or not _hex(i.get('provider_source_SHA'))
         or cfg['stacks']!=[100,100] or cfg['rules']['bb']!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate'])):raise EvaluationFailure('source/native/game identity')
     if expected_provider_source is not None and (not _hex(expected_provider_source) or i['provider_source_SHA']!=expected_provider_source):raise EvaluationFailure('trusted provider source pin')
-    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout,board_complement,pair_orbit_credit)+board_complement.sources()
+    modules=(decomposition,decomposition.base,prefix_shared_transport,prefix_shared_transport.hand_model,residual_pipeline,residual_rollout,residual_confidence,residual_mixture,witness_adapter,transport,fold_rb_weights,raise_plan,blocked_cdf,wire,rational_wire,estimator_plan,nonfold_prepared,nonfold_expectation,nonfold_partition,frontier_fold,frontier_fold_math,forced_runout,board_complement,pair_orbit_credit,pair_complement)+board_complement.sources()
     if i.get('sources')!={Path(m.__file__).name:_sha(m.__file__) for m in modules}:raise EvaluationFailure('current evaluator source pins')
     reports=r.get('reports')
     if not isinstance(reports,list) or len(reports)!=len(expected_units) or not _same([x.get('unit') for x in reports],expected_units):raise EvaluationFailure('complete planned units required')
@@ -335,9 +338,9 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if estimator_plan.uses_runout(expected_plan_name):fields+=('runout_counts',)
         board_mode=expected_plan_name==estimator_plan.BOARD_COMPLEMENT and u['context']=='vs_3bet10p5'
         if board_mode:fields+=('board_complement',)
-        pair_mode=expected_plan_name==estimator_plan.PAIR_ORBIT and u['context']=='vs_3bet10p5'
+        pair_mode=expected_plan_name in estimator_plan.PAIR_PLANS and u['context']=='vs_3bet10p5'
         if pair_mode:fields+=('pair_orbit',)
-        if expected_plan_name==estimator_plan.PAIR_ORBIT:fields+=('flop_runout_counts',)
+        if expected_plan_name in estimator_plan.PAIR_PLANS:fields+=('flop_runout_counts',)
         _shape(v,fields)
         for k in ('response_rows','expanded_public_nodes','unresolved_leaves','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells'):_scalar(v[k],integer=True)
         _scalar(v['cpu_seconds'],high=180);_scalar(v['wall_seconds'],high=180)
@@ -351,7 +354,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if estimator_plan.uses_frontier(expected_plan_name):
             try:
                 if board_mode:board_complement.verify_aggregate(v['board_complement'],v['fold_frontier'],v['cells'],v['unresolved_leaves'],_number)
-                elif pair_mode:pair_orbit_credit.verify_aggregate(v['pair_orbit'],v['fold_frontier'],v['cells'],v['unresolved_leaves'],_number)
+                elif pair_mode:pair_orbit_credit.verify_aggregate(v['pair_orbit'],v['fold_frontier'],v['cells'],v['unresolved_leaves'],_number,direct=expected_plan_name==estimator_plan.PAIR_DIRECT)
                 else:frontier_fold_math.verify_aggregate(v['fold_frontier'],v['cells'],v['unresolved_leaves'],_number)
             except (ValueError,TypeError,KeyError):raise EvaluationFailure('fold frontier aggregate contract') from None
         cpu,as_cap=v.get('child_RLIMIT_CPU_seconds'),v.get('child_RLIMIT_AS_bytes')
@@ -364,7 +367,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
             for label,c in v['cells'].items():
                 count=v['runout_counts'][label]
                 _scalar(count,integer=True,high=c.get('report',{}).get('samples',0))
-        if expected_plan_name==estimator_plan.PAIR_ORBIT:
+        if expected_plan_name in estimator_plan.PAIR_PLANS:
             _shape(v['flop_runout_counts'],LABELS)
             for label,count in v['flop_runout_counts'].items():_scalar(count,integer=True,high=v['runout_counts'][label])
         for label,c in v['cells'].items():
@@ -374,17 +377,20 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                 if set(c)!=set(('status','interval','EV','reach_mass','samples','formal_precision_cells')) or c['interval'] is not None or c['EV'] is not None or _number(c['reach_mass'])!=0 or type(c['samples']) is not int or c['samples']!=0:raise EvaluationFailure('undefined zero conditional EV')
                 zero+=1;continue
             defined+=1
-            if set(c)!=set(('status','reach_mass','terminal_contribution','residual_mass','support','report','formal_precision_cells')) or c['status'] not in ('EXACT_TERMINAL_SUM','RESIDUAL_STATISTICAL_INTERVAL'):raise EvaluationFailure('residual cell status/shape')
+            if set(c)!=set(('status','reach_mass','terminal_contribution','residual_mass','support','report','formal_precision_cells')) or c['status'] not in ('EXACT_TERMINAL_SUM','RESIDUAL_STATISTICAL_INTERVAL','RESIDUAL_SUPPORT_INTERVAL'):raise EvaluationFailure('residual cell status/shape')
             z,t,m=map(_number,(c['reach_mass'],c['terminal_contribution'],c['residual_mass']))
             if z<=0 or not 0<=m<=1 or tuple(map(_number,c['support']))!=(F(-50),F(50)) or not -50*(1-m)<=t<=50*(1-m):raise EvaluationFailure('conditional mass/native support')
+            deterministic=c['status']=='RESIDUAL_SUPPORT_INTERVAL'
+            if deterministic and (expected_plan_name!=estimator_plan.PAIR_DIRECT or not m):raise EvaluationFailure('explicit deterministic support scope')
             p=c['report'];plan=p['plan'];curve=p['curve'];n=p.get('samples')
             pipeline_keys=('plan','plan_SHA','result','curve','samples','formal_precision_cells','formal_pass','full_native_BR_upper')
-            if m:
+            if deterministic:pipeline_keys+=('proposed_precision_reached','stop_reason')
+            elif m:
                 pipeline_keys+=('sample_stream_SHA','cpu_seconds','wall_seconds','peak_RSS_KiB','proposed_precision_reached','source_scope')
-            if m and is_raise:pipeline_keys+=('stop_reason',)
+            if m and is_raise and not deterministic:pipeline_keys+=('stop_reason',)
             _shape(p,pipeline_keys)
             _scalar(p.get('formal_precision_cells'),integer=True)
-            if m:
+            if m and not deterministic:
                 _scalar(p['cpu_seconds'],high=180);_scalar(p['wall_seconds'],high=180);_scalar(p['peak_RSS_KiB'],integer=True,high=MAX_AS//1024)
                 if p['source_scope']!='isolated prototype; caller must independently prove source/arrays/RNG/native identity':raise EvaluationFailure('pipeline source scope')
             token=f"residual-fixed-v1:{plan_SHA}:{seed}:{u['context']}:{u['action']}:{label}"
@@ -394,8 +400,19 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
                 want.update(estimator=expected_estimator,rounding=ROUNDING,input_seed=input_seed,
                     seed=int.from_bytes(hashlib.sha256(f'{expected_estimator}:{digest}:{input_seed}'.encode()).digest()[:16],'big'))
             if is_raise:want['stop_rule']=residual_pipeline.TIME_POLICY
+            if expected_plan_name==estimator_plan.PAIR_DIRECT:want['support_stop']=residual_pipeline.SUPPORT_STOP
             if not _same(plan,want) or p.get('plan_SHA')!=hashlib.sha256(json.dumps(want,sort_keys=True,separators=(',',':')).encode()).hexdigest() or p.get('formal_precision_cells')!=0 or p.get('formal_pass') is not False or p.get('full_native_BR_upper') is not None:raise EvaluationFailure('cell fixed-family/plan identity')
             if type(n) is not int or not isinstance(curve,list) or not curve or p.get('result')!=curve[-1]:raise EvaluationFailure('complete confidence curve')
+            if deterministic:
+                # Validate independently from the child pipeline. Exact physical
+                # bounds, not midpoint estimates or invented zero-sample CIs.
+                lo,hi=t-50*m,t+50*m
+                point=dict(interval=list(map(rational_wire.text,(lo,hi))),interval_width=rational_wire.text(hi-lo),
+                    n=0,exact_terminal=False,residual_mass=rational_wire.text(m),scope=residual_pipeline.SUPPORT_SCOPE,formal_precision_cells=0)
+                if (n!=0 or len(curve)!=1 or not _same(curve[0],point) or hi-lo>F(1,10)
+                    or p.get('proposed_precision_reached') is not True or p.get('stop_reason')!='deterministic_support'):
+                    raise EvaluationFailure('deterministic support bound/unchanged goal')
+                continue
             if not m:
                 if c['status']!='EXACT_TERMINAL_SUM' or n!=0 or len(curve)!=1:raise EvaluationFailure('exact terminal scope')
             elif c['status']!='RESIDUAL_STATISTICAL_INTERVAL' or n not in looks or not _hex(p.get('sample_stream_SHA')) or [x.get('n') for x in curve]!=looks[:len(curve)] or n!=curve[-1]['n']:

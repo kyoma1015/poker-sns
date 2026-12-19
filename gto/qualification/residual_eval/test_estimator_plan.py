@@ -18,9 +18,9 @@ class Fixed:
 
 class Plan(unittest.TestCase):
     def test_explicit_matrix(self):
-        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,e.RUNOUT_DEEP,e.DEEP_4BET,e.RECOVERY,e.BOARD_COMPLEMENT,e.PAIR_ORBIT,'unknown',None):
+        for plan in (e.CALL,e.RAISE,e.WIDE,e.FRONTIER,e.RUNOUT,e.RUNOUT_DEEP,e.DEEP_4BET,e.RECOVERY,e.BOARD_COMPLEMENT,e.PAIR_ORBIT,e.PAIR_DIRECT,'unknown',None):
             for estimator in ('raw',e.FOLD,e.STRATIFIED,e.FRONTIER_RB,'nonfold-rb-v1',None):
-                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB),(e.BOARD_COMPLEMENT,e.FRONTIER_RB),(e.PAIR_ORBIT,e.FRONTIER_RB))
+                allowed=(plan==e.CALL and estimator in ('raw',e.FOLD)) or (plan,estimator) in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB),(e.BOARD_COMPLEMENT,e.FRONTIER_RB),(e.PAIR_ORBIT,e.FRONTIER_RB),(e.PAIR_DIRECT,e.FRONTIER_RB))
                 if allowed:self.assertEqual(e.validate(plan,estimator),plan in e.RAISE_PLANS)
                 else:
                     with self.assertRaises(ValueError):e.validate(plan,estimator)
@@ -74,7 +74,7 @@ class Plan(unittest.TestCase):
             self.assertFalse(r['formal_pass']);self.assertEqual(r['stop_reason'],'time_reserve')
 
     def test_custom_and_restore_guards(self):
-        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB),(e.BOARD_COMPLEMENT,e.FRONTIER_RB),(e.PAIR_ORBIT,e.FRONTIER_RB)):
+        for plan,estimator in ((e.RAISE,e.FOLD),(e.WIDE,e.STRATIFIED),(e.FRONTIER,e.FRONTIER_RB),(e.RUNOUT,e.FRONTIER_RB),(e.RUNOUT_DEEP,e.FRONTIER_RB),(e.DEEP_4BET,e.FRONTIER_RB),(e.RECOVERY,e.FRONTIER_RB),(e.BOARD_COMPLEMENT,e.FRONTIER_RB),(e.PAIR_ORBIT,e.FRONTIER_RB),(e.PAIR_DIRECT,e.FRONTIER_RB)):
             with self.assertRaises(ValueError):e.validate(plan,estimator,custom=True)
             with self.assertRaises(ValueError):e.restore_contract(False,plan,estimator)
             self.assertTrue(e.restore_contract(True,plan,estimator))
@@ -112,5 +112,21 @@ class Plan(unittest.TestCase):
         self.assertEqual(a['samples'],64)
         self.assertEqual(a['stop_reason'],'time_reserve')
         self.assertFalse(a['formal_pass'])
+
+    def test_support_stop_does_not_relax_width_goal_or_turn_exact_terminal(self):
+        class Bound(Fixed):
+            estimator=e.FRONTIER_RB
+            mixture=SimpleNamespace(z=F(1),terminal=F(0),residual=F(1001,10**6))
+        kwargs=dict(seed=1,looks=(2,),family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),
+                    budget=SimpleNamespace(max_paths=2,check=lambda:None),estimator=e.FRONTIER_RB,support_stop=True)
+        r=p.evaluate(Bound(),**kwargs)
+        self.assertEqual(r['samples'],2)
+        self.assertIn('sample_stream_SHA',r)
+        Bound.mixture=SimpleNamespace(z=F(1),terminal=F(0),residual=F(0))
+        r=p.evaluate(Bound(),**kwargs)
+        self.assertTrue(r['result']['exact_terminal'])
+        self.assertNotIn('stop_reason',r)
+        self.assertEqual(r['samples'],0)
+        with self.assertRaises(ValueError):p.evaluate(Fixed(),**dict(kwargs,estimator=e.STRATIFIED))
 
 if __name__=='__main__':unittest.main()

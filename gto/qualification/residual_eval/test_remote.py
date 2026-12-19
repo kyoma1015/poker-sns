@@ -173,7 +173,7 @@ class Remote(unittest.TestCase):
         token=f"residual-fixed-v1:{receipt['plan_SHA']}:17120101:{unit['context']}:{unit['action']}:{label}"
         stream=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
         looks=live.estimator_plan.unit_looks(entry.RESIDUAL_PLAN,unit['context'],receipt['plan']['looks'],receipt['plan'].get('looks_by_context'))
-        report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=looks,family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=max(looks),check=lambda:None,deadline=float('inf')),estimator=entry.RESIDUAL_ESTIMATOR,time_stop=True)
+        report=live.residual_pipeline.evaluate(Fixed(),seed=stream,looks=looks,family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=max(looks),check=lambda:None,deadline=float('inf')),estimator=entry.RESIDUAL_ESTIMATOR,time_stop=True,support_stop=True)
         receipt['reports'][0]['result']['cells'][label]=dict(status='RESIDUAL_STATISTICAL_INTERVAL',reach_mass='1',terminal_contribution='0',residual_mass='1',support=['-50','50'],report=report,formal_precision_cells=0)
         receipt['reports'][0]['result']['fold_frontier']['rows'][label]=dict(resolved_before='0',resolved_after='0',terminal_before='0',terminal_after='0')
         receipt['defined_cells']=1;receipt['undefined_zero_reach_cells']=11

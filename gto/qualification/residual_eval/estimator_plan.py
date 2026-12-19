@@ -13,23 +13,25 @@ DEEP_4BET = 'raise-actions-frontier-runout-8192-deep4bet-v1'
 RECOVERY = 'raise-actions-frontier-runout-8192-multilook-recovery-v1'
 BOARD_COMPLEMENT = "raise-actions-frontier-runout-8192-board-complement-v1"
 PAIR_ORBIT = "raise-actions-frontier-runout-8192-pair-orbit-v1"
-CONTEXT_LOOK_PLANS = (RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT)
+PAIR_DIRECT = "raise-actions-frontier-runout-8192-pair-direct-v1"
+PAIR_PLANS = (PAIR_ORBIT,PAIR_DIRECT)
+CONTEXT_LOOK_PLANS = (RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT, PAIR_DIRECT)
 # The two frozen receipts show premature 2048/4096-sample stops in RFI/3BET.
 # Predeclare more affordable intermediate looks, but keep the four-look 4BET
 # family unchanged. The 180s unit/900s outer/max8192 limits do not change.
 DEEP_LOOKS = (1024,2048,4096,8192)
 RECOVERY_LOOKS = (1024,3072,4096,5120,6144,7168,8192)
 RECOVERY_CONTEXTS = ('rfi','vs_open3','vs_3bet10p5')
-RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT)
+RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT, PAIR_DIRECT)
 
 
 def looks_for(plan):
-    if plan in (RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT):return DEEP_LOOKS
+    if plan in (RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT, PAIR_DIRECT):return DEEP_LOOKS
     return (256,512,1024) if plan == RUNOUT else (64,128,256)
 
 
 def deep_frontier(plan):
-    return plan in (DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT)
+    return plan in (DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT,PAIR_DIRECT)
 
 
 def look_manifest(plan):
@@ -49,15 +51,15 @@ def unit_looks(plan, context, default, manifest=None):
 
 
 def uses_frontier(plan):
-    return plan in (FRONTIER,RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT)
+    return plan in (FRONTIER,RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT,PAIR_DIRECT)
 
 
 def uses_runout(plan):
-    return plan in (RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT)
+    return plan in (RUNOUT,RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT,PAIR_DIRECT)
 
 
 def path_cap(plan):
-    return DEEP_LOOKS[-1] if plan in (RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT) else 1024
+    return DEEP_LOOKS[-1] if plan in (RUNOUT_DEEP,DEEP_4BET,RECOVERY,BOARD_COMPLEMENT,PAIR_ORBIT,PAIR_DIRECT) else 1024
 
 
 def validate(plan, estimator, *, custom=False):

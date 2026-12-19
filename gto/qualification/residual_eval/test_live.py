@@ -81,13 +81,14 @@ class Live(unittest.TestCase):
                 result['board_complement']=dict(plan=b.shards.prepare('a'*64,b.batch.engine_identity(b.orbit.ORDER),
                     den=zero,terminal=zero,terminal_mass=zero,eligible=zero,support=(-50,50)),
                     shard=None,boards=0,native_rank_calls=0,kernel_evaluations=0,allin_leaves=0,formal_pass=False)
-            if plan_name==live.estimator_plan.PAIR_ORBIT:result['flop_runout_counts']={h:0 for h in unit['labels']}
-            if plan_name==live.estimator_plan.PAIR_ORBIT and unit['context']=='vs_3bet10p5':
+            if plan_name in live.estimator_plan.PAIR_PLANS:result['flop_runout_counts']={h:0 for h in unit['labels']}
+            if plan_name in live.estimator_plan.PAIR_PLANS and unit['context']=='vs_3bet10p5':
                 b=live.pair_orbit_credit;zero={h:F(0) for h in unit['labels']}
-                result['pair_orbit']=dict(plan=b.shards.prepare('a'*64,b.engine(),den=zero,terminal=zero,
+                result['pair_orbit']=dict(plan=b.shards.prepare('a'*64,b.engine(plan_name==live.estimator_plan.PAIR_DIRECT),den=zero,terminal=zero,
                     terminal_mass=zero,eligible=zero,support=(-50,50)),covered_orbits=0,eligible_orbits=0,
                     allin_leaves=0,mass={h:'0' for h in zero},ev={h:'0' for h in zero},
                     selection_SHA=b.shards.digest([]),formal_pass=False)
+                if plan_name==live.estimator_plan.PAIR_DIRECT:result['pair_orbit']['kernel_evaluations']=0
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -200,6 +201,62 @@ class Live(unittest.TestCase):
             bad=copy.deepcopy(r);mutation(bad)
             with self.assertRaises(live.EvaluationFailure):
                 live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_ORBIT,expected_estimator=e.FRONTIER_RB)
+
+    def test_pair_direct_receipt_binds_source_and_mirror_counter(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_DIRECT,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_DIRECT,expected_estimator=e.FRONTIER_RB))
+        self.assertIn('pair_complement.py',r['source_identity']['sources'])
+        self.assertEqual(r['plan']['pair_policy'],live.pair_orbit_credit.manifest(True))
+        for unit in r['reports'][:2]:
+            self.assertIn('flop_runout_counts',unit['result'])
+            self.assertNotIn('pair_orbit',unit['result'])
+        for mutation in (
+            lambda x:x['reports'][-1]['result']['pair_orbit'].update(kernel_evaluations=1),
+            lambda x:x['reports'][-1]['result']['pair_orbit'].pop('kernel_evaluations'),
+            lambda x:x['plan']['pair_policy'].update(complement={}),
+            lambda x:x['source_identity']['sources'].pop('pair_complement.py')):
+            bad=copy.deepcopy(r);mutation(bad)
+            with self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_DIRECT,expected_estimator=e.FRONTIER_RB)
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_ORBIT,expected_estimator=e.FRONTIER_RB)
+
+    def test_exact_support_stop_rfi_and_3bet_no_fabricated_samples(self):
+        from contextlib import contextmanager
+        e=live.estimator_plan
+        r=self.receipt(plan_name=e.PAIR_DIRECT,estimator=e.FRONTIER_RB)
+        for item in r['reports'][:2]:
+            u,v=item['unit'],item['result'];digest=r['policy_digest']
+            token=f"residual-fixed-v1:{r['plan_SHA']}:17120101:{u['context']}:{u['action']}:AA"
+            stream=int.from_bytes(hashlib.sha256(token.encode()).digest()[:16],'big')
+            class Fixed:
+                estimator=e.FRONTIER_RB
+                support=(F(-50),F(50));mixture=SimpleNamespace(terminal=F(2),z=F(1),residual=F(1,1000))
+                @contextmanager
+                def batch(self):yield self
+                def draw(self,*a,**k):raise AssertionError('support bound already meets goal')
+            q=Fixed();q.digest=digest
+            report=live.residual_pipeline.evaluate(q,seed=stream,looks=e.RECOVERY_LOOKS,family_delta=F(1,1000),
+                family_cells=24,half_width_goal=F(1,20),budget=SimpleNamespace(max_paths=8192,check=lambda:None),
+                estimator=e.FRONTIER_RB,time_stop=True,support_stop=True)
+            self.assertEqual(report['samples'],0)
+            self.assertEqual(report['result']['interval'],['39/20','41/20'])
+            self.assertEqual(report['result']['interval_width'],'1/10')
+            self.assertNotIn('sample_stream_SHA',report)
+            self.assertFalse(report['formal_pass'])
+            v['cells']['AA']=dict(status='RESIDUAL_SUPPORT_INTERVAL',reach_mass='1',terminal_contribution='2',
+                residual_mass='1/1000',support=['-50','50'],report=report,formal_precision_cells=0)
+            v['fold_frontier']['rows']['AA']=dict(resolved_before='999/1000',resolved_after='999/1000',
+                terminal_before='2',terminal_after='2')
+        r['defined_cells']=2;r['undefined_zero_reach_cells']=10
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_DIRECT,expected_estimator=e.FRONTIER_RB))
+        for mutate in (lambda x:x.update(samples=1),lambda x:x.update(formal_pass=True),
+                       lambda x:x['curve'][0].update(interval=['2','2'],interval_width='0'),
+                       lambda x:x['curve'][0].update(estimate='2'),lambda x:x.update(sample_stream_SHA='a'*64),
+                       lambda x:x.update(stop_reason='precision_goal')):
+            bad=copy.deepcopy(r);mutate(bad['reports'][0]['result']['cells']['AA']['report'])
+            with self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_DIRECT,expected_estimator=e.FRONTIER_RB)
 
     def test_validator_fixture_does_not_depend_on_runner_compiler_binary(self):
         import tempfile,hashlib

@@ -139,3 +139,116 @@ class PairOrbitCredit(unittest.TestCase):
         self.assertLess(F(r['cells']['X']['residual_mass']),F(4,5))
         self.assertEqual(r['cells']['X']['report']['samples'],4)
         self.assertEqual(r['flop_runout_counts']['X'],4)
+
+    def mirrored_fixture(self,hero=0):
+        from gto.qualification import nonterminal_ev as n
+        game,p,q=self.fixture(hero);leaf=q.leaves[0]
+        a,k,l=(48,49),(44,45),(0,1)
+        q.groups={'A':[a],'K':[k],'Z':[(10,11)]}
+        q.pairs=(a,k,l);own={a:F(2,3),k:F(5,7)}
+        op=(F(7,3),F(11,5),F(1,10**6))
+        q.leaves=[n.Leaf(leaf.ident,leaf.prefix,own,op,leaf.kind,leaf.coefficients)]
+        q.den=n.weighted_mass(q.groups,q.pairs,op,own)
+        q.terminal={h:F(0) for h in q.groups};q.terminal_mass=q.terminal.copy()
+        return game,p,q
+
+    def test_one_native_board_population_credits_both_orientations(self):
+        for hero in (0,1):
+            game,p,q=self.mirrored_fixture(hero)
+            with self.pins():
+                prior=b.capture(self.native,game,p,q,verify=lambda:True)
+                credit=b.capture(self.native,game,p,q,verify=lambda:True,direct=True)
+                meta,selected,allin,m,v=credit
+                self.assertEqual(meta['kernel_evaluations'],1)
+                self.assertEqual(meta['covered_orbits'],2)
+                self.assertEqual(prior[0]['covered_orbits'],1)
+                self.assertEqual(sum(bool(x) for x in prior[3].values()),1)
+                self.assertEqual(sum(bool(x) for x in m.values()),2)
+                k=b.bind(self.native,p);leaf=q.leaves[0]
+                for label in ('A','K'):
+                    h=q.groups[label][0];o=q.groups['K' if label=='A' else 'A'][0]
+                    win,tie,loss=k.counts(h+o)
+                    w=leaf.own[h]*leaf.opponent[q.pairs.index(o)]
+                    self.assertEqual(m[label],w)
+                    self.assertEqual(v[label],50*w*F(win-loss,b.BOARD_COUNT))
+                    self.assertGreater(w/q.den[label],F(999999,1000000))
+                    prepared=b.PreparedDirectPairCredit(self.native,game,p,q,label,
+                        expected_digest=p.policy_digest,verify_unchanged=lambda:True,
+                        conditioned={},max_runouts=44,pair_credit=credit)
+                    self.assertEqual(prepared.mixture.residual,q.den[label]-w)
+                    class CountingRandom(random.Random):
+                        shuffles=0
+                        def sample(self,*args,**kwargs):
+                            self.shuffles+=1;return super().sample(*args,**kwargs)
+                    rng=CountingRandom(123);budget=old.Budget(seconds=5,max_paths=32)
+                    for _ in range(32):
+                        world=prepared._sample_world(rng,budget)
+                        self.assertEqual(tuple(sorted(world.deck[2*(1-hero):2*(1-hero)+2])),(0,1))
+                    self.assertEqual(rng.shuffles,32)
+                bad=copy.deepcopy(meta);bad['kernel_evaluations']=0
+                with self.assertRaises(ValueError):b.checked(bad,direct=True)
+                with self.assertRaises(ValueError):b.checked(meta)
+                with self.assertRaises(ValueError):b.checked(prior[0],direct=True)
+
+    def test_direct_complement_exact_marginals_collision_mixed_leaves_guard(self):
+        from .pair_complement import DirectComplement,DirectRow
+        from .residual_mixture import ResidualMixture
+        from gto.qualification import nonterminal_ev as n
+        game,p,q=self.fixture()
+        leaf=q.leaves[0]
+        q.leaves.append(n.Leaf(7,(8,1),leaf.own,leaf.opponent,'postflop_continuation'))
+        q.den={h:2*w for h,w in q.den.items()}
+        original=ResidualMixture(q,'X',expected_digest=p.policy_digest,bounded_collision=True)
+        h=(48,49);o=(50,51);selected={b.canonical(h,o)}
+        wanted={};excluded=F(0)
+        for l in q.leaves:
+            for h,w in l.own.items():
+                for o,v in zip(q.pairs,l.opponent):
+                    if set(h)&set(o):continue
+                    if l.ident==leaf.ident and b.canonical(h,o) in selected:excluded+=w*v;continue
+                    wanted[(l.ident,h,o)]=w*v
+        direct=DirectComplement(original,selected,{leaf.ident},excluded,canonical=b.canonical)
+        truth=sum(wanted.values(),F(0));self.assertEqual(direct.residual,truth)
+        for ident,m in direct.marginals.items():
+            for h,w in m.items():
+                self.assertEqual(w,sum((x for (i,a,_),x in wanted.items() if (i,a)==(ident,h)),F(0)))
+                if not w:continue
+                ex=direct.excluded.get(h,()) if ident==leaf.ident else ()
+                row=DirectRow(original._op_cdfs[ident],h,ex,lambda:None)
+                previous=0
+                for o,c in zip(row.items,row.cdf):
+                    self.assertEqual(F(c-previous,row.total),wanted[ident,h,o]/w)
+                    previous=c
+        rng=random.Random(77)
+        for _ in range(300):
+            i,h,o,_=direct.draw(rng);self.assertIn((i,h,o),wanted)
+        with self.assertRaisesRegex(ValueError,'partition'):
+            DirectComplement(original,selected,{leaf.ident},excluded/2,canonical=b.canonical)
+        with self.assertRaises(TimeoutError):
+            DirectComplement(original,selected,{leaf.ident},excluded,canonical=b.canonical,check=lambda:False)
+        with self.assertRaises(TimeoutError):direct.draw(rng,lambda:False)
+
+    def test_direct_native_child_uses_new_kernel_count_and_exact_complement(self):
+        game,p,q=self.mirrored_fixture()
+        unit=dict(seed=17120101,context='vs_3bet10p5',prefix=[8,23],action=38,labels=['A','K','Z'],target='actual',policy_digest=p.policy_digest)
+        ctx=SimpleNamespace(actions=(0,1,38,100),decompose=lambda *a,**k:(q,{}))
+        actual=residual_pipeline.evaluate
+        def short(prepared,**kwargs):
+            self.assertIsInstance(prepared,b.PreparedDirectPairCredit)
+            kwargs.update(looks=(2,4),time_stop=False,half_width_goal=F(1,10**12))
+            return actual(prepared,**kwargs)
+        plan=e.PAIR_DIRECT
+        with self.pins(),patch.object(live.prefix_shared_transport,'PrefixContext',return_value=ctx),patch.object(residual_pipeline,'evaluate',side_effect=short):
+            ident=live.identity(self.native,game,p)
+            options=dict(plan_name=plan,frontier_budgets=raise_plan.budget_manifest(plan),looks=list(e.DEEP_LOOKS),
+                looks_by_context=e.look_manifest(plan),pair_policy=b.manifest(True),plan_SHA='2'*64,unit_seconds=28,
+                max_RSS_bytes=live.MAX_AS,estimator=e.FRONTIER_RB,family_delta=F(1,1000),family_cells=24,
+                half_width_goal=F(1,20),method='empirical_bernstein')
+            r=live.one(self.native,game,p,unit,lambda:True,ident,options)
+        self.assertEqual(r['status'],'COMPLETED')
+        self.assertEqual(r['pair_orbit']['kernel_evaluations'],1)
+        self.assertEqual(r['pair_orbit']['covered_orbits'],2)
+        for label in ('A','K'):
+            self.assertLess(F(r['cells'][label]['residual_mass']),F(1,10**6))
+            self.assertEqual(r['cells'][label]['report']['samples'],4)
+            self.assertEqual(r['flop_runout_counts'][label],4)

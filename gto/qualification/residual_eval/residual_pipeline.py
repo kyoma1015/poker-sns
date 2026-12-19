@@ -10,6 +10,8 @@ from . import rational_wire,estimator_plan
 
 
 TIME_POLICY='completed-look-reserve-v1'
+SUPPORT_STOP='exact-physical-support-before-sampling-v1'
+SUPPORT_SCOPE='deterministic physical support; no residual samples; NOT uniform BR'
 
 
 def cell_seconds(deadline,now,remaining_cells=1,*,reserve=0.):
@@ -25,7 +27,8 @@ def next_look_fits(deadline,now,elapsed,completed_paths,next_paths):
     return deadline-now>max(1.,2.*elapsed*next_paths/completed_paths)
 
 
-def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw',time_stop=False):
+def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,budget,method='empirical_bernstein',estimator='raw',time_stop=False,support_stop=False):
+    if type(support_stop) is not bool or support_stop and estimator!=estimator_plan.FRONTIER_RB:raise ValueError('explicit deterministic support stop')
     if type(time_stop) is not bool or (time_stop and not estimator_plan.time_stop_allowed(estimator)):raise ValueError('explicit bounded RB time policy')
     if estimator not in ('raw','fold-rb-v1','nonfold-rb-v1','nonfold-stratified-rb-v1','frontier-fold-rb-v1') or getattr(prepared,'estimator','raw')!=estimator:raise ValueError('explicit fixed estimator identity')
     if type(seed) is not int:raise ValueError('explicit experiment seed')
@@ -47,11 +50,24 @@ def evaluate(prepared,*,seed,looks,family_delta,family_cells,half_width_goal,bud
         seed=int.from_bytes(hashlib.sha256(f'{estimator}:{prepared.digest}:{seed}'.encode()).digest()[:16],'big')
         plan['seed']=seed
     if time_stop:plan['stop_rule']=TIME_POLICY
+    if support_stop:plan['support_stop']=SUPPORT_STOP
     plan_sha=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     rng=random.Random(seed);samples=[];curve=[];start=time.process_time();wall=time.monotonic()
     if not prepared.mixture.residual:
         exact=enclose([],support=prepared.support,terminal_contribution=prepared.mixture.terminal/prepared.mixture.z,residual_mass=0,family_delta=family_delta,family_cells=family_cells,looks=looks,method=method)
         return dict(plan=plan,plan_SHA=plan_sha,result=exact,curve=[exact],samples=0,formal_precision_cells=0,formal_pass=False,full_native_BR_upper=None)
+    # A deterministic width already meeting the unchanged proposed goal
+    # needs no Monte Carlo look. This is NOT an exact EV or formal GTO pass.
+    if support_stop:
+        t=prepared.mixture.terminal/prepared.mixture.z;r=prepared.mixture.residual/prepared.mixture.z
+        lo=t+r*prepared.support[0];hi=t+r*prepared.support[1]
+        if hi-lo<=2*goal:
+            with prepared.batch():budget.check()
+            result=dict(interval=[rational_wire.text(lo),rational_wire.text(hi)],interval_width=rational_wire.text(hi-lo),
+                n=0,exact_terminal=False,residual_mass=rational_wire.text(r),scope=SUPPORT_SCOPE,formal_precision_cells=0)
+            return dict(plan=plan,plan_SHA=plan_sha,result=result,curve=[result],samples=0,
+                proposed_precision_reached=True,stop_reason='deterministic_support',
+                formal_precision_cells=0,formal_pass=False,full_native_BR_upper=None)
     reason='max_looks'
     for index,at in enumerate(looks):
         previous=len(samples);batch_start=time.monotonic()
