@@ -314,3 +314,44 @@ class PairOrbitCredit(unittest.TestCase):
                     self.assertEqual(result['cells'][h]['status'],'EXACT_TERMINAL_SUM')
                     self.assertEqual(result['cells'][h]['report']['samples'],0)
                 self.assertEqual(result['cells']['Z']['status'],'ZERO_ACTUAL_REACH')
+
+
+    def test_street_credit_child_routes_all_contexts_without_global_mass_promotion(self):
+        from gto.qualification.nonterminal_ev import Leaf
+        from .test_street_terminal_credit import Policy
+        from . import street_terminal_credit as credit
+        game,_,q=self.fixture()
+        p=Policy();q.digest=p.policy_digest
+        leaf=q.leaves[0];q.leaves=[Leaf(0,(8,23,38,1),leaf.own,leaf.opponent,'postflop_continuation')]
+        plan=e.PAIR_STREET
+        def shorten(prepared,**kwargs):
+            self.assertIsInstance(prepared,b.PreparedDirectPairCredit)
+            kwargs.update(looks=(4,8),time_stop=False)
+            return original(prepared,**kwargs)
+        original=residual_pipeline.evaluate
+        with self.pins(),patch.object(residual_pipeline,'evaluate',side_effect=shorten):
+            # Synthetic empty all-in population does not need a rank kernel;
+            # live normally provides the pinned frozen kernel for runouts.
+            # supply a usable fixture kernel rather than any protected asset.
+            with patch.object(b,'bind',return_value=b.EquityKernel(self.native,self.path)):
+                for context,prefix,action in raise_plan.CONTEXTS:
+                    unit=dict(seed=17120101,context=context,prefix=list(prefix),action=action,labels=['X','Z'],target='actual',policy_digest=p.policy_digest)
+                    ctx=SimpleNamespace(actions=(0,1,action,100),decompose=lambda *a,**k:(q,{}))
+                    with patch.object(live.prefix_shared_transport,'PrefixContext',return_value=ctx):
+                        ident=live.identity(self.native,game,p)
+                        options=dict(plan_name=plan,frontier_budgets=raise_plan.budget_manifest(plan),
+                            looks=list(e.DEEP_LOOKS),looks_by_context=e.look_manifest(plan),pair_policy=b.manifest(True,True),
+                            street_policy=credit.manifest(),plan_SHA='4'*64,unit_seconds=20,max_RSS_bytes=live.MAX_AS,
+                            estimator=e.FRONTIER_RB,family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),method='empirical_bernstein')
+                        result=live.one(self.native,game,p,unit,lambda:True,ident,options)
+                    self.assertEqual(result['cells']['X']['residual_mass'],'1')
+                    self.assertEqual(result['cells']['X']['terminal_contribution'],'0')
+                    self.assertEqual(result['cells']['X']['report']['samples'],8)
+                    if context==credit.CONTEXT:
+                        self.assertEqual(result['street_stats']['X']['draws'],8)
+                        self.assertGreater(result['street_stats']['X']['conditional_mass_grid_lower_sum'],0)
+                    else:self.assertEqual(result['street_stats']['X'],credit.empty_stats())
+                    self.assertTrue(credit.checked_stats(result['street_stats']['X'],8))
+                    self.assertEqual(result['street_stats']['Z'],credit.empty_stats())
+                    self.assertEqual(result['pair_orbit']['eligible_orbits'],0)
+                    self.assertEqual(result['cells']['Z']['status'],'ZERO_ACTUAL_REACH')

@@ -6,6 +6,7 @@ from unittest.mock import patch
 from gto.qualification.residual_eval import live
 from .test_pair_orbit_credit import PairOrbitCredit
 from .test_rank_population import Population
+from .test_street_terminal_credit import Math as StreetMath, Native as StreetNative
 from .test_board_complement import BoardComplement  # existing native CI collects this suite
 from gto.qualification.build import load
 from gto.native.training import NativeGame
@@ -83,14 +84,15 @@ class Live(unittest.TestCase):
                     den=zero,terminal=zero,terminal_mass=zero,eligible=zero,support=(-50,50)),
                     shard=None,boards=0,native_rank_calls=0,kernel_evaluations=0,allin_leaves=0,formal_pass=False)
             if plan_name in live.estimator_plan.PAIR_PLANS:result['flop_runout_counts']={h:0 for h in unit['labels']}
-            if plan_name==live.estimator_plan.PAIR_POPULATION or plan_name in live.estimator_plan.PAIR_PLANS and unit['context']=='vs_3bet10p5':
+            if plan_name in live.estimator_plan.POPULATION_PLANS or plan_name in live.estimator_plan.PAIR_PLANS and unit['context']=='vs_3bet10p5':
                 b=live.pair_orbit_credit;zero={h:F(0) for h in unit['labels']}
-                result['pair_orbit']=dict(plan=b.shards.prepare('a'*64,b.engine(plan_name in live.estimator_plan.DIRECT_PAIR_PLANS,plan_name==live.estimator_plan.PAIR_POPULATION),den=zero,terminal=zero,
+                result['pair_orbit']=dict(plan=b.shards.prepare('a'*64,b.engine(plan_name in live.estimator_plan.DIRECT_PAIR_PLANS,plan_name in live.estimator_plan.POPULATION_PLANS),den=zero,terminal=zero,
                     terminal_mass=zero,eligible=zero,support=(-50,50)),covered_orbits=0,eligible_orbits=0,
                     allin_leaves=0,mass={h:'0' for h in zero},ev={h:'0' for h in zero},
                     selection_SHA=b.shards.digest([]),formal_pass=False)
                 if plan_name in live.estimator_plan.DIRECT_PAIR_PLANS:result['pair_orbit']['kernel_evaluations']=0
-                if plan_name==live.estimator_plan.PAIR_POPULATION:result['pair_orbit'].update(population_binary_SHA=None,population_witnesses=0)
+                if plan_name in live.estimator_plan.POPULATION_PLANS:result['pair_orbit'].update(population_binary_SHA=None,population_witnesses=0)
+            if plan_name==live.estimator_plan.PAIR_STREET:result['street_stats']={h:live.street_terminal_credit.empty_stats() for h in unit['labels']}
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -98,6 +100,18 @@ class Live(unittest.TestCase):
         ident['native_SHA']=json.loads((Path(live.__file__).resolve().parent.parent/'snapshot_build_pins.json').read_text())['binaries']['native']
         with patch.object(live,'identity',return_value=ident),patch.object(live,'one',side_effect=reply):r=live.evaluate(self.native,NativeGame([100,100]),p,seed,lambda:True,plan_name=plan_name,estimator=estimator)
         return r
+
+    def test_current_street_receipt_requires_aggregate_and_manifest(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_STREET,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_STREET,expected_estimator=e.FRONTIER_RB))
+        for mutation in ('missing','mass','manifest','formal'):
+            bad=copy.deepcopy(r)
+            if mutation=='missing':del bad['reports'][0]['result']['street_stats']
+            elif mutation=='mass':bad['reports'][0]['result']['street_stats']['AA']['conditional_mass_grid_lower_sum']=1
+            elif mutation=='manifest':bad['plan']['street_policy']['rows']=5
+            else:bad['reports'][0]['result']['street_stats']['AA']['formal_pass']=True
+            with self.subTest(mutation=mutation),self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_STREET,expected_estimator=e.FRONTIER_RB)
 
     def test_runout_receipt_binds_schedule_and_counts(self):
         e=live.estimator_plan;r=self.receipt(plan_name=e.RUNOUT,estimator=e.FRONTIER_RB)

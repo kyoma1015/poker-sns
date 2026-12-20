@@ -3,6 +3,15 @@ import unittest
 from gto.qualification.residual_eval import raise_plan as p
 
 class RaisePlanTest(unittest.TestCase):
+    def test_street_plan_expands_exact_frontier_without_increasing_wall_or_edges(self):
+        e=p.estimator_plan
+        previous=p.budget_manifest(e.PAIR_POPULATION);new=p.budget_manifest(e.PAIR_STREET)
+        for ctx in previous:
+            self.assertEqual(new[ctx]['max_seconds'],previous[ctx]['max_seconds'])
+            self.assertEqual(new[ctx]['max_edges'],previous[ctx]['max_edges'])
+            self.assertGreater(new[ctx]['max_nodes'],previous[ctx]['max_nodes'])
+            self.assertGreater(new[ctx]['max_response_rows'],previous[ctx]['max_response_rows'])
+
     def test_raise_contexts_and_family(self):
         digests={1:'a'*64,2:'b'*64}
         rows=p.units(1,digests)

@@ -288,3 +288,47 @@ class PreparedDirectPairCredit(PreparedPairCredit):
 
     def _sample_world(self,rng,budget):
         return old.sample_world(self._direct,self.hero,rng,check=budget.check)
+
+
+class PreparedStreetCredit(PreparedDirectPairCredit):
+    """Population complement + current-street conditional terminal credit.
+
+    The global mixture is unmodified, so no sampled terminal mass is promoted
+    to exact unconditional mass. Commit only aggregate counters after the
+    parent draw, verification and unbiased rounding all succeed.
+    """
+    def __init__(self,*args,**kwargs):
+        from . import street_terminal_credit as credit
+        super().__init__(*args,**kwargs)
+        self.street_stats=credit.empty_stats()
+        self._pending_street=None
+
+    def _value(self,world,provider,verify,budget,count):
+        return old.rollout_world_rb(self.native,self.game,provider,world,hero=self.hero,
+            expected_digest=self.digest,verify_unchanged=verify,budget=budget,weight_cache=self._rb_cache,
+            max_runouts=self._max_runouts,runout_counter=count,runout_kernel=self._runout_kernel,
+            street_counter=lambda records:setattr(self,'_pending_street',records))
+
+    def draw(self,rng,*,budget):
+        from . import street_terminal_credit as credit
+        self._pending_street=None;before=rng.getstate()
+        try:
+            value=super().draw(rng,budget=budget)
+            records=self._pending_street
+            if records is None:raise ValueError('complete street aggregate required')
+            if records:
+                mass=sum((x[2] for x in records),F(0))
+                if not 0<=mass<=1:raise ValueError('conditional street mass partition')
+                scaled=mass*credit.GRID
+                stats=dict(self.street_stats)
+                stats['draws']+=1;stats['street_splits']+=len(records)
+                stats['closed_streets']+=sum(x[3] for x in records)
+                stats['expanded_rows']+=sum(x[0] for x in records)
+                stats['native_edges']+=sum(x[1] for x in records)
+                stats['conditional_mass_grid_lower_sum']+=scaled.numerator//scaled.denominator
+                credit.checked_stats(stats,budget.started)
+                self.street_stats=stats
+            return value
+        except Exception:
+            self._rb_cache=None;rng.setstate(before);raise
+        finally:self._pending_street=None

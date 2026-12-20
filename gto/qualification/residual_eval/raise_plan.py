@@ -14,6 +14,11 @@ BUDGET=dict(max_nodes=8,max_edges=128,max_response_rows=12000,max_seconds=20)
 # Both frozen 4BET units exhausted eight nodes while remaining well below
 # 180 seconds. Increase exact preflop expansion only, before sampling.
 DEEP_4BET_BUDGET=dict(max_nodes=32,max_edges=128,max_response_rows=24000,max_seconds=45)
+# Street-credit plan also removes avoidable preflop response-budget leaves.
+# The existing cooperative wall and absolute unit limits remain unchanged.
+# More nodes/rows are used only if the original wall reserve permits them.
+STREET_BUDGET=dict(max_nodes=16,max_edges=128,max_response_rows=18000,max_seconds=20)
+STREET_4BET_BUDGET=dict(max_nodes=48,max_edges=128,max_response_rows=32000,max_seconds=45)
 
 
 def budget_for(plan_name, unit):
@@ -23,6 +28,8 @@ def budget_for(plan_name, unit):
     matches=[(prefix,action) for name,prefix,action in CONTEXTS if name==context]
     if len(matches)!=1 or (tuple(unit['prefix']),unit['action'])!=matches[0]:
         raise ValueError('fixed raise frontier unit')
+    if plan_name==estimator_plan.PAIR_STREET:
+        return dict(STREET_4BET_BUDGET if context=='vs_3bet10p5' else STREET_BUDGET)
     return dict(DEEP_4BET_BUDGET if estimator_plan.deep_frontier(plan_name) and context=='vs_3bet10p5' else BUDGET)
 
 

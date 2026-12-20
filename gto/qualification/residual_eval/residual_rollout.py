@@ -126,7 +126,7 @@ class Prepared:
 FOLD_RB_ESTIMATOR = 'fold-rb-v1'
 
 
-def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None):
+def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None,street_counter=None):
     """Integrate Fold exactly, sample the conditional non-Fold spine.
 
     HU, no ante/rake, valid native ledger. At every visited decision all Fold
@@ -144,7 +144,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
     if s.is_terminal() or s.is_chance_node() or world.prefix[-1] not in s.legal_actions():
         raise ValueError('illegal final prefix action')
     s.apply_action(world.prefix[-1]);rng=random.Random(world.tape)
-    reach=F(1);total=F(0);bb=cfg['rules']['bb'];stacks=cfg['stacks']
+    reach=F(1);total=F(0);street_done=set();street_records=[];bb=cfg['rules']['bb'];stacks=cfg['stacks']
     lo,hi=F(-stacks[hero],bb),F(stacks[1-hero],bb)
     def bounded(x):
         if max(x.numerator.bit_length(),x.denominator.bit_length())>16384:
@@ -153,6 +153,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
     def finish(value):
         value=bounded(value)
         if not lo<=value<=hi:raise ValueError('fold RB outside physical support')
+        if street_counter is not None:street_counter(tuple(street_records))
         return value
     for _ in range(512):
         budget.check()
@@ -168,6 +169,21 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
                     if runout_counter is not None:runout_counter(len(s.audit()['board']))
                     return finish(total+reach*value)
             s.apply_action(world.deck[4+len(s.audit()['board'])]);continue
+        if street_counter is not None:
+            from . import street_terminal_credit as credit
+            street=s.audit()['round']
+            if street in credit.STREETS and street not in street_done:
+                street_done.add(street)
+                step=credit.integrate(native,game,s,policy,world.deck,hero,cfg,rng,budget.check,weight_cache=weight_cache)
+                if step.rows:
+                    # Exact portion of the current conditional world, not a
+                    # global board/private probability transfer.
+                    street_records.append((step.rows,step.edges,reach*(1-step.remaining),not step.remaining))
+                    total=bounded(total+reach*step.terminal)
+                    reach=bounded(reach*step.remaining)
+                    if not reach:return finish(total)
+                    s=step.state
+                    continue
         o=observation(s);acts=tuple(o.actions)
         if not acts or len(set(acts))!=len(acts) or tuple(s.legal_actions())!=acts or o.actor not in (0,1):
             raise ValueError('native decision identity')
@@ -197,7 +213,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
     raise ValueError('fold RB step cap; no partial EV')
 
 
-def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None):
+def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None,street_counter=None):
     if not callable(verify_unchanged) or hero not in (0,1):raise ValueError('frozen policy verifier and HU owner required')
     cfg=_config(game)
     if len(world.deck)!=52 or set(world.deck)!=set(range(52)) or any(type(c) is not int for c in world.deck) or not world.prefix:
@@ -210,7 +226,7 @@ def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unch
             budget.check();_verify(policy,expected_digest,verify_unchanged)
             return value
     try:
-        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache,max_runouts=max_runouts,runout_counter=runout_counter,runout_kernel=runout_kernel)
+        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache,max_runouts=max_runouts,runout_counter=runout_counter,runout_kernel=runout_kernel,street_counter=street_counter)
     finally:_verify(policy,expected_digest,verify_unchanged)
     budget.check();return value
 
