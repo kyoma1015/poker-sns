@@ -5,6 +5,7 @@ IDs are checked against the actual legal tree before any evaluation.
 This bounded pilot is not the formal full preflop release scope.
 """
 from . import estimator_plan
+from gto.qualification.nonterminal_ev import LIVE_FRONTIER
 
 NAME='raise-actions-v1'
 LABELS=('AA','AKs','72o','K7s')
@@ -19,6 +20,11 @@ DEEP_4BET_BUDGET=dict(max_nodes=32,max_edges=128,max_response_rows=24000,max_sec
 # More nodes/rows are used only if the original wall reserve permits them.
 STREET_BUDGET=dict(max_nodes=16,max_edges=128,max_response_rows=18000,max_seconds=20)
 STREET_4BET_BUDGET=dict(max_nodes=48,max_edges=128,max_response_rows=32000,max_seconds=45)
+# Reuse slots of already-settled histories. The retained unresolved frontier
+# remains <=129 histories. Synthetic dense fixtures justify more RFI/3BET
+# nodes within the same row/time caps; 4BET keeps 48 to reserve sample time.
+REUSE_BUDGET=dict(STREET_BUDGET,max_nodes=24,priority=LIVE_FRONTIER)
+REUSE_4BET_BUDGET=dict(STREET_4BET_BUDGET,priority=LIVE_FRONTIER)
 
 
 def budget_for(plan_name, unit):
@@ -28,6 +34,8 @@ def budget_for(plan_name, unit):
     matches=[(prefix,action) for name,prefix,action in CONTEXTS if name==context]
     if len(matches)!=1 or (tuple(unit['prefix']),unit['action'])!=matches[0]:
         raise ValueError('fixed raise frontier unit')
+    if plan_name==estimator_plan.PAIR_REUSE:
+        return dict(REUSE_4BET_BUDGET if context=='vs_3bet10p5' else REUSE_BUDGET)
     if plan_name==estimator_plan.PAIR_STREET:
         return dict(STREET_4BET_BUDGET if context=='vs_3bet10p5' else STREET_BUDGET)
     return dict(DEEP_4BET_BUDGET if estimator_plan.deep_frontier(plan_name) and context=='vs_3bet10p5' else BUDGET)

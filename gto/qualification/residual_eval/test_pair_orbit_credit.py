@@ -317,13 +317,18 @@ class PairOrbitCredit(unittest.TestCase):
 
 
     def test_street_credit_child_routes_all_contexts_without_global_mass_promotion(self):
+        self._street_credit_child_routes(e.PAIR_STREET)
+
+    def test_live_frontier_child_routes_all_contexts_without_global_mass_promotion(self):
+        self._street_credit_child_routes(e.PAIR_REUSE)
+
+    def _street_credit_child_routes(self,plan):
         from gto.qualification.nonterminal_ev import Leaf
         from .test_street_terminal_credit import Policy
         from . import street_terminal_credit as credit
         game,_,q=self.fixture()
         p=Policy();q.digest=p.policy_digest
         leaf=q.leaves[0];q.leaves=[Leaf(0,(8,23,38,1),leaf.own,leaf.opponent,'postflop_continuation')]
-        plan=e.PAIR_STREET
         def shorten(prepared,**kwargs):
             self.assertIsInstance(prepared,b.PreparedDirectPairCredit)
             kwargs.update(looks=(4,8),time_stop=False)
@@ -336,7 +341,12 @@ class PairOrbitCredit(unittest.TestCase):
             with patch.object(b,'bind',return_value=b.EquityKernel(self.native,self.path)):
                 for context,prefix,action in raise_plan.CONTEXTS:
                     unit=dict(seed=17120101,context=context,prefix=list(prefix),action=action,labels=['X','Z'],target='actual',policy_digest=p.policy_digest)
-                    ctx=SimpleNamespace(actions=(0,1,action,100),decompose=lambda *a,**k:(q,{}))
+                    def decompose(action_id,*,labels,**budget):
+                        self.assertEqual(action_id,action)
+                        self.assertEqual(tuple(labels),('X','Z'))
+                        self.assertEqual(budget,raise_plan.budget_for(plan,unit))
+                        return q,{}
+                    ctx=SimpleNamespace(actions=(0,1,action,100),decompose=decompose)
                     with patch.object(live.prefix_shared_transport,'PrefixContext',return_value=ctx):
                         ident=live.identity(self.native,game,p)
                         options=dict(plan_name=plan,frontier_budgets=raise_plan.budget_manifest(plan),

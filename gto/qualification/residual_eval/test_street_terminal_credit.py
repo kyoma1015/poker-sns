@@ -94,6 +94,77 @@ class Native(unittest.TestCase):
             if ctx!='vs_3bet10p5':self.assertTrue(any(after.terminal_mass[h]>before.terminal_mass[h] for h in before.den))
             self.assertLessEqual(after.expanded,48)
 
+    def test_live_slots_credit_terminal_and_reuse_capacity_exactly(self):
+        from gto.qualification import nonterminal_ev as n
+        class Mixed:
+            policy_digest='synthetic-live-slots-fold-call-jam'
+            def row(self,o,average=False):
+                if o.actor==0:return [F(int(a==0)) for a in o.actions]
+                return [F(1,3) if a in (0,1,max(o.actions)) else F(0) for a in o.actions]
+        p=Mixed();law=(((0,1),(4,5),(8,9),(48,49)),(F(2),F(3),F(5),F(7)))
+        args=dict(expected_digest=p.policy_digest,labels=('AA','AKs'),private_law=law,max_nodes=2)
+        old=n.decompose(self.native,self.game,p,(),8,max_edges=1,**args)
+        live=n.decompose(self.native,self.game,p,(),8,max_edges=1,priority=n.LIVE_FRONTIER,**args)
+        full=n.decompose(self.native,self.game,p,(),8,max_edges=128,**args)
+        self.assertEqual(old.expanded,0)
+        self.assertEqual(live.expanded,2)
+        self.assertEqual(live.den,full.den);self.assertEqual(live.terminal_mass,full.terminal_mass);self.assertEqual(live.terminal,full.terminal)
+        self.assertEqual(len(live.leaves),1)
+        self.assertEqual(live.leaves[0].kind,'postflop_continuation')
+        for h,z in live.den.items():
+            self.assertEqual(live.terminal_mass[h],F(2,3)*z)
+            self.assertEqual(live.terminal[h],F(-2,3)*z)
+        self.assertEqual(live.enclose()['formal_precision_cells'],0)
+
+    def test_live_slots_do_not_publish_partial_row_on_capacity_or_timeout(self):
+        from gto.qualification import nonterminal_ev as n
+        from unittest.mock import patch
+        class Wide:
+            policy_digest='synthetic-over-capacity'
+            def row(self,o,average=False):
+                actions=(0,)+tuple(a for a in o.actions if a>1)[:4]
+                return [F(1,len(actions)) if a in actions else F(0) for a in o.actions]
+        p=Wide();args=dict(expected_digest=p.policy_digest,labels=('AA','AKs'),
+            private_law=(((0,1),(4,5)),(F(1),F(2))),max_nodes=4,priority=n.LIVE_FRONTIER)
+        q=n.decompose(self.native,self.game,p,(),8,max_edges=1,**args)
+        self.assertEqual(q.expanded,0);self.assertEqual(len(q.leaves),1)
+        self.assertEqual(q.leaves[0].kind,'edge_budget')
+        self.assertEqual(q.terminal_mass,dict.fromkeys(q.den,F(0)))
+        clock=[0.];calls=[0];mass=n.weighted_mass
+        def timed_mass(*a,**kw):
+            result=mass(*a,**kw);calls[0]+=1
+            if calls[0]==3:clock[0]=2.
+            return result
+        with patch.object(n.time,'monotonic',side_effect=lambda:clock[0]),patch.object(n,'weighted_mass',side_effect=timed_mass):
+            q=n.decompose(self.native,self.game,p,(),8,max_edges=128,max_seconds=1,**args)
+        self.assertEqual(q.expanded,0);self.assertEqual(q.leaves[0].kind,'time_budget')
+        self.assertEqual(q.terminal_mass,dict.fromkeys(q.den,F(0)))
+        self.assertTrue(all(row['mass_partition_verified'] for row in q.enclose()['rows'].values()))
+
+    def test_reused_frontier_improves_all_three_raise_contexts(self):
+        from gto.qualification.nonterminal_ev import decompose
+        from . import raise_plan as p,estimator_plan as e
+        class Wide:
+            policy_digest='synthetic-frontier-reuse-weighted'
+            def row(self,o,average=False):
+                w=[F(2+(sum(o.own)%4),4) if a==0 else F(1+(sum(o.own)%3),3) if a==1 else F(1+((a+sum(o.own))%3),80) for a in o.actions]
+                return [v/sum(w) for v in w]
+        policy=Wide();law=(((0,1),(4,5),(8,9),(12,13),(16,17)),tuple(F(i+1,7) for i in range(5)))
+        for ctx,prefix,action in p.CONTEXTS:
+            unit=dict(context=ctx,prefix=prefix,action=action)
+            before,after=[decompose(self.native,self.game,policy,prefix,action,expected_digest=policy.policy_digest,
+                labels=p.LABELS,private_law=law,**p.budget_for(plan,unit)) for plan in (e.PAIR_STREET,e.PAIR_REUSE)]
+            self.assertEqual(before.den,after.den)
+            self.assertLessEqual(len(after.leaves),129)
+            self.assertLessEqual(after.expanded,p.budget_for(e.PAIR_REUSE,unit)['max_nodes'])
+            for h,z in before.den.items():
+                if z:
+                    self.assertGreater(after.terminal_mass[h],before.terminal_mass[h])
+                    old_width=F(before.enclose()['rows'][h]['interval'][1])-F(before.enclose()['rows'][h]['interval'][0])
+                    new_width=F(after.enclose()['rows'][h]['interval'][1])-F(after.enclose()['rows'][h]['interval'][0])
+                    self.assertLess(new_width,old_width)
+            self.assertEqual(after.enclose()['formal_precision_cells'],0)
+
     def test_live_river_partial_conditional_tail_unbiased(self):
         # Enumerate the complete tail distribution using exact integer draws.
         # Synthetic river tree intentionally has >4 rows.

@@ -102,7 +102,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             pair_credit=None;runout_kernel=None
             direct=options.get('plan_name') in estimator_plan.DIRECT_PAIR_PLANS
             population=options.get('plan_name') in estimator_plan.POPULATION_PLANS
-            street_plan=options.get('plan_name')==estimator_plan.PAIR_STREET
+            street_plan=options.get('plan_name') in estimator_plan.STREET_PLANS
             street_mode=street_plan and unit['context']==street_terminal_credit.CONTEXT
             if street_plan and options.get('street_policy')!=street_terminal_credit.manifest():raise EvaluationFailure('current-street credit plan identity')
             if options.get('plan_name') in estimator_plan.PAIR_PLANS:
@@ -251,7 +251,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,fa
     if plan_name in estimator_plan.CONTEXT_LOOK_PLANS:plan['looks_by_context']=estimator_plan.look_manifest(plan_name)
     if plan_name==estimator_plan.BOARD_COMPLEMENT:plan['board_policy']=board_complement.manifest()
     if plan_name in estimator_plan.PAIR_PLANS:plan['pair_policy']=pair_orbit_credit.manifest(plan_name in estimator_plan.DIRECT_PAIR_PLANS,plan_name in estimator_plan.POPULATION_PLANS)
-    if plan_name==estimator_plan.PAIR_STREET:plan['street_policy']=street_terminal_credit.manifest()
+    if plan_name in estimator_plan.STREET_PLANS:plan['street_policy']=street_terminal_credit.manifest()
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -326,7 +326,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if expected_plan_name in estimator_plan.CONTEXT_LOOK_PLANS:expected_plan['looks_by_context']=estimator_plan.look_manifest(expected_plan_name)
     if expected_plan_name==estimator_plan.BOARD_COMPLEMENT:expected_plan['board_policy']=board_complement.manifest()
     if expected_plan_name in estimator_plan.PAIR_PLANS:expected_plan['pair_policy']=pair_orbit_credit.manifest(expected_plan_name in estimator_plan.DIRECT_PAIR_PLANS,expected_plan_name in estimator_plan.POPULATION_PLANS)
-    if expected_plan_name==estimator_plan.PAIR_STREET:expected_plan['street_policy']=street_terminal_credit.manifest()
+    if expected_plan_name in estimator_plan.STREET_PLANS:expected_plan['street_policy']=street_terminal_credit.manifest()
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not (not is_raise)
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -353,7 +353,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         pair_mode=expected_plan_name in estimator_plan.POPULATION_PLANS or expected_plan_name in estimator_plan.PAIR_PLANS and u['context']=='vs_3bet10p5'
         if pair_mode:fields+=('pair_orbit',)
         if expected_plan_name in estimator_plan.PAIR_PLANS:fields+=('flop_runout_counts',)
-        if expected_plan_name==estimator_plan.PAIR_STREET:fields+=('street_stats',)
+        if expected_plan_name in estimator_plan.STREET_PLANS:fields+=('street_stats',)
         _shape(v,fields)
         for k in ('response_rows','expanded_public_nodes','unresolved_leaves','peak_RSS_KiB','child_RLIMIT_AS_bytes','child_RLIMIT_CPU_seconds','formal_precision_cells'):_scalar(v[k],integer=True)
         _scalar(v['cpu_seconds'],high=180);_scalar(v['wall_seconds'],high=180)
@@ -383,7 +383,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
         if expected_plan_name in estimator_plan.PAIR_PLANS:
             _shape(v['flop_runout_counts'],LABELS)
             for label,count in v['flop_runout_counts'].items():_scalar(count,integer=True,high=v['runout_counts'][label])
-        if expected_plan_name==estimator_plan.PAIR_STREET:
+        if expected_plan_name in estimator_plan.STREET_PLANS:
             _shape(v['street_stats'],LABELS)
             for label,c in v['cells'].items():
                 try:

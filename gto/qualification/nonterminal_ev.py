@@ -13,6 +13,7 @@ from gto.qualification.multiplayer_joint import observation
 from gto.qualification.multiplayer_scope import checked_config
 
 RATIO=F(math.comb(52,2)*math.comb(50,2),1070190)
+LIVE_FRONTIER='live-frontier-mass-per-cost-v1'
 
 @dataclass
 class Leaf:
@@ -153,7 +154,12 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
             return value
     policy=TimedPolicy()
     if any(type(x) is not int or x<1 for x in (max_nodes,max_edges,max_response_rows)):raise ValueError('positive bounded decomposition budgets')
-    if priority not in ('mass_per_cost','fifo'):raise ValueError('bounded public work priority')
+    if priority not in ('mass_per_cost','fifo',LIVE_FRONTIER):raise ValueError('bounded public work priority')
+    # The legacy budget charges every historical edge, including settled
+    # terminal children. The opt-in live budget instead caps the number of
+    # retained unresolved histories (including published leaves). Atomic
+    # row expansion may reclaim slots; node, row and wall caps remain.
+    live_frontier=priority==LIVE_FRONTIER
     cfg=checked_config(game)
     if len(cfg['stacks'])!=2 or cfg['rules']['bba'] or F(cfg['rules']['rake_rate']):raise ValueError('HU zero ante/rake proof scope')
     bb=cfg['rules']['bb'];s=_state(native,game,prefix);hero=s.current_player();acts=tuple(s.legal_actions())
@@ -182,7 +188,7 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
         if hist not in pending_mass:pending_mass[hist]=weighted_mass(groups,pairs,o,h)
         return pending_mass[hist]
     while queue:
-        if priority=='mass_per_cost' and len(queue)>1:
+        if priority in ('mass_per_cost',LIVE_FRONTIER) and len(queue)>1:
             def score(item):
                 hist,h,o=item
                 if hist in priority_scores:return priority_scores[hist]
@@ -230,10 +236,50 @@ def decompose(native,game,policy,prefix,action,*,expected_digest,labels=None,tar
             else:
                 nh=h;no=tuple(w*rows[x][j] if w else F(0) for x,w in zip(pairs,o))
             if nh and any(no):branches.append((hist+(a,),nh,no))
+        if live_frontier:
+            # No partial response row is published. Resolve only proven
+            # terminal children, drop only exactly zero blocker-compatible
+            # mass, and commit the complete remaining law if it fits.
+            pending=[];child_masses={};added={k:F(0) for k in labels};value=added.copy()
+            accounted=added.copy()
+            expired=False
+            for ch,nh,no in branches:
+                if time.monotonic()>deadline:expired=True;break
+                cm=weighted_mass(groups,pairs,no,nh)
+                for k in labels:accounted[k]+=cm[k]
+                if not any(cm.values()):continue
+                child=_state(native,game,ch)
+                if child.is_terminal():
+                    returns=child.returns()
+                    # Only preflop Fold can settle independent of hidden
+                    # cards. Forced showdowns stay in the residual frontier.
+                    ledger=state.audit()
+                    if (ch[-1]!=0 or ledger['round']!=0 or ledger['board'] or child.audit()['board']
+                        or any(ledger['dead']) or any(ledger['folded']) or len(ledger['live'])!=2
+                        or any(type(v) is not int or v<0 for v in ledger['live'])
+                        or len(returns)!=2 or any(int(v)!=v for v in returns) or sum(returns)):
+                        raise ValueError('exact preflop Fold ledger')
+                    payoff=F(int(returns[hero]),bb)
+                    if payoff!=F(min(ledger['live']),bb)*(-1 if actor==hero else 1):
+                        raise ValueError('native Fold settlement mismatch')
+                    for k in labels:
+                        added[k]+=cm[k];value[k]+=cm[k]*payoff
+                else:
+                    pending.append((ch,nh,no));child_masses[ch]=cm
+            if expired or time.monotonic()>deadline:
+                leaves.append(Leaf(len(leaves),hist,h,o,'time_budget'));continue
+            if accounted!=m:raise ValueError('atomic live frontier row mass partition')
+            if len(queue)+len(leaves)+len(pending)>max_edges+1:
+                leaves.append(Leaf(len(leaves),hist,h,o,'edge_budget'));continue
+            for k in labels:term[k]+=value[k];mass[k]+=added[k]
+            queue.extend(pending);pending_mass.update(child_masses)
+            expanded+=1
+            continue
         if edges+len(branches)>max_edges:
             leaves.append(Leaf(len(leaves),hist,h,o,'edge_budget'));continue
         queue.extend(branches);edges+=len(branches);expanded+=1
     # Independent partition proof, sharing the opponent blocker calculation across all classes.
+    if live_frontier and len(leaves)>max_edges+1:raise ValueError('live frontier capacity exceeded')
     totals=mass.copy()
     for leaf in leaves:
         part=weighted_mass(groups,pairs,leaf.opponent,leaf.own)

@@ -92,7 +92,7 @@ class Live(unittest.TestCase):
                     selection_SHA=b.shards.digest([]),formal_pass=False)
                 if plan_name in live.estimator_plan.DIRECT_PAIR_PLANS:result['pair_orbit']['kernel_evaluations']=0
                 if plan_name in live.estimator_plan.POPULATION_PLANS:result['pair_orbit'].update(population_binary_SHA=None,population_witnesses=0)
-            if plan_name==live.estimator_plan.PAIR_STREET:result['street_stats']={h:live.street_terminal_credit.empty_stats() for h in unit['labels']}
+            if plan_name in live.estimator_plan.STREET_PLANS:result['street_stats']={h:live.street_terminal_credit.empty_stats() for h in unit['labels']}
             return result
         # Metadata-only validator fixture represents the pinned snapshot binary,
         # not the runner's separately compiled synthetic native executable.
@@ -112,6 +112,21 @@ class Live(unittest.TestCase):
             else:bad['reports'][0]['result']['street_stats']['AA']['formal_pass']=True
             with self.subTest(mutation=mutation),self.assertRaises(live.EvaluationFailure):
                 live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_STREET,expected_estimator=e.FRONTIER_RB)
+
+    def test_live_frontier_plan_receipt_binds_reused_slot_budget(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_REUSE,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_REUSE,expected_estimator=e.FRONTIER_RB))
+        for mutation in ('old_plan','priority','slots','rows','street'):
+            bad=copy.deepcopy(r)
+            if mutation=='old_plan':bad['plan']['plan_name']=e.PAIR_STREET
+            elif mutation=='priority':bad['plan']['frontier_budgets']['rfi']['priority']='mass_per_cost'
+            elif mutation=='slots':bad['reports'][0]['result']['unresolved_leaves']=130
+            elif mutation=='rows':bad['reports'][2]['result']['response_rows']=32001
+            else:del bad['reports'][0]['result']['street_stats']
+            # Even a recomputed plan hash cannot substitute the declared budget.
+            bad['plan_SHA']=hashlib.sha256(json.dumps(bad['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            with self.subTest(mutation=mutation),self.assertRaises((live.EvaluationFailure,ValueError)):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_REUSE,expected_estimator=e.FRONTIER_RB)
 
     def test_runout_receipt_binds_schedule_and_counts(self):
         e=live.estimator_plan;r=self.receipt(plan_name=e.RUNOUT,estimator=e.FRONTIER_RB)

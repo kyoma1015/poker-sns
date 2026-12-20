@@ -3,6 +3,24 @@ import unittest
 from gto.qualification.residual_eval import raise_plan as p
 
 class RaisePlanTest(unittest.TestCase):
+    def test_live_frontier_plan_reuses_slots_with_fixed_wall_rows_and_family(self):
+        e=p.estimator_plan
+        before=p.budget_manifest(e.PAIR_STREET);after=p.budget_manifest(e.PAIR_REUSE)
+        for ctx in before:
+            for k in ('max_edges','max_seconds','max_response_rows'):
+                self.assertEqual(after[ctx][k],before[ctx][k])
+            self.assertEqual(after[ctx]['priority'],p.LIVE_FRONTIER)
+            self.assertEqual(after[ctx]['max_nodes'],48 if ctx=='vs_3bet10p5' else 24)
+        self.assertEqual(e.look_manifest(e.PAIR_REUSE),e.look_manifest(e.PAIR_STREET))
+        self.assertEqual(e.path_cap(e.PAIR_REUSE),8192)
+        self.assertEqual(e.looks_for(e.PAIR_REUSE),e.DEEP_LOOKS)
+        for u in p.units(1,{1:'a'*64}):
+            budget=p.budget_for(e.PAIR_REUSE,u)
+            sharing=dict(preparation_policy_rows=0 if u['context']=='rfi' else 1326)
+            result=dict(response_rows=budget['max_response_rows'],expanded_public_nodes=budget['max_nodes'],unresolved_leaves=129)
+            p.check_frontier(u,result,sharing,plan_name=e.PAIR_REUSE)
+            with self.assertRaises(ValueError):p.check_frontier(u,dict(result,unresolved_leaves=130),sharing,plan_name=e.PAIR_REUSE)
+
     def test_street_plan_expands_exact_frontier_without_increasing_wall_or_edges(self):
         e=p.estimator_plan
         previous=p.budget_manifest(e.PAIR_POPULATION);new=p.budget_manifest(e.PAIR_STREET)
