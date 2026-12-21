@@ -1,0 +1,51 @@
+{
+  "local": {
+    "tests": 21,
+    "success": true,
+    "wall": 12.978664492000007,
+    "CPU": 11.807068321,
+    "peak_RSS_KiB": 41052
+  },
+  "original_numeric_assets_loaded": 0,
+  "asset_writes": 0,
+  "learning_updates": 0,
+  "protected_original_evaluations": 0,
+  "formal_acceptance": "0/12 unchanged",
+  "formal_RFI": 0,
+  "formal_3bet": 0,
+  "formal_EV_precision": 0,
+  "full_native_BR_upper": null,
+  "full_native_NashConv_upper": null,
+  "native_fixture_checks": {
+    "HU_full_physical_prior": true,
+    "conditional_EV_BB": "1",
+    "conditional_BR_worlds": 12,
+    "zero_reach_undefined": true,
+    "conditional_BR_scope": "conditioned hero private-support game, not full original game",
+    "sparse_nonuniform_players": [
+      3,
+      6,
+      9
+    ],
+    "uniform_players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "all_169_mass_partition": "1070190/1070190",
+    "partial_private_mass_never_renormalized": true
+  },
+  "restored_source_route": "real frozen_original_eval branch after numeric/RNG/digest guards; numeric IO seams mocked in tests; not an original snapshot restoration or quality evaluation",
+  "resource_boundary": {
+    "absolute_wall_seconds_max": 60,
+    "AS_bytes_max": 12884901888,
+    "free_RAM_bytes_min": 1073741824,
+    "aggregate_reply_bytes_max": 262144,
+    "integrity_failure": "discard result; exception; no later evaluation"
+  }
+}

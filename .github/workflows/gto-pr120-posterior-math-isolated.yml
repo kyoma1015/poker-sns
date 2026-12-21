@@ -1,0 +1,27 @@
+name: GTO PR120 posterior math isolated regressions
+on:
+  push:
+    branches: ['codex/pr120-posterior-math-isolated-20261220']
+permissions:
+  contents: read
+jobs:
+  native-posterior-boundaries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: Actual native model posterior and restored-source boundaries
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -B -W error::ResourceWarning -m unittest gto.qualification.test_public_policy_posterior gto.qualification.test_posterior_native_br gto.qualification.residual_eval.test_posterior_continuation gto.qualification.residual_eval.test_posterior_math gto.qualification.residual_eval.test_posterior_restore_route gto.qualification.residual_eval.test_posterior_process -v
