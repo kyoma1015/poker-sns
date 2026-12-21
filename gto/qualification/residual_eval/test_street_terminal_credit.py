@@ -207,4 +207,47 @@ class Native(unittest.TestCase):
             self.assertGreater(len(record),0);self.assertLessEqual(len(record),3)
             self.assertTrue(0<=sum((v[2] for v in record),F(0))<=1)
 
+    def test_river_terminal_call_matches_native_and_leaves_parent_unchanged(self):
+        for hero in (0,1):
+            s=self.start(3);before=s.audit()
+            self.assertIsNone(c.terminal_call(self.native,self.game,s,self.deck,hero,self.cfg,lambda:None))
+            self.assertEqual(s.audit(),before)
+            # Closing check and facing a raise are both actual native settlements.
+            for action in (1,4):
+                s=self.start(3);s.apply_action(action);before=s.audit()
+                control=clone_native(self.native,self.game,self.deck,s);control.apply_action(1)
+                self.assertTrue(control.is_terminal())
+                self.assertEqual(c.terminal_call(self.native,self.game,s,self.deck,hero,self.cfg,lambda:None),F(int(control.returns()[hero]),2))
+                self.assertEqual(s.audit(),before)
+
+    def test_river_credit_exact_conditional_payoff_both_owners(self):
+        # No private/future-card policy dependence, full native oracle.
+        class River:
+            policy_digest='synthetic-river-mixed'
+            def row(self,o,average=False):
+                if o.round==3 and o.history[-1][0]==3 and o.price==0:
+                    return [F(2,3) if a==1 else F(1,3) if a==4 else F(0) for a in o.actions]
+                if o.round==3 and o.price:
+                    return [F(1,4) if a==0 else F(3,4) if a==1 else F(0) for a in o.actions]
+                return [F(int(a==1)) for a in o.actions]
+        p=River();self.policy=p
+        for hero in (0,1):
+            exact,_=self.oracle(self.start(3),hero,True)
+            for tape in range(8):
+                records=[];world=old.World(0,(8,23,38,1),tuple(self.deck),tape)
+                got=old.rollout_world_rb(self.native,self.game,p,world,hero=hero,expected_digest=p.policy_digest,
+                    verify_unchanged=lambda:True,budget=old.Budget(),street_counter=records.append,river_credit=True)
+                self.assertEqual(got,exact)
+                self.assertEqual(records,[((1,1,F(2,3),False),)])
+
+    def test_river_stats_reject_legacy_expansion_and_unconditional_credit(self):
+        x=c.empty_stats()
+        self.assertTrue(c.checked_river_stats(x,8192))
+        x.update(draws=1,street_splits=1,expanded_rows=1,native_edges=1,conditional_mass_grid_lower_sum=c.GRID//2)
+        self.assertTrue(c.checked_river_stats(x,1))
+        for field in ('street_splits','expanded_rows','native_edges','closed_streets'):
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                c.checked_river_stats(dict(x,**{field:x[field]+1}),1)
+        self.assertNotEqual(c.river_manifest(),c.manifest())
+
 if __name__=='__main__':unittest.main()

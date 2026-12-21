@@ -322,12 +322,26 @@ class PairOrbitCredit(unittest.TestCase):
     def test_live_frontier_child_routes_all_contexts_without_global_mass_promotion(self):
         self._street_credit_child_routes(e.PAIR_REUSE)
 
+    def test_river_credit_child_routes_without_global_mass_promotion(self):
+        self._street_credit_child_routes(e.PAIR_RIVER)
+
     def _street_credit_child_routes(self,plan):
         from gto.qualification.nonterminal_ev import Leaf
         from .test_street_terminal_credit import Policy
         from . import street_terminal_credit as credit
         game,_,q=self.fixture()
-        p=Policy();q.digest=p.policy_digest
+        p=Policy()
+        if plan==e.PAIR_RIVER:
+            class River(Policy):
+                policy_digest='synthetic-child-river'
+                def row(self,o,average=False):
+                    if o.round==3 and o.history[-1][0]==3 and o.price==0:
+                        return [F(2,3) if a==1 else F(1,3) if a==4 else F(0) for a in o.actions]
+                    if o.round==3 and o.price:
+                        return [F(1,4) if a==0 else F(3,4) if a==1 else F(0) for a in o.actions]
+                    return [F(int(a==1)) for a in o.actions]
+            p=River()
+        q.digest=p.policy_digest
         leaf=q.leaves[0];q.leaves=[Leaf(0,(8,23,38,1),leaf.own,leaf.opponent,'postflop_continuation')]
         def shorten(prepared,**kwargs):
             self.assertIsInstance(prepared,b.PreparedDirectPairCredit)
@@ -351,7 +365,7 @@ class PairOrbitCredit(unittest.TestCase):
                         ident=live.identity(self.native,game,p)
                         options=dict(plan_name=plan,frontier_budgets=raise_plan.budget_manifest(plan),
                             looks=list(e.DEEP_LOOKS),looks_by_context=e.look_manifest(plan),pair_policy=b.manifest(True,True),
-                            street_policy=credit.manifest(),plan_SHA='4'*64,unit_seconds=20,max_RSS_bytes=live.MAX_AS,
+                            street_policy=live.street_manifest(plan),plan_SHA='4'*64,unit_seconds=20,max_RSS_bytes=live.MAX_AS,
                             estimator=e.FRONTIER_RB,family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),method='empirical_bernstein')
                         result=live.one(self.native,game,p,unit,lambda:True,ident,options)
                     self.assertEqual(result['cells']['X']['residual_mass'],'1')
@@ -361,7 +375,7 @@ class PairOrbitCredit(unittest.TestCase):
                         self.assertEqual(result['street_stats']['X']['draws'],8)
                         self.assertGreater(result['street_stats']['X']['conditional_mass_grid_lower_sum'],0)
                     else:self.assertEqual(result['street_stats']['X'],credit.empty_stats())
-                    self.assertTrue(credit.checked_stats(result['street_stats']['X'],8))
+                    self.assertTrue(live.street_check(plan,result['street_stats']['X'],8))
                     self.assertEqual(result['street_stats']['Z'],credit.empty_stats())
                     self.assertEqual(result['pair_orbit']['eligible_orbits'],0)
                     self.assertEqual(result['cells']['Z']['status'],'ZERO_ACTUAL_REACH')

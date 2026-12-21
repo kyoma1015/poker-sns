@@ -139,3 +139,46 @@ def checked_stats(record,samples):
 
 def empty_stats():
     return dict(draws=0,street_splits=0,closed_streets=0,expanded_rows=0,native_edges=0,conditional_mass_grid_lower_sum=0)
+
+
+def river_manifest():
+    """Predeclared cheaper estimator; legacy plans retain their exact splitter."""
+    return dict(scope='sampled-river-terminal-call-credit-v1',context=CONTEXT,
+        rows=1,edges=1,streets=[3],priority='first-potentially-closing-mixed-call-raise-row',
+        tail='exact-conditional-nonterminal-actions',mass_scope='conditional-on-sampled-world-not-global-credit',
+        mass_grid=GRID)
+
+
+def terminal_call(native,game,state,deck,hero,cfg,check):
+    """Replay only one candidate action. No policy call or future card is used.
+
+    None denotes a nonclosing check. Other legal actions are never cloned.
+    All caller weights remain untouched unless the native state is terminal.
+    """
+    a=state.audit()
+    if a['round']!=3 or len(a['board'])!=5 or state.is_terminal() or state.is_chance_node() or 1 not in state.legal_actions():
+        raise ValueError('live river check/call required')
+    replay=tuple(a['replay'])
+    if not 9<=len(replay)<=512 or replay[:4]!=tuple(deck[:4]) or tuple(a['board'])!=tuple(deck[4:9]) or any(type(k) is not int for k in replay):
+        raise ValueError('complete river replay required')
+    check();child=native.NativeState(game)
+    for k in replay:child.apply_action(k)
+    check()
+    if child.audit()!=a or child.is_terminal() or child.is_chance_node() or tuple(child.legal_actions())!=tuple(state.legal_actions()):
+        raise ValueError('river replay identity')
+    child.apply_action(1);check()
+    if tuple(child.audit()['board'])!=tuple(a['board']) or child.is_chance_node():
+        raise ValueError('river call cannot deal future cards')
+    if not child.is_terminal():return None
+    v=child.returns();stacks=cfg['stacks']
+    if len(v)!=2 or any(int(x)!=x for x in v) or sum(v) or not -stacks[hero]<=v[hero]<=stacks[1-hero]:
+        raise ValueError('river integer native zero-sum settlement')
+    return F(int(v[hero]),cfg['rules']['bb'])
+
+
+def checked_river_stats(record,samples):
+    checked_stats(record,samples)
+    d=record['draws']
+    if any(record[k]!=d for k in ('street_splits','expanded_rows','native_edges')) or record['closed_streets']:
+        raise ValueError('one mixed river terminal action per draw')
+    return True

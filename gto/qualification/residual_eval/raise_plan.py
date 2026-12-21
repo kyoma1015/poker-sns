@@ -34,7 +34,7 @@ def budget_for(plan_name, unit):
     matches=[(prefix,action) for name,prefix,action in CONTEXTS if name==context]
     if len(matches)!=1 or (tuple(unit['prefix']),unit['action'])!=matches[0]:
         raise ValueError('fixed raise frontier unit')
-    if plan_name==estimator_plan.PAIR_REUSE:
+    if plan_name in (estimator_plan.PAIR_REUSE,estimator_plan.PAIR_RIVER):
         return dict(REUSE_4BET_BUDGET if context=='vs_3bet10p5' else REUSE_BUDGET)
     if plan_name==estimator_plan.PAIR_STREET:
         return dict(STREET_4BET_BUDGET if context=='vs_3bet10p5' else STREET_BUDGET)

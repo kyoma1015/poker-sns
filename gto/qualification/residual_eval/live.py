@@ -40,6 +40,15 @@ def units(seed,plan_name='call-v1'):
 def _sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def street_manifest(plan):
+    return street_terminal_credit.river_manifest() if plan==estimator_plan.PAIR_RIVER else street_terminal_credit.manifest()
+
+
+def street_check(plan,record,samples):
+    check=street_terminal_credit.checked_river_stats if plan==estimator_plan.PAIR_RIVER else street_terminal_credit.checked_stats
+    return check(record,samples)
+
+
 def identity(native,game,policy):
     provider=inspect.getsourcefile(type(policy))
     if not provider:raise ValueError('provider source identity required')
@@ -104,7 +113,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
             population=options.get('plan_name') in estimator_plan.POPULATION_PLANS
             street_plan=options.get('plan_name') in estimator_plan.STREET_PLANS
             street_mode=street_plan and unit['context']==street_terminal_credit.CONTEXT
-            if street_plan and options.get('street_policy')!=street_terminal_credit.manifest():raise EvaluationFailure('current-street credit plan identity')
+            if street_plan and options.get('street_policy')!=street_manifest(options.get('plan_name')):raise EvaluationFailure('current-street credit plan identity')
             if options.get('plan_name') in estimator_plan.PAIR_PLANS:
                 if options.get('pair_policy')!=pair_orbit_credit.manifest(direct,population):raise EvaluationFailure('private orbit plan identity')
                 runout_kernel=pair_orbit_credit.bind(native,policy)
@@ -133,7 +142,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                     extra={} if board_credit is None else dict(board_credit=board_credit)
                     if pair_credit is not None:
                         factory=pair_orbit_credit.PreparedDirectPairCredit if direct else pair_orbit_credit.PreparedPairCredit;extra=dict(pair_credit=pair_credit)
-                        if street_mode:factory=pair_orbit_credit.PreparedStreetCredit
+                        if street_mode:factory=pair_orbit_credit.PreparedRiverCredit if options.get('plan_name')==estimator_plan.PAIR_RIVER else pair_orbit_credit.PreparedStreetCredit
                         if direct:extra.update(prepare_check=lambda:time.monotonic()<work_deadline-2.,population=population)
                     prepared=factory(native,game,policy,q,label,**extra,conditioned=conditioned,expected_digest=digest,verify_unchanged=verified,runout_kernel=runout_kernel,max_runouts=990 if runout_kernel is not None else estimator_plan.RUNOUT_LIMIT if estimator_plan.uses_runout(options.get('plan_name')) else 0)
                 elif estimator=='raw':
@@ -151,7 +160,7 @@ def _child(conn,native,game,policy,unit,verify,expected,options,virtual_cap):
                 flop_counts[label]=getattr(prepared,'flop_integrated',0)
                 if street_plan:
                     street_stats[label]=prepared.street_stats if street_mode else street_terminal_credit.empty_stats()
-                    street_terminal_credit.checked_stats(street_stats[label],report['samples'])
+                    street_check(options.get('plan_name'),street_stats[label],report['samples'])
                 cells[label]=dict(status='EXACT_TERMINAL_SUM' if not prepared.mixture.residual else 'RESIDUAL_SUPPORT_INTERVAL' if report.get('stop_reason')=='deterministic_support' else 'RESIDUAL_STATISTICAL_INTERVAL',
                     reach_mass=rational_wire.text(prepared.mixture.z),terminal_contribution=rational_wire.text(prepared.mixture.terminal/prepared.mixture.z),
                     residual_mass=rational_wire.text(prepared.mixture.residual/prepared.mixture.z),support=list(map(str,prepared.support)),report=report,formal_precision_cells=0)
@@ -251,7 +260,7 @@ def evaluate(native,game,policy,seed,verify,*,requested_units=None,looks=None,fa
     if plan_name in estimator_plan.CONTEXT_LOOK_PLANS:plan['looks_by_context']=estimator_plan.look_manifest(plan_name)
     if plan_name==estimator_plan.BOARD_COMPLEMENT:plan['board_policy']=board_complement.manifest()
     if plan_name in estimator_plan.PAIR_PLANS:plan['pair_policy']=pair_orbit_credit.manifest(plan_name in estimator_plan.DIRECT_PAIR_PLANS,plan_name in estimator_plan.POPULATION_PLANS)
-    if plan_name in estimator_plan.STREET_PLANS:plan['street_policy']=street_terminal_credit.manifest()
+    if plan_name in estimator_plan.STREET_PLANS:plan['street_policy']=street_manifest(plan_name)
     plan_SHA=hashlib.sha256(json.dumps(plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     options=dict(plan,plan_SHA=plan_SHA);start=time.monotonic();cpu=time.process_time();reports=[]
     _check(witness,policy,digest,'PARENT_PRE')
@@ -326,7 +335,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
     if expected_plan_name in estimator_plan.CONTEXT_LOOK_PLANS:expected_plan['looks_by_context']=estimator_plan.look_manifest(expected_plan_name)
     if expected_plan_name==estimator_plan.BOARD_COMPLEMENT:expected_plan['board_policy']=board_complement.manifest()
     if expected_plan_name in estimator_plan.PAIR_PLANS:expected_plan['pair_policy']=pair_orbit_credit.manifest(expected_plan_name in estimator_plan.DIRECT_PAIR_PLANS,expected_plan_name in estimator_plan.POPULATION_PLANS)
-    if expected_plan_name in estimator_plan.STREET_PLANS:expected_plan['street_policy']=street_terminal_credit.manifest()
+    if expected_plan_name in estimator_plan.STREET_PLANS:expected_plan['street_policy']=street_manifest(expected_plan_name)
     if (r.get('schema')!='residual-fixed-policy-live-v1' or r.get('seed')!=seed or r.get('policy_digest')!=digest or r.get('approved_first_plan') is not (not is_raise)
         or r.get('parent_array_rng_verified') is not True or not _same(r.get('plan'),expected_plan)):raise EvaluationFailure('first-plan identity required')
     plan_SHA=hashlib.sha256(json.dumps(expected_plan,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -387,7 +396,7 @@ def validate_receipt(r,seed,*,expected_provider_source=None,expected_estimator='
             _shape(v['street_stats'],LABELS)
             for label,c in v['cells'].items():
                 try:
-                    street_terminal_credit.checked_stats(v['street_stats'][label],c.get('report',{}).get('samples',0))
+                    street_check(expected_plan_name,v['street_stats'][label],c.get('report',{}).get('samples',0))
                     if u['context']!=street_terminal_credit.CONTEXT and v['street_stats'][label]!=street_terminal_credit.empty_stats():raise ValueError('current-street context') 
                 except (TypeError,ValueError,KeyError):raise EvaluationFailure('street aggregate contract') from None
         for label,c in v['cells'].items():

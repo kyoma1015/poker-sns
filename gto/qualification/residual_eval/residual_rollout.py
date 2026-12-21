@@ -126,7 +126,7 @@ class Prepared:
 FOLD_RB_ESTIMATOR = 'fold-rb-v1'
 
 
-def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None,street_counter=None):
+def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None,street_counter=None,river_credit=False):
     """Integrate Fold exactly, sample the conditional non-Fold spine.
 
     HU, no ante/rake, valid native ledger. At every visited decision all Fold
@@ -138,13 +138,14 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
     from . import forced_runout
     if type(max_runouts) is not int or not 0<=max_runouts<=990 or (runout_counter is not None and not callable(runout_counter)) or (runout_kernel is not None and max_runouts!=990):
         raise ValueError('explicit runout integration budget')
+    if type(river_credit) is not bool or river_credit and not callable(street_counter):raise ValueError('explicit river credit and accounting')
     def runout_check():
         budget.check();return True
     s=base.prepare_state(native,game,world.deck,world.prefix[:-1])
     if s.is_terminal() or s.is_chance_node() or world.prefix[-1] not in s.legal_actions():
         raise ValueError('illegal final prefix action')
     s.apply_action(world.prefix[-1]);rng=random.Random(world.tape)
-    reach=F(1);total=F(0);street_done=set();street_records=[];bb=cfg['rules']['bb'];stacks=cfg['stacks']
+    reach=F(1);total=F(0);street_done=set();street_records=[];river_attempted=False;bb=cfg['rules']['bb'];stacks=cfg['stacks']
     lo,hi=F(-stacks[hero],bb),F(stacks[1-hero],bb)
     def bounded(x):
         if max(x.numerator.bit_length(),x.denominator.bit_length())>16384:
@@ -169,7 +170,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
                     if runout_counter is not None:runout_counter(len(s.audit()['board']))
                     return finish(total+reach*value)
             s.apply_action(world.deck[4+len(s.audit()['board'])]);continue
-        if street_counter is not None:
+        if street_counter is not None and not river_credit:
             from . import street_terminal_credit as credit
             street=s.audit()['round']
             if street in credit.STREETS and street not in street_done:
@@ -205,6 +206,22 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
                 reach=bounded(reach*F(mass-fold,mass));mass-=fold
                 weights=weights[:i]+(0,)+weights[i+1:]
                 if mass==0:return finish(total)
+        # Fold is already integrated above. Only a mixed river check/call
+        # and raise row can benefit from another terminal-action split.
+        # At most one replay attempt per world; no speculative tree cloning.
+        if (river_credit and not river_attempted and o.round==3 and 1 in acts
+            and (o.price>o.street[o.actor] or o.history and o.history[-1][0]==3)):
+            i=acts.index(1);call=weights[i]
+            if 0<call<mass:
+                river_attempted=True
+                from . import street_terminal_credit as credit
+                value=credit.terminal_call(native,game,s,world.deck,hero,cfg,budget.check)
+                if value is not None:
+                    resolved=bounded(reach*F(call,mass))
+                    total=bounded(total+resolved*value)
+                    reach=bounded(reach*F(mass-call,mass))
+                    street_records.append((1,1,resolved,False))
+                    mass-=call;weights=weights[:i]+(0,)+weights[i+1:]
         budget.check();draw=rng.randrange(mass);acc=0
         for a,w in zip(acts,weights):
             acc+=w
@@ -213,7 +230,7 @@ def fold_rb_value(native,game,policy,world,hero,budget,cfg,*,weight_cache=None,m
     raise ValueError('fold RB step cap; no partial EV')
 
 
-def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None,street_counter=None):
+def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unchanged,budget,weight_cache=None,max_runouts=0,runout_counter=None,runout_kernel=None,street_counter=None,river_credit=False):
     if not callable(verify_unchanged) or hero not in (0,1):raise ValueError('frozen policy verifier and HU owner required')
     cfg=_config(game)
     if len(world.deck)!=52 or set(world.deck)!=set(range(52)) or any(type(c) is not int for c in world.deck) or not world.prefix:
@@ -226,7 +243,7 @@ def rollout_world_rb(native,game,policy,world,*,hero,expected_digest,verify_unch
             budget.check();_verify(policy,expected_digest,verify_unchanged)
             return value
     try:
-        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache,max_runouts=max_runouts,runout_counter=runout_counter,runout_kernel=runout_kernel,street_counter=street_counter)
+        value=fold_rb_value(native,game,Causal(),world,hero,budget,cfg,weight_cache=weight_cache,max_runouts=max_runouts,runout_counter=runout_counter,runout_kernel=runout_kernel,street_counter=street_counter,river_credit=river_credit)
     finally:_verify(policy,expected_digest,verify_unchanged)
     budget.check();return value
 

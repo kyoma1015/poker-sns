@@ -113,6 +113,18 @@ class Live(unittest.TestCase):
             with self.subTest(mutation=mutation),self.assertRaises(live.EvaluationFailure):
                 live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_STREET,expected_estimator=e.FRONTIER_RB)
 
+    def test_river_plan_receipt_binds_cheap_terminal_route(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_RIVER,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_RIVER,expected_estimator=e.FRONTIER_RB))
+        bad=copy.deepcopy(r);bad['plan']['street_policy']=live.street_terminal_credit.manifest()
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_RIVER,expected_estimator=e.FRONTIER_RB)
+        bad=copy.deepcopy(r);bad['reports'][0]['result']['street_stats']['AA']['expanded_rows']=2
+        with self.assertRaises(live.EvaluationFailure):
+            live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_RIVER,expected_estimator=e.FRONTIER_RB)
+        self.assertEqual(e.look_manifest(e.PAIR_RIVER),e.look_manifest(e.PAIR_REUSE))
+        self.assertEqual(live.raise_plan.budget_manifest(e.PAIR_RIVER),live.raise_plan.budget_manifest(e.PAIR_REUSE))
+
     def test_live_frontier_plan_receipt_binds_reused_slot_budget(self):
         e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_REUSE,estimator=e.FRONTIER_RB)
         self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_REUSE,expected_estimator=e.FRONTIER_RB))

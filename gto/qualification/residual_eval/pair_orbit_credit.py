@@ -332,3 +332,12 @@ class PreparedStreetCredit(PreparedDirectPairCredit):
         except Exception:
             self._rb_cache=None;rng.setstate(before);raise
         finally:self._pending_street=None
+
+
+class PreparedRiverCredit(PreparedStreetCredit):
+    """Same exact global complement, cheap single terminal-action integration."""
+    def _value(self,world,provider,verify,budget,count):
+        return old.rollout_world_rb(self.native,self.game,provider,world,hero=self.hero,
+            expected_digest=self.digest,verify_unchanged=verify,budget=budget,weight_cache=self._rb_cache,
+            max_runouts=self._max_runouts,runout_counter=count,runout_kernel=self._runout_kernel,
+            street_counter=lambda records:setattr(self,'_pending_street',records),river_credit=True)
