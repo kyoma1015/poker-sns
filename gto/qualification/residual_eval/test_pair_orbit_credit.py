@@ -325,13 +325,16 @@ class PairOrbitCredit(unittest.TestCase):
     def test_river_credit_child_routes_without_global_mass_promotion(self):
         self._street_credit_child_routes(e.PAIR_RIVER)
 
+    def test_rank_recovery_child_routes_original_fourbet_and_exact_two_context_view(self):
+        self._street_credit_child_routes(e.PAIR_FAST_RIVER)
+
     def _street_credit_child_routes(self,plan):
         from gto.qualification.nonterminal_ev import Leaf
         from .test_street_terminal_credit import Policy
         from . import street_terminal_credit as credit
         game,_,q=self.fixture()
         p=Policy()
-        if plan==e.PAIR_RIVER:
+        if plan in (e.PAIR_RIVER,e.PAIR_FAST_RIVER):
             class River(Policy):
                 policy_digest='synthetic-child-river'
                 def row(self,o,average=False):
@@ -341,10 +344,20 @@ class PairOrbitCredit(unittest.TestCase):
                         return [F(1,4) if a==0 else F(3,4) if a==1 else F(0) for a in o.actions]
                     return [F(int(a==1)) for a in o.actions]
             p=River()
+        if plan==e.PAIR_FAST_RIVER:
+            from gto.qualification import nut_completion
+            p=nut_completion.Policy(p,game,native=self.native)
         q.digest=p.policy_digest
         leaf=q.leaves[0];q.leaves=[Leaf(0,(8,23,38,1),leaf.own,leaf.opponent,'postflop_continuation')]
         def shorten(prepared,**kwargs):
             self.assertIsInstance(prepared,b.PreparedDirectPairCredit)
+            if plan==e.PAIR_FAST_RIVER:
+                if context in live.river_rank_recovery.CONTEXTS:
+                    self.assertIsInstance(prepared.policy,live.river_rank_recovery._View)
+                    self.assertEqual(prepared.policy.policy_digest,p.policy_digest)
+                else:
+                    self.assertIs(prepared.policy,p)
+                    self.assertIsInstance(prepared,b.PreparedRiverCredit)
             kwargs.update(looks=(4,8),time_stop=False)
             return original(prepared,**kwargs)
         original=residual_pipeline.evaluate
@@ -367,6 +380,7 @@ class PairOrbitCredit(unittest.TestCase):
                             looks=list(e.DEEP_LOOKS),looks_by_context=e.look_manifest(plan),pair_policy=b.manifest(True,True),
                             street_policy=live.street_manifest(plan),plan_SHA='4'*64,unit_seconds=20,max_RSS_bytes=live.MAX_AS,
                             estimator=e.FRONTIER_RB,family_delta=F(1,1000),family_cells=24,half_width_goal=F(1,20),method='empirical_bernstein')
+                        if plan==e.PAIR_FAST_RIVER:options['river_rank_recovery']=live.river_rank_recovery.manifest()
                         result=live.one(self.native,game,p,unit,lambda:True,ident,options)
                     self.assertEqual(result['cells']['X']['residual_mass'],'1')
                     self.assertEqual(result['cells']['X']['terminal_contribution'],'0')

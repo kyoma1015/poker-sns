@@ -8,6 +8,7 @@ from .test_pair_orbit_credit import PairOrbitCredit
 from .test_rank_population import Population
 from .test_street_terminal_credit import Math as StreetMath, Native as StreetNative
 from .test_board_complement import BoardComplement  # existing native CI collects this suite
+from .test_river_rank_recovery import RiverRankRecovery  # explicit native workflow suite
 from gto.qualification.build import load
 from gto.native.training import NativeGame
 
@@ -139,6 +140,22 @@ class Live(unittest.TestCase):
             bad['plan_SHA']=hashlib.sha256(json.dumps(bad['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
             with self.subTest(mutation=mutation),self.assertRaises((live.EvaluationFailure,ValueError)):
                 live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_REUSE,expected_estimator=e.FRONTIER_RB)
+
+    def test_rank_recovery_plan_keeps_fourbet_and_binds_adapter(self):
+        e=live.estimator_plan;r=self.receipt(plan_name=e.PAIR_FAST_RIVER,estimator=e.FRONTIER_RB)
+        self.assertTrue(live.validate_receipt(r,17120101,expected_plan_name=e.PAIR_FAST_RIVER,expected_estimator=e.FRONTIER_RB))
+        self.assertEqual(e.look_manifest(e.PAIR_FAST_RIVER)['vs_3bet10p5'],e.look_manifest(e.PAIR_RIVER)['vs_3bet10p5'])
+        self.assertEqual(e.look_manifest(e.PAIR_FAST_RIVER)['rfi'],list(e.FAST_RECOVERY_LOOKS))
+        self.assertEqual(e.look_manifest(e.PAIR_FAST_RIVER)['vs_open3'],list(e.FAST_RECOVERY_LOOKS))
+        self.assertEqual(live.raise_plan.budget_manifest(e.PAIR_FAST_RIVER),live.raise_plan.budget_manifest(e.PAIR_RIVER))
+        self.assertEqual(live.street_manifest(e.PAIR_FAST_RIVER),live.street_manifest(e.PAIR_RIVER))
+        self.assertEqual(r['plan']['river_rank_recovery']['contexts'],['rfi','vs_open3'])
+        self.assertFalse(r['plan']['river_rank_recovery']['global_mass_credit'])
+        for field,value in (('source_SHA','0'*64),('provider_source_SHA','0'*64),('contexts',['vs_3bet10p5']),('global_mass_credit',True)):
+            bad=copy.deepcopy(r);bad['plan']['river_rank_recovery'][field]=value
+            bad['plan_SHA']=hashlib.sha256(json.dumps(bad['plan'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            with self.subTest(field=field),self.assertRaises(live.EvaluationFailure):
+                live.validate_receipt(bad,17120101,expected_plan_name=e.PAIR_FAST_RIVER,expected_estimator=e.FRONTIER_RB)
 
     def test_runout_receipt_binds_schedule_and_counts(self):
         e=live.estimator_plan;r=self.receipt(plan_name=e.RUNOUT,estimator=e.FRONTIER_RB)

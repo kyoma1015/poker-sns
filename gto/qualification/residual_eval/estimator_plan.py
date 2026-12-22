@@ -18,7 +18,8 @@ PAIR_POPULATION = "raise-actions-frontier-runout-8192-pair-population-v1"
 PAIR_STREET = "raise-actions-frontier-runout-8192-street-credit-v1"
 PAIR_REUSE = "raise-actions-frontier-runout-8192-live-frontier-v1"
 PAIR_RIVER = "raise-actions-frontier-runout-8192-river-terminal-v1"
-STREET_PLANS = (PAIR_STREET,PAIR_REUSE,PAIR_RIVER)
+PAIR_FAST_RIVER = "raise-actions-frontier-runout-8192-river-rank-recovery-v1"
+STREET_PLANS = (PAIR_STREET,PAIR_REUSE,PAIR_RIVER,PAIR_FAST_RIVER)
 POPULATION_PLANS = (PAIR_POPULATION,*STREET_PLANS)
 PAIR_PLANS = (PAIR_ORBIT,PAIR_DIRECT,*POPULATION_PLANS)
 DIRECT_PAIR_PLANS = (PAIR_DIRECT,*POPULATION_PLANS)
@@ -28,6 +29,10 @@ CONTEXT_LOOK_PLANS = (RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT, PAIR_DIRECT, PAIR_
 # family unchanged. The 180s unit/900s outer/max8192 limits do not change.
 DEEP_LOOKS = (1024,2048,4096,8192)
 RECOVERY_LOOKS = (1024,3072,4096,5120,6144,7168,8192)
+# New plan only: 1024->3072 can stop after the first look even when
+# one additional 1024-draw increment fits the existing hard reserve.
+# The confidence family charges this extra predeclared look.
+FAST_RECOVERY_LOOKS = (1024,2048,3072,4096,5120,6144,7168,8192)
 RECOVERY_CONTEXTS = ('rfi','vs_open3','vs_3bet10p5')
 RAISE_PLANS = (RAISE, WIDE, FRONTIER, RUNOUT, RUNOUT_DEEP, DEEP_4BET, RECOVERY, BOARD_COMPLEMENT, PAIR_ORBIT, PAIR_DIRECT, PAIR_POPULATION, *STREET_PLANS)
 
@@ -43,7 +48,7 @@ def deep_frontier(plan):
 
 def look_manifest(plan):
     if plan not in CONTEXT_LOOK_PLANS:raise ValueError('explicit recovery look manifest only')
-    return {ctx:list(DEEP_LOOKS if ctx=='vs_3bet10p5' else RECOVERY_LOOKS)
+    return {ctx:list(DEEP_LOOKS if ctx=='vs_3bet10p5' else FAST_RECOVERY_LOOKS if plan==PAIR_FAST_RIVER else RECOVERY_LOOKS)
             for ctx in RECOVERY_CONTEXTS}
 
 
