@@ -1,0 +1,12 @@
+{
+  "service": "GitHub existing expiring demo artifact ONLY",
+  "id": 15920070171,
+  "download_test_returncode": 1,
+  "received_bytes": 0,
+  "received_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "file_written": false,
+  "checkpoint_download_test": false,
+  "stderr": "Artifact storage redirect failed; signed URL deliberately omitted; exact cause not established",
+  "followup_readonly_reason": "Forbidden",
+  "followup_code": 1
+}

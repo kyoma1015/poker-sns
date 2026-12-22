@@ -1,0 +1,22 @@
+[
+  {
+    "paths": [
+      "/tmp/audit-next-17120101-old.bin",
+      "/tmp/audit-next-17120101-new.bin"
+    ],
+    "sha256": "ea8e266e542e7721e93d1886c3baeb44d16562fc966688e1251e9b2f8c26bb63",
+    "saved_bytes": 124094587,
+    "same_inode": true,
+    "read_only_content_witnesses": true
+  },
+  {
+    "paths": [
+      "/tmp/audit-next-17120102-old.bin",
+      "/tmp/audit-next-17120102-new.bin"
+    ],
+    "sha256": "a900bc38a4e6b78551390573df4bdf9e9b50c73edfa30f9fe61a609bd5639ebd",
+    "saved_bytes": 72255113,
+    "same_inode": true,
+    "read_only_content_witnesses": true
+  }
+]

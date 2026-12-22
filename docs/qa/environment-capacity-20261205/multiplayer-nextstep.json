@@ -1,0 +1,50 @@
+[
+  {
+    "players": 3,
+    "seed": 17124101,
+    "result": "nextstep_all_state_exact",
+    "CPU": 0.03735508300000001,
+    "rows": 141,
+    "t": 460
+  },
+  {
+    "players": 3,
+    "seed": 17124102,
+    "result": "nextstep_all_state_exact",
+    "CPU": 0.031066834000000043,
+    "rows": 136,
+    "t": 322
+  },
+  {
+    "players": 6,
+    "seed": 17124101,
+    "result": "nextstep_all_state_exact",
+    "CPU": 0.7909396709999994,
+    "rows": 7106,
+    "t": 59
+  },
+  {
+    "players": 6,
+    "seed": 17124102,
+    "result": "nextstep_all_state_exact",
+    "CPU": 0.9241300060000004,
+    "rows": 8113,
+    "t": 69
+  },
+  {
+    "players": 9,
+    "seed": 17124101,
+    "result": "nextstep_all_state_exact",
+    "CPU": 1.415807572000002,
+    "rows": 11722,
+    "t": 43
+  },
+  {
+    "players": 9,
+    "seed": 17124102,
+    "result": "nextstep_all_state_exact",
+    "CPU": 1.2830382210000018,
+    "rows": 11344,
+    "t": 43
+  }
+]

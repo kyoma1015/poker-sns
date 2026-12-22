@@ -1,0 +1,46 @@
+name: GTO PR120 all action EV coverage
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-all-action-ev.yml'
+      - 'gto/qualification/frozen_all_action_ev.py'
+      - 'gto/qualification/archived_action_projection.py'
+      - 'gto/qualification/test_frozen_all_action_ev.py'
+permissions:
+  contents: read
+jobs:
+  all-action:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/fix/gto-pr120-privacy-isolated-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        seed: [17120101, 17120102]
+        context: [rfi, vs_open3p5, vs_open4p5, vs_3bet10p5_after4p5]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+            docs/qa/br-adaptive-20261128/17120101/warm
+            docs/qa/br-adaptive-20261128/17120102/warm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: New exact posterior and archive tests once
+        if: matrix.seed == 17120101 && matrix.context == 'rfi'
+        run: python -B -m unittest gto.qualification.test_frozen_all_action_ev.ExactPosterior -v
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: Independent all-legal-action EV coverage only
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+        run: python -B -m gto.qualification.test_frozen_all_action_ev ${{ matrix.seed }} ${{ matrix.context }}

@@ -1,0 +1,71 @@
+[
+  {
+    "counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "draws": 13,
+    "prospective_statistical_radius": 88.789077050855,
+    "sampled_boards": 0,
+    "full_native_BR_upper": null,
+    "finite_arithmetic_upper": null,
+    "scope": "planned independent conditional-stratum allocation; no actual solver quality measurement"
+  },
+  {
+    "counts": [
+      8,
+      1,
+      1,
+      1,
+      5,
+      2,
+      2,
+      1,
+      1,
+      1,
+      18,
+      6,
+      5
+    ],
+    "draws": 52,
+    "prospective_statistical_radius": 27.85367734103392,
+    "sampled_boards": 0,
+    "full_native_BR_upper": null,
+    "finite_arithmetic_upper": null,
+    "scope": "planned independent conditional-stratum allocation; no actual solver quality measurement"
+  },
+  {
+    "counts": [
+      35,
+      2,
+      1,
+      1,
+      22,
+      7,
+      7,
+      5,
+      2,
+      2,
+      76,
+      25,
+      23
+    ],
+    "draws": 208,
+    "prospective_statistical_radius": 13.547581933228804,
+    "sampled_boards": 0,
+    "full_native_BR_upper": null,
+    "finite_arithmetic_upper": null,
+    "scope": "planned independent conditional-stratum allocation; no actual solver quality measurement"
+  }
+]

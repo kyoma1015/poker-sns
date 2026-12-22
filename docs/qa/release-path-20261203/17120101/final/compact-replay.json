@@ -1,0 +1,11 @@
+{
+  "CPU": 84.55216911699999,
+  "actual_compact_numeric_restore": true,
+  "all4_array_SHA_and_RNG_exact": true,
+  "compact_bytes": 50469520,
+  "original_compressed_shard_bytes_reencoded_SHA_exact": true,
+  "original_full_numeric_files": "LOCAL preserved, not Git; exact original metadata plus compact numeric encoding in Git",
+  "raw_bytes": 136709615,
+  "source_sha": "3a8c337d7139b1e3a2b0aeda82783c14a4fa18e5a6b73cdc1b1f3734fcc6dce8",
+  "zstd_version": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***"
+}

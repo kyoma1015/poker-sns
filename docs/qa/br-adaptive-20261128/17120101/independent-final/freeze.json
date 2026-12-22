@@ -1,0 +1,16 @@
+{
+  "catalog_seed": 34290402,
+  "models": [
+    "previous",
+    "control",
+    "reset",
+    "refined",
+    "support",
+    "warm"
+  ],
+  "n": 32768,
+  "native_seed": 17170401,
+  "ordinary_registry_admission": false,
+  "selection": false,
+  "source_sha": "f30037beee18ebae6782422ffe073e039a504c4d50d9f7d3c9e24368bf38f355"
+}

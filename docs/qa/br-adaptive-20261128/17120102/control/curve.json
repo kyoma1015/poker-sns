@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "CPU": 0,
+      "cells": 7181139,
+      "coarse": {
+        "BR_BB_bb": 1.2747161450738287,
+        "BR_SB_bb": 1.7454027079811878,
+        "EV_bb": 0.11664245233334178,
+        "NashConv_bb": 3.0201188530550165,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.675995105222837,
+        "BR_SB_bb": 2.2788966072431727,
+        "EV_bb": 0.11664245233334178,
+        "NashConv_bb": 3.9548917124660097,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "t": 64,
+      "updates": 0
+    },
+    {
+      "CPU": 18.011467731999996,
+      "cells": 7246533,
+      "coarse": {
+        "BR_BB_bb": 1.2873602658778203,
+        "BR_SB_bb": 1.7539087028009233,
+        "EV_bb": 0.11574339041958796,
+        "NashConv_bb": 3.0412689686787435,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.6875706146779148,
+        "BR_SB_bb": 2.285852169195049,
+        "EV_bb": 0.11574339041958796,
+        "NashConv_bb": 3.9734227838729637,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "t": 66,
+      "updates": 2
+    },
+    {
+      "CPU": 34.89118013399998,
+      "cells": 7262702,
+      "coarse": {
+        "BR_BB_bb": 1.2888109403383432,
+        "BR_SB_bb": 1.7483217105487578,
+        "EV_bb": 0.11331502502682467,
+        "NashConv_bb": 3.0371326508871013,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.6877615503727328,
+        "BR_SB_bb": 2.277461474091745,
+        "EV_bb": 0.11331502502682467,
+        "NashConv_bb": 3.965223024464478,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "updates",
+      "t": 68,
+      "updates": 4
+    },
+    {
+      "CPU": 51.748491101999974,
+      "cells": 7277892,
+      "coarse": {
+        "BR_BB_bb": 1.2826846735654596,
+        "BR_SB_bb": 1.7295215125634762,
+        "EV_bb": 0.10864693796018474,
+        "NashConv_bb": 3.0122061861289358,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 1.6802682439345875,
+        "BR_SB_bb": 2.255769803911457,
+        "EV_bb": 0.10864693796018474,
+        "NashConv_bb": 3.9360380478460444,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "stage": "CPU",
+      "t": 70,
+      "updates": 6
+    }
+  ]
+}

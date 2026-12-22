@@ -1,0 +1,49 @@
+{
+  "scope": "NEW synthetic fixed native policy only; not original48 evaluation",
+  "prefix": [
+    8,
+    23
+  ],
+  "actions": [
+    1,
+    38
+  ],
+  "rows_per_action": 169,
+  "all_exact_rational_aggregate_rows_equal": true,
+  "ordinary_policy_rows": 6630,
+  "shared_policy_rows": 5304,
+  "posterior_policy_rows_saved": 1326,
+  "prefix_preparation_CPU": 4.314163966000001,
+  "own_reach_shared": false,
+  "action_frontier_shared": false,
+  "original_policy_precision_cells": 0,
+  "formal_precision_cells": 0,
+  "rows": [
+    {
+      "action": 1,
+      "rows": 169,
+      "positive": 168,
+      "zero": 1,
+      "ordinary_CPU": 10.466471161,
+      "shared_decompose_and_package_CPU": 5.340345197000001,
+      "canonical_SHA": "2f7f170106436dbb1acbc25f928b36aa8029c9a2e803a76a106572ffc132b2c3",
+      "canonical_bytes": 36684,
+      "compressed_bytes": 1590,
+      "frames": 1,
+      "total_frame_bytes": 1690
+    },
+    {
+      "action": 38,
+      "rows": 169,
+      "positive": 168,
+      "zero": 1,
+      "ordinary_CPU": 12.026929456000001,
+      "shared_decompose_and_package_CPU": 6.917814686,
+      "canonical_SHA": "cf5a27e916523fe3c378a9456fd08587bd38dc9788d74da6fbf471c3c98c7a80",
+      "canonical_bytes": 38029,
+      "compressed_bytes": 1592,
+      "frames": 1,
+      "total_frame_bytes": 1692
+    }
+  ]
+}

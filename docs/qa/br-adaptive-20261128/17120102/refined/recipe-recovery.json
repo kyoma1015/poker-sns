@@ -1,0 +1,14 @@
+{
+  "CPU": 54.54992263199995,
+  "all_R_A_prior_visits_SHA_exact": true,
+  "array_hashes": {
+    "A": "5eab67903a23c36801645720ec24266c0a6df1efdb75fa51693edafa93387f78",
+    "R": "5f8a7d11c87d4fed3617cf63603e72ee24a75e9a25a23593bae73c8092447847",
+    "prior": "196166fa36576c548120acae20729d88d631fd77b57f348cbd9405cf21d22ebe",
+    "visits": "d8a29612b8d71e5d8aa5cfdd654996eb320dbfbfcc2d6684b4c66522fb2ee477"
+  },
+  "next_RNG_state_exact": true,
+  "numeric_shards_read": false,
+  "scope": "research checkpoint reconstruction, not application cache miss latency",
+  "wall": 59.08691978300067
+}

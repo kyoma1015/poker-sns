@@ -1,0 +1,63 @@
+{
+  "run": 47774060404,
+  "head": "006b9340c1d3b109538832f72dfcae57e5241a64",
+  "status": "CANCELLED_UNFINISHED_INEFFICIENT_EVALUATOR",
+  "numeric_assets_uploaded": 0,
+  "temporary_new_numeric_shards_recovered": false,
+  "original_selected_assets_unchanged": true,
+  "phases": [
+    {
+      "affinity_count": 4,
+      "cpu_count": 4,
+      "cpu_max": "max 100000",
+      "disk_free_bytes": 94183120896,
+      "job_timeout_minutes": 35,
+      "memory_total": "MemTotal:       16077528 kB",
+      "phase": "QUALITY_RESOURCE_PREFLIGHT",
+      "remaining_seed_bytes": 74115678,
+      "runner_temporary": true,
+      "seed": 17120101
+    },
+    {
+      "fine": {
+        "BR_BB_bb": 1.5494316241943407,
+        "BR_SB_bb": 1.8506038508309504,
+        "EV_bb": 0.0535929403343955,
+        "NashConv_bb": 3.400035475025291,
+        "completion_audit": {
+          "changed_rows": 0,
+          "checked_rows": 25454,
+          "max_probability_error": 0.0,
+          "outside_support_mass": 0.0
+        },
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "policy_digest": "cfb15596b5a9c471b51e76c0022c6653045c63f12bceb4b4a0590e74595dffac",
+        "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN"
+      },
+      "mode": "historical",
+      "phase": "baseline_selection",
+      "pilot_gains": [
+        0.4462791982323232,
+        0.3737768308080808,
+        0.16796875,
+        -0.4453125,
+        0.0
+      ],
+      "pure_CPU": 0,
+      "score": 3.846314673257614,
+      "seed": 17120101,
+      "selection_only": true,
+      "target_CPU": 0,
+      "updates": 0
+    },
+    {
+      "S": 8956285,
+      "peak_RSS_bytes": 10487324672,
+      "phase": "update",
+      "pure_CPU": 92.66839388300036,
+      "seed": 17120101,
+      "updates": 16
+    }
+  ]
+}

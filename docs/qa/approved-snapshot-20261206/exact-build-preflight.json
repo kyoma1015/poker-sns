@@ -1,0 +1,26 @@
+{
+  "job_id": 145914552834,
+  "head": "aeabd3d5ef331b5aaf4f4cd282667ab36472cad6",
+  "actual_binaries": {
+    "active": "33e86d3a4babeb8ad3ae4a69e284739949d5f4886b47a20eb9cfb7c5f34dca2a",
+    "features": "dd04767d904b11f5fb1979310eb3ae4727c335266dc4e3395f745975935b5031",
+    "native": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+    "sparse": "146934fdbfaab7e49e70ae3c7cc6fb3678590378b3f7291f705143ad7f3d0066"
+  },
+  "all_builds_exact": true,
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "expected_binaries": {
+    "active": "33e86d3a4babeb8ad3ae4a69e284739949d5f4886b47a20eb9cfb7c5f34dca2a",
+    "features": "dd04767d904b11f5fb1979310eb3ae4727c335266dc4e3395f745975935b5031",
+    "native": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+    "sparse": "146934fdbfaab7e49e70ae3c7cc6fb3678590378b3f7291f705143ad7f3d0066"
+  },
+  "free_disk_bytes": 91440087040,
+  "learning_updates": 0,
+  "memory_total_bytes": 16759431168,
+  "platform": "x86_64",
+  "python": "3.12.14",
+  "snapshot_saved": false,
+  "source_pins_exact": true,
+  "wall_seconds": 29.031901921999996
+}

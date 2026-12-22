@@ -1,0 +1,1884 @@
+{
+  "CPU": 1.5604813349999986,
+  "action": 1,
+  "build_sha": "e8bf300b0ab9a2382ecf8bdab8ba890ebcc1a61ae82d742cfe39868a93ccb835",
+  "conditional_target": "opponent-history Bayes range; hero past reach excluded; all own-class combos/private pairs integrated",
+  "delta_per_cell": 7.396449704142012e-07,
+  "family_confidence": 0.99975,
+  "formal_precision_cells": 0,
+  "full_native_BR_upper": null,
+  "hero": 1,
+  "kernel_source_sha": "49cf0922725fdbd3bea35c1ba3df6f71a0dac1f14959f8ba0dd7b3cbb63b3d58",
+  "n_public_boards": 16384,
+  "peak_RSS_bytes": 3650510848,
+  "policy_digest": "906e838eee7b8d8343cfa658d195348b4e6ea330a22aa3efa1932edad224a0bc",
+  "prefix": [
+    8,
+    23,
+    102
+  ],
+  "proposal_precision_cells": 0,
+  "rows": {
+    "22": {
+      "EV": -7.019813305002993,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5610163940651183,
+      "interval": [
+        -8.580829699068111,
+        -5.458796910937874
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 97.47966578586232
+    },
+    "32o": {
+      "EV": -21.258737381157182,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8228410072823942,
+      "interval": [
+        -23.081578388439578,
+        -19.435896373874787
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.67086860945216
+    },
+    "32s": {
+      "EV": -17.47681160373608,
+      "formal_precision_pass": false,
+      "halfwidth": 1.727703386911934,
+      "interval": [
+        -19.204514990648015,
+        -15.749108216824148
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.67474212506949
+    },
+    "33": {
+      "EV": -5.571740801356955,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5547900795439533,
+      "interval": [
+        -7.1265308809009085,
+        -4.016950721813002
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.17027266611844
+    },
+    "42o": {
+      "EV": -20.95339485700578,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8304789074601713,
+      "interval": [
+        -22.78387376446595,
+        -19.122915949545607
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.17898467263963
+    },
+    "42s": {
+      "EV": -17.151082511352126,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7351227312543918,
+      "interval": [
+        -18.88620524260652,
+        -15.415959780097733
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.1822089634108
+    },
+    "43o": {
+      "EV": -19.576638545047565,
+      "formal_precision_pass": false,
+      "halfwidth": 1.860045391144737,
+      "interval": [
+        -21.436683936192303,
+        -17.716593153902828
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.43718047736355
+    },
+    "43s": {
+      "EV": -15.833501831900385,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7619348355122921,
+      "interval": [
+        -17.595436667412677,
+        -14.071566996388093
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.44566863412932
+    },
+    "44": {
+      "EV": -3.375315375085874,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5286003767945056,
+      "interval": [
+        -4.90391575188038,
+        -1.8467149982913684
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.32694475954177
+    },
+    "52o": {
+      "EV": -20.258308113910633,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8253875534093165,
+      "interval": [
+        -22.08369566731995,
+        -18.432920560501316
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.98477117636766
+    },
+    "52s": {
+      "EV": -16.53242370894135,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7347233451669932,
+      "interval": [
+        -18.267147054108346,
+        -14.797700363774359
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.99076299577771
+    },
+    "53o": {
+      "EV": -18.318687851876522,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8758315747819871,
+      "interval": [
+        -20.19451942665851,
+        -16.442856277094535
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.24279305766478
+    },
+    "53s": {
+      "EV": -14.68176950945308,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7764706253177667,
+      "interval": [
+        -16.458240134770847,
+        -12.905298884135313
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.24359009701773
+    },
+    "54o": {
+      "EV": -16.858239393360176,
+      "formal_precision_pass": false,
+      "halfwidth": 1.9095416497612658,
+      "interval": [
+        -18.767781043121442,
+        -14.94869774359891
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.74960787005497
+    },
+    "54s": {
+      "EV": -13.377158217565228,
+      "formal_precision_pass": false,
+      "halfwidth": 1.809861496623551,
+      "interval": [
+        -15.187019714188779,
+        -11.567296720941677
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.75539486994333
+    },
+    "55": {
+      "EV": -1.4202975658328305,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4860433700605253,
+      "interval": [
+        -2.906340935893356,
+        0.06574580422769483
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.69998419909777
+    },
+    "62o": {
+      "EV": -21.056572185721677,
+      "formal_precision_pass": false,
+      "halfwidth": 1.808101726046463,
+      "interval": [
+        -22.86467391176814,
+        -19.248470459675215
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.0685500958729
+    },
+    "62s": {
+      "EV": -17.25706227331251,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7170843160977203,
+      "interval": [
+        -18.974146589410232,
+        -15.53997795721479
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 96.07357580045226
+    },
+    "63o": {
+      "EV": -19.27543451343389,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8506639525970294,
+      "interval": [
+        -21.126098466030918,
+        -17.424770560836862
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.33007573745743
+    },
+    "63s": {
+      "EV": -15.614468102960439,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7568938898701163,
+      "interval": [
+        -17.371361992830554,
+        -13.857574213090322
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.33118570964395
+    },
+    "64o": {
+      "EV": -17.76889038491741,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8917063104473237,
+      "interval": [
+        -19.66059669536473,
+        -15.877184074470085
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.83969566268466
+    },
+    "64s": {
+      "EV": -14.21941874816013,
+      "formal_precision_pass": false,
+      "halfwidth": 1.794776930765031,
+      "interval": [
+        -16.014195678925162,
+        -12.424641817395099
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.83725449260353
+    },
+    "65o": {
+      "EV": -15.926534886860582,
+      "formal_precision_pass": false,
+      "halfwidth": 1.9041565577049595,
+      "interval": [
+        -17.83069144456554,
+        -14.022378329155622
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.64481166729094
+    },
+    "65s": {
+      "EV": -12.556208394272224,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8081388863805123,
+      "interval": [
+        -14.364347280652735,
+        -10.748069507891712
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.65866097899524
+    },
+    "66": {
+      "EV": 0.27528683845310925,
+      "formal_precision_pass": false,
+      "halfwidth": 1.461502084116357,
+      "interval": [
+        -1.1862152456632478,
+        1.7367889225694664
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.09527607289144
+    },
+    "72o": {
+      "EV": -21.86454184645885,
+      "formal_precision_pass": false,
+      "halfwidth": 1.777397638552186,
+      "interval": [
+        -23.641939485011036,
+        -20.08714420790666
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.97500197499365
+    },
+    "72s": {
+      "EV": -18.07781821829483,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6814561934216097,
+      "interval": [
+        -19.75927441171644,
+        -16.39636202487322
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.97873906257834
+    },
+    "73o": {
+      "EV": -20.227126864253993,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8209553019479636,
+      "interval": [
+        -22.048082166201958,
+        -18.406171562306028
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.23590519582038
+    },
+    "73s": {
+      "EV": -16.519180137602806,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7250913162348889,
+      "interval": [
+        -18.244271453837694,
+        -14.794088821367918
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.24199742052099
+    },
+    "74o": {
+      "EV": -18.55368344139688,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8635924803302766,
+      "interval": [
+        -20.417275921727157,
+        -16.690090961066606
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.75024553390523
+    },
+    "74s": {
+      "EV": -14.939988824267338,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7672564961835258,
+      "interval": [
+        -16.707245320450863,
+        -13.172732328083812
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.75396859761081
+    },
+    "75o": {
+      "EV": -16.789525772737278,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8915227785967887,
+      "interval": [
+        -18.681048551334065,
+        -14.898002994140489
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.54999593617099
+    },
+    "75s": {
+      "EV": -13.325000688910777,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7940503920909667,
+      "interval": [
+        -15.119051081001743,
+        -11.53095029681981
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.55710221953932
+    },
+    "76o": {
+      "EV": -15.418084502512833,
+      "formal_precision_pass": false,
+      "halfwidth": 1.9045055975487775,
+      "interval": [
+        -17.32259010006161,
+        -13.513578904964056
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.63560367870834
+    },
+    "76s": {
+      "EV": -12.098675698035503,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8060259541496588,
+      "interval": [
+        -13.904701652185162,
+        -10.292649743885844
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.64876691619058
+    },
+    "77": {
+      "EV": 2.7523311454537476,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4204901158760312,
+      "interval": [
+        1.3318410295777163,
+        4.172821261329779
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.09152964758863
+    },
+    "82o": {
+      "EV": -21.33598901066765,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7937538010668308,
+      "interval": [
+        -23.12974281173448,
+        -19.54223520960082
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.64430651837158
+    },
+    "82s": {
+      "EV": -17.59009219518145,
+      "formal_precision_pass": false,
+      "halfwidth": 1.696579279906946,
+      "interval": [
+        -19.286671475088397,
+        -15.893512915274506
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.64428923955762
+    },
+    "83o": {
+      "EV": -20.84575870172855,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7945931513996038,
+      "interval": [
+        -22.640351853128152,
+        -19.051165550328946
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.90704274130238
+    },
+    "83s": {
+      "EV": -17.0005977617105,
+      "formal_precision_pass": false,
+      "halfwidth": 1.691910251329674,
+      "interval": [
+        -18.692508013040175,
+        -15.308687510380828
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.91185067611949
+    },
+    "84o": {
+      "EV": -19.090369595574153,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8309691648120054,
+      "interval": [
+        -20.921338760386156,
+        -17.25940043076215
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.41117367731587
+    },
+    "84s": {
+      "EV": -15.450558470782951,
+      "formal_precision_pass": false,
+      "halfwidth": 1.734151920513907,
+      "interval": [
+        -17.184710391296857,
+        -13.716406550269044
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.41281293490317
+    },
+    "85o": {
+      "EV": -17.108259822287646,
+      "formal_precision_pass": false,
+      "halfwidth": 1.873273819168698,
+      "interval": [
+        -18.981533641456345,
+        -15.234986003118948
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.22237836123907
+    },
+    "85s": {
+      "EV": -13.619338947097932,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7754575820285916,
+      "interval": [
+        -15.394796529126523,
+        -11.84388136506934
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 95.22726688754558
+    },
+    "86o": {
+      "EV": -15.780276489229017,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8967418437721395,
+      "interval": [
+        -17.677018333001158,
+        -13.883534645456878
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.30299948149265
+    },
+    "86s": {
+      "EV": -12.395999172879213,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7930395815364832,
+      "interval": [
+        -14.189038754415696,
+        -10.60295959134273
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.32298626354523
+    },
+    "87o": {
+      "EV": -14.657671899821908,
+      "formal_precision_pass": false,
+      "halfwidth": 1.9108437783853072,
+      "interval": [
+        -16.568515678207216,
+        -12.7468281214366
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.21614838466152
+    },
+    "87s": {
+      "EV": -11.300569911045429,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8072527886445935,
+      "interval": [
+        -13.107822699690022,
+        -9.493317122400835
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.24299015144665
+    },
+    "88": {
+      "EV": 5.88544398036285,
+      "formal_precision_pass": false,
+      "halfwidth": 1.345172561645468,
+      "interval": [
+        4.540271418717382,
+        7.230616542008318
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.3545100289147
+    },
+    "92o": {
+      "EV": -20.569541185765015,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7859714772686206,
+      "interval": [
+        -22.355512663033636,
+        -18.783569708496394
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.18091633878393
+    },
+    "92s": {
+      "EV": -16.69159277432759,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6833575379870158,
+      "interval": [
+        -18.374950312314603,
+        -15.008235236340573
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 94.18780594681631
+    },
+    "93o": {
+      "EV": -19.778545246239077,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7983844788095724,
+      "interval": [
+        -21.57692972504865,
+        -17.980160767429503
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.44670152992701
+    },
+    "93s": {
+      "EV": -15.881418219565402,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6923505490319561,
+      "interval": [
+        -17.573768768597358,
+        -14.189067670533447
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.45760918072362
+    },
+    "94o": {
+      "EV": -19.711876687831847,
+      "formal_precision_pass": false,
+      "halfwidth": 1.803804055360206,
+      "interval": [
+        -21.515680743192053,
+        -17.90807263247164
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.94922087137722
+    },
+    "94s": {
+      "EV": -15.869474787682012,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6999580424526561,
+      "interval": [
+        -17.56943283013467,
+        -14.169516745229355
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.9629782581195
+    },
+    "95o": {
+      "EV": -17.742813591533086,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8303545820248428,
+      "interval": [
+        -19.573168173557928,
+        -15.912459009508243
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.75409540866923
+    },
+    "95s": {
+      "EV": -14.137995458253956,
+      "formal_precision_pass": false,
+      "halfwidth": 1.729644194038694,
+      "interval": [
+        -15.867639652292649,
+        -12.408351264215263
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.76745149214076
+    },
+    "96o": {
+      "EV": -16.089152848082335,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8637512524714228,
+      "interval": [
+        -17.95290410055376,
+        -14.225401595610913
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.86720025096794
+    },
+    "96s": {
+      "EV": -12.576274894039749,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7606083029716815,
+      "interval": [
+        -14.33688319701143,
+        -10.815666591068068
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.86272534501127
+    },
+    "97o": {
+      "EV": -15.041350365061867,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8858886052402688,
+      "interval": [
+        -16.927238970302135,
+        -13.155461759821598
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.76256551222637
+    },
+    "97s": {
+      "EV": -11.638549225686926,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7817408771033456,
+      "interval": [
+        -13.420290102790272,
+        -9.85680834858358
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.81689005574276
+    },
+    "98o": {
+      "EV": -13.60473169698898,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8920304148434224,
+      "interval": [
+        -15.496762111832401,
+        -11.712701282145558
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.4263770032314
+    },
+    "98s": {
+      "EV": -10.22476875193309,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7871901781743094,
+      "interval": [
+        -12.011958930107399,
+        -8.43757857375878
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.41445041368428
+    },
+    "99": {
+      "EV": 9.071745508735193,
+      "formal_precision_pass": false,
+      "halfwidth": 1.296043393373111,
+      "interval": [
+        7.775702115362082,
+        10.367788902108304
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.38984432598045
+    },
+    "A2o": {
+      "EV": -11.939996333244983,
+      "formal_precision_pass": false,
+      "halfwidth": 1.530235882750478,
+      "interval": [
+        -13.47023221599546,
+        -10.409760450494504
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 86.02358122207883
+    },
+    "A2s": {
+      "EV": -8.53945162462961,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4285673382450184,
+      "interval": [
+        -9.968018962874629,
+        -7.110884286384591
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 86.03537909956354
+    },
+    "A3o": {
+      "EV": -11.152322655269527,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5426887727414529,
+      "interval": [
+        -12.69501142801098,
+        -9.609633882528074
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.29818986238848
+    },
+    "A3s": {
+      "EV": -7.7196768305170576,
+      "formal_precision_pass": false,
+      "halfwidth": 1.436447972054065,
+      "interval": [
+        -9.156124802571123,
+        -6.2832288584629925
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.34012631467027
+    },
+    "A4o": {
+      "EV": -10.637298515255226,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5548306421960514,
+      "interval": [
+        -12.192129157451278,
+        -9.082467873059175
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 84.80628432073557
+    },
+    "A4s": {
+      "EV": -7.2494754037860165,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4502362077865658,
+      "interval": [
+        -8.699711611572582,
+        -5.7992391959994505
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 84.9002158413331
+    },
+    "A5o": {
+      "EV": -9.771008528273473,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5592994023439188,
+      "interval": [
+        -11.330307930617392,
+        -8.211709125929554
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.60184386735641
+    },
+    "A5s": {
+      "EV": -6.523498983972295,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4546016140397804,
+      "interval": [
+        -7.978100598012075,
+        -5.068897369932515
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.67947978445703
+    },
+    "A6o": {
+      "EV": -10.271972765996662,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5246220068069278,
+      "interval": [
+        -11.796594772803589,
+        -8.747350759189734
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 84.69492285232711
+    },
+    "A6s": {
+      "EV": -6.952930058565651,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4203055752366107,
+      "interval": [
+        -8.373235633802262,
+        -5.532624483329041
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 84.71921697227866
+    },
+    "A7o": {
+      "EV": -8.998580889326108,
+      "formal_precision_pass": false,
+      "halfwidth": 1.500968394697703,
+      "interval": [
+        -10.49954928402381,
+        -7.497612494628405
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 83.69797341668222
+    },
+    "A7s": {
+      "EV": -5.856294910143766,
+      "formal_precision_pass": false,
+      "halfwidth": 1.3986071239214408,
+      "interval": [
+        -7.254902034065207,
+        -4.4576877862223245
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 83.73224108582984
+    },
+    "A8o": {
+      "EV": -8.136374623110296,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4988329666920264,
+      "interval": [
+        -9.635207589802322,
+        -6.63754165641827
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 84.29445172162463
+    },
+    "A8s": {
+      "EV": -4.979117782957842,
+      "formal_precision_pass": false,
+      "halfwidth": 1.3965676610664755,
+      "interval": [
+        -6.375685444024318,
+        -3.5825501218913667
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 84.3523495019474
+    },
+    "A9o": {
+      "EV": -6.274582530919263,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4623939501609784,
+      "interval": [
+        -7.736976481080241,
+        -4.812188580758285
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 82.87151641402916
+    },
+    "A9s": {
+      "EV": -3.2234769054842127,
+      "formal_precision_pass": false,
+      "halfwidth": 1.3552922834712722,
+      "interval": [
+        -4.578769188955485,
+        -1.8681846220129406
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 83.07887991105038
+    },
+    "AA": {
+      "EV": 35.14807027324097,
+      "formal_precision_pass": false,
+      "halfwidth": 0.9690204066945927,
+      "interval": [
+        34.17904986654638,
+        36.11709067993556
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 74.64830710516829
+    },
+    "AJo": {
+      "EV": -0.19821172473407558,
+      "formal_precision_pass": false,
+      "halfwidth": 1.4041715204261553,
+      "interval": [
+        -1.602383245160231,
+        1.2059597956920798
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 81.88403904251129
+    },
+    "AJs": {
+      "EV": 2.4310507720537613,
+      "formal_precision_pass": false,
+      "halfwidth": 1.310239376508478,
+      "interval": [
+        1.1208113955452832,
+        3.741290148562239
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 81.73187412891906
+    },
+    "AKo": {
+      "EV": 10.264179072437713,
+      "formal_precision_pass": false,
+      "halfwidth": 1.2120380995328535,
+      "interval": [
+        9.05214097290486,
+        11.476217171970566
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 80.97009719569044
+    },
+    "AKs": {
+      "EV": 12.186094517856334,
+      "formal_precision_pass": false,
+      "halfwidth": 1.137578909013578,
+      "interval": [
+        11.048515608842756,
+        13.323673426869913
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 80.8755081345325
+    },
+    "AQo": {
+      "EV": 4.713748055357596,
+      "formal_precision_pass": false,
+      "halfwidth": 1.307113966777165,
+      "interval": [
+        3.4066340885804305,
+        6.020862022134761
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 80.8893261176504
+    },
+    "AQs": {
+      "EV": 6.957039283755197,
+      "formal_precision_pass": false,
+      "halfwidth": 1.2223685663945651,
+      "interval": [
+        5.734670717360632,
+        8.179407850149762
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 80.84823736382444
+    },
+    "ATo": {
+      "EV": -3.3727299232024732,
+      "formal_precision_pass": false,
+      "halfwidth": 1.466687952773001,
+      "interval": [
+        -4.8394178759754745,
+        -1.9060419704294722
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 82.10467573257749
+    },
+    "ATs": {
+      "EV": -0.5656753107748947,
+      "formal_precision_pass": false,
+      "halfwidth": 1.3686845982174558,
+      "interval": [
+        -1.9343599089923504,
+        0.8030092874425611
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 82.09047864074545
+    },
+    "J2o": {
+      "EV": -18.60477761404507,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7557368776107736,
+      "interval": [
+        -20.36051449165584,
+        -16.849040736434297
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.76310940060449
+    },
+    "J2s": {
+      "EV": -14.849960142418457,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6522482531569065,
+      "interval": [
+        -16.502208395575362,
+        -13.19771188926155
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.7679283726846
+    },
+    "J3o": {
+      "EV": -17.82715648414448,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7693048041897836,
+      "interval": [
+        -19.596461288334265,
+        -16.057851679954698
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.02244860262032
+    },
+    "J3s": {
+      "EV": -14.150514409920316,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6634406968234952,
+      "interval": [
+        -15.81395510674381,
+        -12.487073713096821
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.03211678444242
+    },
+    "J4o": {
+      "EV": -17.442982281506573,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7771785391073072,
+      "interval": [
+        -19.22016082061388,
+        -15.665803742399266
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.53130338338555
+    },
+    "J4s": {
+      "EV": -13.788724884319029,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6716841259047157,
+      "interval": [
+        -15.460409010223744,
+        -12.117040758414314
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.53034363505085
+    },
+    "J5o": {
+      "EV": -16.52546923161773,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7888137444531889,
+      "interval": [
+        -18.31428297607092,
+        -14.736655487164542
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.34032243027609
+    },
+    "J5s": {
+      "EV": -12.912835162743225,
+      "formal_precision_pass": false,
+      "halfwidth": 1.684539830248762,
+      "interval": [
+        -14.597374992991986,
+        -11.228295332494463
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.34293811417041
+    },
+    "J6o": {
+      "EV": -15.985087208911555,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7891235735274895,
+      "interval": [
+        -17.774210782439045,
+        -14.195963635384064
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.42490663580438
+    },
+    "J6s": {
+      "EV": -12.469449870181872,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6843624648244147,
+      "interval": [
+        -14.153812335006286,
+        -10.785087405357459
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.44576186437634
+    },
+    "J7o": {
+      "EV": -15.08102511759335,
+      "formal_precision_pass": false,
+      "halfwidth": 1.807823745041515,
+      "interval": [
+        -16.888848862634866,
+        -13.273201372551835
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.33818193493298
+    },
+    "J7s": {
+      "EV": -11.652877559081498,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7011975566645352,
+      "interval": [
+        -13.354075115746033,
+        -9.951680002416962
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.3442036815871
+    },
+    "J8o": {
+      "EV": -13.302720622023294,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8479240491457838,
+      "interval": [
+        -15.150644671169077,
+        -11.45479657287751
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.9951206556365
+    },
+    "J8s": {
+      "EV": -9.91849048238886,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7380155753659996,
+      "interval": [
+        -11.656506057754859,
+        -8.18047490702286
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.02937670110425
+    },
+    "J9o": {
+      "EV": -11.656237614110895,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8510694157958332,
+      "interval": [
+        -13.507307029906727,
+        -9.805168198315062
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.54516303680316
+    },
+    "J9s": {
+      "EV": -8.409782098048188,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7384674849080055,
+      "interval": [
+        -10.148249582956193,
+        -6.671314613140183
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.6379458873631
+    },
+    "JJ": {
+      "EV": 17.754297857193375,
+      "formal_precision_pass": false,
+      "halfwidth": 1.168430842870561,
+      "interval": [
+        16.585867014322815,
+        18.922728700063935
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.42159612831627
+    },
+    "JTo": {
+      "EV": -9.557427387332215,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8927181956073367,
+      "interval": [
+        -11.450145582939552,
+        -7.664709191724878
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.70182372643679
+    },
+    "JTs": {
+      "EV": -6.431987438060043,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7783181763321874,
+      "interval": [
+        -8.21030561439223,
+        -4.653669261727855
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.6518025049324
+    },
+    "K2o": {
+      "EV": -15.292203289398895,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6812816977825336,
+      "interval": [
+        -16.97348498718143,
+        -13.61092159161636
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.38914320640619
+    },
+    "K2s": {
+      "EV": -11.723260286024367,
+      "formal_precision_pass": false,
+      "halfwidth": 1.575341522363673,
+      "interval": [
+        -13.298601808388039,
+        -10.147918763660694
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.38654307046673
+    },
+    "K3o": {
+      "EV": -14.746284809104182,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6838841621213745,
+      "interval": [
+        -16.430168971225555,
+        -13.062400646982807
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.64601220036137
+    },
+    "K3s": {
+      "EV": -11.135088404769743,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5793263433015619,
+      "interval": [
+        -12.714414748071304,
+        -9.555762061468181
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.655375185381
+    },
+    "K4o": {
+      "EV": -14.083774938009194,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7032218342303258,
+      "interval": [
+        -15.786996772239519,
+        -12.380553103778869
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.15713515603257
+    },
+    "K4s": {
+      "EV": -10.552605755732209,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5967128261653607,
+      "interval": [
+        -12.14931858189757,
+        -8.955892929566849
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.15721176937932
+    },
+    "K5o": {
+      "EV": -13.155388293911768,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7041566940472928,
+      "interval": [
+        -14.859544987959062,
+        -11.451231599864474
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.95764932696832
+    },
+    "K5s": {
+      "EV": -9.765968765877012,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6003523575199998,
+      "interval": [
+        -11.366321123397013,
+        -8.165616408357012
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.96197726095305
+    },
+    "K6o": {
+      "EV": -12.396279454851832,
+      "formal_precision_pass": false,
+      "halfwidth": 1.705304993055432,
+      "interval": [
+        -14.101584447907264,
+        -10.6909744617964
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.0523977707351
+    },
+    "K6s": {
+      "EV": -9.082845744833788,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5998573899505915,
+      "interval": [
+        -10.68270313478438,
+        -7.482988354883197
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.06782619182907
+    },
+    "K7o": {
+      "EV": -12.050857809304155,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6943825281782563,
+      "interval": [
+        -13.74524033748241,
+        -10.356475281125899
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.94554630848734
+    },
+    "K7s": {
+      "EV": -8.82283110582322,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5881623984847728,
+      "interval": [
+        -10.410993504307992,
+        -7.234668707338447
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.02043234442013
+    },
+    "K8o": {
+      "EV": -11.771239012572599,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7016268130622338,
+      "interval": [
+        -13.472865825634832,
+        -10.069612199510365
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.61757924047275
+    },
+    "K8s": {
+      "EV": -8.468417737991636,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5952653344212735,
+      "interval": [
+        -10.06368307241291,
+        -6.873152403570363
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.64429750955938
+    },
+    "K9o": {
+      "EV": -9.859093615415496,
+      "formal_precision_pass": false,
+      "halfwidth": 1.702527599422613,
+      "interval": [
+        -11.561621214838109,
+        -8.156566015992883
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.16855350690513
+    },
+    "K9s": {
+      "EV": -6.572947725884441,
+      "formal_precision_pass": false,
+      "halfwidth": 1.590087431684493,
+      "interval": [
+        -8.163035157568935,
+        -4.982860294199948
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.29078471042689
+    },
+    "KJo": {
+      "EV": -6.4868185082197005,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7322796056872285,
+      "interval": [
+        -8.219098113906929,
+        -4.754538902532472
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 86.87530860904397
+    },
+    "KJs": {
+      "EV": -3.5138778051211346,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6214938961233454,
+      "interval": [
+        -5.13537170124448,
+        -1.8923839089977892
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 86.89115492519392
+    },
+    "KK": {
+      "EV": 26.692128491192218,
+      "formal_precision_pass": false,
+      "halfwidth": 1.1782377454633068,
+      "interval": [
+        25.51389074572891,
+        27.870366236655524
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.39122020976106
+    },
+    "KQo": {
+      "EV": -4.518113765139298,
+      "formal_precision_pass": false,
+      "halfwidth": 1.707183680029747,
+      "interval": [
+        -6.225297445169045,
+        -2.8109300851095513
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.85583703718065
+    },
+    "KQs": {
+      "EV": -1.695518859907739,
+      "formal_precision_pass": false,
+      "halfwidth": 1.5935328573587753,
+      "interval": [
+        -3.2890517172665144,
+        -0.10198600254896384
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 85.92043249644172
+    },
+    "KTo": {
+      "EV": -7.534269752000782,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7474628787895499,
+      "interval": [
+        -9.281732630790332,
+        -5.786806873211232
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 87.27331500007435
+    },
+    "KTs": {
+      "EV": -4.476651073944917,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6347891851089926,
+      "interval": [
+        -6.11144025905391,
+        -2.8418618888359246
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 87.28248239704078
+    },
+    "Q2o": {
+      "EV": -17.39338584255933,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7402671886486554,
+      "interval": [
+        -19.133653031207984,
+        -15.653118653910674
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.65475899171483
+    },
+    "Q2s": {
+      "EV": -13.740694157653882,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6365760017927786,
+      "interval": [
+        -15.377270159446661,
+        -12.104118155861103
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.66386377026187
+    },
+    "Q3o": {
+      "EV": -16.74297733380569,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7515341638190594,
+      "interval": [
+        -18.49451149762475,
+        -14.991443169986631
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.91420816667707
+    },
+    "Q3s": {
+      "EV": -13.08746037927864,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6415347978593995,
+      "interval": [
+        -14.72899517713804,
+        -11.44592558141924
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.92123506466818
+    },
+    "Q4o": {
+      "EV": -16.239265043212686,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7663075664010377,
+      "interval": [
+        -18.005572609613726,
+        -14.472957476811649
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.42076436937433
+    },
+    "Q4s": {
+      "EV": -12.63310646419016,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6623610735739847,
+      "interval": [
+        -14.295467537764145,
+        -10.970745390616175
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.42219845973148
+    },
+    "Q5o": {
+      "EV": -15.498590497767399,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7725739935742948,
+      "interval": [
+        -17.271164491341693,
+        -13.726016504193105
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.22718388516205
+    },
+    "Q5s": {
+      "EV": -12.014694774067735,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6656550129442678,
+      "interval": [
+        -13.680349787012002,
+        -10.349039761123468
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.22537914257694
+    },
+    "Q6o": {
+      "EV": -14.74151480746925,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7705027986175526,
+      "interval": [
+        -16.5120176060868,
+        -12.971012008851696
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.31447331596142
+    },
+    "Q6s": {
+      "EV": -11.312520743123539,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6671083571935221,
+      "interval": [
+        -12.97962910031706,
+        -9.645412385930017
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.33312092471081
+    },
+    "Q7o": {
+      "EV": -14.683152242089479,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7669694552878694,
+      "interval": [
+        -16.450121697377348,
+        -12.91618278680161
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.21850164504572
+    },
+    "Q7s": {
+      "EV": -11.300454110646402,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6621973853913874,
+      "interval": [
+        -12.96265149603779,
+        -9.638256725255015
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.23445597345074
+    },
+    "Q8o": {
+      "EV": -13.26456223491974,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8007087039470528,
+      "interval": [
+        -15.065270938866792,
+        -11.463853530972688
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.90351819289178
+    },
+    "Q8s": {
+      "EV": -9.983060083699055,
+      "formal_precision_pass": false,
+      "halfwidth": 1.692181102922259,
+      "interval": [
+        -11.675241186621314,
+        -8.290878980776796
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.89180594830856
+    },
+    "Q9o": {
+      "EV": -11.632043622436539,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8108753509122064,
+      "interval": [
+        -13.442918973348746,
+        -9.821168271524332
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.48282494254296
+    },
+    "Q9s": {
+      "EV": -8.329235035685,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7000989762635055,
+      "interval": [
+        -10.029334011948507,
+        -6.629136059421495
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 88.48651167381075
+    },
+    "QJo": {
+      "EV": -7.241756892783514,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8001513045898176,
+      "interval": [
+        -9.041908197373331,
+        -5.441605588193696
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 87.19921861265914
+    },
+    "QJs": {
+      "EV": -4.333521056828461,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6895394485062916,
+      "interval": [
+        -6.023060505334753,
+        -2.6439816083221697
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 87.21587805797427
+    },
+    "QQ": {
+      "EV": 22.056581872773474,
+      "formal_precision_pass": false,
+      "halfwidth": 1.1817941513477817,
+      "interval": [
+        20.874787721425694,
+        23.238376024121255
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 86.0630950861829
+    },
+    "QTo": {
+      "EV": -8.802469182256184,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8348698689652985,
+      "interval": [
+        -10.637339051221483,
+        -6.9675993132908856
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 87.7361867159522
+    },
+    "QTs": {
+      "EV": -5.765706738627891,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7212587704608557,
+      "interval": [
+        -7.486965509088747,
+        -4.044447968167035
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 87.68744766584145
+    },
+    "T2o": {
+      "EV": -19.72527417411797,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7868079241117905,
+      "interval": [
+        -21.51208209822976,
+        -17.93846625000618
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.27296620439559
+    },
+    "T2s": {
+      "EV": -16.036294068375902,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6850629731391227,
+      "interval": [
+        -17.721357041515024,
+        -14.351231095236779
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 93.2757534954128
+    },
+    "T3o": {
+      "EV": -19.16004969667248,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7924394185514672,
+      "interval": [
+        -20.952489115223948,
+        -17.367610278121013
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.53058707182778
+    },
+    "T3s": {
+      "EV": -15.38799449371217,
+      "formal_precision_pass": false,
+      "halfwidth": 1.6876671480752325,
+      "interval": [
+        -17.075661641787402,
+        -13.700327345636937
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.53956446580077
+    },
+    "T4o": {
+      "EV": -18.579117630785827,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8102464992231868,
+      "interval": [
+        -20.389364130009014,
+        -16.76887113156264
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.04217028953332
+    },
+    "T4s": {
+      "EV": -14.819001615850306,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7069254696378764,
+      "interval": [
+        -16.52592708548818,
+        -13.112076146212429
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.04155235586222
+    },
+    "T5o": {
+      "EV": -17.94472284381291,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8106226663206848,
+      "interval": [
+        -19.755345510133598,
+        -16.134100177492225
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.84420475281561
+    },
+    "T5s": {
+      "EV": -14.334186690237365,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7088384631000564,
+      "interval": [
+        -16.04302515333742,
+        -12.625348227137309
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 92.84494059013569
+    },
+    "T6o": {
+      "EV": -16.38381218311515,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8437250337644129,
+      "interval": [
+        -18.227537216879565,
+        -14.540087149350738
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.93044794512254
+    },
+    "T6s": {
+      "EV": -12.929713144032872,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7409978146647191,
+      "interval": [
+        -14.670710958697592,
+        -11.188715329368152
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.95766871787572
+    },
+    "T7o": {
+      "EV": -15.185176598077788,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8643817446585218,
+      "interval": [
+        -17.04955834273631,
+        -13.320794853419267
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.83930434768331
+    },
+    "T7s": {
+      "EV": -11.776403091424939,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7608688709508395,
+      "interval": [
+        -13.537271962375778,
+        -10.0155342204741
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.91171792219134
+    },
+    "T8o": {
+      "EV": -13.402709514012765,
+      "formal_precision_pass": false,
+      "halfwidth": 1.8983871825447707,
+      "interval": [
+        -15.301096696557535,
+        -11.504322331467995
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.50412354464703
+    },
+    "T8s": {
+      "EV": -10.141147450787448,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7885672729327795,
+      "interval": [
+        -11.929714723720227,
+        -8.35258017785467
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 91.53985095455384
+    },
+    "T9o": {
+      "EV": -11.711372545652864,
+      "formal_precision_pass": false,
+      "halfwidth": 1.9065518204957472,
+      "interval": [
+        -13.61792436614861,
+        -9.804820725157118
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.1894930029476
+    },
+    "T9s": {
+      "EV": -8.42866590513481,
+      "formal_precision_pass": false,
+      "halfwidth": 1.7959187603214706,
+      "interval": [
+        -10.22458466545628,
+        -6.63274714481334
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 90.19656613880765
+    },
+    "TT": {
+      "EV": 13.788068224003544,
+      "formal_precision_pass": false,
+      "halfwidth": 1.2096398785114364,
+      "interval": [
+        12.578428345492107,
+        14.99770810251498
+      ],
+      "proposal_precision_pass": false,
+      "range_mass": 89.62124437266264
+    }
+  },
+  "same_digest_previous_cells_preserved": true,
+  "source_sha": "4dd32cdab4851d0d35bfa66c7f1e7180671e36a763865fe7478e39c96da28a8e"
+}

@@ -1,0 +1,1417 @@
+{
+  "CPU": 16.665400841,
+  "full_native_BR_upper": null,
+  "n": 1024,
+  "residuals": [
+    {
+      "CF_residual": 0.587100250552399,
+      "action": 11,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.548526031802399,
+      "action": 13,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.545596344302399,
+      "action": 14,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.542178375552399,
+      "action": 15,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.503604156802399,
+      "action": 17,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.475772125552399,
+      "action": 20,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.465029938052399,
+      "action": 21,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.444277984927399,
+      "action": 22,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.429629547427399,
+      "action": 23,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.429629547427399,
+      "action": 27,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.411074859927399,
+      "action": 28,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.410098297427399,
+      "action": 26,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.409610016177399,
+      "action": 24,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.396426422427399,
+      "action": 25,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.390567047427399,
+      "action": 29,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.385684234927399,
+      "action": 30,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.366152984927399,
+      "action": 36,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.339297516177399,
+      "action": 31,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.332949859927399,
+      "action": 37,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.301944000552399,
+      "action": 32,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.299746734927399,
+      "action": 38,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.297061188052399,
+      "action": 33,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.287051422427399,
+      "action": 34,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.282656891177399,
+      "action": 39,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.268008453677399,
+      "action": 35,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.238711578677399,
+      "action": 40,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.220645172427399,
+      "action": 41,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.187075836489899,
+      "action": 45,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.183169586489899,
+      "action": 44,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.178286773989899,
+      "action": 43,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.171450836489899,
+      "action": 46,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.153872711489899,
+      "action": 42,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.151675445864899,
+      "action": 47,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.139590484927399,
+      "action": 53,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.137027008364899,
+      "action": 48,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.117129547427399,
+      "action": 54,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.104434234927399,
+      "action": 55,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.10350329466540405,
+      "action": 99,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.099429352114899,
+      "action": 49,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.091738922427399,
+      "action": 56,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.09117296006944446,
+      "action": 95,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.08816435842803032,
+      "action": 51,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.08629014756944446,
+      "action": 96,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.08494860716540405,
+      "action": 98,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.083316070864899,
+      "action": 50,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.08140733506944446,
+      "action": 97,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.079043609927399,
+      "action": 57,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.06997588186553032,
+      "action": 52,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.067569000552399,
+      "action": 59,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.06187608506944446,
+      "action": 92,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.05796983506944446,
+      "action": 93,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.05585025055239901,
+      "action": 60,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.05211046006944446,
+      "action": 94,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.05096743805239901,
+      "action": 58,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.05004636205808082,
+      "action": 90,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.04991319444444446,
+      "action": 91,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.04571841461489901,
+      "action": 77,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.04413150055239901,
+      "action": 61,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.039459536773989924,
+      "action": 82,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.03717349273989901,
+      "action": 76,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.034576724273989924,
+      "action": 78,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.03364455097853537,
+      "action": 86,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.03241275055239901,
+      "action": 62,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.030825836489899013,
+      "action": 73,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.026320332228535373,
+      "action": 87,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.025787661773989924,
+      "action": 79,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.020694000552399013,
+      "action": 63,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.020571930239899013,
+      "action": 74,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.017764313052399013,
+      "action": 66,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.016998599273989924,
+      "action": 80,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.011716283933080813,
+      "action": 100,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.01031802398989901,
+      "action": 75,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.00897525055239901,
+      "action": 64,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.008209536773989922,
+      "action": 81,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.006533844302399011,
+      "action": 67,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.005856908933080813,
+      "action": 101,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0.0009297072285353717,
+      "action": 83,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 65,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 68,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 84,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 89,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 72,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 85,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 69,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 88,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 70,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    },
+    {
+      "CF_residual": 0,
+      "action": 71,
+      "definition": "native paired root-deviation gain proxy, NOT exact CF residual or error bound"
+    }
+  ],
+  "root_support": [
+    0,
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    16,
+    18,
+    19,
+    102
+  ],
+  "rows": [
+    {
+      "action": 11,
+      "interval": [
+        -6.783957542161835,
+        7.958158043266633
+      ],
+      "mean": 0.587100250552399,
+      "n": 1024,
+      "radius": 7.371057792714234,
+      "variance": 88.34897457747047
+    },
+    {
+      "action": 13,
+      "interval": [
+        -6.840242848264932,
+        7.93729491186973
+      ],
+      "mean": 0.548526031802399,
+      "n": 1024,
+      "radius": 7.388768880067331,
+      "variance": 90.45988442449544
+    },
+    {
+      "action": 14,
+      "interval": [
+        -6.852417752570853,
+        7.94361044117565
+      ],
+      "mean": 0.545596344302399,
+      "n": 1024,
+      "radius": 7.3980140968732515,
+      "variance": 91.57168255581553
+    },
+    {
+      "action": 15,
+      "interval": [
+        -6.863294370015946,
+        7.947651121120743
+      ],
+      "mean": 0.542178375552399,
+      "n": 1024,
+      "radius": 7.4054727455683445,
+      "variance": 92.47358317432149
+    },
+    {
+      "action": 17,
+      "interval": [
+        -6.930979905921123,
+        7.93818821952592
+      ],
+      "mean": 0.503604156802399,
+      "n": 1024,
+      "radius": 7.434584062723522,
+      "variance": 96.03601623012659
+    },
+    {
+      "action": 20,
+      "interval": [
+        -6.999064921950011,
+        7.950609173054809
+      ],
+      "mean": 0.475772125552399,
+      "n": 1024,
+      "radius": 7.47483704750241,
+      "variance": 101.07279837395653
+    },
+    {
+      "action": 21,
+      "interval": [
+        -7.027490797897278,
+        7.957550674002076
+      ],
+      "mean": 0.465029938052399,
+      "n": 1024,
+      "radius": 7.492520735949677,
+      "variance": 103.32622371680105
+    },
+    {
+      "action": 22,
+      "interval": [
+        -7.057128712179389,
+        7.945684682034186
+      ],
+      "mean": 0.444277984927399,
+      "n": 1024,
+      "radius": 7.501406697106788,
+      "variance": 104.46793673202632
+    },
+    {
+      "action": 23,
+      "interval": [
+        -7.084657075044852,
+        7.94391616989965
+      ],
+      "mean": 0.429629547427399,
+      "n": 1024,
+      "radius": 7.514286622472251,
+      "variance": 106.13395051290003
+    },
+    {
+      "action": 27,
+      "interval": [
+        -7.135611049199697,
+        7.994870144054494
+      ],
+      "mean": 0.429629547427399,
+      "n": 1024,
+      "radius": 7.5652405966270955,
+      "variance": 112.85403256509353
+    },
+    {
+      "action": 28,
+      "interval": [
+        -7.174752916907543,
+        7.99690263676234
+      ],
+      "mean": 0.411074859927399,
+      "n": 1024,
+      "radius": 7.585827776834941,
+      "variance": 115.62768541806344
+    },
+    {
+      "action": 26,
+      "interval": [
+        -7.160636118806894,
+        7.980832713661692
+      ],
+      "mean": 0.410098297427399,
+      "n": 1024,
+      "radius": 7.570734416234293,
+      "variance": 113.59090555829843
+    },
+    {
+      "action": 24,
+      "interval": [
+        -7.1218573785222565,
+        7.941077410877054
+      ],
+      "mean": 0.409610016177399,
+      "n": 1024,
+      "radius": 7.531467394699655,
+      "variance": 108.37679303088866
+    },
+    {
+      "action": 25,
+      "interval": [
+        -7.156535936814861,
+        7.949388781669659
+      ],
+      "mean": 0.396426422427399,
+      "n": 1024,
+      "radius": 7.55296235924226,
+      "variance": 111.21584970417278
+    },
+    {
+      "action": 29,
+      "interval": [
+        -7.21760291189794,
+        7.998737006752737
+      ],
+      "mean": 0.390567047427399,
+      "n": 1024,
+      "radius": 7.6081699593253385,
+      "variance": 118.6758847972452
+    },
+    {
+      "action": 30,
+      "interval": [
+        -7.243720533691366,
+        8.015089003546164
+      ],
+      "mean": 0.385684234927399,
+      "n": 1024,
+      "radius": 7.629404768618765,
+      "variance": 121.60976039965014
+    },
+    {
+      "action": 36,
+      "interval": [
+        -7.340846751485819,
+        8.073152721340618
+      ],
+      "mean": 0.366152984927399,
+      "n": 1024,
+      "radius": 7.706999736413218,
+      "variance": 132.63517843825034
+    },
+    {
+      "action": 31,
+      "interval": [
+        -7.293157669055908,
+        7.971752701410706
+      ],
+      "mean": 0.339297516177399,
+      "n": 1024,
+      "radius": 7.632455185233307,
+      "variance": 122.03415934200201
+    },
+    {
+      "action": 37,
+      "interval": [
+        -7.396289990280871,
+        8.06218971013567
+      ],
+      "mean": 0.332949859927399,
+      "n": 1024,
+      "radius": 7.72923985020827,
+      "variance": 135.88346092268196
+    },
+    {
+      "action": 32,
+      "interval": [
+        -7.343933189367105,
+        7.9478211904719025
+      ],
+      "mean": 0.301944000552399,
+      "n": 1024,
+      "radius": 7.645877189919504,
+      "variance": 123.91032109455666
+    },
+    {
+      "action": 38,
+      "interval": [
+        -7.451960279613195,
+        8.051453749467994
+      ],
+      "mean": 0.299746734927399,
+      "n": 1024,
+      "radius": 7.751707014540594,
+      "variance": 139.20480517397576
+    },
+    {
+      "action": 33,
+      "interval": [
+        -7.371327555520957,
+        7.965449931625755
+      ],
+      "mean": 0.297061188052399,
+      "n": 1024,
+      "radius": 7.668388743573356,
+      "variance": 127.0891759438152
+    },
+    {
+      "action": 34,
+      "interval": [
+        -7.406315687934405,
+        7.980418532789202
+      ],
+      "mean": 0.287051422427399,
+      "n": 1024,
+      "radius": 7.6933671103618035,
+      "variance": 130.66348986278481
+    },
+    {
+      "action": 39,
+      "interval": [
+        -7.494466249840982,
+        8.05978003219578
+      ],
+      "mean": 0.282656891177399,
+      "n": 1024,
+      "radius": 7.7771231410183805,
+      "variance": 143.01044109607284
+    },
+    {
+      "action": 35,
+      "interval": [
+        -7.448615146794878,
+        7.984632054149675
+      ],
+      "mean": 0.268008453677399,
+      "n": 1024,
+      "radius": 7.716623600472277,
+      "variance": 134.03596997268954
+    },
+    {
+      "action": 40,
+      "interval": [
+        -7.563687023727472,
+        8.04111018108227
+      ],
+      "mean": 0.238711578677399,
+      "n": 1024,
+      "radius": 7.802398602404871,
+      "variance": 146.84591036879223
+    },
+    {
+      "action": 41,
+      "interval": [
+        -7.608391900926736,
+        8.049682245781534
+      ],
+      "mean": 0.220645172427399,
+      "n": 1024,
+      "radius": 7.829037073354135,
+      "variance": 150.943145544495
+    },
+    {
+      "action": 45,
+      "interval": [
+        -7.690748921640515,
+        8.064900594620314
+      ],
+      "mean": 0.187075836489899,
+      "n": 1024,
+      "radius": 7.877824758130414,
+      "variance": 158.59330436568314
+    },
+    {
+      "action": 44,
+      "interval": [
+        -7.67733041982788,
+        8.043669592807678
+      ],
+      "mean": 0.183169586489899,
+      "n": 1024,
+      "radius": 7.860500006317778,
+      "variance": 155.85504189925445
+    },
+    {
+      "action": 43,
+      "interval": [
+        -7.659692499342588,
+        8.016266047322386
+      ],
+      "mean": 0.178286773989899,
+      "n": 1024,
+      "radius": 7.837979273332487,
+      "variance": 152.3311746430999
+    },
+    {
+      "action": 46,
+      "interval": [
+        -7.731995420777236,
+        8.074897093757034
+      ],
+      "mean": 0.171450836489899,
+      "n": 1024,
+      "radius": 7.9034462572671345,
+      "variance": 162.68661806227763
+    },
+    {
+      "action": 42,
+      "interval": [
+        -7.664680602643176,
+        7.9724260256229735
+      ],
+      "mean": 0.153872711489899,
+      "n": 1024,
+      "radius": 7.818553314133075,
+      "variance": 149.32392195716494
+    },
+    {
+      "action": 47,
+      "interval": [
+        -7.759388741213159,
+        8.062739632942957
+      ],
+      "mean": 0.151675445864899,
+      "n": 1024,
+      "radius": 7.911064187078058,
+      "variance": 163.91372391962483
+    },
+    {
+      "action": 53,
+      "interval": [
+        -7.861880759604092,
+        8.14106172945889
+      ],
+      "mean": 0.139590484927399,
+      "n": 1024,
+      "radius": 8.00147124453149,
+      "variance": 178.82864175929683
+    },
+    {
+      "action": 48,
+      "interval": [
+        -7.799843369329348,
+        8.073897386059146
+      ],
+      "mean": 0.137027008364899,
+      "n": 1024,
+      "radius": 7.936870377694246,
+      "variance": 168.10488132105388
+    },
+    {
+      "action": 54,
+      "interval": [
+        -7.9117884657457305,
+        8.146047560600529
+      ],
+      "mean": 0.117129547427399,
+      "n": 1024,
+      "radius": 8.02891801317313,
+      "variance": 183.48516966310194
+    },
+    {
+      "action": 55,
+      "interval": [
+        -7.948458399269424,
+        8.157326869124223
+      ],
+      "mean": 0.104434234927399,
+      "n": 1024,
+      "radius": 8.052892634196823,
+      "variance": 187.6015956787609
+    },
+    {
+      "action": 99,
+      "interval": [
+        -9.055333209945092,
+        9.262339799275901
+      ],
+      "mean": 0.10350329466540405,
+      "n": 1024,
+      "radius": 9.158836504610496,
+      "variance": 427.1306530182484
+    },
+    {
+      "action": 49,
+      "interval": [
+        -7.860642948541384,
+        8.059501652771182
+      ],
+      "mean": 0.099429352114899,
+      "n": 1024,
+      "radius": 7.960072300656282,
+      "variance": 171.91825087601669
+    },
+    {
+      "action": 56,
+      "interval": [
+        -7.985396865667766,
+        8.168874710522564
+      ],
+      "mean": 0.091738922427399,
+      "n": 1024,
+      "radius": 8.077135788095164,
+      "variance": 191.81056316252833
+    },
+    {
+      "action": 95,
+      "interval": [
+        -8.977789001206414,
+        9.160134921345303
+      ],
+      "mean": 0.09117296006944446,
+      "n": 1024,
+      "radius": 9.068961961275859,
+      "variance": 404.0378406749554
+    },
+    {
+      "action": 51,
+      "interval": [
+        -7.91543412395511,
+        8.091762840811171
+      ],
+      "mean": 0.08816435842803032,
+      "n": 1024,
+      "radius": 8.00359848238314,
+      "variance": 179.18740236899944
+    },
+    {
+      "action": 96,
+      "interval": [
+        -9.009731184028599,
+        9.182311479167488
+      ],
+      "mean": 0.08629014756944446,
+      "n": 1024,
+      "radius": 9.096021331598044,
+      "variance": 410.92309072420926
+    },
+    {
+      "action": 98,
+      "interval": [
+        -9.052850441933154,
+        9.222747656263964
+      ],
+      "mean": 0.08494860716540405,
+      "n": 1024,
+      "radius": 9.13779904909856,
+      "variance": 421.6676589823601
+    },
+    {
+      "action": 50,
+      "interval": [
+        -7.9031707510010465,
+        8.069802892730845
+      ],
+      "mean": 0.083316070864899,
+      "n": 1024,
+      "radius": 7.986486821865945,
+      "variance": 176.31169054789123
+    },
+    {
+      "action": 97,
+      "interval": [
+        -9.04176229441471,
+        9.204576964553599
+      ],
+      "mean": 0.08140733506944446,
+      "n": 1024,
+      "radius": 9.123169629484154,
+      "variance": 417.88942696297926
+    },
+    {
+      "action": 57,
+      "interval": [
+        -8.02259507517454,
+        8.180682295029339
+      ],
+      "mean": 0.079043609927399,
+      "n": 1024,
+      "radius": 8.101638685101939,
+      "variance": 196.1120721144043
+    },
+    {
+      "action": 52,
+      "interval": [
+        -7.925691373703321,
+        8.065643137434382
+      ],
+      "mean": 0.06997588186553032,
+      "n": 1024,
+      "radius": 7.9956672555688515,
+      "variance": 177.85162228280586
+    },
+    {
+      "action": 59,
+      "interval": [
+        -8.086579389761406,
+        8.221717390866205
+      ],
+      "mean": 0.067569000552399,
+      "n": 1024,
+      "radius": 8.154148390313805,
+      "variance": 205.49084256198017
+    },
+    {
+      "action": 92,
+      "interval": [
+        -8.937079857647586,
+        9.060832027786475
+      ],
+      "mean": 0.06187608506944446,
+      "n": 1024,
+      "radius": 8.99895594271703,
+      "variance": 386.4947527148466
+    },
+    {
+      "action": 93,
+      "interval": [
+        -8.968841392140972,
+        9.08478106227986
+      ],
+      "mean": 0.05796983506944446,
+      "n": 1024,
+      "radius": 9.026811227210416,
+      "variance": 393.4284798590588
+    },
+    {
+      "action": 60,
+      "interval": [
+        -8.123217896322842,
+        8.234918397427641
+      ],
+      "mean": 0.05585025055239901,
+      "n": 1024,
+      "radius": 8.179068146875242,
+      "variance": 210.01841295871694
+    },
+    {
+      "action": 94,
+      "interval": [
+        -9.001893758857596,
+        9.106114678996486
+      ],
+      "mean": 0.05211046006944446,
+      "n": 1024,
+      "radius": 9.05400421892704,
+      "variance": 400.2568121822448
+    },
+    {
+      "action": 58,
+      "interval": [
+        -8.081529816642258,
+        8.183464692747057
+      ],
+      "mean": 0.05096743805239901,
+      "n": 1024,
+      "radius": 8.132497254694657,
+      "variance": 201.59718824585875
+    },
+    {
+      "action": 90,
+      "interval": [
+        -8.898835105304682,
+        8.998927829420845
+      ],
+      "mean": 0.05004636205808082,
+      "n": 1024,
+      "radius": 8.948881467362764,
+      "variance": 374.1852445795901
+    },
+    {
+      "action": 91,
+      "interval": [
+        -8.924014937372737,
+        9.023841326261627
+      ],
+      "mean": 0.04991319444444446,
+      "n": 1024,
+      "radius": 8.973928131817182,
+      "variance": 380.31741491799966
+    },
+    {
+      "action": 77,
+      "interval": [
+        -8.577071574553147,
+        8.668508403782946
+      ],
+      "mean": 0.04571841461489901,
+      "n": 1024,
+      "radius": 8.622789989168046,
+      "variance": 298.896766959035
+    },
+    {
+      "action": 61,
+      "interval": [
+        -8.160085335747535,
+        8.248348336852334
+      ],
+      "mean": 0.04413150055239901,
+      "n": 1024,
+      "radius": 8.204216836299935,
+      "variance": 214.63759503678318
+    },
+    {
+      "action": 82,
+      "interval": [
+        -8.715419762767167,
+        8.794338836315147
+      ],
+      "mean": 0.039459536773989924,
+      "n": 1024,
+      "radius": 8.754879299541157,
+      "variance": 328.3758070035858
+    },
+    {
+      "action": 76,
+      "interval": [
+        -8.562586285630134,
+        8.636933271109934
+      ],
+      "mean": 0.03717349273989901,
+      "n": 1024,
+      "radius": 8.599759778370034,
+      "variance": 293.8989070561424
+    },
+    {
+      "action": 78,
+      "interval": [
+        -8.61649450955205,
+        8.685647958100029
+      ],
+      "mean": 0.034576724273989924,
+      "n": 1024,
+      "radius": 8.65107123382604,
+      "variance": 305.0918150601951
+    },
+    {
+      "action": 86,
+      "interval": [
+        -8.81017807323187,
+        8.87746717518894
+      ],
+      "mean": 0.03364455097853537,
+      "n": 1024,
+      "radius": 8.843822624210405,
+      "variance": 349.00667382828624
+    },
+    {
+      "action": 62,
+      "interval": [
+        -8.19717435783201,
+        8.261999858936809
+      ],
+      "mean": 0.03241275055239901,
+      "n": 1024,
+      "radius": 8.22958710838441,
+      "variance": 219.34838879617882
+    },
+    {
+      "action": 73,
+      "interval": [
+        -8.492699017694711,
+        8.55435069067451
+      ],
+      "mean": 0.030825836489899013,
+      "n": 1024,
+      "radius": 8.523524854184611,
+      "variance": 277.6555263534
+    },
+    {
+      "action": 87,
+      "interval": [
+        -8.845412794859298,
+        8.898053459316367
+      ],
+      "mean": 0.026320332228535373,
+      "n": 1024,
+      "radius": 8.871733127087833,
+      "variance": 355.6102155892564
+    },
+    {
+      "action": 79,
+      "interval": [
+        -8.652847161127491,
+        8.70442248467547
+      ],
+      "mean": 0.025787661773989924,
+      "n": 1024,
+      "radius": 8.678634822901481,
+      "variance": 311.19080505464564
+    },
+    {
+      "action": 63,
+      "interval": [
+        -8.234477862976377,
+        8.275865864081176
+      ],
+      "mean": 0.020694000552399013,
+      "n": 1024,
+      "radius": 8.255171863528776,
+      "variance": 224.15079423690386
+    },
+    {
+      "action": 74,
+      "interval": [
+        -8.530226213073972,
+        8.571370073553771
+      ],
+      "mean": 0.020571930239899013,
+      "n": 1024,
+      "radius": 8.550798143313871,
+      "variance": 283.41360373502187
+    },
+    {
+      "action": 66,
+      "interval": [
+        -8.326773602524476,
+        8.362302228629275
+      ],
+      "mean": 0.017764313052399013,
+      "n": 1024,
+      "radius": 8.344537915576876,
+      "variance": 241.33338058048773
+    },
+    {
+      "action": 80,
+      "interval": [
+        -8.689326459634499,
+        8.723323658182478
+      ],
+      "mean": 0.016998599273989924,
+      "n": 1024,
+      "radius": 8.706325058908488,
+      "variance": 317.37859445953126
+    },
+    {
+      "action": 100,
+      "interval": [
+        -9.166086051204815,
+        9.189518619070977
+      ],
+      "mean": 0.011716283933080813,
+      "n": 1024,
+      "radius": 9.177802335137896,
+      "variance": 432.0858265706416
+    },
+    {
+      "action": 75,
+      "interval": [
+        -8.567898546892852,
+        8.588534594872652
+      ],
+      "mean": 0.01031802398989901,
+      "n": 1024,
+      "radius": 8.578216570882752,
+      "variance": 289.2618909582554
+    },
+    {
+      "action": 64,
+      "interval": [
+        -8.271988995395777,
+        8.289939496500576
+      ],
+      "mean": 0.00897525055239901,
+      "n": 1024,
+      "radius": 8.280964245948176,
+      "variance": 229.04481135895838
+    },
+    {
+      "action": 81,
+      "interval": [
+        -8.725928719342935,
+        8.742347792890914
+      ],
+      "mean": 0.008209536773989922,
+      "n": 1024,
+      "radius": 8.734138256116925,
+      "variance": 323.6551832748517
+    },
+    {
+      "action": 67,
+      "interval": [
+        -8.364351372123362,
+        8.377419060728162
+      ],
+      "mean": 0.006533844302399011,
+      "n": 1024,
+      "radius": 8.370885216425762,
+      "variance": 246.52033357526588
+    },
+    {
+      "action": 101,
+      "interval": [
+        -9.197377236429393,
+        9.209091054295556
+      ],
+      "mean": 0.005856908933080813,
+      "n": 1024,
+      "radius": 9.203234145362474,
+      "variance": 438.7752087944097
+    },
+    {
+      "action": 83,
+      "interval": [
+        -8.772108149567396,
+        8.773967564024465
+      ],
+      "mean": 0.0009297072285353717,
+      "n": 1024,
+      "radius": 8.77303785679593,
+      "variance": 332.5367205370883
+    },
+    {
+      "action": 65,
+      "interval": [
+        -8.309701136235246,
+        8.304214137340045
+      ],
+      "mean": -0.0027434994476009888,
+      "n": 1024,
+      "radius": 8.306957636787645,
+      "variance": 234.0304401623423
+    },
+    {
+      "action": 68,
+      "interval": [
+        -8.40210910349789,
+        8.39271585460269
+      ],
+      "mean": -0.004696624447600989,
+      "n": 1024,
+      "radius": 8.39741247905029,
+      "variance": 251.79843192607413
+    },
+    {
+      "action": 84,
+      "interval": [
+        -8.80821229328089,
+        8.79347014523796
+      ],
+      "mean": -0.007371074021464629,
+      "n": 1024,
+      "radius": 8.800841219259425,
+      "variance": 338.9584397289072
+    },
+    {
+      "action": 89,
+      "interval": [
+        -8.931193441188254,
+        8.909127074395323
+      ],
+      "mean": -0.011033183396464629,
+      "n": 1024,
+      "radius": 8.920160257791789,
+      "variance": 367.21477981519956
+    },
+    {
+      "action": 72,
+      "interval": [
+        -8.514111246690561,
+        8.48518674779536
+      ],
+      "mean": -0.01446224944760099,
+      "n": 1024,
+      "radius": 8.49964899724296,
+      "variance": 272.6632436080438
+    },
+    {
+      "action": 85,
+      "interval": [
+        -8.844427136826797,
+        8.813083426283866
+      ],
+      "mean": -0.015671855271464627,
+      "n": 1024,
+      "radius": 8.828755281555331,
+      "variance": 345.4675087611159
+    },
+    {
+      "action": 69,
+      "interval": [
+        -8.440041167951923,
+        8.408186981556723
+      ],
+      "mean": -0.015927093197600987,
+      "n": 1024,
+      "radius": 8.424114074754323,
+      "variance": 257.1676756329124
+    },
+    {
+      "action": 88,
+      "interval": [
+        -8.914569415016762,
+        8.870530391973832
+      ],
+      "mean": -0.022019511521464627,
+      "n": 1024,
+      "radius": 8.892549903495297,
+      "variance": 360.57569591718755
+    },
+    {
+      "action": 70,
+      "interval": [
+        -8.478142134360935,
+        8.423827010465734
+      ],
+      "mean": -0.027157561947600987,
+      "n": 1024,
+      "radius": 8.450984572413335,
+      "variance": 262.6280646957808
+    },
+    {
+      "action": 71,
+      "interval": [
+        -8.516406762609572,
+        8.439630701214371
+      ],
+      "mean": -0.03838803069760099,
+      "n": 1024,
+      "radius": 8.478018731911972,
+      "variance": 268.17959911467915
+    }
+  ],
+  "seed": 34290253,
+  "selection_only": true
+}

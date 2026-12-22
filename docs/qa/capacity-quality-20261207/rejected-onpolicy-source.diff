@@ -1,0 +1,37 @@
+diff --git a/gto/qualification/multiplayer_joint.py b/gto/qualification/multiplayer_joint.py
+index ae25b1e..fd30a80 100644
+--- a/gto/qualification/multiplayer_joint.py
++++ b/gto/qualification/multiplayer_joint.py
+@@ -284,7 +284,7 @@ class SparseJoint:
+     def __init__(self,native,game,*,seed=17124101,decks=None,weights=None,epsilon=.2,
+                  action_scope='preflop',max_nodes=20000,max_seconds=2,max_infosets=8000,proposal='node',average_mode='sampled'):
+         config=checked_config(game)
+-        if (average_mode not in ('sampled','lazy') or (average_mode=='lazy' and action_scope!='preflop') or proposal not in ('node','trajectory') or type(seed) is not int or type(epsilon) not in (int,float) or not 0<epsilon<=1
++        if (average_mode not in ('sampled','lazy') or (average_mode=='lazy' and action_scope!='preflop') or proposal not in ('node','trajectory') or type(seed) is not int or type(epsilon) not in (int,float) or not 0<=epsilon<=1 or (epsilon==0 and (average_mode!='lazy' or proposal!='node'))
+                 or action_scope not in ('allin','preflop') or type(max_nodes) is not int or not 1<=max_nodes<=100000
+                 or type(max_seconds) not in (int,float) or not 0<max_seconds<=30
+                 or type(max_infosets) is not int or not 1<=max_infosets<=100000):raise ValueError('finite sparse N-owner budgets/proposal')
+@@ -353,8 +353,12 @@ class SparseJoint:
+                 value=float(target@values)
+                 scale=math.exp(math.fsum(logreach[i] for i in range(self.N) if i!=owner)-logq) if all(logreach[i]!=-math.inf for i in range(self.N) if i!=owner) else 0.
+                 maxscale=max(maxscale,scale);add(grads,key,eventmass*scale*(np.array(values)-value));return value
+-            weight=math.exp(logreach[p]-logq) if logreach[p]!=-math.inf else 0.
+-            maxavg=max(maxavg,weight);add(avgs,key,eventmass*weight*target)
++            # Lazy averages integrate own chance/reach analytically. Computing
++            # this UNUSED inverse-prefix estimator can overflow in many seats
++            # even when the actual CF estimator is perfectly bounded.
++            if self.average_mode=='sampled':
++                weight=math.exp(logreach[p]-logq) if logreach[p]!=-math.inf else 0.
++                maxavg=max(maxavg,weight);add(avgs,key,eventmass*weight*target)
+             if self.proposal=='node':mix=1-self.epsilon;uniform=self.epsilon
+             else:
+                 # Posterior of a once-per-trajectory target/uniform mixture.
+@@ -363,7 +367,7 @@ class SparseJoint:
+                 a=math.log1p(-self.epsilon)+lp if self.epsilon<1 else -math.inf;b=math.log(self.epsilon)+loguniform
+                 top=max(a,b);den=math.exp(a-top)+math.exp(b-top);mix=math.exp(a-top)/den;uniform=math.exp(b-top)/den
+             q=mix*target+uniform/len(target)
+-            if audit:choices=[(j,float(q[j])) for j in range(len(q))]
++            if audit:choices=[(j,float(q[j])) for j in range(len(q)) if q[j]>0]
+             else:
+                 u=stream.random();j=int(np.searchsorted(np.cumsum(q),u,side='right'));j=min(j,len(q)-1);choices=[(j,1.)]
+             value=0.

@@ -1,0 +1,49 @@
+{
+  "RNG_exact": true,
+  "all4_R_A_prior_visits_SHA_exact": true,
+  "curve": [
+    {
+      "catalog_seed": 17251201,
+      "evaluation_CPU": 5.437676812999996,
+      "finite": {
+        "BR_BB_bb": 2.7888700729156346,
+        "BR_SB_bb": 3.298362174781629,
+        "EV_bb": -0.1594407304038754,
+        "NashConv_bb": 6.087232247697264,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "mode": "current",
+      "selection": false,
+      "state": "selected"
+    },
+    {
+      "catalog_seed": 17251201,
+      "evaluation_CPU": 5.384146794999992,
+      "finite": {
+        "BR_BB_bb": 2.717714226870545,
+        "BR_SB_bb": 3.265520207657304,
+        "EV_bb": -0.14464123476857924,
+        "NashConv_bb": 5.98323443452785,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "mode": "current",
+      "selection": false,
+      "state": "one_storage_validation_update"
+    }
+  ],
+  "formal_pass": 0,
+  "nextstep_SHA": {
+    "A": "f578911edbfdec4e1e5e9f86f700e1d282c2544537fe6c052c0bfee83e76bbdf",
+    "R": "657b8b334b6d8b64fa065606a14c5334601c6a12b687c4a543cfc0293b71cf3b",
+    "prior": "aa2d41d7efa5e1abb1430bea23a6925af560f610599f124fea4c39d890e9d7f6",
+    "visits": "43ff4cc5636d877b193448f4d22db6f9e49990eb193f0d724d9a88cd78d6d3b9"
+  },
+  "not_adopted_new_state": true,
+  "original_pre_serialization_Game_vs_restored_Game": true,
+  "peak_RSS_bytes": 7626166272,
+  "source_sha": "413a5c025cf76a4336614c82cb4be2ffa670d979a15f5c11d8c9ad1023630a84"
+}

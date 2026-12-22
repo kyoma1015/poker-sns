@@ -1,0 +1,328 @@
+{
+  "base_HEAD": "a79e7bd9b8d817e73f0e6943df2633e5816c83f0",
+  "tests": {
+    "command": "QUALIFICATION_BUILD=/tmp/native-qualification OPENBLAS_NUM_THREADS=1 PYTHONPATH=/tmp/pr120-reconciled python -B -m unittest gto.qualification.test_nonterminal_ev gto.qualification.test_nonterminal_frontier gto.qualification.test_profile_resources gto.qualification.test_nonterminal_eval_plan -v",
+    "unique_tests": 25,
+    "seconds": 17.456,
+    "status": "PASS"
+  },
+  "private_vector_fixture": {
+    "hands": 1081,
+    "legal_pairs": 1070190,
+    "prefix_CPU": 0.014229556000000088,
+    "dense_CPU": 0.73738137,
+    "original_policy_cells": 0
+  },
+  "private_sum_CPU_speedup": 51.82040606186135,
+  "timing_scope": "private sum only; rank preparation and compile excluded from BOTH paths; new fixture, not original policy",
+  "new_fixture_width_BB": {
+    "old_immediate_fold_only": 100,
+    "same_two_node_priority": 50,
+    "fully_analytical_terminal": 0
+  },
+  "frontier": {
+    "kind": "independent synthetic finite fixture; not original-policy precision",
+    "result": {
+      "interval": {
+        "EV_interval": [
+          -5e-324,
+          3.3750000000000004
+        ],
+        "BR_interval": [
+          -5e-324,
+          3.7500000000000004
+        ],
+        "gain_interval": [
+          -5e-324,
+          3.7500000000000004
+        ],
+        "interval_export_width_excess_upper": {
+          "EV": 4.440892098500627e-16,
+          "BR": 4.440892098500627e-16,
+          "gain": 4.440892098500627e-16
+        },
+        "arithmetic": "exact binary-rational normalized inputs, outward float export",
+        "visited_public_nodes": 7,
+        "frontier_nodes": 4,
+        "scope": "declared finite chance/action game only; caller must prove uniform frontier envelopes",
+        "full_native_BR_upper": null,
+        "formal_pass": false
+      },
+      "tagged_uncertainty": {
+        "frontier_BR_width_upper": 3.7500000000000013,
+        "frontier_EV_width_upper": 3.3750000000000013,
+        "frontier_gain_width_upper": 7.125000000000003,
+        "interval_export_width_excess_upper": {
+          "EV": 4.440892098500627e-16,
+          "BR": 4.440892098500627e-16,
+          "gain": 4.440892098500627e-16
+        },
+        "joint_error_BR_upper": 3.7500000000000004,
+        "component_BR_width_uppers": {
+          "continuation": 2.2500000000000004,
+          "omitted_raise": 1.5000000000000002
+        },
+        "sum_component_BR_width_uppers": 3.7500000000000013,
+        "cut_resolution_decrease_intervals": {},
+        "arithmetic": "binary-rational component coverage; exact normalized chance/reach and sequence-plan propagation; outward export",
+        "information_constraint": "hidden chance/opponent reach integrated before shared-infoset max",
+        "chance_scope": "explicit declared finite law ONLY",
+        "caller_uniform_continuation_proof_required": true,
+        "full_native_BR_upper": null,
+        "full_native_NashConv_upper": null,
+        "formal_pass": false
+      },
+      "refinement_priorities": [
+        {
+          "node": 5,
+          "tag": "continuation",
+          "BR_upper_decrease_interval": [
+            0.7499999999999996,
+            0.7500000000000004
+          ],
+          "refined_BR_interval": [
+            -5e-324,
+            3.0000000000000004
+          ]
+        },
+        {
+          "node": 3,
+          "tag": "omitted_raise",
+          "BR_upper_decrease_interval": [
+            0.0,
+            4.440892098500626e-16
+          ],
+          "refined_BR_interval": [
+            -5e-324,
+            3.7500000000000004
+          ]
+        }
+      ],
+      "root_responses": null,
+      "priority_evaluations": 2,
+      "scope": "declared finite chance/action game; caller-proved uniform analytic/native intervals",
+      "root_response_scope": "common owner root infoset only; hidden reach integrated before max",
+      "all_chance_error_upper": null,
+      "full_native_BR_upper": null,
+      "full_native_NashConv_upper": null,
+      "formal_pass": false
+    },
+    "tests": "3 new tests + 5 existing native-frontier regressions PASS",
+    "unknown": [
+      "uniform52 completion",
+      "full native BR",
+      "full native NashConv",
+      "caller analytic envelope proof"
+    ]
+  },
+  "resources": {
+    "status": "PURE_CALCULATOR_FIXTURE_TESTS_ONLY",
+    "source": "/workspace/poker-sns/docs/qa/release-acceleration-20261208/multiplayer/9max-active-gate.json",
+    "canonical_sha": "a79e7bd9b8d817e73f0e6943df2633e5816c83f0",
+    "measurement_provenance": "Existing saved JSON read; no new solver execution and no protected snapshots read",
+    "measurement_pairs": [
+      {
+        "seed": 17124101,
+        "measured_old": {
+          "updates": 74,
+          "rows": 19809,
+          "pure_CPU": 19.348656092999995,
+          "RSS": 237207552
+        },
+        "measured_active": {
+          "updates": 238,
+          "rows": 4944,
+          "pure_CPU": 30.08275136399998,
+          "RSS": 237207552
+        },
+        "measured_same_64_step_rows": {
+          "old": 17245,
+          "active": 1442
+        },
+        "inferred_same_64_step_row_reduction": 0.9163815598724268,
+        "pilot_plan": {
+          "status": "INFERRED_LOCAL_LINEAR_PILOT_ONLY",
+          "planned_unit_cap": 237,
+          "projected_cpu_seconds": 29.956353249025188,
+          "cpu_limit_seconds": 30,
+          "projected_rows": 4924,
+          "row_limit": 5000,
+          "projected_payload_bytes": "UNKNOWN",
+          "storage_limit_bytes": null,
+          "storage_gate": "UNKNOWN",
+          "measured_process_peak_rss_bytes": 237207552,
+          "projected_peak_rss_bytes": "UNKNOWN",
+          "formal_quality_resources": "UNKNOWN",
+          "completion_date": "UNKNOWN"
+        }
+      },
+      {
+        "seed": 17124102,
+        "measured_old": {
+          "updates": 74,
+          "rows": 19729,
+          "pure_CPU": 19.26536164700002,
+          "RSS": 237207552
+        },
+        "measured_active": {
+          "updates": 233,
+          "rows": 4837,
+          "pure_CPU": 30.14544588000018,
+          "RSS": 237207552
+        },
+        "measured_same_64_step_rows": {
+          "old": 16896,
+          "active": 1407
+        },
+        "inferred_same_64_step_row_reduction": 0.9167258522727273,
+        "pilot_plan": {
+          "status": "INFERRED_LOCAL_LINEAR_PILOT_ONLY",
+          "planned_unit_cap": 231,
+          "projected_cpu_seconds": 29.886686687897175,
+          "cpu_limit_seconds": 30,
+          "projected_rows": 4796,
+          "row_limit": 5000,
+          "projected_payload_bytes": "UNKNOWN",
+          "storage_limit_bytes": null,
+          "storage_gate": "UNKNOWN",
+          "measured_process_peak_rss_bytes": 237207552,
+          "projected_peak_rss_bytes": "UNKNOWN",
+          "formal_quality_resources": "UNKNOWN",
+          "completion_date": "UNKNOWN"
+        }
+      }
+    ],
+    "proposed_grid": {
+      "status": "PROPOSED_NOT_APPROVED",
+      "equal_stack_scenarios": 320,
+      "seat_counts": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "stack_labels": [
+        "proposed-stack-label-01",
+        "proposed-stack-label-02",
+        "proposed-stack-label-03",
+        "proposed-stack-label-04",
+        "proposed-stack-label-05",
+        "proposed-stack-label-06",
+        "proposed-stack-label-07",
+        "proposed-stack-label-08",
+        "proposed-stack-label-09",
+        "proposed-stack-label-10",
+        "proposed-stack-label-11",
+        "proposed-stack-label-12",
+        "proposed-stack-label-13",
+        "proposed-stack-label-14",
+        "proposed-stack-label-15",
+        "proposed-stack-label-16",
+        "proposed-stack-label-17",
+        "proposed-stack-label-18",
+        "proposed-stack-label-19",
+        "proposed-stack-label-20"
+      ],
+      "profile_labels": [
+        "A1",
+        "A7"
+      ],
+      "unequal_stack_total": "UNKNOWN: continuous stack vectors are not finitely enumerable"
+    },
+    "grid_caveat": "Labels are counting fixtures, not adopted stack values or approved profiles; 8*20*2=320 only for this explicit equal-stack proposal.",
+    "precision_fixture": {
+      "status": "INFERRED_CONDITIONAL_BOUND",
+      "samples": 6636,
+      "weighted_payoff_width": 0.4,
+      "epsilon": 0.01,
+      "delta": 0.05,
+      "comparisons": 100,
+      "formal_strategy_quality": "UNKNOWN"
+    },
+    "precision_fixture_caveat": "0.1 mass, 4 bb certified payoff width, 0.01 bb and 100 comparisons are illustrative inputs, not measured residuals.",
+    "action_work_fixture": {
+      "joint_deals": 1000,
+      "shared_deal_action_evaluations": 3000,
+      "analytic_term_evaluations": 21,
+      "runtime_seconds": "UNKNOWN: benchmark action/term cost first"
+    },
+    "unknowns": [
+      "formal convergence iterations",
+      "per-row serialized bytes",
+      "peak memory scaling",
+      "multiway full tree size",
+      "parallel efficiency",
+      "actual residual masses and certified payoff ranges",
+      "formal profile approval",
+      "unequal-stack discretization"
+    ],
+    "tests": "python -m unittest discover -s /tmp/pr120-reconciled/gto/qualification -p test_profile_resources.py -v: 7 PASS",
+    "non_execution": [
+      "training",
+      "completed Jam/Fold reevaluation",
+      "protected snapshot reads",
+      "fetch",
+      "CI",
+      "remote writes",
+      "fees",
+      "production",
+      "main"
+    ],
+    "campaign_allocation_fixture": {
+      "status": "PROPOSED_CAPPED_ALLOCATION_NOT_QUALITY_FORECAST",
+      "runs": 640,
+      "stage_cpu_allocations_seconds": {
+        "pilot": 19200,
+        "fixed_policy_EV": 38400
+      },
+      "total_cpu_allocation_seconds": 57600,
+      "ideal_full_utilization_wall_seconds": 14400.0,
+      "payload_storage_bytes": "UNKNOWN",
+      "stage_quality_sufficiency": "UNKNOWN",
+      "completion_date": "UNKNOWN"
+    },
+    "campaign_allocation_caveat": "Illustrative proposed caps only: 640 runs, 19200 pilot CPU seconds plus 38400 EV CPU seconds = 16 CPU hours. The 60-second EV cap is an arbitrary fixture, not measured. 4 hours at 4 fully utilized cores is ideal arithmetic only. No sufficiency or completion date forecast."
+  },
+  "source_SHA": {
+    "nonterminal_ev.py": "b360c02bc77c89be6979e3ccf0ad09eb5a49537ca91b898cbd7fdc57beca1ba5",
+    "test_nonterminal_ev.py": "9574d105c02e91a092d909bbc05de9d8e1dc469873cd71ed794db8965b51df6b",
+    "nonterminal_frontier.py": "a6d97fb64f8098eb930d59acd90129379c3f13d3bdcbfcacc823da85c7774e61",
+    "test_nonterminal_frontier.py": "2d84f6c918c2729f701f9f38cdbb4f85912c34730e37f42ffe29f5da605114ab",
+    "profile_resources.py": "dd7616a4a66e3160c5a94f710c47a1713487262bd02fa79d2da8f1cb564f7295",
+    "test_profile_resources.py": "55e24c55b9ff2f39703761c3c662b6ff3be6c0a20546ea199059601db80c95a6",
+    "nonterminal_eval_plan.py": "5804bd50161992bf1bf0cdaef1520d7a64af8d787bc7641ee75c93e34ce9c157",
+    "test_nonterminal_eval_plan.py": "3ba83ab0bc12c9872601f17d9d3c933769762e149b4b7357cefb48a35ae204b5"
+  },
+  "original_policy": {
+    "new_nonterminal_precision_cells": 0,
+    "completed_Jam_or_Fold_recomputed": 0,
+    "learning_updates": 0,
+    "protected_snapshots_read": 0,
+    "formal_pass": 0,
+    "full_native_BR_upper": null
+  },
+  "user_audited_baseline": {
+    "run": 48682735893,
+    "jobs_success": 65,
+    "units_success": 52,
+    "Jam_proposal_precision": 1014,
+    "Fold_precision": 1014,
+    "nonFold_nonJam_evaluated": 84838,
+    "nonFold_nonJam_precision": 0,
+    "residual_rollouts": 0,
+    "new_Jam_samples": 5213574227,
+    "total_Jam_samples": 5817554003,
+    "BR_decks": 512,
+    "BR_gain_uppers_BB": [
+      80.04535289242679,
+      86.29873030290379,
+      79.05297215114875,
+      75.58053138148593
+    ],
+    "provenance": "User independent audit;65/65 job SUCCESS separately read-verified. Logs not reaggregated and no cells recomputed."
+  }
+}

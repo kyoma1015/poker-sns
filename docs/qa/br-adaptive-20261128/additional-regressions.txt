@@ -1,0 +1,9 @@
+test_budget_rollback_keeps_RNG_and_accumulators (gto.qualification.test_fold_baseline.BaselineOracle.test_budget_rollback_keeps_RNG_and_accumulators) ... ok
+test_three_owner_audit_gradient_and_average_and_resume (gto.qualification.test_fold_baseline.BaselineOracle.test_three_owner_audit_gradient_and_average_and_resume) ... ok
+test_noninvariant_range_rejected (gto.qualification.test_terminal_call.Call.test_noninvariant_range_rejected) ... ok
+test_uniform_legal_prior_counterfactual_likelihood (gto.qualification.test_terminal_call.Call.test_uniform_legal_prior_counterfactual_likelihood) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.967s
+
+OK

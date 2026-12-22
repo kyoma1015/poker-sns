@@ -1,0 +1,303 @@
+{
+  "seed": 17120101,
+  "baseline_asset": 839287870,
+  "baseline_SHA": "sha256:20d2154b1a58c5f393186fd74bc5de07751e5da61eff5e2e732733342af99523",
+  "source_sha": "5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+  "setup_CPU": 25.772555491,
+  "pure_learning_CPU": 303.71155240300027,
+  "updates": 45,
+  "adopted_updates": 14,
+  "mode": "historical",
+  "curve": [
+    {
+      "target_CPU": 0,
+      "pure_CPU": 0,
+      "updates": 0,
+      "mode": "historical",
+      "fine": {
+        "EV_bb": -0.0040996086996364575,
+        "BR_SB_bb": 2.397275868255045,
+        "BR_BB_bb": 2.0070483487815243,
+        "NashConv_bb": 4.404324217036569,
+        "physical_infosets": true,
+        "full_native_BR_upper": null,
+        "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+        "policy_digest": "cfb15596b5a9c471b51e76c0022c6653045c63f12bceb4b4a0590e74595dffac",
+        "completion_audit": {
+          "checked_rows": 25454,
+          "changed_rows": 0,
+          "max_probability_error": 0.0,
+          "outside_support_mass": 0.0
+        },
+        "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+        "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+      },
+      "pilot_gains": [
+        -0.5248974116161617,
+        -1.8627189867424243,
+        -0.130859375,
+        -1.01953125,
+        0.0
+      ],
+      "score": 4.404324217036569,
+      "selection_only": true
+    },
+    {
+      "target_CPU": 90,
+      "pure_CPU": 91.26784989300005,
+      "updates": 14,
+      "choices": [
+        {
+          "mode": "historical",
+          "fine": {
+            "EV_bb": -0.013358237833116009,
+            "BR_SB_bb": 2.3550425396708197,
+            "BR_BB_bb": 1.9799992767070498,
+            "NashConv_bb": 4.33504181637787,
+            "physical_infosets": true,
+            "full_native_BR_upper": null,
+            "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+            "policy_digest": "a8237edd1d84bb20df4f8321a195ff18044adbe1371a9e032b91d6bf1547b1b7",
+            "completion_audit": {
+              "checked_rows": 25454,
+              "changed_rows": 0,
+              "max_probability_error": 0.0,
+              "outside_support_mass": 0.0
+            },
+            "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+            "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+          },
+          "pilot_gains": [
+            -0.6259173768939394,
+            -2.066366792929293,
+            -0.2021484375,
+            -0.9541015625,
+            -0.1396484375
+          ],
+          "score": 4.33504181637787,
+          "gain": 0
+        },
+        {
+          "mode": "current",
+          "fine": {
+            "EV_bb": 0.013685790448540291,
+            "BR_SB_bb": 2.356742598564173,
+            "BR_BB_bb": 2.0545679350094828,
+            "NashConv_bb": 4.411310533573656,
+            "physical_infosets": true,
+            "full_native_BR_upper": null,
+            "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+            "policy_digest": "702c87c310e0ca0b65b891b657a5c914bb2c58c8f129045c067b0c45403ae601",
+            "completion_audit": {
+              "checked_rows": 25454,
+              "changed_rows": 0,
+              "max_probability_error": 0.0,
+              "outside_support_mass": 0.0
+            },
+            "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+            "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+          },
+          "pilot_gains": [
+            -0.6849500868055556,
+            -2.0393288352272725,
+            0.5224609375,
+            -0.796875,
+            0.40625
+          ],
+          "score": 4.933771471073656,
+          "gain": 0.5224609375
+        }
+      ],
+      "chosen_updates": 14,
+      "allow_next": true,
+      "selection_only": true
+    }
+  ],
+  "selection_catalog_seed": 202629220201,
+  "final_catalog_seed": 202629220301,
+  "selection_world_seed": 202629220401,
+  "final_world_seed": 202629220501,
+  "native_worlds": 2048,
+  "family": 0.999,
+  "events": 200,
+  "independent_final_fine": {
+    "EV_bb": -0.0360695678901231,
+    "BR_SB_bb": 2.370975403039318,
+    "BR_BB_bb": 2.0637912321438567,
+    "NashConv_bb": 4.434766635183175,
+    "physical_infosets": true,
+    "full_native_BR_upper": null,
+    "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+    "policy_digest": "a8237edd1d84bb20df4f8321a195ff18044adbe1371a9e032b91d6bf1547b1b7",
+    "completion_audit": {
+      "checked_rows": 25454,
+      "changed_rows": 0,
+      "max_probability_error": 0.0,
+      "outside_support_mass": 0.0
+    },
+    "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+    "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+  },
+  "baseline_same_final_fine": {
+    "EV_bb": -0.0311087051054441,
+    "BR_SB_bb": 2.444723850086097,
+    "BR_BB_bb": 2.1201792509298363,
+    "NashConv_bb": 4.564903101015933,
+    "physical_infosets": true,
+    "full_native_BR_upper": null,
+    "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+    "policy_digest": "cfb15596b5a9c471b51e76c0022c6653045c63f12bceb4b4a0590e74595dffac",
+    "completion_audit": {
+      "checked_rows": 25454,
+      "changed_rows": 0,
+      "max_probability_error": 0.0,
+      "outside_support_mass": 0.0
+    },
+    "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+    "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+  },
+  "finite_scope": "completed served policy finite support/catalog BR; full native UNKNOWN",
+  "native": {
+    "EV": {
+      "n": 2048,
+      "mean": -0.05583298808396465,
+      "variance": 87.34092790628762,
+      "radius": 2.5192714639435145,
+      "interval": [
+        -2.575104452027479,
+        2.46343847585955
+      ]
+    },
+    "paired_EV_difference": {
+      "n": 2048,
+      "mean": 0.12551664101957072,
+      "variance": 31.905990585317756,
+      "radius": 3.5746800085066637,
+      "interval": [
+        -3.4491633674870927,
+        3.7001966495262346
+      ]
+    },
+    "gains": {
+      "open3p5": {
+        "n": 2048,
+        "mean": -0.03025062638099747,
+        "variance": 100.04333865400476,
+        "radius": 4.063313297798141,
+        "interval": [
+          -4.093563924179138,
+          4.033062671417143
+        ]
+      },
+      "open8": {
+        "n": 2048,
+        "mean": -0.7382584388809975,
+        "variance": 117.31216361423968,
+        "radius": 4.1563464422307295,
+        "interval": [
+          -4.894604881111727,
+          3.418088003349732
+        ]
+      },
+      "threebet10p5": {
+        "n": 2048,
+        "mean": -0.05674235026041666,
+        "variance": 27.623278337858405,
+        "radius": 3.530598962558599,
+        "interval": [
+          -3.5873413128190155,
+          3.4738566122981824
+        ]
+      },
+      "river_jam": {
+        "n": 2048,
+        "mean": -0.5907709911616161,
+        "variance": 83.06048205022186,
+        "radius": 3.963601326251063,
+        "interval": [
+          -4.554372317412679,
+          3.3728303350894473
+        ]
+      },
+      "river_nuts": {
+        "n": 2048,
+        "mean": -0.046825678661616146,
+        "variance": 14.706736911132507,
+        "radius": 3.371128730016831,
+        "interval": [
+          -3.4179544086784475,
+          3.3243030513552148
+        ]
+      }
+    },
+    "candidate_independent_attacks": true,
+    "attack_ids": [
+      "f660b14aa6bf8776f91ffd5a7230a8c5f541780b267b1e3e759bb719b6669362",
+      "ec75fe5daa38ec5338ad1bfe25e8f7a6dbd0c71185318582fd8b52d1e1f1c6bb",
+      "97abf71a687fa8e135cab9cc5fe04a207d5cf85a08ba16f5c299ffd976a61323",
+      "8ef9b74f06e85095dc9786dafe3b49e14d8477a426e73f7cf4265dc652aaaa51",
+      "9fd8d6c51db038831f588945ede2f0dbd91d463ca2f6ade4b83bfd317df3fab3"
+    ]
+  },
+  "frequency_hands": {
+    "rfi": 169,
+    "vs_open3p5": 169,
+    "vs_3bet10p5": 169
+  },
+  "digest": "a8237edd1d84bb20df4f8321a195ff18044adbe1371a9e032b91d6bf1547b1b7",
+  "evaluation_CPU": 418.1749586,
+  "full_native_BR_upper": null,
+  "full_native_NashConv_upper": null,
+  "formal_EV_precision_cells": 0,
+  "formal_pass": 0,
+  "root_support": 15,
+  "omitted_root_actions": 84,
+  "peak_RSS_bytes": 11938816000,
+  "new_numeric_asset": {
+    "bytes": 68823040,
+    "sha256": "f49e0292a7a4713c35f4b7b194f223351d00d37a4e4c445ecf66c997125f4019",
+    "parent_required": true,
+    "parent_actual_asset": 839287870,
+    "schema": "streamed-xor-numeric-v1"
+  },
+  "selected_array_SHA": {
+    "R": "c8fe64a56f461445dd45f6c4b375442f7ec84e4b5ab54eb5f44e884abf942bd3",
+    "A": "be8fd452663987e258be1aa02b08298e4fed5a000dbf024560580cc495ea87d4",
+    "prior": "7310f7cb7e45d84085e3138b0871c41956a4055b72822f9c150e6aa9f7f2c910",
+    "visits": "a1b74c3174f926a02ad370a0125a15e5d126ec2cd9b67617fda688fdd3b23c4f"
+  },
+  "save_CPU": 17.10738228400004,
+  "wall": 883.2375773159999,
+  "resources": {
+    "cpu_count": 4,
+    "affinity_count": 4,
+    "disk_free_bytes": 90514653184,
+    "memory_total": "MemTotal:       16366636 kB",
+    "cpu_max": "max 100000",
+    "remaining_seed_bytes": 74115678,
+    "job_timeout_minutes": 35,
+    "runner_temporary": true
+  },
+  "previous_delta_asset": 843845697,
+  "chain_length": 2,
+  "selected_numeric_asset": {
+    "id": 844598269,
+    "bytes": 68823040,
+    "SHA": "sha256:f49e0292a7a4713c35f4b7b194f223351d00d37a4e4c445ecf66c997125f4019",
+    "all4_RNG_nextstep_readback": true
+  },
+  "actual_report_asset": {
+    "id": 844598765,
+    "bytes": 21498,
+    "SHA": "8d1210498b0db451b3da970dd491d81b04c881ef0699b76baaa77b122d8e3ae4",
+    "readback_SHA_exact": true
+  },
+  "actual_numeric_dependency_order": [
+    839287870,
+    843845697,
+    844598269
+  ],
+  "receipt_parent_label_note": "new_numeric_asset.parent_actual_asset is the inherited frozen fallback label, not the XOR numeric input. Numeric input is previous_delta_asset; restore full then previous delta then selected delta.",
+  "actual_XOR_depth": 2,
+  "policy_creator_source_SHA": "5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8"
+}

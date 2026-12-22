@@ -1,0 +1,218 @@
+{
+  "seed": 17120102,
+  "baseline_asset": 839310503,
+  "baseline_SHA": "sha256:c3a5e85047f20e192b3ced99dd7020ba391d4977676bc2bd4792cb69f5fb6b5f",
+  "source_sha": "5b69401ab5f6896dea14dc39020046b50a6c2e9c40769d8c69a02c8211a8a3e8",
+  "setup_CPU": 19.012830404,
+  "pure_learning_CPU": 96.11477374599997,
+  "updates": 15,
+  "adopted_updates": 0,
+  "mode": "current",
+  "curve": [
+    {
+      "target_CPU": 0,
+      "pure_CPU": 0,
+      "updates": 0,
+      "mode": "current",
+      "fine": {
+        "EV_bb": -0.006612616571714869,
+        "BR_SB_bb": 2.595020710295066,
+        "BR_BB_bb": 2.0189682673755325,
+        "NashConv_bb": 4.613988977670599,
+        "physical_infosets": true,
+        "full_native_BR_upper": null,
+        "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+        "policy_digest": "39cc5bce98c6687974547108af6b23df621b75feb9f78d002d0565aebf2c7e39",
+        "completion_audit": {
+          "checked_rows": 25454,
+          "changed_rows": 0,
+          "max_probability_error": 0.0,
+          "outside_support_mass": 0.0
+        },
+        "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+        "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+      },
+      "pilot_gains": [
+        0.6644324100378789,
+        -0.6754409327651515,
+        -0.427734375,
+        -1.001953125,
+        0.0
+      ],
+      "score": 5.278421387708478,
+      "selection_only": true
+    }
+  ],
+  "selection_catalog_seed": 202629220202,
+  "final_catalog_seed": 202629220302,
+  "selection_world_seed": 202629220402,
+  "final_world_seed": 202629220502,
+  "native_worlds": 2048,
+  "family": 0.999,
+  "events": 200,
+  "independent_final_fine": {
+    "EV_bb": 0.017342175049301294,
+    "BR_SB_bb": 2.9288166151764186,
+    "BR_BB_bb": 2.320640064168075,
+    "NashConv_bb": 5.249456679344494,
+    "physical_infosets": true,
+    "full_native_BR_upper": null,
+    "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+    "policy_digest": "39cc5bce98c6687974547108af6b23df621b75feb9f78d002d0565aebf2c7e39",
+    "completion_audit": {
+      "checked_rows": 25454,
+      "changed_rows": 0,
+      "max_probability_error": 0.0,
+      "outside_support_mass": 0.0
+    },
+    "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+    "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+  },
+  "baseline_same_final_fine": {
+    "EV_bb": 0.017342175049301294,
+    "BR_SB_bb": 2.9288166151764186,
+    "BR_BB_bb": 2.320640064168075,
+    "NashConv_bb": 5.249456679344494,
+    "physical_infosets": true,
+    "full_native_BR_upper": null,
+    "scope": "same served policy on finite private-pair/catalog/public support; full native chance and omitted actions UNKNOWN",
+    "policy_digest": "39cc5bce98c6687974547108af6b23df621b75feb9f78d002d0565aebf2c7e39",
+    "completion_audit": {
+      "checked_rows": 25454,
+      "changed_rows": 0,
+      "max_probability_error": 0.0,
+      "outside_support_mass": 0.0
+    },
+    "evaluator_source_SHA": "3eec402ce9534734a1e6bd1eb692a323878d36a84d0aaa18d34b3ca06039c77b",
+    "BR_source_SHA": "c98bf56b23832e5d696772f94dffa7cfd56c4ca65adbf1652be1edfe966e8bad"
+  },
+  "finite_scope": "completed served policy finite support/catalog BR; full native UNKNOWN",
+  "native": {
+    "EV": {
+      "n": 2048,
+      "mean": 0.17525104561237373,
+      "variance": 67.72791350070636,
+      "radius": 2.3940229716225643,
+      "interval": [
+        -2.2187719260101906,
+        2.569274017234938
+      ]
+    },
+    "paired_EV_difference": {
+      "n": 2048,
+      "mean": 0.0,
+      "variance": 0.0,
+      "radius": 2.9407112451597732,
+      "interval": [
+        -2.9407112451597732,
+        2.9407112451597732
+      ]
+    },
+    "gains": {
+      "open3p5": {
+        "n": 2048,
+        "mean": -0.0965489859532828,
+        "variance": 70.60944854053764,
+        "radius": 3.8838229904916832,
+        "interval": [
+          -3.980371976444966,
+          3.7872740045384004
+        ]
+      },
+      "open8": {
+        "n": 2048,
+        "mean": -0.6639885179924242,
+        "variance": 89.98263858357085,
+        "radius": 4.005371657027674,
+        "interval": [
+          -4.669360175020098,
+          3.34138313903525
+        ]
+      },
+      "threebet10p5": {
+        "n": 2048,
+        "mean": -0.015132403132891416,
+        "variance": 9.473898135589645,
+        "radius": 3.286169917079932,
+        "interval": [
+          -3.3013023202128235,
+          3.2710375139470407
+        ]
+      },
+      "river_jam": {
+        "n": 2048,
+        "mean": -0.478515625,
+        "variance": 76.70276242672203,
+        "radius": 3.923674416147484,
+        "interval": [
+          -4.402190041147485,
+          3.445158791147484
+        ]
+      },
+      "river_nuts": {
+        "n": 2048,
+        "mean": 0.0,
+        "variance": 0.0,
+        "radius": 2.9407112451597732,
+        "interval": [
+          -2.9407112451597732,
+          2.9407112451597732
+        ]
+      }
+    },
+    "candidate_independent_attacks": true,
+    "attack_ids": [
+      "6f724524595ae2586433b6bd902c914d845d9eb865b5aff51b12307783982f7d",
+      "984232c9506249574b88185e12c6eedf562db829c43c3fd84fad5bc46e17cbad",
+      "dc162a8154867621aeacc6cfafd0b7555a6cb5ae8a0477628a7ef467babf1125",
+      "3af5455eaf95f75b3b807eaef44112075f9cce5985fe2f7694f2a9b6db2b76cb",
+      "486d5b90367cb99cced9f3983458393ab017a2ec2de4ad67a9224daa1894bac9"
+    ]
+  },
+  "frequency_hands": {
+    "rfi": 169,
+    "vs_open3p5": 169,
+    "vs_3bet10p5": 169
+  },
+  "digest": "39cc5bce98c6687974547108af6b23df621b75feb9f78d002d0565aebf2c7e39",
+  "evaluation_CPU": 319.81861760900006,
+  "full_native_BR_upper": null,
+  "full_native_NashConv_upper": null,
+  "formal_EV_precision_cells": 0,
+  "formal_pass": 0,
+  "root_support": 15,
+  "omitted_root_actions": 84,
+  "peak_RSS_bytes": 9872904192,
+  "save_CPU": 1.709648775999998,
+  "wall": 454.97490207199996,
+  "resources": {
+    "cpu_count": 4,
+    "affinity_count": 4,
+    "disk_free_bytes": 90483310592,
+    "memory_total": "MemTotal:       16366632 kB",
+    "cpu_max": "max 100000",
+    "remaining_seed_bytes": 58455137,
+    "job_timeout_minutes": 35,
+    "runner_temporary": true
+  },
+  "previous_delta_asset": 843857948,
+  "chain_length": 2,
+  "actual_report_asset": {
+    "id": 844629687,
+    "bytes": 6436,
+    "SHA": "d9f850589ac8cb51a9563deb8de3105c0296d99e87c3d48725a44d62a3e9641c",
+    "readback_SHA_exact": true
+  },
+  "actual_numeric_dependency_order": [
+    839310503,
+    843857948
+  ],
+  "actual_XOR_depth": 1,
+  "chain_length_note": "worker chain_length=2 is a planned maximum, but no new numeric asset was adopted; actual depth remains1.",
+  "policy_creator_source_SHA": "9bf26fffa46d9a767c2f847d4bb54be9f635c64f89bd3da53772e73f41ddddee",
+  "paired_EV_difference_exact_by_unchanged_policy": [
+    0.0,
+    0.0
+  ],
+  "paired_EV_note": "No new policy adopted. The identical served policy has exactly zero EV difference; the original generic Monte Carlo interval is retained without overwriting private evidence."
+}

@@ -1,0 +1,5 @@
+{
+  "actual_computational_checkpoint_restore": true,
+  "all5_arrays_next_step_and_RNG_exact": true,
+  "numeric_shards_saved": false
+}

@@ -1,0 +1,13 @@
+{
+  "statistical_radius": 88.789077050855,
+  "restricted_action_target_BR_upper": null,
+  "arithmetic_error_upper": null,
+  "assumptions": "frozen policy; independent declared strata; exact conditional private law; all BR actions in this restricted game; proved finite arithmetic envelope",
+  "full_native_BR_upper": null,
+  "formal_pass": false,
+  "method": "Jensen E sup >= sup E, one-sided McDiarmid for fixed policy/action game",
+  "finite_arithmetic_proof": "UNKNOWN for current floating HU measure; no restricted certificate issued",
+  "uniform_iid_board_count_for_radius_0p05": 15201805,
+  "optimistic_catalog_bias": "not controlled by shrinking the statistical radius",
+  "full_root_native_bound": "UNKNOWN: omitted actions and frontier proofs remain"
+}

@@ -1,0 +1,9 @@
+{
+  "all169": true,
+  "direct_CPU": 13.878776397,
+  "empirical_variance_times_CPU_ratio": 0.7541649306792239,
+  "not_population_dominance_proof": true,
+  "seed": 17120102,
+  "trials": 32,
+  "vector_CPU": 0.7163375750000001
+}

@@ -1,0 +1,26 @@
+{
+  "accepted": [
+    11
+  ],
+  "budget_rejected": [],
+  "complete_native_BR_upper": null,
+  "formal_pass": false,
+  "legal_count": 99,
+  "omitted": 86,
+  "omitted_size_error_upper": null,
+  "support": [
+    0,
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    18,
+    19,
+    102
+  ]
+}

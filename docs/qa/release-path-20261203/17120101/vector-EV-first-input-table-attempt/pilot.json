@@ -1,0 +1,32 @@
+{
+  "all169_vector_cost_charged": true,
+  "direct_CPU": 1.019550106000004,
+  "direct_n_per_trial": 4096,
+  "direct_variance_sum": 9.560576910453458,
+  "empirical_variance_CPU_ratio": 24.174820305509936,
+  "labels": [
+    "AA",
+    "A4s",
+    "K7s",
+    "QTs",
+    "KJo",
+    "J3s",
+    "T6s",
+    "99",
+    "Q8o",
+    "82s",
+    "75s",
+    "86o",
+    "J5o",
+    "A4o",
+    "44",
+    "73o",
+    "T2o"
+  ],
+  "not_statistical_proof_of_dominance": true,
+  "selection_only": true,
+  "trials": 32,
+  "vector_CPU": 2.016979390000003,
+  "vector_n_per_trial": 128,
+  "vector_variance_sum": 116.83002450018425
+}

@@ -1,0 +1,14 @@
+test_complete_private_BR_improves_and_latent_check_branch_does_not_call (gto.qualification.test_river_checkfold.SafeRiver.test_complete_private_BR_improves_and_latent_check_branch_does_not_call) ... FAIL
+
+======================================================================
+FAIL: test_complete_private_BR_improves_and_latent_check_branch_does_not_call (gto.qualification.test_river_checkfold.SafeRiver.test_complete_private_BR_improves_and_latent_check_branch_does_not_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/poker-sns/gto/qualification/test_river_checkfold.py", line 16, in test_complete_private_BR_improves_and_latent_check_branch_does_not_call
+    self.assertLess(new,old-1)
+AssertionError: 36.85000000000001 not less than 35.85000000000001
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)

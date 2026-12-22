@@ -1,0 +1,100 @@
+{
+  "base": "078df6188b774857ffb41ec997e31cdd621073ab",
+  "integrated": false,
+  "original_policy_evaluated": false,
+  "files": {
+    "B_ROLLOUT_RESULT.json": {
+      "bytes": 1354,
+      "SHA256": "f69171fa5d5dddb61924db20783540952c51766eb15d4eac942361d5c30fd863"
+    },
+    "README.md": {
+      "bytes": 5109,
+      "SHA256": "01a039be0af36f3067d86cfc9f5f53cac99222d76b574ceea549a837ef3adf8b"
+    },
+    "README_multiplayer.md": {
+      "bytes": 2680,
+      "SHA256": "fe68129fbf658db614c441c691a14640e112fd2b0cb8a9b9c2a7ce9b5e811c69"
+    },
+    "RESIDUAL_ROLLOUT.md": {
+      "bytes": 3875,
+      "SHA256": "73b7105a60164eabb7add98e46c2622e754a46189eb882406c75cc5e64c88ce0"
+    },
+    "aggregate_frames.py": {
+      "bytes": 7693,
+      "SHA256": "aec1c03c8af7b3ae609cc3511b3bf13898876003ec5f13fc4011daaedc367c59"
+    },
+    "d_prefix_result.json": {
+      "bytes": 1315,
+      "SHA256": "8dcc7f8b9c20afdd53ce9f04206a327902d8afe3cd3bd946e3578f93abe5e7ef"
+    },
+    "dependency_identity.json": {
+      "bytes": 14989,
+      "SHA256": "86a00838c8a74d3a33346ac20b4e13193ce0940a96b496be8ab8dfa82ad5def6"
+    },
+    "error_priority.py": {
+      "bytes": 2813,
+      "SHA256": "57b9dda564bb419d3678734ae245fa7f4ea5b671f979d152a63502c8230e2958"
+    },
+    "multiplayer_residual.py": {
+      "bytes": 5705,
+      "SHA256": "c96b0fe5bb8d87db664e3be73b4ae44e8d587f1ac1e0ce7f49b93d4c4e549147"
+    },
+    "pipeline_benchmark.json": {
+      "bytes": 3962,
+      "SHA256": "691ca198797f637ffac2ebd2fc5905e757809e601fbd054173045d790d68f746"
+    },
+    "prefix_shared_transport.py": {
+      "bytes": 6367,
+      "SHA256": "4c4ee1d7406dbfb95411a34fa0128a9fa63028481e23417d0763a1dc3732c355"
+    },
+    "prepared_nonterminal_components.py": {
+      "bytes": 3963,
+      "SHA256": "7c86c6de0b9329592ba801206192332e2d41910540a8f0d0bfdaff8fa7a9759e"
+    },
+    "residual_confidence.py": {
+      "bytes": 3361,
+      "SHA256": "c753ca0bdcbd8fac0116aa9abecfcf9d718b505cb04384bedea9368b95be9c16"
+    },
+    "residual_mixture.py": {
+      "bytes": 4474,
+      "SHA256": "abc114bc97674a77817509ad6d658481608c6d7c5a9c7e68e060575906cae337"
+    },
+    "residual_pipeline.py": {
+      "bytes": 3468,
+      "SHA256": "99c8011b57975b40abb526404b7a856b5ef628451b8142100d8ab420cf8160dc"
+    },
+    "residual_rollout.py": {
+      "bytes": 6345,
+      "SHA256": "0151e581e2b12e404eebe4bbdb9be5e5113e7a2961909a902b172e532c7b3e3c"
+    },
+    "test_multiplayer_residual.py": {
+      "bytes": 6613,
+      "SHA256": "5462a1a640b7387c0396cf9cbd85a88b43324bf348c9bf4073aa49a7cf412938"
+    },
+    "test_prefix_shared_transport.py": {
+      "bytes": 4455,
+      "SHA256": "78607a5764e40aa894df4df9f3b46f12090b64090f8ba657bb77234500fb083d"
+    },
+    "test_residual_confidence.py": {
+      "bytes": 2242,
+      "SHA256": "2e89e56e3a178c1705ecd3d0a3d7e46909f30c5070af42adb8082f46c4d0fd34"
+    },
+    "test_residual_pipeline.py": {
+      "bytes": 2173,
+      "SHA256": "aab102df565ce32672dc9a5f3b4c39bb35c1a5427b3797e1741334999ec2a550"
+    },
+    "test_residual_rollout.py": {
+      "bytes": 6960,
+      "SHA256": "abfd1676ba0335c3679f66ca8dbd77613f497861fa66ed45c24b53dd9b3431d0"
+    },
+    "test_witness_adapter.py": {
+      "bytes": 663,
+      "SHA256": "c845308dd13d19fd31bc8e75922d7c659de01d43a49d823f7d4facf6f56055c0"
+    },
+    "witness_adapter.py": {
+      "bytes": 447,
+      "SHA256": "fffc7adc93151635eaac42e034dd4b74aa411e090f6759c82f428696bf16c842"
+    }
+  },
+  "native_binary_SHA256": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9"
+}

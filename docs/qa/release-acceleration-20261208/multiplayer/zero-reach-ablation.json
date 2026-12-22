@@ -1,0 +1,130 @@
+[
+  {
+    "seed": 17124101,
+    "zero_reach_pruning": false,
+    "pure_CPU": 19.476372447999996,
+    "updates": 74,
+    "rows": 19809,
+    "pruned": 0,
+    "curve": [
+      {
+        "t": 16,
+        "CPU": 1.9409617789999998,
+        "rows": 4402
+      },
+      {
+        "t": 32,
+        "CPU": 5.160230845999999,
+        "rows": 8752
+      },
+      {
+        "t": 48,
+        "CPU": 9.507877737,
+        "rows": 13068
+      },
+      {
+        "t": 64,
+        "CPU": 14.951704527999999,
+        "rows": 17245
+      }
+    ],
+    "stop": "sparse infosetcap; incompletebatch",
+    "RSS": 237592576
+  },
+  {
+    "seed": 17124101,
+    "zero_reach_pruning": true,
+    "pure_CPU": 19.675858693000006,
+    "updates": 77,
+    "rows": 19835,
+    "pruned": 30,
+    "curve": [
+      {
+        "t": 16,
+        "CPU": 1.9914987910000015,
+        "rows": 4370
+      },
+      {
+        "t": 32,
+        "CPU": 5.0960658789999975,
+        "rows": 8643
+      },
+      {
+        "t": 48,
+        "CPU": 9.103185075999992,
+        "rows": 12600
+      },
+      {
+        "t": 64,
+        "CPU": 14.313089783999995,
+        "rows": 16606
+      }
+    ],
+    "stop": "sparse infosetcap; incompletebatch",
+    "RSS": 237592576
+  },
+  {
+    "seed": 17124102,
+    "zero_reach_pruning": false,
+    "pure_CPU": 18.104752446999967,
+    "updates": 74,
+    "rows": 19729,
+    "pruned": 0,
+    "curve": [
+      {
+        "t": 16,
+        "CPU": 1.8466687620000073,
+        "rows": 4250
+      },
+      {
+        "t": 32,
+        "CPU": 4.855104187000002,
+        "rows": 8552
+      },
+      {
+        "t": 48,
+        "CPU": 8.741406253999983,
+        "rows": 12666
+      },
+      {
+        "t": 64,
+        "CPU": 14.046045397999976,
+        "rows": 16896
+      }
+    ],
+    "stop": "sparse infosetcap; incompletebatch",
+    "RSS": 237592576
+  },
+  {
+    "seed": 17124102,
+    "zero_reach_pruning": true,
+    "pure_CPU": 18.824497631000007,
+    "updates": 76,
+    "rows": 19793,
+    "pruned": 23,
+    "curve": [
+      {
+        "t": 16,
+        "CPU": 1.7992681770000019,
+        "rows": 4227
+      },
+      {
+        "t": 32,
+        "CPU": 4.797379976000002,
+        "rows": 8400
+      },
+      {
+        "t": 48,
+        "CPU": 8.984850189999996,
+        "rows": 12443
+      },
+      {
+        "t": 64,
+        "CPU": 13.925560013000002,
+        "rows": 16568
+      }
+    ],
+    "stop": "sparse infosetcap; incompletebatch",
+    "RSS": 241917952
+  }
+]

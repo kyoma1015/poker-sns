@@ -1,0 +1,74 @@
+{
+  "CPU": 57.469804096000026,
+  "curve": [
+    {
+      "CPU": 57.469804096000026,
+      "cells": 8418805,
+      "coarse": {
+        "BR_BB_bb": 2.0359099896271062,
+        "BR_SB_bb": 5.5775016475701245,
+        "EV_bb": -0.019174601234414064,
+        "NashConv_bb": 7.613411637197231,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.779242526525384,
+        "BR_SB_bb": 6.767235564521938,
+        "EV_bb": -0.019174601234414064,
+        "NashConv_bb": 9.546478091047323,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "nodes": 4496,
+      "root_support": 15,
+      "updates": 2
+    }
+  ],
+  "digest": "51238890024b5b5b1363d19323b440f86b95e2c3bff52ded00826e8376171127",
+  "final_catalog_seed": 34301702,
+  "final_coarse": {
+    "BR_BB_bb": 1.9547509519944153,
+    "BR_SB_bb": 6.241914957947534,
+    "EV_bb": -0.013858575778149747,
+    "NashConv_bb": 8.196665909941949,
+    "full_native_BR_upper": null,
+    "physical_infosets": false,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "final_fine": {
+    "BR_BB_bb": 2.3761389946815195,
+    "BR_SB_bb": 6.590061922840434,
+    "EV_bb": -0.013858575778149747,
+    "NashConv_bb": 8.966200917521952,
+    "full_native_BR_upper": null,
+    "physical_infosets": true,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "mode": "sequential",
+  "peak_RSS_bytes": 6491471872,
+  "root_support": [
+    0,
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    18,
+    19,
+    100,
+    101,
+    102
+  ],
+  "seed": 17120101,
+  "updates": 2,
+  "wall": 125.05253965200018
+}

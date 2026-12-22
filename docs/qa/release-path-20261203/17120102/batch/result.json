@@ -1,0 +1,74 @@
+{
+  "CPU": 52.38876444999999,
+  "curve": [
+    {
+      "CPU": 52.38876444999999,
+      "cells": 8271451,
+      "coarse": {
+        "BR_BB_bb": 1.797182722577141,
+        "BR_SB_bb": 6.2235623358645125,
+        "EV_bb": 0.03896578193240221,
+        "NashConv_bb": 8.020745058441653,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.1654079616057382,
+        "BR_SB_bb": 6.602407586062478,
+        "EV_bb": 0.03896578193240221,
+        "NashConv_bb": 8.767815547668217,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "nodes": 4496,
+      "root_support": 15,
+      "updates": 2
+    }
+  ],
+  "digest": "b423ad97bf210d267b2bb98320ffb461e1a178e12dcaaf8af5b48dd98b3752c8",
+  "final_catalog_seed": 34301703,
+  "final_coarse": {
+    "BR_BB_bb": 2.494695441734269,
+    "BR_SB_bb": 6.5419392339728555,
+    "EV_bb": -0.08011209955829794,
+    "NashConv_bb": 9.036634675707123,
+    "full_native_BR_upper": null,
+    "physical_infosets": false,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "final_fine": {
+    "BR_BB_bb": 2.877992117423892,
+    "BR_SB_bb": 6.802182630205478,
+    "EV_bb": -0.08011209955829794,
+    "NashConv_bb": 9.68017474762937,
+    "full_native_BR_upper": null,
+    "physical_infosets": true,
+    "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+  },
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "mode": "batch",
+  "peak_RSS_bytes": 5410156544,
+  "root_support": [
+    0,
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    18,
+    19,
+    100,
+    101,
+    102
+  ],
+  "seed": 17120102,
+  "updates": 2,
+  "wall": 102.17219303800016
+}

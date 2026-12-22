@@ -1,0 +1,35 @@
+name: GTO PR120 read-only and best-first BR QA
+on:
+  push:
+    branches: ['fix/gto-pr120-privacy-isolated-20261211']
+    paths:
+      - '.github/workflows/gto-pr120-readonly-best-first.yml'
+      - 'gto/qualification/approved_readonly_eval.py'
+      - 'gto/qualification/best_first_native_br.py'
+      - 'gto/qualification/test_readonly_best_first.py'
+permissions:
+  contents: read
+jobs:
+  readonly-best-first:
+    if: github.repository == 'kyoma1015/poker-sns' && github.event_name == 'push' && github.ref == 'refs/heads/fix/gto-pr120-privacy-isolated-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            gto
+            handoff/gto
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -B -m gto.qualification.build --directory "$RUNNER_TEMP/native-qualification"
+      - name: Retry only failed HU50 upper tightening
+        env:
+          QUALIFICATION_BUILD: '${{ runner.temp }}/native-qualification'
+        run: python -B -m unittest gto.qualification.test_readonly_best_first.BestFirst.test_hu50_prioritized_upper_shrinks -v

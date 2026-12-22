@@ -1,0 +1,22 @@
+[
+  {
+    "name": "public_control",
+    "http_status": "200",
+    "client_code": 0
+  },
+  {
+    "name": "release_api",
+    "http_status": "200",
+    "client_code": 0
+  },
+  {
+    "name": "release_tag_api",
+    "http_status": "404",
+    "client_code": 0
+  },
+  {
+    "name": "release_html",
+    "http_status": "404",
+    "client_code": 0
+  }
+]

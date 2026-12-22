@@ -1,0 +1,20 @@
+{
+  "python": "3.12.14",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "python_include": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/include/python3.12",
+  "binaries": {
+    "active": "33e86d3a4babeb8ad3ae4a69e284739949d5f4886b47a20eb9cfb7c5f34dca2a",
+    "features": "dd04767d904b11f5fb1979310eb3ae4727c335266dc4e3395f745975935b5031",
+    "native": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+    "sparse": "146934fdbfaab7e49e70ae3c7cc6fb3678590378b3f7291f705143ad7f3d0066"
+  },
+  "sources": {
+    "gto/qualification/active_chance_core.cc": "4841967bdba98cab1203d10176b984672f3f0c4571a1c107520e2d4d88bc8f31",
+    "gto/qualification/fullstreet_core.cc": "36c4359d39a49f8c764c1b49e9203ebf46287af1eedd0e0b79221e3851f25492",
+    "gto/qualification/public_chance_core.cc": "35cea018c44cc578fd02ea5d4cb6f0d4b127d447ff2ec0ea81ed5d31cc7e9af8",
+    "gto/qualification/stream_feature_core.cc": "3c5cae07d3fa0d33540570470ff02accae8d5da61bb9a837ca8a777de2d7614a",
+    "gto/qualification/sparse_native.cc": "37e8fd99453314dae49737dbfa4ad1832b83696d492a9214083f30dc36bc9c89",
+    "handoff/gto/g12_next/g11_native_state.h": "9eaee82e4a42aca63ea30f2f80dae31ec4b4e28d58b72e0da355a048e6ca6988"
+  },
+  "meaning": "actual protected Cloud build hashes; CI must reproduce, no fingerprint substitution"
+}

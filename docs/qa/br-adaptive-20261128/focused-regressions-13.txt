@@ -1,0 +1,30 @@
+test_BR_continuation_differs_from_onpolicy (gto.qualification.test_br_refine.BRRefine.test_BR_continuation_differs_from_onpolicy) ... ok
+test_BR_recursion_and_reset_behavior (gto.qualification.test_br_refine.BRRefine.test_BR_recursion_and_reset_behavior) ... ok
+test_two_stage_BR_continuation_matches_independent_oracle (gto.qualification.test_br_refine.BRRefine.test_two_stage_BR_continuation_matches_independent_oracle) ... ok
+test_common_optimizer_history_exact_new_action_zero (gto.qualification.test_br_support.Support.test_common_optimizer_history_exact_new_action_zero) ... ok
+test_history_mapping_reordered_nodes_and_no_probability_loss (gto.qualification.test_br_support.Support.test_history_mapping_reordered_nodes_and_no_probability_loss) ... ok
+test_native_expansion_preserves_initial_policy_and_updates_responses (gto.qualification.test_br_support.Support.test_native_expansion_preserves_initial_policy_and_updates_responses) ... ok
+test_budget_rollback_keeps_RNG_and_accumulators (gto.qualification.test_fold_baseline.BaselineOracle.test_budget_rollback_keeps_RNG_and_accumulators) ... ok
+test_three_owner_audit_gradient_and_average_and_resume (gto.qualification.test_fold_baseline.BaselineOracle.test_three_owner_audit_gradient_and_average_and_resume) ... ok
+test_noninvariant_range_rejected (gto.qualification.test_terminal_call.Call.test_noninvariant_range_rejected) ... ok
+test_uniform_legal_prior_counterfactual_likelihood (gto.qualification.test_terminal_call.Call.test_uniform_legal_prior_counterfactual_likelihood) ... ok
+test_vs_fourbet_jam_counts_only_opponent_actions (gto.qualification.test_terminal_call.Call.test_vs_fourbet_jam_counts_only_opponent_actions) ... ok
+test_completed_phases_resume_without_native_replay_and_keep_unknown (gto.qualification.test_final_resume.Resume.test_completed_phases_resume_without_native_replay_and_keep_unknown) ... /workspace/poker-sns/gto/qualification/br_adaptive_final.py:151: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3o15ka14/1/independent-final/freeze.json' mode='r' encoding='UTF-8'>
+  freeze=json.load(open(out/'freeze.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+{"seed": 1, "mode": "previous", "native_phase_reused": true}
+{"seed": 1, "mode": "control", "native_phase_reused": true}
+{"seed": 1, "mode": "reset", "native_phase_reused": true}
+{"seed": 1, "mode": "refined", "native_phase_reused": true}
+{"seed": 1, "mode": "support", "native_phase_reused": true}
+{"seed": 1, "mode": "warm", "native_phase_reused": true}
+ok
+test_rejects_changed_source_or_sample_count_without_overwrite (gto.qualification.test_final_resume.Resume.test_rejects_changed_source_or_sample_count_without_overwrite) ... /workspace/poker-sns/gto/qualification/br_adaptive_final.py:151: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnvbh4t0y/1/independent-final/freeze.json' mode='r' encoding='UTF-8'>
+  freeze=json.load(open(out/'freeze.json'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 25.590s
+
+OK

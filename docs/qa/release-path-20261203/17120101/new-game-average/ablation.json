@@ -1,0 +1,67 @@
+{
+  "history_R_A_all4_SHA_preserved": true,
+  "measure": {
+    "current": {
+      "coarse": {
+        "BR_BB_bb": 3.1443675806682894,
+        "BR_SB_bb": 3.3880436808939436,
+        "EV_bb": -0.29732726653402514,
+        "NashConv_bb": 6.532411261562233,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 3.58840964123622,
+        "BR_SB_bb": 3.8246548877125006,
+        "EV_bb": -0.29732726653402514,
+        "NashConv_bb": 7.413064528948721,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      }
+    },
+    "historical": {
+      "coarse": {
+        "BR_BB_bb": 2.0385468349708367,
+        "BR_SB_bb": 6.467653034464873,
+        "EV_bb": 0.08533002586526507,
+        "NashConv_bb": 8.50619986943571,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.42176984858383,
+        "BR_SB_bb": 6.791914060125322,
+        "EV_bb": 0.08533002586526507,
+        "NashConv_bb": 9.213683908709152,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      }
+    },
+    "new_game": {
+      "coarse": {
+        "BR_BB_bb": 2.416868333127547,
+        "BR_SB_bb": 6.462366056366852,
+        "EV_bb": 0.5284587481769423,
+        "NashConv_bb": 8.8792343894944,
+        "full_native_BR_upper": null,
+        "physical_infosets": false,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      },
+      "fine": {
+        "BR_BB_bb": 2.8363765460254204,
+        "BR_SB_bb": 6.816579420861034,
+        "EV_bb": 0.5284587481769423,
+        "NashConv_bb": 9.652955966886454,
+        "full_native_BR_upper": null,
+        "physical_infosets": true,
+        "scope": "exact finite-catalog/private-pair/public-support BR; full target chance error UNKNOWN"
+      }
+    }
+  },
+  "scope": "same learned R trajectory, same final15-action game/catalog",
+  "selection_only": true
+}

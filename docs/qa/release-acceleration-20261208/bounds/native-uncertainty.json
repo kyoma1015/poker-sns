@@ -1,0 +1,277 @@
+{
+  "source_SHA": "571b765ea61317ec611036713e9771b15a86df4a3d2a0774170a16dc06ca32ae",
+  "native_SHA": "b51805c9bdd56b65121c398be32cb0db54811cf511e90ecc89dde91cdec1b8a9",
+  "records": [
+    {
+      "seed": 17120101,
+      "owner": 0,
+      "policy_digest": "3beedc3a448540093e8ab18f707329f57f94c2bba98e24afb4c72e9fa3aa2cef",
+      "public_nodes": 46,
+      "infosets": 40,
+      "before_BR_interval": [
+        -5e-324,
+        1.0000000000000002
+      ],
+      "after_one_expansion_BR_interval": [
+        -5e-324,
+        1.0000000000000002
+      ],
+      "expanded_cut": 2,
+      "exact_interval_BR": [
+        0.9384373850561795,
+        0.9384373850561797
+      ],
+      "independent_path_BR": 0.9384373850561797,
+      "uncertainty": {
+        "frontier_BR_width_upper": 2.0000000000000013,
+        "frontier_EV_width_upper": 1.0185893695606767,
+        "frontier_gain_width_upper": 3.0185893695606776,
+        "interval_export_width_excess_upper": {
+          "EV": 1.2945807812032525e-16,
+          "BR": 2.2204460492503136e-16,
+          "gain": 2.773315128654638e-16
+        },
+        "joint_error_BR_upper": 2.0000000000000004,
+        "component_BR_width_uppers": {
+          "cut-1": 5e-324,
+          "cut-2": 2.0000000000000004,
+          "cut-40": 1.0000000000000002,
+          "cut-43": 1.0000000000000002
+        },
+        "sum_component_BR_width_uppers": 4.000000000000002,
+        "cut_resolution_decrease_intervals": {
+          "1": [
+            0.0,
+            6.66133814775094e-16
+          ],
+          "2": [
+            0.9999999999999994,
+            1.0000000000000007
+          ],
+          "40": [
+            0.0,
+            6.66133814775094e-16
+          ],
+          "43": [
+            0.0,
+            6.66133814775094e-16
+          ]
+        },
+        "arithmetic": "binary-rational component coverage; exact normalized chance/reach and sequence-plan propagation; outward export",
+        "information_constraint": "hidden chance/opponent reach integrated before shared-infoset max",
+        "chance_scope": "explicit declared finite law ONLY",
+        "caller_uniform_continuation_proof_required": true,
+        "full_native_BR_upper": null,
+        "full_native_NashConv_upper": null,
+        "formal_pass": false
+      },
+      "CPU": 0.010225629000000014
+    },
+    {
+      "seed": 17120101,
+      "owner": 1,
+      "policy_digest": "3beedc3a448540093e8ab18f707329f57f94c2bba98e24afb4c72e9fa3aa2cef",
+      "public_nodes": 46,
+      "infosets": 40,
+      "before_BR_interval": [
+        -0.5259775368903857,
+        0.4926118326702904
+      ],
+      "after_one_expansion_BR_interval": [
+        -0.19137319192330013,
+        0.4926118326702904
+      ],
+      "expanded_cut": 2,
+      "exact_interval_BR": [
+        0.41033734171238234,
+        0.41033734171238245
+      ],
+      "independent_path_BR": 0.4103373417123824,
+      "uncertainty": {
+        "frontier_BR_width_upper": 1.0185893695606767,
+        "frontier_EV_width_upper": 1.0185893695606767,
+        "frontier_gain_width_upper": 2.0371787391213534,
+        "interval_export_width_excess_upper": {
+          "EV": 1.2945807812032525e-16,
+          "BR": 1.2945807812032525e-16,
+          "gain": 2.404803805828409e-16
+        },
+        "joint_error_BR_upper": 1.0185893695606762,
+        "component_BR_width_uppers": {
+          "cut-1": 5e-324,
+          "cut-2": 0.6692086899341713,
+          "cut-40": 0.10681254073482667,
+          "cut-43": 0.24256813889167825
+        },
+        "sum_component_BR_width_uppers": 1.0185893695606765,
+        "cut_resolution_decrease_intervals": {
+          "1": [
+            0.0,
+            4.440892098500627e-16
+          ],
+          "2": [
+            0.6692086899341708,
+            0.6692086899341715
+          ],
+          "40": [
+            0.10681254073482636,
+            0.10681254073482706
+          ],
+          "43": [
+            0.24256813889167791,
+            0.24256813889167864
+          ]
+        },
+        "arithmetic": "binary-rational component coverage; exact normalized chance/reach and sequence-plan propagation; outward export",
+        "information_constraint": "hidden chance/opponent reach integrated before shared-infoset max",
+        "chance_scope": "explicit declared finite law ONLY",
+        "caller_uniform_continuation_proof_required": true,
+        "full_native_BR_upper": null,
+        "full_native_NashConv_upper": null,
+        "formal_pass": false
+      },
+      "CPU": 0.009443252000000013
+    },
+    {
+      "seed": 17120102,
+      "owner": 0,
+      "policy_digest": "262379c2c61d40f60eccdead9b59f9bb43d8739e4ba2fdd7e67837906fd83929",
+      "public_nodes": 46,
+      "infosets": 40,
+      "before_BR_interval": [
+        -5e-324,
+        1.0000000000000002
+      ],
+      "after_one_expansion_BR_interval": [
+        -5e-324,
+        1.0000000000000002
+      ],
+      "expanded_cut": 2,
+      "exact_interval_BR": [
+        0.6444008960107827,
+        0.6444008960107829
+      ],
+      "independent_path_BR": 0.6444008960107828,
+      "uncertainty": {
+        "frontier_BR_width_upper": 2.0000000000000013,
+        "frontier_EV_width_upper": 0.9365505492676398,
+        "frontier_gain_width_upper": 2.9365505492676407,
+        "interval_export_width_excess_upper": {
+          "EV": 1.4425072723360618e-16,
+          "BR": 2.2204460492503136e-16,
+          "gain": 3.0389827793226425e-16
+        },
+        "joint_error_BR_upper": 2.0000000000000004,
+        "component_BR_width_uppers": {
+          "cut-1": 5e-324,
+          "cut-2": 2.0000000000000004,
+          "cut-40": 1.0000000000000002,
+          "cut-43": 1.0000000000000002
+        },
+        "sum_component_BR_width_uppers": 4.000000000000002,
+        "cut_resolution_decrease_intervals": {
+          "1": [
+            0.0,
+            6.66133814775094e-16
+          ],
+          "2": [
+            0.9999999999999994,
+            1.0000000000000007
+          ],
+          "40": [
+            0.0,
+            6.66133814775094e-16
+          ],
+          "43": [
+            0.0,
+            6.66133814775094e-16
+          ]
+        },
+        "arithmetic": "binary-rational component coverage; exact normalized chance/reach and sequence-plan propagation; outward export",
+        "information_constraint": "hidden chance/opponent reach integrated before shared-infoset max",
+        "chance_scope": "explicit declared finite law ONLY",
+        "caller_uniform_continuation_proof_required": true,
+        "full_native_BR_upper": null,
+        "full_native_NashConv_upper": null,
+        "formal_pass": false
+      },
+      "CPU": 0.009371344000000004
+    },
+    {
+      "seed": 17120102,
+      "owner": 1,
+      "policy_digest": "262379c2c61d40f60eccdead9b59f9bb43d8739e4ba2fdd7e67837906fd83929",
+      "public_nodes": 46,
+      "infosets": 40,
+      "before_BR_interval": [
+        -0.3927801864333172,
+        0.5437703628343225
+      ],
+      "after_one_expansion_BR_interval": [
+        -0.051416428121222386,
+        0.5437703628343225
+      ],
+      "expanded_cut": 2,
+      "exact_interval_BR": [
+        0.4321743985869749,
+        0.432174398586975
+      ],
+      "independent_path_BR": 0.43217439858697493,
+      "uncertainty": {
+        "frontier_BR_width_upper": 0.9365505492676398,
+        "frontier_EV_width_upper": 0.9365505492676398,
+        "frontier_gain_width_upper": 1.8731010985352794,
+        "interval_export_width_excess_upper": {
+          "EV": 1.4425072723360618e-16,
+          "BR": 1.4425072723360618e-16,
+          "gain": 8.873957600234835e-17
+        },
+        "joint_error_BR_upper": 0.9365505492676396,
+        "component_BR_width_uppers": {
+          "cut-1": 5e-324,
+          "cut-2": 0.6827275166241896,
+          "cut-40": 0.036338659146505504,
+          "cut-43": 0.21748437349694455
+        },
+        "sum_component_BR_width_uppers": 0.9365505492676398,
+        "cut_resolution_decrease_intervals": {
+          "1": [
+            0.0,
+            2.2204460492503136e-16
+          ],
+          "2": [
+            0.6827275166241892,
+            0.6827275166241897
+          ],
+          "40": [
+            0.03633865914650524,
+            0.0363386591465057
+          ],
+          "43": [
+            0.21748437349694424,
+            0.21748437349694474
+          ]
+        },
+        "arithmetic": "binary-rational component coverage; exact normalized chance/reach and sequence-plan propagation; outward export",
+        "information_constraint": "hidden chance/opponent reach integrated before shared-infoset max",
+        "chance_scope": "explicit declared finite law ONLY",
+        "caller_uniform_continuation_proof_required": true,
+        "full_native_BR_upper": null,
+        "full_native_NashConv_upper": null,
+        "formal_pass": false
+      },
+      "CPU": 0.009785618999999968
+    }
+  ],
+  "peak_RSS_bytes": 35229696,
+  "scope": "native all-legal action HU [5,4] chips; explicit two complete-deck law only; no HU50/new policy qualification",
+  "formal_pass": 0,
+  "full_native_BR_upper": null,
+  "missing_obligations": [
+    "uniform52chance",
+    "HU50 omitted raises and descendants",
+    "uniform continuation evidence",
+    "abstraction transfer",
+    "full source/digest condition-matched arithmetic"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "command": "QUALIFICATION_BUILD=/tmp/native-qualification python -B -m unittest gto.qualification.test_interval_br gto.qualification.test_reach_sparse gto.qualification.test_vector_call gto.qualification.test_batch_release gto.qualification.test_expanded_average gto.qualification.test_aligned_policy gto.qualification.test_passive_envelope gto.qualification.test_fixed_attack gto.qualification.test_call_dominance -v",
+  "result": "PASS",
+  "tests": 21,
+  "seconds": 27.4,
+  "full_existing_suite": "new automatic GitHub CI pending",
+  "app_build_browser_QA": "not run; no application change",
+  "manual_CI_rerun": false
+}
