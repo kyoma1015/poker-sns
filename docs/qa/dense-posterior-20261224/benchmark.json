@@ -1,0 +1,9 @@
+{
+  "all_complements": 1326,
+  "oracle_queries": 9,
+  "optimized_CPU": 0.016782333999999996,
+  "oracle_CPU": 1.58926553,
+  "exact_equal": true,
+  "peak_RSS_KiB": 9472,
+  "scope": "generated dense physical 52-card factor tables; not learned policy quality"
+}

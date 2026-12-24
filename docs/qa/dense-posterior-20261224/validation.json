@@ -1,0 +1,22 @@
+{
+  "local": {
+    "tests": 27,
+    "success": true,
+    "wall": 22.671865505000028,
+    "CPU": 20.93845037,
+    "peak_RSS_KiB": 41112
+  },
+  "new_independent_cases": 6,
+  "scope": "new physical native model providers and exact generated factor oracles; no learned-policy evaluation",
+  "formal_acceptance": "0/12",
+  "formal_RFI": 0,
+  "formal_3bet": 0,
+  "formal_EV": 0,
+  "full_native_BR_upper": null,
+  "full_native_NashConv_upper": null,
+  "formal_spec_A1_A7": "unapproved unchanged",
+  "read_only_evaluation_plan": "23 cells / 8192 unchanged; entry, estimator_plan, live, raise_plan untouched",
+  "learning_updates": 0,
+  "asset_writes": 0,
+  "new_actual_evaluations": 0
+}

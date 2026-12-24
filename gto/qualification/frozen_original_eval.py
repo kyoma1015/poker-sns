@@ -72,10 +72,17 @@ def jam_budget(contexts,labels,n,max_samples):
         or type(max_samples) is not int or not 2<=n<=2**25 or n*len(labels)*len(contexts)>max_samples):
         raise ValueError('explicit bounded jam evaluation budget')
 
-def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False,residual_only=False,residual_estimator='raw',residual_plan='call-v1'):
+def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0,jam_max_samples=0,br_expansions=0,br_edges=0,fixed_task=None,nonterminal_only=False,residual_only=False,residual_estimator='raw',residual_plan='call-v1',posterior_math_request=None):
     # No credential-bearing CI context or implicit transfer.
     if any(os.environ.get(k) for k in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN')):
         raise ValueError('credential-free isolated local process required')
+    if posterior_math_request is not None:
+        from gto.qualification.residual_eval.posterior_math import request as math_request
+        posterior_math_request=math_request(posterior_math_request)
+        if (nonterminal_only or residual_only or fixed_task is not None or context!='all' or labels
+            or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges))
+            or residual_estimator!='raw' or residual_plan!='call-v1'):
+            raise ValueError('posterior math cannot enter old evaluation, estimator or learning routes')
     if type(nonterminal_only) is not bool or (nonterminal_only and (fixed_task is not None or context!='all' or labels or any((n,max_paths,br_n,jam_n,jam_max_samples,br_expansions,br_edges)))):
         raise ValueError('nonterminal pilot cannot enter completed fixed tasks or override budget')
     if fixed_task is not None:
@@ -138,6 +145,15 @@ def restore_and_evaluate(folder,seed,*,context,labels,n,max_paths,br_n=0,jam_n=0
                 raise ValueError('read-only evaluation changed frozen optimizer or identity')
             emit(seed,policy.policy_digest,stage,**payload)
         checked_stage('restore')
+        if posterior_math_request is not None:
+            from gto.qualification.residual_eval.posterior_process import hard_evaluate as posterior_evaluate
+            def posterior_unchanged():
+                if before!={f:stream_numeric.array_sha(getattr(q,f)) for f in bundle.FIELDS} or rng_before!=rng.getstate() or policy.policy_digest!=selected['policy_digest']:
+                    raise ValueError('posterior math changed restored arrays/RNG/digest')
+                return True
+            report=posterior_evaluate(native,game,policy,posterior_math_request,expected_digest=selected['policy_digest'],verify_unchanged=posterior_unchanged)
+            posterior_unchanged()
+            return dict(posterior_math=report,selected_policy_digest=policy.policy_digest,optimizer_unchanged=True,learning_updates=0,formal_pass=False)
         if residual_only:
             from gto.qualification.residual_eval.live import evaluate as residual_evaluate
             def residual_unchanged():

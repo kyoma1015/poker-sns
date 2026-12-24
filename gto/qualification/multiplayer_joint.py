@@ -43,16 +43,26 @@ def clone_native(native,game,deck,state):
     return result
 
 class Joint:
-    def __init__(self,native,game,decks,weights,max_nodes=10000,*,action_scope="allin",max_seconds=30):
+    def __init__(self,native,game,decks,weights,max_nodes=10000,*,action_scope="allin",max_seconds=30,public_prefix=(),public_board=()):
         config=checked_config(game);self.game=game;self.N=game.num_players();self.W=len(decks);self.weights=np.array(weights,dtype=float)
         if action_scope not in ('allin','preflop','native') or type(max_nodes) is not int or not 1<=max_nodes<=100000 or type(max_seconds) not in (int,float) or not 0<max_seconds<=30:raise ValueError('explicit finite action/node/time scope')
         self.action_scope=action_scope
         if not decks or len(weights)!=len(decks) or self.weights.ndim!=1 or not np.all(np.isfinite(self.weights)) or np.any(self.weights<=0) or abs(self.weights.sum()-1)>1e-12:raise ValueError('explicit normalized finite chance law')
         if any(len(d)!=52 or any(type(c) is not int for c in d) or set(d)!=set(range(52)) for d in decks):raise ValueError('full disjoint52deck worlds')
+        public_prefix=tuple(public_prefix);public_board=tuple(public_board)
+        if len(public_prefix)>512 or any(type(a) is not int for a in public_prefix) or any(type(c) is not int or not 0<=c<52 for c in public_board) or len(public_board) not in (0,3,4,5) or len(set(public_board))!=len(public_board):raise ValueError('explicit conditional public root')
+        if any(tuple(d[2*self.N:2*self.N+len(public_board)])!=public_board for d in decks):raise ValueError('conditioned board/deck mismatch')
         self.nodes=[];self.actions={};self.owners={};initial=[];begin=time.monotonic()
         for deck in decks:
             s=native.NativeState(game)
             for c in deck[:2*self.N]:s.apply_action(c)
+            for a in public_prefix:
+                while s.is_chance_node() and not s.is_terminal():s.apply_action(deck[2*self.N+len(s.audit()['board'])])
+                if s.is_terminal() or a not in s.legal_actions():raise ValueError('illegal conditional public prefix')
+                s.apply_action(a)
+            if public_board:
+                while s.is_chance_node() and not s.is_terminal() and len(s.audit()['board'])<len(public_board):s.apply_action(deck[2*self.N+len(s.audit()['board'])])
+                if tuple(s.audit()['board'])!=public_board or s.is_terminal() or s.is_chance_node():raise ValueError('conditional root must be a live public decision')
             initial.append(s)
         def clone(s,w):
             from gto.qualification.range_continuation import history_action
@@ -92,6 +102,7 @@ class Joint:
         visit(initial);self.R={k:np.zeros(len(a)) for k,a in self.actions.items()};self.A={k:v.copy() for k,v in self.R.items()};self.t=0
         self.build_seconds=time.monotonic()-begin
         self.identity=dict(schema='native-finite-N-owner-joint-v1',config=config,decks=decks,weights=weights,source_sha256=sha(Path(__file__)),native_binary_sha256=sha(Path(native.__file__)),action_scope=('all native legal actions on all streets; explicit finite whole-deck chance law' if action_scope=='native' else 'native fold/maxlegalraise or all-in-call only' if action_scope=='allin' else 'native preflop fold/call/3BB/10BB/shove; explicit postflop check/call'),formal_profile=False,ordinary_registry_admission=False)
+        if public_prefix or public_board:self.identity['conditional_root']=dict(public_prefix=list(public_prefix),public_board=list(public_board))
     def policy(self,average=True):
         data=self.A if average else self.R
         return {k:(v/v.sum() if v.sum()>0 else np.ones(len(v))/len(v)) for k,v in data.items()}
