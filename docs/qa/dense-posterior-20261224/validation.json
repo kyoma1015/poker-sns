@@ -1,12 +1,12 @@
 {
   "local": {
-    "tests": 27,
+    "tests": 28,
     "success": true,
-    "wall": 22.671865505000028,
-    "CPU": 20.93845037,
-    "peak_RSS_KiB": 41112
+    "wall": 25.616638781999995,
+    "CPU": 23.917454653,
+    "peak_RSS_KiB": 42044
   },
-  "new_independent_cases": 6,
+  "new_independent_cases": 7,
   "scope": "new physical native model providers and exact generated factor oracles; no learned-policy evaluation",
   "formal_acceptance": "0/12",
   "formal_RFI": 0,
@@ -18,5 +18,6 @@
   "read_only_evaluation_plan": "23 cells / 8192 unchanged; entry, estimator_plan, live, raise_plan untouched",
   "learning_updates": 0,
   "asset_writes": 0,
-  "new_actual_evaluations": 0
+  "new_actual_evaluations": 0,
+  "conditional_multiplayer_BR": "bounded 2\u20139 adapter; three-seat physical native fixed-provider fixture agrees with independent rational recursive oracle for all seats; full game UNKNOWN"
 }

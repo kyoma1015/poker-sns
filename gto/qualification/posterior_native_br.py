@@ -16,9 +16,9 @@ from gto.qualification.residual_eval.rational_wire import parse,text
 def evaluate(native,game,policy,posterior,*,hero,own,public_prefix,public_board,expected_digest,verify,
              max_worlds=16384,max_world_nodes=200000,max_nodes=10000,seconds=20):
     cfg=checked_config(game);start=time.monotonic()
-    if (game.num_players()!=2 or type(hero) is not int or hero not in (0,1) or not callable(verify)
+    if (not 2<=game.num_players()<=9 or type(hero) is not int or not 0<=hero<game.num_players() or not callable(verify)
         or type(max_worlds) is not int or not 1<=max_worlds<=16384 or type(max_world_nodes) is not int or not 1<=max_world_nodes<=200000
-        or type(max_nodes) is not int or not 1<=max_nodes<=100000 or type(seconds) not in (int,float) or not math.isfinite(seconds) or not 0<seconds<=60):raise ValueError('bounded HU conditional native BR')
+        or type(max_nodes) is not int or not 1<=max_nodes<=100000 or type(seconds) not in (int,float) or not math.isfinite(seconds) or not 0<seconds<=60):raise ValueError('bounded two-to-nine-player conditional native unilateral BR')
     deadline=start+seconds
     board=tuple(public_board);prefix=tuple(public_prefix)
     if len(board) not in (3,4,5):raise ValueError('known public subgame board required')

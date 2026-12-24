@@ -97,8 +97,7 @@ def evaluate(native,game,policy,value,*,expected_digest,verify_unchanged):
             if plan['kind'] in ('ev','both'):
                 row['EV']=posterior_ev(native,game,cached,posterior,hero=hero,own=own,public_prefix=plan['public_prefix'],public_board=plan['public_board'],expected_digest=expected_digest,verify=check,max_worlds=plan['limits']['max_worlds'],max_nodes=plan['limits']['max_nodes'],seconds=max(.001,deadline-time.monotonic()))
             if plan['kind'] in ('br','both'):
-                if game.num_players()!=2:row['BR']=dict(status='UNKNOWN_MULTIPLAYER_NATIVE_BR',full_native_BR_upper=None)
-                elif state.is_terminal() or state.is_chance_node() and sum(r>0 and not f for r,f in zip(state.audit()['remaining'],state.audit()['folded']))<2:
+                if state.is_terminal() or state.is_chance_node() and sum(r>0 and not f for r,f in zip(state.audit()['remaining'],state.audit()['folded']))<2:
                     row['BR']=dict(status='NO_FUTURE_STRATEGIC_DECISIONS',conditional_unilateral_gain_interval=[0,0],BR_value=None,full_native_BR_upper=None)
                 else:row['BR']=native_bound(native,game,cached,posterior,hero=hero,own=own,public_prefix=plan['public_prefix'],public_board=plan['public_board'],expected_digest=expected_digest,verify=check,max_worlds=plan['limits']['max_worlds'],max_nodes=min(100000,plan['limits']['max_nodes']),seconds=max(.001,deadline-time.monotonic()))
             rows[label]=row
